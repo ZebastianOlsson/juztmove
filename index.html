@@ -304,16 +304,20 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .ex{border-top:1px solid var(--line);padding:14px 0}
 .ex:first-child{border-top:0;padding-top:0}
 .ex .name{font-weight:600}
-.sets{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center;margin-top:8px}
+.sets{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 54px;column-gap:6px;row-gap:0;align-items:center;margin-top:8px;touch-action:manipulation}
+.sets>input,.sets>.kgw{margin:3px 0}.sets .h{padding:3px 0}
 .sets .h{font-size:12px;color:var(--muted)}
 .sets .kgw{position:relative;display:block;min-width:0}
 .sets .kgw .pdot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--spot);pointer-events:none}
-.prefill{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.prefill{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;min-height:48px;margin-bottom:12px}.prefill>.btn{flex:1}
 .prefill .linkbtn{min-height:44px;align-self:flex-start}
-.sets input{min-height:44px}
+.sets input{min-height:48px}
 .sets .dar{text-align:center;color:var(--muted);font-size:16px}
-.sets .ok{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:transparent;cursor:pointer}
-.sets .ok[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* ✓-knappen: hela cellen (54 px hög, inga glipor mellan raderna) är träffyta, rutan ritas med ::before (48 × 48). */
+.sets .ok{position:relative;isolation:isolate;width:54px;height:54px;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;font-size:18px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;justify-self:center}
+.sets .ok::before{content:'';position:absolute;inset:3px;border:2px solid var(--line);border-radius:10px;z-index:-1}
+.sets .ok[aria-pressed="true"]{color:var(--accent-ink)}.sets .ok[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
+.sets .ok:focus-visible{outline:none}.sets .ok:focus-visible::before{outline:2px solid var(--ink);outline-offset:2px}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:640px;padding:0 6px}
 .tab{background:none;border:0;padding:6px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;min-height:56px}
@@ -495,7 +499,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='b13fb820e2';
+const BUILD='public', VERSION='2f61ba7dd8';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -4568,20 +4572,20 @@ function exerciseHTML(e,i,mode,noTempo){
       const tg=String(reps?.[j]??'');
       if(isSup&&active.sets[i][j]){const S4=ensureParts(i,j,PN),pt=tg.split('/');
         return S4.map((d,k)=>{const ph=supPH(e,k,j),key=i+':'+j+':'+k,dot=active.spreOn&&active.spreOn[key];return `<span class="num muted" title="${esc(PN[k])}">${k?'':j+1}${LET[k]}</span>
-      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(d[0]).replace('.',','))}" placeholder="${ph!==''?esc(String(ph).replace('.',',')):'kg'}" data-skg="${key}" aria-label="Vikt set ${j+1}, ${esc(PN[k])}">${dot?'<span class="pdot" aria-hidden="true"></span>':''}</span>
-      <input type="text" inputmode="numeric" value="${esc(d[1])}" placeholder="${esc(pt[k]??pt[0]??'')}" data-srp="${key}" aria-label="Reps set ${j+1}, ${esc(PN[k])}">
+      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(d[0]).replace('.',','))}" placeholder="${ph!==''?esc(String(ph).replace('.',',')):'kg'}" data-skg="${key}" enterkeyhint="next" aria-label="Vikt set ${j+1}, ${esc(PN[k])}">${dot?'<span class="pdot" aria-hidden="true"></span>':''}</span>
+      <input type="text" inputmode="numeric" value="${esc(d[1])}" placeholder="${esc(pt[k]??pt[0]??'')}" data-srp="${key}" enterkeyhint="done" aria-label="Reps set ${j+1}, ${esc(PN[k])}">
       ${k===S4.length-1?`<button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Varv ${j+1} klart">${v[2]?'✓':''}</button>`:'<span></span>'}`}).join('')}
       if(tg.includes('+')&&active.sets[i][j]){const D=ensureDrops(i,j,tg),ph=dropPH(e,i,j),pt=tg.split('+'),pre=active.pre&&active.pre[i]&&active.pre[i][j];
         return D.map((d,k)=>`${k?'<span class="dar" aria-hidden="true">↳</span>':`<span class="num muted">${j+1}</span>`}
-      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(k?d[0]:v[0]).replace('.',','))}" placeholder="${ph[k]!==''?esc(String(ph[k]).replace('.',',')):'kg'}" ${k?`data-dkg="${i}:${j}:${k}"`:`data-kg="${i}:${j}"`} aria-label="Vikt set ${j+1}${D.length>1?', drop '+(k+1):''}">${!k&&pre?'<span class="pdot" aria-hidden="true"></span>':''}</span>
-      <input type="text" inputmode="numeric" value="${esc(d[1])}" placeholder="${esc(pt[k]||'')}" data-drp="${i}:${j}:${k}" aria-label="Reps set ${j+1}, drop ${k+1}">
+      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(k?d[0]:v[0]).replace('.',','))}" placeholder="${ph[k]!==''?esc(String(ph[k]).replace('.',',')):'kg'}" ${k?`data-dkg="${i}:${j}:${k}"`:`data-kg="${i}:${j}"`} enterkeyhint="next" aria-label="Vikt set ${j+1}${D.length>1?', drop '+(k+1):''}">${!k&&pre?'<span class="pdot" aria-hidden="true"></span>':''}</span>
+      <input type="text" inputmode="numeric" value="${esc(d[1])}" placeholder="${esc(pt[k]||'')}" data-drp="${i}:${j}:${k}" enterkeyhint="done" aria-label="Reps set ${j+1}, drop ${k+1}">
       ${k===D.length-1?`<button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`:'<span></span>'}`).join('')}
       if(noKg)return `<span class="num muted">${j+1}</span>
-      <input class="wide" type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${esc(reps?.[j]||'')}" data-rp="${i}:${j}" aria-label="${/\d\s*(s|sek|min)\b/i.test(String(reps?.[j]??''))?'Tid':'Reps'} set ${j+1}">
+      <input class="wide" type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${esc(reps?.[j]||'')}" data-rp="${i}:${j}" enterkeyhint="done" enterkeyhint="done" aria-label="${/\d\s*(s|sek|min)\b/i.test(String(reps?.[j]??''))?'Tid':'Reps'} set ${j+1}">
       <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`;
       return `<span class="num muted">${j+1}</span>
-      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v[0]).replace('.',','))}" placeholder="${sug&&sug.kgs[j]!==''?esc(String(sug.kgs[j]).replace('.',',')):prev&&prev[j]?esc(prev[j][0]):'kg'}" data-kg="${i}:${j}" aria-label="Vikt set ${j+1}${active.pre&&active.pre[i]&&active.pre[i][j]?', förifylld':''}">${active.pre&&active.pre[i]&&active.pre[i][j]?'<span class="pdot" aria-hidden="true"></span>':''}</span>
-      <input type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${esc(reps?.[j]||'')}" data-rp="${i}:${j}" aria-label="Reps set ${j+1}">
+      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v[0]).replace('.',','))}" placeholder="${sug&&sug.kgs[j]!==''?esc(String(sug.kgs[j]).replace('.',',')):prev&&prev[j]?esc(prev[j][0]):'kg'}" data-kg="${i}:${j}" enterkeyhint="next" aria-label="Vikt set ${j+1}${active.pre&&active.pre[i]&&active.pre[i][j]?', förifylld':''}">${active.pre&&active.pre[i]&&active.pre[i][j]?'<span class="pdot" aria-hidden="true"></span>':''}</span>
+      <input type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${esc(reps?.[j]||'')}" data-rp="${i}:${j}" enterkeyhint="done" aria-label="Reps set ${j+1}">
       <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`}).join('')+`</div>`+(noKg?`<button class="linkbtn small muted tall" type="button" data-kgon="${i}">+ Lägg till vikt</button>`:'');
   }
   const ak=String(name).split(' / ').map(exAnimKey).filter(Boolean).slice(0,2);
@@ -4650,7 +4654,50 @@ function followKg(i,j,old){ensurePre();const row=active.sets[i],nw=kgNum(row[j][
     if(!active.pre[i][k]){active.pre[i][k]=true;active.preKg[i][k]=pf?String(pf.kgs[k]):String(v)}
     const inp=document.querySelector(`[data-kg="${i}:${k}"]`);if(inp){inp.value=String(v).replace('.',',');if(!inp.parentElement.querySelector('.pdot'))inp.insertAdjacentHTML('afterend','<span class="pdot" aria-hidden="true"></span>')}}
   updPrefillBar()}
-function updPrefillBar(){const el=document.querySelector('#sheetBody .prefill');if(!el)return;const t=document.createElement('div');t.innerHTML=prefillBar();const n=t.firstElementChild;if(n&&n.outerHTML===el.outerHTML)return;n?el.replaceWith(n):el.remove();const nn=document.querySelector('#sheetBody .prefill');if(nn)bind(nn)}
+/* ✓ på ett set. Anropas från pekaren (pointerup på samma knapp) eller från klick via tangentbord. */
+function toggleSet(b){const [i,j]=b.dataset.ok.split(':').map(Number);const s=active.sets[i]&&active.sets[i][j];if(!s)return;s[2]=!s[2];
+    if(s[2]&&Array.isArray(s[3])){const e=activeRow(i),ph=dropPH(e,i,j),pt=String(e[9]?.[j]||'').split('+');syncDrop(s);
+      s[3].forEach((d,k)=>{if(!d[0]&&ph[k]!==''){d[0]=String(ph[k]);if(!k)s[0]=d[0]}if(!d[1])d[1]=pt[k]||''});
+      if(s[0]===''&&s[3][0][0])s[0]=s[3][0][0];syncDrop(s);
+      s[3].forEach((d,k)=>{if(k){const a=document.querySelector(`[data-dkg="${i}:${j}:${k}"]`);if(a)a.value=String(d[0]).replace('.',',')}const r=document.querySelector(`[data-drp="${i}:${j}:${k}"]`);if(r)r.value=d[1]})}
+    if(s[2]&&Array.isArray(s[4])){const e=activeRow(i),pt=String(e[9]?.[j]||'').split('/');
+      s[4].forEach((d,k)=>{const key=i+':'+j+':'+k;if(!d[0]){const ph=supPH(e,k,j);if(ph!=='')d[0]=String(ph)}if(!d[1])d[1]=pt[k]??'';
+        const a=document.querySelector(`[data-skg="${key}"]`);if(a){a.value=String(d[0]).replace('.',',');a.parentElement.querySelector('.pdot')?.remove()}const r=document.querySelector(`[data-srp="${key}"]`);if(r)r.value=d[1];
+        if(active.spreOn)delete active.spreOn[key]});syncSup(s);updPrefillBar()}
+    if(s[2]&&!s[0]&&!Array.isArray(s[4])){const sg=weightSuggest(activeRow(i));const p=lastSetsFor(activeRow(i)[0]);if(sg&&sg.kgs[j]!=='')s[0]=String(sg.kgs[j]);else if(p&&p[j]&&p[j][0])s[0]=p[j][0];else if(j>0&&active.sets[i][j-1][0])s[0]=active.sets[i][j-1][0]}
+    if(s[2]&&!s[1]){s[1]=activeRow(i)[9]?.[j]||''}
+    if(Array.isArray(s[3]))s[3][0][0]=s[0];
+    if(s[2]&&active.pre&&active.pre[i]&&active.pre[i][j]){active.pre[i][j]=false;b.parentElement.querySelector(`[data-kg="${i}:${j}"]`)?.parentElement.querySelector('.pdot')?.remove();updPrefillBar()}
+    b.setAttribute('aria-pressed',s[2]);b.textContent=s[2]?'✓':'';
+    const row=b.parentElement;const kgI=row.querySelector(`[data-kg="${i}:${j}"]`);if(kgI)kgI.value=String(s[0]).replace('.',',');const rpI=row.querySelector(`[data-rp="${i}:${j}"]`);if(rpI)rpI.value=s[1];
+    const all=active.sets.flat();$('#sheetBody .date').textContent=`${all.filter(x=>x[2]).length}/${all.length} set klara`;
+    if(s[2]){audioInit();startRest(restFor(activeRow(i)))}}
+/* Tryck på ✓ på iPhone: om ett fält har fokus stängs tangentbordet vid trycket, sidan flyttar sig och klicket hamnar på
+   knappen under. Därför: pointerdown (utan att flytta fokus) + pekarfångst, och setet växlas på pointerup för just den knappen.
+   Scrollpositionen låses medan tangentbordet stängs (visualViewport, max 400 ms). */
+const SETTAP={};
+function lockSheetScroll(){const sh=$('#sheet');if(!sh)return;const y=sh.scrollTop,back=()=>{sh.scrollTop=y},vv=window.visualViewport;
+  back();if(vv){vv.addEventListener('resize',back);vv.addEventListener('scroll',back)}requestAnimationFrame(back);
+  setTimeout(()=>{if(vv){vv.removeEventListener('resize',back);vv.removeEventListener('scroll',back)}back()},400)}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.sets [data-ok]');if(!b||e.button>0)return;
+  e.preventDefault();SETTAP[e.pointerId]={b,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(x){}},{passive:false});
+document.addEventListener('pointerup',e=>{const t=SETTAP[e.pointerId];if(!t)return;delete SETTAP[e.pointerId];t.b._ptrAt=Date.now();
+  if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>=10||!t.b.isConnected)return;
+  const sh=$('#sheet'),y=sh?sh.scrollTop:0;toggleSet(t.b);if(sh)sh.scrollTop=y;
+  const a=document.activeElement;if(a&&a!==t.b&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){lockSheetScroll();a.blur()}});
+document.addEventListener('pointercancel',e=>{delete SETTAP[e.pointerId]});
+/* Förhindra att fokus flyttas (och tangentbordet stängs) redan vid touchstart/mousedown på ✓. */
+['touchstart','mousedown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.sets [data-ok]'))e.preventDefault()},{passive:false}));
+/* Enter i kg-fältet hoppar till reps i samma rad, Enter i reps stänger tangentbordet. */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(!t||!t.closest||!t.closest('.sets')||t.tagName!=='INPUT')return;
+  if(t.matches('[data-kg],[data-dkg],[data-skg]')){const ins=[...t.closest('.sets').querySelectorAll('input')],n=ins[ins.indexOf(t)+1];if(n){e.preventDefault();n.focus()}}
+  else if(t.matches('[data-rp],[data-drp],[data-srp]')){e.preventDefault();t.blur()}});
+/* Uppdateras på plats medan man skriver: samma höjd hela tiden (min-height), ingen omritning som flyttar seten. */
+function updPrefillBar(){const el=document.querySelector('#sheetBody .prefill');if(!el)return;const t=document.createElement('div');t.innerHTML=prefillBar();const n=t.firstElementChild;
+  if(n&&n.innerHTML===el.innerHTML)return;
+  const os=el.querySelector('span.num'),ns=n&&n.querySelector('span.num');if(os&&ns&&!!el.querySelector('[data-prefillclear]')===!!n.querySelector('[data-prefillclear]')){os.textContent=ns.textContent;return}
+  const ob=el.querySelector('[data-prefill]'),nb=n&&n.querySelector('[data-prefill]');if(ob&&nb){ob.textContent=nb.textContent;return}
+  el.innerHTML=n?n.innerHTML:'';bind(el)}
 /* Tar bort tomma rader för bortvalda muskelgrupper ur ett pågående pass (t.ex. ett pass som sparats innan de valdes bort,
    eller som byggts upp igen i en äldre version). Rader med något ifyllt och tillagda övningar ligger kvar. */
 function pruneAvoided(){if(!active||!active.w||!Array.isArray(active.w.x)||!avoidGroups().length)return false;
@@ -5405,23 +5452,8 @@ function bind(root){
   root.querySelectorAll('[data-dkg]').forEach(inp=>inp.oninput=()=>{const [i,j,k]=inp.dataset.dkg.split(':').map(Number);const s=active.sets[i][j];if(!s[3]||!s[3][k])return;s[3][k][0]=inp.value.replace(',','.').replace(/[^0-9.]/g,'');updDropPH(i,j)});
   root.querySelectorAll('[data-drp]').forEach(inp=>inp.oninput=()=>{const [i,j,k]=inp.dataset.drp.split(':').map(Number);const s=active.sets[i][j];if(!s[3]||!s[3][k])return;s[3][k][1]=repClean(inp.value);syncDrop(s)});
   root.querySelectorAll('[data-rp]').forEach(inp=>inp.oninput=()=>{const [i,j]=inp.dataset.rp.split(':');active.sets[i][j][1]=repClean(inp.value)});
-  root.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.ok.split(':').map(Number);const s=active.sets[i][j];s[2]=!s[2];
-    if(s[2]&&Array.isArray(s[3])){const e=activeRow(i),ph=dropPH(e,i,j),pt=String(e[9]?.[j]||'').split('+');syncDrop(s);
-      s[3].forEach((d,k)=>{if(!d[0]&&ph[k]!==''){d[0]=String(ph[k]);if(!k)s[0]=d[0]}if(!d[1])d[1]=pt[k]||''});
-      if(s[0]===''&&s[3][0][0])s[0]=s[3][0][0];syncDrop(s);
-      s[3].forEach((d,k)=>{if(k){const a=document.querySelector(`[data-dkg="${i}:${j}:${k}"]`);if(a)a.value=String(d[0]).replace('.',',')}const r=document.querySelector(`[data-drp="${i}:${j}:${k}"]`);if(r)r.value=d[1]})}
-    if(s[2]&&Array.isArray(s[4])){const e=activeRow(i),pt=String(e[9]?.[j]||'').split('/');
-      s[4].forEach((d,k)=>{const key=i+':'+j+':'+k;if(!d[0]){const ph=supPH(e,k,j);if(ph!=='')d[0]=String(ph)}if(!d[1])d[1]=pt[k]??'';
-        const a=document.querySelector(`[data-skg="${key}"]`);if(a){a.value=String(d[0]).replace('.',',');a.parentElement.querySelector('.pdot')?.remove()}const r=document.querySelector(`[data-srp="${key}"]`);if(r)r.value=d[1];
-        if(active.spreOn)delete active.spreOn[key]});syncSup(s);updPrefillBar()}
-    if(s[2]&&!s[0]&&!Array.isArray(s[4])){const sg=weightSuggest(activeRow(i));const p=lastSetsFor(activeRow(i)[0]);if(sg&&sg.kgs[j]!=='')s[0]=String(sg.kgs[j]);else if(p&&p[j]&&p[j][0])s[0]=p[j][0];else if(j>0&&active.sets[i][j-1][0])s[0]=active.sets[i][j-1][0]}
-    if(s[2]&&!s[1]){s[1]=activeRow(i)[9]?.[j]||''}
-    if(Array.isArray(s[3]))s[3][0][0]=s[0];
-    if(s[2]&&active.pre&&active.pre[i]&&active.pre[i][j]){active.pre[i][j]=false;b.parentElement.querySelector(`[data-kg="${i}:${j}"]`)?.parentElement.querySelector('.pdot')?.remove();updPrefillBar()}
-    b.setAttribute('aria-pressed',s[2]);b.textContent=s[2]?'✓':'';
-    const row=b.parentElement;const kgI=row.querySelector(`[data-kg="${i}:${j}"]`);if(kgI)kgI.value=String(s[0]).replace('.',',');const rpI=row.querySelector(`[data-rp="${i}:${j}"]`);if(rpI)rpI.value=s[1];
-    const all=active.sets.flat();$('#sheetBody .date').textContent=`${all.filter(x=>x[2]).length}/${all.length} set klara`;
-    if(s[2]){audioInit();startRest(restFor(activeRow(i)))}});
+  /* Klick kommer bara från tangentbord/skärmläsare – tryck med finger/mus hanteras på pekaren (setTap). */
+  root.querySelectorAll('[data-ok]').forEach(b=>b.onclick=e=>{if(e&&e.detail>0&&b._ptrAt&&Date.now()-b._ptrAt<1500){b._ptrAt=0;return}toggleSet(b)});
   root.querySelectorAll('[data-addopen]').forEach(b=>b.onclick=openAddPanel);
   root.querySelectorAll('[data-kgon]').forEach(b=>b.onclick=()=>{active.kgOn={...(active.kgOn||{}),[+b.dataset.kgon]:true};rerenderActiveKeep()});
   root.querySelectorAll('[data-addclose]').forEach(b=>b.onclick=()=>{const o=addPanel&&addPanel.ctx==='oth',sw=addPanel&&addPanel.ctx==='swap';addPanel=null;if(o){othRead();othKeep()}else if(sw){swapPick=null;keepExPos(b)}else rerenderActiveKeep()});
