@@ -208,9 +208,12 @@ details.card>summary{cursor:pointer;list-style:none}
 .addpanel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
 .addpanel .chips{gap:8px}.addpanel .chip{min-height:44px;padding:0 14px}
 .addhits{display:flex;flex-direction:column;gap:6px}
-.addpanel .btn.sm{min-height:44px}
+.addpanel .btn.sm,.swaphead .btn.sm,.swapsheet .btn.sm{min-height:44px}
 .addhit{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .addhit .grow{min-width:0}.addhit .small{display:block}
+.chips.oneline{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;margin:0 -2px;padding:2px}.chips.oneline::-webkit-scrollbar{display:none}.chips.oneline .chip{flex:none;min-height:44px;padding:0 14px}.chips[hidden]{display:none}
+.swsec{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:-.01em;margin-top:6px}.swapsheet .addhits{display:flex;flex-direction:column;gap:8px}
+.swfrom .linkbtn{min-height:44px;margin:-12px 0;display:inline-flex;align-items:center;padding:0 4px;color:var(--ink)}
 .addacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.addacts .btn{min-height:44px}
 .ex.flash{background:var(--accent-soft);border-radius:10px;transition:background .8s}
 .othpick .btn.sm{min-height:44px;min-width:64px}
@@ -499,7 +502,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='2f61ba7dd8';
+const BUILD='public', VERSION='2fddba402f';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -3742,26 +3745,24 @@ function keepExPos(btn){const sh=$('#sheet'),exEl=btn&&btn.closest?btn.closest('
    både via "Undvik framöver" och via "bara idag" – bytet står då i radens row[10].sw = [[original, visad]]. */
 function resolveShown(shown){const w=curW();const row=w&&w.x.find(e=>String(e[0]).split(' / ').includes(shown));
   const pair=row&&row[10]&&(row[10].sw||[]).find(p=>p[1]===shown);return pair?pair[0]:shown}
-function swapOnce(shown,btn,forced){
-  const run=!!(active&&sheetCtx&&sheetCtx.t==='active'),wid=run?active.wid:(sheetCtx&&sheetCtx.t==='w'?sheetCtx.id:null);if(!wid)return toast('Kunde inte byta övningen');
-  let orig=shown,sub=null;const none=()=>toast('Hittar ingen liknande övning att byta till');
+/* Själva bytet till ett valt alternativ. Returnerar {orig,sub,i} eller null – ritar inte om. */
+function swapOnceCore(shown,forced){
+  const run=!!(active&&sheetCtx&&sheetCtx.t==='active'),wid=run?active.wid:(sheetCtx&&sheetCtx.t==='w'?sheetCtx.id:null);if(!wid||!forced)return null;
+  let orig=shown,sub=null,ri=-1;
   if(run){const x=[...active.w.x],hasP=e=>n=>String(e[0]).split(' / ').includes(n);let i=x.findIndex(e=>hasP(e)(shown)),part=shown;
     /* Ersättare från "Undvik framöver" finns bara i visningen: byt då originalet i rådatan. */
     if(i<0){const o=resolveShown(shown);i=x.findIndex(e=>hasP(e)(o));part=o;orig=o}
-    if(i<0)return toast('Kunde inte byta övningen');
+    if(i<0)return null;
     const row=[...x[i]],m={...(row[10]||{})},sw=(m.sw||[]).map(p=>[...p]),pair=sw.find(p=>p[1]===part);if(pair)orig=pair[0];
-    const k=(m.k||0)+(pair?1:0);sub=forced||subFor(orig,exUsed(activeW()),k,swapCtx(row,orig));if(!sub)return none();
+    const k=(m.k||0)+(pair?1:0);sub=forced;
     const v=typeof m.v==='string'?m.v:(row[1]||'');
     row[0]=String(row[0]).split(' / ').map(p=>p===part?sub:p).join(' / ');if(pair)pair[1]=sub;else sw.push([orig,sub]);
     const og=[...new Set([...(m.orig||[]),orig])];row[10]={...m,orig:og,once:[...new Set([...(m.once||[]),orig])],sw,k,v};row[1]=swapNote(v,og);
-    x[i]=row;active.w={...active.w,x};saveActive()}
+    x[i]=row;active.w={...active.w,x};ri=i;saveActive()}
   else{const o=onceMap[wid]||(onceMap[wid]={map:{},n:{}});orig=Object.keys(o.map).find(k=>o.map[k]===shown)||resolveShown(shown);
-    if(!WBYID[wid]||!WBYID[wid].x.some(e=>String(e[0]).split(' / ').includes(orig)))return toast('Kunde inte byta övningen');
-    const k=(o.n[orig]||0)+(o.map[orig]?1:0);sub=forced||subFor(orig,exUsed(AW(WBYID[wid])),k,{pm:passMuscles(WBYID[wid]),variation:((WBYID[wid].x.find(e=>String(e[0]).split(' / ').includes(orig))||[])[1])||''});if(!sub)return none();o.n[orig]=k;o.map[orig]=sub}
-  swapPick=null;if(addPanel&&addPanel.ctx==='swap')addPanel=null;
-  toast(`${orig} byts mot ${sub} – bara i det här passet`);keepExPos(btn)}
-/* ---------- Byt bara idag: välj bland 3–4 alternativ med samma finmuskel, eller sök ---------- */
-let swapPick=null;
+    if(!WBYID[wid]||!WBYID[wid].x.some(e=>String(e[0]).split(' / ').includes(orig)))return null;
+    const k=(o.n[orig]||0)+(o.map[orig]?1:0);sub=forced;o.n[orig]=k;o.map[orig]=sub}
+  return {orig,sub,i:ri,run}}
 const curKey=()=>active&&sheetCtx&&sheetCtx.t==='active'?'a:'+active.wid:'w:'+(sheetCtx&&sheetCtx.id);
 function curW(){return active&&sheetCtx&&sheetCtx.t==='active'?activeW():(sheetCtx&&sheetCtx.t==='w'&&WBYID[sheetCtx.id]?AW(WBYID[sheetCtx.id]):null)}
 function swapCtx(row,orig){const v=row&&row[10]&&typeof row[10].v==='string'?row[10].v:(row?row[1]:'');const one=row&&String(row[0]).split(' / ').length===1;
@@ -3780,28 +3781,80 @@ function swapSteps(I,used){const L1=subList(I.orig,used,I.ctx),seen=new Set([...
   const L2=gymFirst(base.filter(e=>near.includes(FINE_OF_M[e.m]))).sort((a,b)=>near.indexOf(FINE_OF_M[a.m])-near.indexOf(FINE_OF_M[b.m])).map(e=>e.n);
   const L3=gymFirst(base.filter(e=>!L2.includes(e.n))).map(e=>e.n);
   return {L:[...L1,...L2,...L3],n1:L1.length,n2:L1.length+L2.length}}
-function swapPickHTML(shown){const I=swapInfo(shown);if(!I)return '';
-  if(addPanel&&addPanel.ctx==='swap'&&addPanel.shown===shown)return '<div class="addpanel" id="addPanel"></div>';
-  const used=exUsed(I.w);used.add(shown);const lv=swapPick&&swapPick.lv||0,St=swapSteps(I,used),cnt=[Math.min(4,St.L.length),St.n1,St.n2,St.L.length];
-  const shownN=cnt[lv],nx=[1,2,3].find(k=>k>lv&&cnt[k]>shownN),alts=St.L.slice(0,shownN);
-  return `<div class="addpanel swappick"><div class="row between" style="flex-wrap:nowrap"><strong>Byt ${esc(shown)} bara idag</strong><button class="btn ghost sm" type="button" data-onceclose>Stäng</button></div>
-   ${I.fine?`<div class="small muted">Samma muskel: ${esc(FINE_SV[I.fine])}</div>`:''}
-   <div class="addhits">${alts.map(n=>`<button class="addhit" type="button" data-oncepick="${esc(shown)}" data-sub="${esc(n)}"><span class="grow">${esc(n)}</span><span class="pill">${esc(FINE_SV[exMuscle(n)]||muscleOf(n)||'')}</span></button>`).join('')||'<p class="small muted" style="margin:0">Hittar inga liknande övningar med din utrustning.</p>'}</div>
-   ${nx?`<button class="btn ghost sm" type="button" data-oncemore="${nx}">${nx===3?'Visa alla':'Visa fler'} (${cnt[nx]-shownN})</button>`:''}
-   <button class="btn ghost" type="button" data-oncesearch="${esc(shown)}">Sök annan övning</button></div>`}
 /* Sätter tillbaka en utbytt övning i det pågående passet. */
-function restoreInActive(orig){if(!active)return false;const x=[...active.w.x],i=x.findIndex(e=>e[10]&&(e[10].sw||[]).some(p=>p[0]===orig));if(i<0)return false;
+function restoreInActive(orig){if(!active)return -1;const x=[...active.w.x],i=x.findIndex(e=>e[10]&&(e[10].sw||[]).some(p=>p[0]===orig));if(i<0)return -1;
   const row=[...x[i]],m={...row[10]},pair=m.sw.find(p=>p[0]===orig);
   row[0]=String(row[0]).split(' / ').map(p=>p===pair[1]?orig:p).join(' / ');m.sw=m.sw.filter(p=>p!==pair);m.orig=(m.orig||[]).filter(o=>o!==orig);m.once=(m.once||[]).filter(o=>o!==orig);
-  if(typeof m.v==='string')row[1]=swapNote(m.v,m.orig);row[10]=m.orig.length?m:null;x[i]=row;active.w={...active.w,x};saveActive();return true}
-function unswapOnce(orig,btn){
-  if(active&&sheetCtx&&sheetCtx.t==='active')restoreInActive(orig);
-  else{const o=onceMap[sheetCtx&&sheetCtx.id];if(o){delete o.map[orig];delete o.n[orig]}}
-  toast(`${orig} är tillbaka i passet`);keepExPos(btn)}
+  if(typeof m.v==='string')row[1]=swapNote(m.v,m.orig);row[10]=m.orig.length?m:null;x[i]=row;active.w={...active.w,x};saveActive();return i}
+function unswapOnce(orig,btn,ctx){ctx=ctx||sheetCtx;
+  if(active&&ctx&&ctx.t==='active'){const i=restoreInActive(orig);if(i>=0)unprefillSwap(i,orig)}
+  else{const o=onceMap[ctx&&ctx.id];if(o){delete o.map[orig];delete o.n[orig]}}
+  toast(`${orig} är tillbaka i passet`);if(btn)keepExPos(btn);else if(sheetCtx&&sheetCtx.t===(ctx&&ctx.t))rerenderSheet()}
+/* ---------- Byt bara idag: eget helskärmsark ----------
+   swapS håller arket: vilken övning som byts, arket bakom (aktivt pass eller passvyn), söktext och vald muskelgrupp. */
+let swapS=null;const swapSnap={};
+function withBase(fn){const c=sheetCtx;sheetCtx=swapS.back;try{return fn()}finally{sheetCtx=c}}
+function openSwapSheet(shown){if(!sheetCtx||(sheetCtx.t!=='active'&&sheetCtx.t!=='w'))return;const I=swapInfo(shown);if(!I)return toast('Kunde inte byta övningen');
+  swapS={shown,back:sheetCtx,y:$('#sheet').scrollTop,q:'',grp:null,m1:false,m2:false,show:12};sheetCtx={t:'swap'};document.querySelector('.sticky')?.remove();renderSwapSheet(true)}
+function swapSheetBack(){const S0=swapS;swapS=null;sheetCtx=S0.back;renderSheetCtx();$('#sheet').scrollTop=S0.y}
+function swapLast(n){const s=lastSetsFor(n);if(!s)return '';const b=s.filter(x=>x[0]).reduce((a,x)=>kgNum(x[0])>kgNum(a[0])?x:a,s.find(x=>x[0]));
+  return b?`senast ${String(b[0]).replace('.',',')} kg × ${b[1]||'–'}`:''}
+function swHit(n,pm){const fm=exMuscle(n,'',pm),g=fm?FINE_SV[fm]:muscleOf(n,'',pm),l=swapLast(n);
+  return `<button class="addhit" type="button" data-swpick="${esc(n)}"><span class="grow">${esc(n)}${l?`<span class="small muted num">${esc(l)}</span>`:''}</span>${g?`<span class="pill">${esc(g)}</span>`:''}</button>`}
+function swapData(){return withBase(()=>{const I=swapInfo(swapS.shown);if(!I)return null;const used=exUsed(I.w);used.add(swapS.shown);used.add(I.orig);
+  const St=swapSteps(I,used),cnt=exNamePool().cnt,lg=a=>a.map((n,k)=>[n,k]).sort((x,y)=>(cnt[y[0]]||0)-(cnt[x[0]]||0)||x[1]-y[1]).map(x=>x[0]);
+  return {I,used,pm:passMuscles(curW()),L1:lg(St.L.slice(0,St.n1)),L2:St.L.slice(St.n1,St.n2)}})}
+const swSkip=D=>(n,k)=>D.used.has(n)||[...D.used].some(u=>fold(u)===k)||isAvoided(n)||groupAvoided(n,'',D.pm);
+function swapListHTML(){const D=swapData();if(!D)return '';const {I,pm}=D,q=swapS.q.trim();
+  if(q){const R=rankEx(q,{pm,fine:I.fine,grp:I.grp,skip:swSkip(D)}),list=R.slice(0,swapS.show),own=!R.some(x=>fold(x.n)===fold(q));
+    return `${list.length?`<div class="addhits">${list.map(x=>swHit(x.n,pm)).join('')}</div>`:'<p class="small muted" style="margin:0">Inga träffar bland kända övningar.</p>'}
+     ${R.length>swapS.show?`<button class="btn ghost sm" type="button" data-swmore>Visa fler (${R.length-swapS.show})</button>`:''}
+     ${own?`<div class="swsec">Hittar du inte övningen?</div><div class="addhits"><button class="addhit" type="button" data-swpick="${esc(q)}" data-swown="1"><span class="grow">Byt till ”${esc(q)}” som egen övning<span class="small muted">Ny övning utan historik</span></span></button></div>`:''}`}
+  if(swapS.grp){const {cnt,names}=exNamePool(),seen=new Set(),sk=swSkip(D),L=[];
+    names.forEach(n=>{const k=fold(n);if(!k||seen.has(k))return;seen.add(k);if(sk(n,k))return;const e=EXDB.find(x=>x.n===n);if(e&&!equipOk(e))return;
+      if(swapS.grp!=='Alla'&&muscleOf(n,'',pm)!==swapS.grp)return;L.push(n)});
+    const lg=L.filter(n=>cnt[n]),rest=L.filter(n=>!cnt[n]),ex=gymFirst(EXDB.filter(e=>rest.includes(e.n))).map(e=>e.n),all=[...lg,...ex,...rest.filter(n=>!ex.includes(n))];
+    return `<div class="swsec">${swapS.grp==='Alla'?'Alla övningar':esc(swapS.grp)}</div>${all.length?`<div class="addhits">${all.slice(0,swapS.show).map(n=>swHit(n,pm)).join('')}</div>`:'<p class="small muted" style="margin:0">Inga övningar i gruppen.</p>'}
+     ${all.length>swapS.show?`<button class="btn ghost sm" type="button" data-swmore>Visa fler (${all.length-swapS.show})</button>`:''}`}
+  const L1=swapS.m1?D.L1:D.L1.slice(0,6),L2=swapS.m2?D.L2:D.L2.slice(0,6);
+  if(!D.L1.length&&!D.L2.length)return '<p class="small muted" style="margin:0">Inga förslag för den här övningen – sök eller välj en muskelgrupp.</p>';
+  return `${D.L1.length?`<div class="swsec">Förslag · ${esc(I.fine?FINE_SV[I.fine]:I.grp||'liknande')}</div><div class="addhits">${L1.map(n=>swHit(n,pm)).join('')}</div>
+     ${D.L1.length>6&&!swapS.m1?`<button class="btn ghost sm" type="button" data-swmore="1">Visa fler (${D.L1.length-6})</button>`:''}`:''}
+   ${D.L2.length?`<div class="swsec">Närliggande muskler</div><div class="addhits">${L2.map(n=>swHit(n,pm)).join('')}</div>
+     ${D.L2.length>6&&!swapS.m2?`<button class="btn ghost sm" type="button" data-swmore="2">Visa fler (${D.L2.length-6})</button>`:''}`:''}`}
+function renderSwapSheet(first){if(!swapS)return;const D=swapData();if(!D){swapSheetBack();return}const q=swapS.q.trim(),G=[...new Set([D.I.grp,...MG].filter(g=>MG.includes(g)))];
+  openSheet(`<header class="top swaphead"><div><h1 class="h1sm">Byt övning idag</h1><div class="small muted">Ersätter: ${esc(D.I.orig)}</div></div><button class="btn ghost sm" type="button" data-swclose>Stäng</button></header>
+   <div class="stack swapsheet"><input id="swQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Sök övning, t.ex. latsdrag" aria-label="Sök övning" value="${esc(swapS.q)}">
+    <div class="chips oneline" id="swChips" ${q?'hidden':''}><button class="chip" type="button" data-swgrp="" aria-pressed="${!swapS.grp}">Förslag</button>${G.map(g=>`<button class="chip" type="button" data-swgrp="${g}" aria-pressed="${swapS.grp===g}">${g}</button>`).join('')}<button class="chip" type="button" data-swgrp="Alla" aria-pressed="${swapS.grp==='Alla'}">Alla</button></div>
+    <div id="swList" class="stack">${swapListHTML()}</div></div>`);
+  const inp=$('#swQ');inp.oninput=()=>{swapS.q=inp.value;swapS.show=12;$('#swChips').hidden=!!inp.value.trim();const l=$('#swList');l.innerHTML=swapListHTML();bind(l)};
+  if(first&&!D.L1.length&&!D.L2.length){try{inp.focus({preventScroll:true})}catch(e){inp.focus()}}}
+function swapUpdList(){const l=$('#swList');if(l){l.innerHTML=swapListHTML();bind(l)}}
+/* Förifyll vikter för en utbytt rad i ett pågående pass (bara vanliga övningar, inte superset). */
+function prefillSwapRow(i){ensurePre();const e=active.w.x[i];if(!e||supParts(e).length>1)return 0;
+  if(!active.pre[i])active.pre[i]=active.sets[i].map(()=>false);if(!active.preKg[i])active.preKg[i]=active.sets[i].map(()=>null);
+  const P=prefillKg(e);let n=0;
+  active.sets[i].forEach((s,j)=>{if(s[2])return;const pre=active.pre[i][j]&&s[0]===active.preKg[i][j];if(s[0]!==''&&!pre)return;
+    const k=P&&P.kgs[j];if(k!==''&&k!=null){s[0]=String(k);active.pre[i][j]=true;active.preKg[i][j]=String(k);n++}else if(pre){s[0]='';active.pre[i][j]=false;active.preKg[i][j]=null}});
+  saveActive();return n}
+function unprefillSwap(i,orig){ensurePre();const snap=swapSnap[active.wid+':'+orig];delete swapSnap[active.wid+':'+orig];
+  (active.sets[i]||[]).forEach((s,j)=>{if(s[2])return;const pre=active.pre[i]&&active.pre[i][j]&&s[0]===active.preKg[i][j];
+    if(snap&&snap.i===i&&snap.c[j]&&(pre||s[0]==='')){s[0]=snap.c[j][0];active.pre[i][j]=snap.c[j][1];active.preKg[i][j]=snap.c[j][2]}
+    else if(pre){s[0]='';active.pre[i][j]=false;active.preKg[i][j]=null}});saveActive()}
+function swapChoose(sub){if(!swapS)return;const S0=swapS;sub=resolveExName(sub);
+  const r=withBase(()=>{let snapI=-1;if(active&&S0.back.t==='active'){ensurePre();const o=resolveShown(S0.shown);snapI=active.w.x.findIndex(e=>String(e[0]).split(' / ').includes(S0.shown)||String(e[0]).split(' / ').includes(o))}
+    const snap=snapI>=0?{i:snapI,c:active.sets[snapI].map((s,j)=>[s[0],!!(active.pre[snapI]&&active.pre[snapI][j]),active.preKg[snapI]?active.preKg[snapI][j]:null])}:null;
+    const r=swapOnceCore(S0.shown,sub);if(r&&r.run&&r.i>=0){if(snap&&snap.i===r.i)swapSnap[active.wid+':'+r.orig]=snap;r.pre=prefillSwapRow(r.i)}return r});
+  swapS=null;sheetCtx=S0.back;renderSheetCtx();const sh=$('#sheet');sh.scrollTop=S0.y;
+  if(!r)return toast('Kunde inte byta övningen');
+  const el=[...document.querySelectorAll('#sheetBody .ex')].find(x=>(x.dataset.exn||'').split(' / ').includes(r.sub));
+  if(el){sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-72;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1000)}
+  const ctx=S0.back;toastUndo(`Bytte till ${r.sub} – bara idag`,()=>unswapOnce(r.orig,null,ctx))}
 function AW(w,opt){
   const drop=!opt||opt.drop!==false, om=w&&onceMap[w.i]&&Object.keys(onceMap[w.i].map).length?onceMap[w.i].map:null;
   if(!w||(!avoidList().length&&!(drop&&avoidGroups().length)&&!om))return w;
-  const used=new Set(w.x.flatMap(e=>String(e[0]).split(' / ')));let changed=false;const PM=passMuscles(w);
+  /* Övningar som bytts bort "bara idag" räknas som använda, så att en undvik-ersättare inte tar tillbaka dem. */
+  const used=new Set(w.x.flatMap(e=>[...String(e[0]).split(' / '),...((e[10]&&e[10].once)||[])]));let changed=false;const PM=passMuscles(w);
   let x=w.x;
   if(drop&&avoidGroups().length){x=x.map(e=>{if(e[11]&&e[11].add)return e;const parts=String(e[0]).split(' / ');const ki=parts.map((p,k)=>groupAvoided(p,parts.length===1?e[1]:'',PM)?-1:k).filter(k=>k>=0),keep=ki.map(k=>parts[k]);if(keep.length===parts.length)return e;changed=true;if(!keep.length)return null;const n=[...e];n[0]=keep.join(' / ');
       /* Reps "12/10" följer med de delar som blir kvar. Blir bara en kvar är det en vanlig övning. */
@@ -3819,7 +3872,7 @@ let sheetCtx=null;
 /* Ritar om samma ark och behåller scrollläget (openSheet nollställer det, vilket bara är rätt för nya ark). */
 function rerenderSheet(){if(!sheetCtx)return;const sh=$('#sheet'),y=sh.scrollTop,ctx=JSON.stringify(sheetCtx);renderSheetCtx();
   if(sheetCtx&&JSON.stringify(sheetCtx)===ctx&&sh.classList.contains('open'))sh.scrollTop=y}
-function renderSheetCtx(){if(!sheetCtx)return;if(sheetCtx.t==='slog')return SE&&SE.ts===sheetCtx.ts?renderSE():showStrengthLog(sheetCtx.ts);if(sheetCtx.t==='active'&&active)renderActive();else if(sheetCtx.t==='w')showWorkout(sheetCtx.id);else if(sheetCtx.t==='ex')showExercise(sheetCtx.name)}
+function renderSheetCtx(){if(!sheetCtx)return;if(sheetCtx.t==='swap')return swapS?renderSwapSheet():null;if(sheetCtx.t==='slog')return SE&&SE.ts===sheetCtx.ts?renderSE():showStrengthLog(sheetCtx.ts);if(sheetCtx.t==='active'&&active)renderActive();else if(sheetCtx.t==='w')showWorkout(sheetCtx.id);else if(sheetCtx.t==='ex')showExercise(sheetCtx.name)}
 function toggleAvoid(name,on,btn){
   /* Kom ihåg vilken övningsrad som klickades och var den låg på skärmen, så att man står kvar vid den efter omritningen. */
   const sh=$('#sheet'),open=sh.classList.contains('open'),exEl=open&&btn&&btn.closest?btn.closest('#sheetBody .ex'):null;
@@ -4369,7 +4422,7 @@ function ciHistoryCard(){const H=(S.settings.checkins||[]).slice().reverse();if(
 
 /* ---------- Sheets: pass, löpning, rörlighet, inställningar ---------- */
 function openSheet(html,after){const s=$('#sheet');$('#sheetBody').innerHTML=html;s.classList.add('open');s.scrollTop=0;s.scrollLeft=0;try{window.scrollTo(0,window.scrollY)}catch(e){};document.body.style.overflow='hidden';bind($('#sheetBody'));after&&after();wakeSync()}
-function closeSheet(){sheetCtx=null;$('#sheet').classList.remove('open');document.body.style.overflow='';const st=document.querySelector('.sticky');st&&st.remove();if(!active)stopRest();wakeSync();render()}
+function closeSheet(){sheetCtx=null;swapS=null;$('#sheet').classList.remove('open');document.body.style.overflow='';const st=document.querySelector('.sticky');st&&st.remove();if(!active)stopRest();wakeSync();render()}
 function lastSetsFor(name){for(let i=S.log.length-1;i>=0;i--){const e=flatEx(S.log[i]).find(x=>x.n===name);if(e&&e.sets?.some(s=>s[0]))return e.sets}return null}
 
 let active=null; // pågående pass
@@ -4421,7 +4474,7 @@ function doResume(ts){const idx=S.log.findIndex(x=>x.ts===ts);if(idx<0||active)r
   if(wasProg)progAfterRemove(l,before);
   if(l.date===today())unresolveToday();
   try{localStorage.removeItem(LASTK)}catch(e){}
-  active=a;restOpen=-1;addPanel=null;swapPick=null;saveActive();sugCache=null;closeSheet();renderActive();toast('Passet är öppet igen – avsluta när du är klar')}
+  active=a;restOpen=-1;addPanel=null;saveActive();sugCache=null;closeSheet();renderActive();toast('Passet är öppet igen – avsluta när du är klar')}
 (function(){try{const v=JSON.parse(localStorage.getItem(ACTK)||'null');
   if(v&&v.a&&v.a.wid&&Array.isArray(v.a.sets)&&v.a.w&&Array.isArray(v.a.w.x)&&(!v.uid||!S.uid||v.uid===S.uid)){active=v.a;if(!WBYID[active.wid])WBYID[active.wid]=active.w}}catch(e){}})();
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(active)saveActive()}));
@@ -4560,6 +4613,8 @@ function isBodyEx(e){const n=String(e[0]),ed=EXDB.find(x=>x.n===n),timed=/\d\s*(
 function exerciseHTML(e,i,mode,noTempo){
   const [name,variation,repsText,scheme,,rest,notes,,sets,reps]=e;
   const tempo=exTempo(e), tt=tempoText(tempo); const PN=supParts(e),isSup=PN.length>1;
+  /* Bytt bara idag: "Bytt från … · Ångra" under namnet i stället för "ersätter …" i variationen. */
+  const m10=e[10]||{},onceL=m10.once||[],varShown=onceL.length&&typeof m10.v==='string'?swapNote(m10.v,(m10.orig||[]).filter(o=>!onceL.includes(o))):variation;
   const prev=lastSetsFor(name); const sug=mode==='run'&&!isSup?weightSuggest(e):null;
   let prevTxt=prev?prev.filter(s=>s[0]).map(s=>setTxt(s)).join(', '):'';
   if(isSup&&mode==='run'){const pt=PN.map(pn=>{const pv=lastSetsFor(pn);return pv?`${pn} ${pv.filter(s=>s[0]).map(s=>setTxt(s)).join(', ')}`:''}).filter(Boolean).join(' · ');if(pt)prevTxt=pt}
@@ -4589,7 +4644,7 @@ function exerciseHTML(e,i,mode,noTempo){
       <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`}).join('')+`</div>`+(noKg?`<button class="linkbtn small muted tall" type="button" data-kgon="${i}">+ Lägg till vikt</button>`:'');
   }
   const ak=String(name).split(' / ').map(exAnimKey).filter(Boolean).slice(0,2);
-  return `<div class="ex"><div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px">${ak.length?`<div class="animcol">${ak.map(k=>animSVG(k,mode==='run'?76:92)).join('')}</div>`:''}<div class="grow"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="name">${i+1}. ${esc(name)}</div>${variation?`<div class="small muted">${esc(variation)}</div>`:''}</div>
+  return `<div class="ex" data-exn="${esc(name)}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px">${ak.length?`<div class="animcol">${ak.map(k=>animSVG(k,mode==='run'?76:92)).join('')}</div>`:''}<div class="grow"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="name">${i+1}. ${esc(name)}</div>${onceL.map(o=>`<div class="small muted swfrom">Bytt från ${esc(o)} · <button class="linkbtn" type="button" data-unonce="${esc(o)}">Ångra</button></div>`).join('')}${varShown?`<div class="small muted">${esc(varShown)}</div>`:''}</div>
      ${scheme&&scheme!=='straight'?`<span class="pill line">${esc(SCHEME_SV[scheme]||scheme)}</span>`:''}</div>
    ${isSup&&mode==='run'?`<div class="small muted">${PN.map((pn,k)=>`${LET[k]}: ${esc(pn)}`).join(' · ')}</div>`:''}
    <div class="num" style="margin-top:4px"><strong>${esc(repsLabel(e))}</strong>${rest&&mode!=='run'?` · vila ${esc(rest)}`:''}</div>${repsExtra(e)?`<div class="small muted">${esc(repsExtra(e))}</div>`:''}
@@ -4603,8 +4658,8 @@ function exerciseHTML(e,i,mode,noTempo){
    ${supSug.map(({pn,w})=>`<div class="sugg ${w.inc>0?'up':w.inc<0?'down':''}">${w.inc>0?'▲':w.inc<0?'▼':'='} ${esc(pn)}: ${esc(w.note)}</div>`).join('')}
    ${(()=>{const parts=String(name).split(' / '),orig=(e[10]&&e[10].orig)||[];
      if(isAdded(e)&&mode==='run')return `<div class="exacts addacts"><button class="btn ghost sm" type="button" data-addset="${i}">+ Set</button><button class="btn ghost sm" type="button" data-addrm="${i}">Ta bort</button><span class="pill">Tillagd</span></div>`;
-     const once=(e[10]&&e[10].once)||[],pick=swapPick&&swapPick.key===curKey()&&parts.includes(swapPick.shown)?swapPickHTML(swapPick.shown):'';
-     return pick+`<div class="exacts">${orig.map(o=>`<button class="linkbtn small muted" type="button" ${once.includes(o)?'data-unonce':'data-unavoid'}="${esc(o)}">Ångra byte (${esc(o)})</button>`).join(' ')}${parts.filter(p=>!orig.includes(p)).map(p=>`<button class="linkbtn small muted" type="button" data-once="${esc(p)}">${parts.length>1?'Byt '+esc(p)+' bara idag':'Byt bara idag'}</button> <button class="linkbtn small muted" type="button" data-avoid="${esc(p)}">${parts.length>1?'Undvik '+esc(p)+' framöver':'Undvik framöver'}</button>${mode==='run'&&active&&activeW().p==='GEN'?` <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|1" aria-pressed="${exPrefOf(p)>0}">${exPrefOf(p)>0?'✓ Mer av den här':'Mer av den här'}</button> <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|-1" aria-pressed="${exPrefOf(p)<0}">${exPrefOf(p)<0?'✓ Mindre av den här':'Mindre av den här'}</button>`:''}`).join(' ')}</div>`})()}
+     const once=(e[10]&&e[10].once)||[];
+     return `<div class="exacts">${orig.filter(o=>!once.includes(o)).map(o=>`<button class="linkbtn small muted" type="button" data-unavoid="${esc(o)}">Ångra byte (${esc(o)})</button>`).join(' ')}${parts.filter(p=>!orig.includes(p)).map(p=>`<button class="linkbtn small muted" type="button" data-once="${esc(p)}">${parts.length>1?'Byt '+esc(p)+' bara idag':'Byt bara idag'}</button> <button class="linkbtn small muted" type="button" data-avoid="${esc(p)}">${parts.length>1?'Undvik '+esc(p)+' framöver':'Undvik framöver'}</button>${mode==='run'&&active&&activeW().p==='GEN'?` <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|1" aria-pressed="${exPrefOf(p)>0}">${exPrefOf(p)>0?'✓ Mer av den här':'Mer av den här'}</button> <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|-1" aria-pressed="${exPrefOf(p)<0}">${exPrefOf(p)<0?'✓ Mindre av den här':'Mindre av den här'}</button>`:''}`).join(' ')}</div>`})()}
    </div></div>${rows}</div>`;
 }
 function showWorkout(id){
@@ -4619,7 +4674,6 @@ function showWorkout(id){
     ${(()=>{const pl=prefillPlan(w);return pl.ok&&pl.fill?`<button class="btn ghost" type="button" data-startpre="${esc(w.i)}">Förifyll vikter (${pl.fill} av ${pl.all} set)</button>`:''})()}
     ${tempoTop(sharedTempo(w))}<div class="card">${w.x.map((e,i)=>exerciseHTML(e,i,'view',!!sharedTempo(w))).join('')}</div></div>`);
   stickyBar(`<button class="btn ghost" type="button" data-close>Tillbaka</button><button class="btn" type="button" data-start="${w.i}">Starta passet</button>`);
-  if(addPanel&&addPanel.ctx==='swap')renderAddPanel();
 }
 function stickyBar(inner){document.querySelector('.sticky')?.remove();const d=document.createElement('div');d.className='sticky';d.innerHTML=`<div class="in">${inner}</div>`;document.body.appendChild(d);bind(d)}
 function startWorkout(id,date,pre){
@@ -4715,7 +4769,7 @@ function renderActive(){pruneAvoided();
     ${addPanel&&!addPanel.ctx?'<div class="addpanel" id="addPanel"></div>':'<div class="addacts"><button class="btn ghost" type="button" data-addopen>+ Lägg till övning</button></div>'}</div>
    <p class="small muted">Tryck ✓ efter varje set så startar vilotimern. Tomma vikter loggas inte.</p>`);
   stickyBar(`<button class="btn ghost" type="button" data-cancel>Avbryt pass</button><button class="btn" type="button" data-finish>Avsluta och spara</button>`);
-  if(addPanel&&(!addPanel.ctx||addPanel.ctx==='swap'))renderAddPanel();
+  if(addPanel&&!addPanel.ctx)renderAddPanel();
 }
 /* ---------- Lägg till övning under pågående pass ----------
    Tillagda rader markeras med e[11] = {add:true} (e[10] används för utbytta övningar). */
@@ -4725,7 +4779,7 @@ const isAdded=e=>!!(e&&e[11]&&e[11].add);
 function passGroups(){const w=active.w||WBYID[active.wid]||{};let g=(w.g||[]).filter(x=>MG.includes(x));
   if(!g.length)g=[...new Set((w.x||[]).flatMap(e=>String(e[0]).split(' / ')).map(muscleOf).filter(x=>MG.includes(x)))];return g}
 function openAddPanel(){addPanel={q:'',groups:passGroups(),all:false,show:12,focus:true};if(!addPanel.groups.length)addPanel.all=true;rerenderActiveKeep()}
-const addOwnGroups=()=>addPanel&&addPanel.ctx==='oth'?[]:addPanel&&addPanel.ctx==='swap'?(addPanel.grp?[addPanel.grp]:[]):passGroups();
+const addOwnGroups=()=>addPanel&&addPanel.ctx==='oth'?[]:passGroups();
 /* ---------- Sökning av övningar ----------
    Gemener utan diakritik ("lar" hittar "lår"), alla sökord i valfri ordning, och synonymer svenska ↔ engelska. */
 const fold=x=>String(x||'').toLocaleLowerCase('sv-SE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -4734,7 +4788,21 @@ const EX_SYN=[['larcurl','leg curl'],['knaboj','squat'],['marklyft','deadlift'],
 const exHayCache=new Map();
 function exHay(n){let h=exHayCache.get(n);if(h)return h;const f=fold(n),c=f.replace(/ /g,'');h=f;
   EX_SYN.forEach(g=>{if(g.some(a=>f.includes(a)||c.includes(a.replace(/ /g,''))))h+=' '+g.join(' ')});h+=' '+c;exHayCache.set(n,h);return h}
-function exMatch(n,q){const t=fold(q).split(' ').filter(Boolean);if(!t.length)return true;const h=exHay(n);return t.every(w=>h.includes(w))}
+/* Rankning: poäng per matchat sökord (början av ett ord, eller inuti ett ord för ord med minst 4 tecken). Utrustningsord
+   (maskin, kabel, hantel, stång …) ger bonus men krävs inte. Tidigare loggade övningar och samma muskel får en knuff uppåt. */
+const EQ_SYN=[['maskin','machine'],['kabel','kabelmaskin','cable'],['hantel','hantlar','dumbbell'],['stang','skivstang','barbell'],['smith']];
+const EQW=new Set(EQ_SYN.flat());
+function exQuery(q){const f=fold(q),t=[...new Set(f.split(' ').filter(Boolean))];return {full:f,core:t.filter(w=>!EQW.has(w)),eq:t.filter(w=>EQW.has(w)).map(w=>EQ_SYN.find(g=>g.includes(w)))}}
+const tokMatch=(toks,h,w)=>toks.some(x=>x.startsWith(w))?1:w.length>=4&&h.includes(w)?.7:0;
+function exScore(n,Q){const h=exHay(n),toks=h.split(' ');let m=0,hit=0,e=0;
+  Q.core.forEach(w=>{const v=tokMatch(toks,h,w);if(v){m+=v;hit++}});Q.eq.forEach(g=>{if(g.some(w=>tokMatch(toks,h,w)))e++});
+  if(Q.core.length?!hit:!e)return 0;const f=fold(n);
+  return m*4+(Q.core.length&&hit===Q.core.length?3:0)+e*1.5+(f===Q.full?3:f.startsWith(Q.full)?1.5:0)}
+function exMatch(n,q){const Q=exQuery(q);return !Q.full||exScore(n,Q)>0}
+function rankEx(q,o){o=o||{};const Q=exQuery(q),{cnt,names}=exNamePool(),seen=new Set(),out=[];if(!Q.full)return out;
+  names.forEach((n,i)=>{const k=fold(n);if(!k||seen.has(k))return;seen.add(k);if(o.skip&&o.skip(n,k))return;const sc=exScore(n,Q);if(!sc)return;
+    const c=cnt[n]||0,b=o.fine&&exMuscle(n,'',o.pm)===o.fine?1.5:o.grp&&muscleOf(n,'',o.pm)===o.grp?.75:0;out.push({n,c,i,s:sc+(c?2+Math.min(2,c/5):0)+b})});
+  return out.sort((a,b)=>b.s-a.s||b.c-a.c||a.i-b.i)}
 /* Alla kända övningsnamn: loggade (med antal), övningsdatabasen och biblioteket. */
 function exNamePool(){const cnt={};S.log.filter(isStrLog).forEach(l=>flatEx(l).forEach(e=>splitSup(e.n).forEach(n=>{n=n.trim();if(n)cnt[n]=(cnt[n]||0)+1})));
   const lib=[];WORKOUTS.forEach(w=>(w.x||[]).forEach(e=>splitSup(e[0]).forEach(n=>{n=n.trim();if(n)lib.push(n)})));
@@ -4743,14 +4811,11 @@ function exNamePool(){const cnt={};S.log.filter(isStrLog).forEach(l=>flatEx(l).f
 function resolveExName(name){const f=fold(name);if(!f)return name;const P=exNamePool().names;return P.find(n=>fold(n)===f)||name}
 function addCandidates(){
   const inPass=new Set((addPanel.ctx==='oth'?(oth?oth.ex.map(e=>e.n):[]):(curW()||activeW()).x.flatMap(e=>String(e[0]).split(' / '))).map(n=>fold(n)));
-  const pm=addPanel.ctx==='oth'?null:passMuscles(curW()),fineOn=addPanel.ctx==='swap'&&addPanel.fine&&addPanel.fineOn;
-  const {cnt,names}=exNamePool(),seen=new Set(),out=[],q=addPanel.q.trim();
-  const allowed=n=>{const k=fold(n);if(!k||seen.has(k)||inPass.has(k)||isAvoided(n)||groupAvoided(n,'',pm))return false;seen.add(k);return true};
-  if(q){/* Med söktext: inget muskel- eller gruppfilter. Samma finmuskel → samma huvudgrupp → övriga, tidigare loggade först. */
-    const fine=addPanel.ctx==='swap'?addPanel.fine:null,grps=fine?[FINE_GROUP[fine]]:(addPanel.all?[]:addPanel.groups||[]);
-    names.forEach((n,i)=>{if(exMatch(n,q)&&allowed(n)){const fm=exMuscle(n,'',pm),g=muscleOf(n,'',pm);out.push({n,c:cnt[n]||0,i,r:fine&&fm===fine?0:g&&grps.includes(g)?1:2})}});
-    out.sort((a,b)=>a.r-b.r||b.c-a.c||a.i-b.i);return {out,inPass}}
-  const ok=n=>{if(fineOn)return exMuscle(n,'',pm)===addPanel.fine;if(!addPanel.all){const g=muscleOf(n,'',pm);if(!g||!addPanel.groups.includes(g))return false}return true};
+  const pm=addPanel.ctx==='oth'?null:passMuscles(curW()),q=addPanel.q.trim(),skip=(n,k)=>inPass.has(k)||isAvoided(n)||groupAvoided(n,'',pm);
+  if(q){const grps=addPanel.all?[]:addPanel.groups||[];return {out:rankEx(q,{pm,skip,grp:grps.length===1?grps[0]:null}),inPass}}
+  const {cnt}=exNamePool(),seen=new Set(),out=[];
+  const allowed=n=>{const k=fold(n);if(!k||seen.has(k)||skip(n,k))return false;seen.add(k);return true};
+  const ok=n=>{if(!addPanel.all){const g=muscleOf(n,'',pm);if(!g||!addPanel.groups.includes(g))return false}return true};
   Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'sv')).forEach(n=>{if(ok(n)&&allowed(n))out.push({n,c:cnt[n]})});
   EXDB.forEach(e=>{if(ok(e.n)&&allowed(e.n))out.push({n:e.n,c:0})});
   return {out,inPass}}
@@ -4758,17 +4823,16 @@ function addHitsHTML(){
   const {out,inPass}=addCandidates(),q=addPanel.q.trim();
   const list=out.slice(0,addPanel.show);
   const pm=addPanel.ctx==='oth'?null:passMuscles(curW());
-  return `${list.map(x=>{const fm=exMuscle(x.n,'',pm),g=addPanel.ctx==='swap'&&fm?FINE_SV[fm]:muscleOf(x.n,'',pm);return `<button class="addhit" type="button" data-addex="${esc(x.n)}"><span class="grow">${esc(x.n)}${x.c?`<span class="small muted">Loggad ${x.c} ${x.c===1?'gång':'gånger'}</span>`:''}</span>${g?`<span class="pill">${esc(g)}</span>`:''}</button>`}).join('')}
+  return `${list.map(x=>{const g=muscleOf(x.n,'',pm);return `<button class="addhit" type="button" data-addex="${esc(x.n)}"><span class="grow">${esc(x.n)}${x.c?`<span class="small muted">Loggad ${x.c} ${x.c===1?'gång':'gånger'}</span>`:''}</span>${g?`<span class="pill">${esc(g)}</span>`:''}</button>`}).join('')}
    ${!list.length&&!q?'<p class="small muted" style="margin:0">Inga övningar i valda grupper. Välj fler grupper eller ”Alla övningar”.</p>':''}
    ${out.length>addPanel.show?`<button class="btn ghost sm" type="button" data-addmore>Visa fler (${out.length-addPanel.show} till)</button>`:''}
-   ${q&&!out.length&&!inPass.has(fold(q))?`<button class="addhit" type="button" data-addex="${esc(q)}"><span class="grow">${addPanel.ctx==='swap'?'Byt till':'Lägg till'} ”${esc(q)}” som egen övning<span class="small muted">Ny övning utan historik</span></span></button>`:''}`}
+   ${q&&!out.some(x=>fold(x.n)===fold(q))&&!inPass.has(fold(q))?`<div class="swsec">Hittar du inte övningen?</div><button class="addhit" type="button" data-addex="${esc(q)}"><span class="grow">Lägg till ”${esc(q)}” som egen övning<span class="small muted">Ny övning utan historik</span></span></button>`:''}`}
 function renderAddPanel(){const el=$('#addPanel');if(!el||!addPanel)return;const own=addOwnGroups(),rest=MG.filter(g=>!own.includes(g));
-  el.innerHTML=`<div class="row between" style="flex-wrap:nowrap"><strong>${addPanel.ctx==='swap'?'Byt '+esc(addPanel.shown)+' mot …':'Lägg till övning'}</strong><button class="btn ghost sm" type="button" data-addclose>Stäng</button></div>
-   <input id="addQ" type="search" autocomplete="off" placeholder="Sök övning, t.ex. hammer curl" aria-label="Sök övning" value="${esc(addPanel.q)}">
-   <div class="chips wrap">${[...own,...rest].map(g=>`<button class="chip" type="button" data-addgrp="${g}" aria-pressed="${!addPanel.all&&addPanel.groups.includes(g)}">${g}</button>`).join('')}<button class="chip" type="button" data-addall aria-pressed="${addPanel.all}">Alla övningar</button></div>
-   ${addPanel.ctx==='swap'&&addPanel.fine&&addPanel.fineOn?`<div class="small muted" id="addHint" ${addPanel.q.trim()?'hidden':''}>Visar ${esc(FINE_SV[addPanel.fine].toLowerCase())}övningar. Välj en grupp eller ”Alla övningar” för fler.</div>`:''}
+  el.innerHTML=`<div class="row between" style="flex-wrap:nowrap"><strong>Lägg till övning</strong><button class="btn ghost sm" type="button" data-addclose>Stäng</button></div>
+   <input id="addQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Sök övning, t.ex. hammer curl" aria-label="Sök övning" value="${esc(addPanel.q)}">
+   <div class="chips oneline" id="addChips" ${addPanel.q.trim()?'hidden':''}>${[...own,...rest].map(g=>`<button class="chip" type="button" data-addgrp="${g}" aria-pressed="${!addPanel.all&&addPanel.groups.includes(g)}">${g}</button>`).join('')}<button class="chip" type="button" data-addall aria-pressed="${addPanel.all}">Alla övningar</button></div>
    <div class="addhits" id="addHits">${addHitsHTML()}</div>`;
-  bind(el);const q=$('#addQ');q.oninput=()=>{addPanel.q=q.value;addPanel.show=12;const h=$('#addHits');h.innerHTML=addHitsHTML();bind(h);const hn=$('#addHint');if(hn)hn.hidden=!!q.value.trim()};
+  bind(el);const q=$('#addQ');q.oninput=()=>{addPanel.q=q.value;addPanel.show=12;const h=$('#addHits');h.innerHTML=addHitsHTML();bind(h);$('#addChips').hidden=!!q.value.trim()};
   if(addPanel.focus){addPanel.focus=false;try{q.focus({preventScroll:true})}catch(e){q.focus()}el.scrollIntoView({block:'nearest'})}}
 function addUpdHits(){const h=$('#addHits');if(h){h.innerHTML=addHitsHTML();bind(h)}}
 function addExercise(name){
@@ -5416,12 +5480,11 @@ function bind(root){
   root.querySelectorAll('[data-freset]').forEach(b=>b.onclick=()=>{findGroup='';findLen=0;findProg='';libQ='';libShow=20;render()});
   root.querySelectorAll('[data-genbuild]').forEach(b=>b.onclick=()=>{const w=genWorkout(b.dataset.genbuild);regW(w);showWorkout(w.i)});
   root.querySelectorAll('[data-avoid]').forEach(b=>b.onclick=()=>toggleAvoid(b.dataset.avoid,true,b));
-  root.querySelectorAll('[data-once]').forEach(b=>b.onclick=()=>{swapPick={shown:b.dataset.once,key:curKey()};if(addPanel&&addPanel.ctx==='swap')addPanel=null;keepExPos(b)});
-  root.querySelectorAll('[data-oncepick]').forEach(b=>b.onclick=()=>swapOnce(b.dataset.oncepick,b,b.dataset.sub));
-  root.querySelectorAll('[data-oncemore]').forEach(b=>b.onclick=()=>{if(swapPick)swapPick.lv=+b.dataset.oncemore;keepExPos(b)});
-  root.querySelectorAll('[data-onceclose]').forEach(b=>b.onclick=()=>{swapPick=null;keepExPos(b)});
-  root.querySelectorAll('[data-oncesearch]').forEach(b=>b.onclick=()=>{const sh=b.dataset.oncesearch,I=swapInfo(sh);if(!I)return;
-    addPanel={ctx:'swap',shown:sh,fine:I.fine,fineOn:!!I.fine,grp:I.grp,q:'',groups:I.grp?[I.grp]:[],all:!I.grp,show:12,focus:true};keepExPos(b)});
+  root.querySelectorAll('[data-once]').forEach(b=>b.onclick=()=>openSwapSheet(b.dataset.once));
+  root.querySelectorAll('[data-swclose]').forEach(b=>b.onclick=swapSheetBack);
+  root.querySelectorAll('[data-swpick]').forEach(b=>b.onclick=()=>swapChoose(b.dataset.swpick));
+  root.querySelectorAll('[data-swmore]').forEach(b=>b.onclick=()=>{const k=b.dataset.swmore;if(k==='1')swapS.m1=true;else if(k==='2')swapS.m2=true;else swapS.show+=12;swapUpdList()});
+  root.querySelectorAll('[data-swgrp]').forEach(b=>b.onclick=()=>{swapS.grp=b.dataset.swgrp||null;swapS.show=12;$('#swChips').querySelectorAll('[data-swgrp]').forEach(c=>c.setAttribute('aria-pressed',(c.dataset.swgrp||null)===swapS.grp));swapUpdList()});
   root.querySelectorAll('[data-unonce]').forEach(b=>b.onclick=()=>unswapOnce(b.dataset.unonce,b));
   root.querySelectorAll('[data-unavoid]').forEach(b=>b.onclick=()=>toggleAvoid(b.dataset.unavoid,false,b));
   root.querySelectorAll('[data-avgrp]').forEach(b=>b.onclick=()=>toggleGroup(b.dataset.avgrp));
@@ -5456,13 +5519,13 @@ function bind(root){
   root.querySelectorAll('[data-ok]').forEach(b=>b.onclick=e=>{if(e&&e.detail>0&&b._ptrAt&&Date.now()-b._ptrAt<1500){b._ptrAt=0;return}toggleSet(b)});
   root.querySelectorAll('[data-addopen]').forEach(b=>b.onclick=openAddPanel);
   root.querySelectorAll('[data-kgon]').forEach(b=>b.onclick=()=>{active.kgOn={...(active.kgOn||{}),[+b.dataset.kgon]:true};rerenderActiveKeep()});
-  root.querySelectorAll('[data-addclose]').forEach(b=>b.onclick=()=>{const o=addPanel&&addPanel.ctx==='oth',sw=addPanel&&addPanel.ctx==='swap';addPanel=null;if(o){othRead();othKeep()}else if(sw){swapPick=null;keepExPos(b)}else rerenderActiveKeep()});
-  root.querySelectorAll('[data-addgrp]').forEach(b=>b.onclick=()=>{if(addPanel.fineOn){addPanel.fineOn=false;addPanel.all=false;addPanel.groups=[b.dataset.addgrp];addPanel.show=12;return renderAddPanel()}const g=b.dataset.addgrp,G=addPanel.all?[]:addPanel.groups;addPanel.all=false;addPanel.groups=G.includes(g)?G.filter(x=>x!==g):G.concat([g]);addPanel.show=12;
+  root.querySelectorAll('[data-addclose]').forEach(b=>b.onclick=()=>{const o=addPanel&&addPanel.ctx==='oth';addPanel=null;if(o){othRead();othKeep()}else rerenderActiveKeep()});
+  root.querySelectorAll('[data-addgrp]').forEach(b=>b.onclick=()=>{const g=b.dataset.addgrp,G=addPanel.all?[]:addPanel.groups;addPanel.all=false;addPanel.groups=G.includes(g)?G.filter(x=>x!==g):G.concat([g]);addPanel.show=12;
     $('#addPanel').querySelectorAll('[data-addgrp]').forEach(c=>c.setAttribute('aria-pressed',addPanel.groups.includes(c.dataset.addgrp)));$('#addPanel [data-addall]').setAttribute('aria-pressed','false');addUpdHits()});
-  root.querySelectorAll('[data-addall]').forEach(b=>b.onclick=()=>{if(addPanel.fineOn){addPanel.fineOn=false;addPanel.all=true;addPanel.show=12;return renderAddPanel()}addPanel.all=!addPanel.all;if(!addPanel.all&&!addPanel.groups.length)addPanel.groups=addOwnGroups();addPanel.show=12;
+  root.querySelectorAll('[data-addall]').forEach(b=>b.onclick=()=>{addPanel.all=!addPanel.all;if(!addPanel.all&&!addPanel.groups.length)addPanel.groups=addOwnGroups();addPanel.show=12;
     $('#addPanel').querySelectorAll('[data-addgrp]').forEach(c=>c.setAttribute('aria-pressed',!addPanel.all&&addPanel.groups.includes(c.dataset.addgrp)));b.setAttribute('aria-pressed',addPanel.all);addUpdHits()});
   root.querySelectorAll('[data-addmore]').forEach(b=>b.onclick=()=>{addPanel.show+=12;addUpdHits()});
-  root.querySelectorAll('[data-addex]').forEach(b=>b.onclick=()=>{const n=resolveExName(b.dataset.addex);return addPanel&&addPanel.ctx==='oth'?othAddEx(n):addPanel&&addPanel.ctx==='swap'?swapOnce(addPanel.shown,b,n):addExercise(n)});
+  root.querySelectorAll('[data-addex]').forEach(b=>b.onclick=()=>{const n=resolveExName(b.dataset.addex);return addPanel&&addPanel.ctx==='oth'?othAddEx(n):addExercise(n)});
   root.querySelectorAll('[data-addset]').forEach(b=>b.onclick=()=>addSetTo(+b.dataset.addset));
   root.querySelectorAll('[data-addrm]').forEach(b=>b.onclick=()=>removeAdded(+b.dataset.addrm));
   root.querySelectorAll('[data-restopen]').forEach(b=>b.onclick=()=>{const i=+b.dataset.restopen;restOpen=restOpen===i?-1:i;rerenderActiveKeep()});
