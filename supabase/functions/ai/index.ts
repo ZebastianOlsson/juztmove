@@ -1,0 +1,138 @@
+/* Serverfunktionen "ai" (Supabase Edge Function, Deno).
+   Tar emot { uppgift, underlag } från inloggade användare, kör en uppgift ur den fasta listan i uppgifter.ts
+   mot AI-tjänsten och returnerar ett validerat JSON-svar.
+
+   Hemligheter / miljövariabler (Supabase → Edge Functions → Secrets):
+     ANTHROPIC_API_KEY  nyckeln till AI-tjänsten (krävs, ligger aldrig i klienten eller repot)
+     AI_MODELL          modellnamn (krävs): den minsta modellen som klarar uppgiften
+     AI_KVOT            anrop per användare och vecka, förval 40
+     AI_MAX_UNDERLAG    högsta antal tecken i underlaget, förval 4000
+     AI_TIMEOUT_MS      tidsgräns för anropet till AI-tjänsten, förval 20000
+     AI_ORIGINS         valfritt: fler tillåtna adresser, kommaseparerade
+   SUPABASE_URL, SUPABASE_ANON_KEY och SUPABASE_SERVICE_ROLE_KEY finns automatiskt i Supabase.
+
+   Loggar aldrig underlagets innehåll. Skickar aldrig e-post, namn eller användar-id till AI-tjänsten. */
+import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
+import { UPPGIFTER, arUppgift, tillatOrigin, veckaFor } from './uppgifter.ts';
+
+const env = (k: string, d = '') => Deno.env.get(k) ?? d;
+const MODELL = env('AI_MODELL').trim();
+const KVOT = Math.max(1, parseInt(env('AI_KVOT', '40'), 10) || 40);
+const MAX_UNDERLAG = Math.max(500, parseInt(env('AI_MAX_UNDERLAG', '4000'), 10) || 4000);
+const TIMEOUT_MS = Math.max(3000, parseInt(env('AI_TIMEOUT_MS', '20000'), 10) || 20000);
+const EXTRA_ORIGINS = env('AI_ORIGINS').split(',').map(s => s.trim()).filter(Boolean);
+const SB_URL = env('SUPABASE_URL');
+
+function nyckelFranLista(namn: string): string {
+  try { const o = JSON.parse(env(namn, '{}')); return o.default || Object.values(o)[0] || ''; } catch { return ''; }
+}
+const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY') || nyckelFranLista('SUPABASE_SECRET_KEYS');
+const ANON_KEY = env('SUPABASE_ANON_KEY') || nyckelFranLista('SUPABASE_PUBLISHABLE_KEYS') || SERVICE_KEY;
+
+const ai = new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 1 });
+
+function cors(origin: string | null): Record<string, string> {
+  const h: Record<string, string> = { 'Vary': 'Origin' };
+  if (origin && tillatOrigin(origin, EXTRA_ORIGINS)) {
+    h['Access-Control-Allow-Origin'] = origin;
+    h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+    h['Access-Control-Allow-Headers'] = 'authorization, apikey, content-type, x-client-info';
+    h['Access-Control-Max-Age'] = '86400';
+  }
+  return h;
+}
+function svar(status: number, body: unknown, origin: string | null) {
+  return new Response(JSON.stringify(body), { status, headers: { ...cors(origin), 'Content-Type': 'application/json; charset=utf-8' } });
+}
+const felSvar = (status: number, fel: string, origin: string | null, extra: Record<string, unknown> = {}) => svar(status, { fel, ...extra }, origin);
+
+/* Nycklar för Supabase: en äldre JWT-nyckel skickas även som Authorization, de nyare bara som apikey. */
+function sbHeaders(key: string, bearer?: string): Record<string, string> {
+  const h: Record<string, string> = { apikey: key, 'Content-Type': 'application/json' };
+  if (bearer) h.Authorization = 'Bearer ' + bearer;
+  else if (key.startsWith('eyJ')) h.Authorization = 'Bearer ' + key;
+  return h;
+}
+
+/* Inloggad användare (inte anonym). Returnerar användarens id eller null. */
+async function inloggad(req: Request): Promise<string | null> {
+  const m = (req.headers.get('Authorization') || '').match(/^Bearer\s+(\S+)$/i);
+  if (!m || !m[1].startsWith('eyJ')) return null;
+  try {
+    const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: sbHeaders(ANON_KEY, m[1]) });
+    if (!r.ok) return null;
+    const u = await r.json();
+    if (!u || typeof u.id !== 'string' || u.is_anonymous === true || u.role !== 'authenticated') return null;
+    return u.id;
+  } catch { return null; }
+}
+
+async function rpc(fn: string, args: Record<string, unknown>): Promise<unknown> {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: sbHeaders(SERVICE_KEY), body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status);
+  return await r.json();
+}
+/* Tar ett anrop ur veckans kvot. Returnerar antal använda, eller null om kvoten är slut. */
+async function taKvot(uid: string, vecka: string): Promise<number | null> {
+  const n = await rpc('ai_ta_kvot', { p_user: uid, p_vecka: vecka, p_max: KVOT });
+  return typeof n === 'number' ? n : null;
+}
+async function aterbetala(uid: string, vecka: string) {
+  try { await rpc('ai_aterbetala', { p_user: uid, p_vecka: vecka }); } catch (e) { console.error('ai: återbetalning misslyckades', (e as Error).message); }
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get('Origin');
+  if (origin && !tillatOrigin(origin, EXTRA_ORIGINS)) return new Response('Förbjuden adress', { status: 403 });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+  if (req.method !== 'POST') return felSvar(405, 'fel_metod', origin);
+
+  const uid = await inloggad(req);
+  if (!uid) return felSvar(401, 'ej_inloggad', origin);
+
+  const raw = await req.text();
+  if (raw.length > MAX_UNDERLAG + 1000) return felSvar(413, 'for_stort', origin);
+  let body: unknown;
+  try { body = JSON.parse(raw); } catch { return felSvar(400, 'ogiltigt_underlag', origin); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return felSvar(400, 'ogiltigt_underlag', origin);
+  const { uppgift, underlag } = body as Record<string, unknown>;
+  if (Object.keys(body as object).some(k => k !== 'uppgift' && k !== 'underlag')) return felSvar(400, 'ogiltigt_underlag', origin);
+  if (!arUppgift(uppgift)) return felSvar(400, 'okand_uppgift', origin);
+  if (!MODELL) { console.error('ai: AI_MODELL saknas'); return felSvar(503, 'serverfel', origin); }
+  const U = UPPGIFTER[uppgift];
+  const u = U.underlag(underlag, MAX_UNDERLAG);
+  if (!u.ok) return felSvar(u.fel === 'for_stort' ? 413 : 400, u.fel, origin);
+
+  const vecka = veckaFor(new Date());
+  let anvant: number | null;
+  try { anvant = await taKvot(uid, vecka); } catch (e) { console.error('ai: kvoten kunde inte läsas', (e as Error).message); return felSvar(503, 'serverfel', origin); }
+  if (anvant === null) return felSvar(429, 'kvot_slut', origin, { kvot: { anvant: KVOT, max: KVOT } });
+  const kvot = { anvant, max: KVOT };
+
+  let msg: Anthropic.Message;
+  try {
+    msg = await ai.messages.create({
+      model: MODELL,
+      max_tokens: U.maxTokens,
+      system: U.system,
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: U.schema } },
+      messages: [{ role: 'user', content: JSON.stringify(u.v) }],
+    });
+  } catch (e) {
+    await aterbetala(uid, vecka);
+    if (e instanceof Anthropic.APIConnectionTimeoutError) { console.error('ai: tidsgräns'); return felSvar(504, 'tidsgrans', origin); }
+    if (e instanceof Anthropic.RateLimitError) { console.error('ai: AI-tjänsten begränsar anrop (429)'); return felSvar(503, 'serverfel', origin); }
+    if (e instanceof Anthropic.APIError) { console.error('ai: AI-tjänsten svarade', e.status ?? 'utan status'); return felSvar(502, 'serverfel', origin); }
+    console.error('ai: anropet misslyckades', (e as Error).name);
+    return felSvar(502, 'serverfel', origin);
+  }
+
+  if (msg.stop_reason === 'refusal') { await aterbetala(uid, vecka); return felSvar(422, 'otolkbart', origin, { kvot: { ...kvot, anvant: kvot.anvant - 1 } }); }
+  if (msg.stop_reason === 'max_tokens') { await aterbetala(uid, vecka); console.error('ai: svaret blev för långt'); return felSvar(502, 'serverfel', origin); }
+  const text = msg.content.find((b): b is Anthropic.TextBlock => b.type === 'text')?.text ?? '';
+  let data: unknown;
+  try { data = JSON.parse(text); } catch { await aterbetala(uid, vecka); console.error('ai: svaret var inte JSON'); return felSvar(502, 'ogiltigt_svar', origin); }
+  const v = U.svar(data);
+  if (!v.ok) { await aterbetala(uid, vecka); console.error('ai: svaret följde inte schemat'); return felSvar(502, 'ogiltigt_svar', origin); }
+  return svar(200, { resultat: v.v, kvot }, origin);
+});

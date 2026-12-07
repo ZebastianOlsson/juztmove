@@ -284,6 +284,9 @@ button.day{font:inherit;color:inherit;cursor:pointer}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type].fill,textarea.fill{border-style:dashed;border-color:var(--muted)}
+.aitag{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px}
+.aibox textarea{min-height:76px;resize:vertical}
 input[type=number],input[type=text],input[type=search],input[type=date],select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
 .steps{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
 .ring{width:120px;height:120px}
@@ -502,7 +505,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='2fddba402f';
+const BUILD='public', VERSION='81f7681b37';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -923,6 +926,7 @@ async function initSupabase(){
       sbStore({...tmp,user});if(p.get('type')==='recovery')loginState.mode='newpw'}catch(e){}
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   const x=await sbSession(); if(x&&x.user){SBUSER=x.user;await loadSB()}
+  setTimeout(evFlush,5000);
   if(loginState.mode==='newpw')showNewPw();
 }
 let loginState={mode:'login',email:''};
@@ -1095,7 +1099,7 @@ function pauseLen(p){return p&&p.from&&p.until?daysBetween(p.from,p.until)+1:0}
 function pauseBackOn(){const p=S.settings.pause;if(!p||pauseNow()||pauseLen(p)<7)return false;const t=today(),e=dkey(addDays(new Date(p.until+'T12:00:00'),7));return t>p.until&&t<=e}
 function inPauseHist(k){return (S.settings.pauseHist||[]).some(h=>h&&h.from<=k&&k<=h.until)}
 function pauseHistSet(p){const st=S.settings,H=(st.pauseHist||[]).filter(h=>h&&h.from!==p.from);if(p.until>=p.from)H.push({from:p.from,until:p.until,reason:p.reason||''});st.pauseHist=H.slice(-30)}
-function startPause(days,reason){const st=S.settings,t=today(),until=dkey(addDays(new Date(),days-1));
+function startPause(days,reason){const st=S.settings,t=today(),until=dkey(addDays(new Date(),days-1));track('inte_pa_topp','d'+days,reason||'tung');
   st.pause={from:t,until,reason:reason||'tung',level:reason==='sjuk'?'lugn':'latt'};pauseHistSet(st.pause);freezeQueue();markDirty('settings');closeSheet();toast('Lugn period till och med '+wdName(until))}
 function endPause(){const st=S.settings,p=st.pause;if(!p)return;const y=dkey(addDays(new Date(),-1));p.until=y<p.from?dkey(addDays(new Date(p.from+'T12:00:00'),-1)):y;pauseHistSet(p);
   freezeQueue(true);markDirty('settings');closeSheet();toast(pauseBackOn()?'Välkommen tillbaka. Första veckan är lite lättare.':'Välkommen tillbaka')}
@@ -1120,10 +1124,11 @@ function showPause(){const p=pauseNow(),d=day();pz=pz||{n:7,r:'tung'};
      <div><button class="btn" type="button" data-pzstart>Starta lugn period</button></div></section>`}
    </div>`)}
 let pz=null;
-function logMove(id,quiet){celeArm=true;const d=day();d.moves.push({id,at:Date.now()});markDirty('days',monthOf(today()));moveIdx=0;const n=d.moves.length,g=S.settings.moveGoal;if(!quiet)toast(n===g?'Alla rörelsepauser för idag gjorda':n>g?'Extra rörelse – bonus':`${n} av ${g} rörelsepauser`);render()}
+function logMove(id,quiet){celeArm=true;track('rorelsepaus',moveSort(id),moveWinKod());const d=day();d.moves.push({id,at:Date.now()});markDirty('days',monthOf(today()));moveIdx=0;const n=d.moves.length,g=S.settings.moveGoal;if(!quiet)toast(n===g?'Alla rörelsepauser för idag gjorda':n>g?'Extra rörelse – bonus':`${n} av ${g} rörelsepauser`);render()}
 function setDay(k,patch){celeArm=true;if('plan' in patch)patch={...patch,planAt:Date.now()};Object.assign(day(k),patch);markDirty('days',monthOf(k));render()}
 function addLog(entry){celeArm=true;entry.ts=Date.now();S.log.push(entry);markDirty('log',monthOf(entry.date));const T={styrka:'s','löpning':'r','rörlighet':'m'}[entry.type];
-  if(entry.date===today()&&T)resolveDay(entry.type);else if(T&&entry.date<today())resolvePast(entry.date,T)}
+  if(entry.date===today()&&T)resolveDay(entry.type);else if(T&&entry.date<today())resolvePast(entry.date,T);
+  track('pass','genomfort',evTyp(entry.type))}
 /* Pass som loggas i efterhand: om schemat har väntat sedan före den dagen räknas dagen som gjord och kön flyttar fram. */
 /* Ett pass loggat i efterhand får aldrig ändra dagens pass. Kön flyttas bara när dagen k verkligen låg i kön
    (q.res < k, k är första dagen efter q.res och kön hade typen T den dagen) och idag inte använder den platsen
@@ -1198,6 +1203,7 @@ function resolveDay(how,t=today()){
       seqChange(`${how} loggad på en ${({s:'styrke',r:'löp',m:'rörlighets'})[typ]||''}dag – bytte plats med ${k}`,q=>{q.pos+=1;q.res=t;q.doneType=T});
       setPlan(k,typ);day(t).did=T;markDirty('days',monthOf(t));return true}}
     seqLogPush({t:Date.now(),dev:devLabel(),from:[q.pos,q.res||null],to:[q.pos,q.res||null],why:`${how} loggad som extra – ingen ${how}splats i kön de närmaste dagarna`});markDirty('settings');return false}
+  if(how==='skip')track('pass','hoppat',evTyp(T_SV[typ]));
   seqChange(how==='skip'?'Hoppade över '+t:how==='m'?'Dagen avbockad':(how+' loggad'),q=>{q.pos+=1;q.res=t;q.doneType=typ});
   day(t).did=how==='skip'?'skip':typ;
   markDirty('settings'); markDirty('days',monthOf(t)); return true;
@@ -2890,6 +2896,7 @@ function viewPast(){
    <section class="card stack"><h3>Pass den här dagen</h3>
     ${L.length?`<div class="list">${L.map(logRow).join('')}</div>`:'<p class="small muted" style="margin:0">Inget loggat.</p>'}
     <div class="lab" style="font-weight:600;font-size:14px;margin-top:4px">Lägg till ett pass</div>
+    ${aiBoxHTML(k,true)}
     <div class="row" style="gap:6px">${sw?`<button class="btn" type="button" data-pastworkout="${sw.i}|${k}">Styrkepass med vikter</button>`:''}<button class="btn ghost" type="button" data-quicklog="styrka|${k}">Styrka</button><button class="btn ghost" type="button" data-quicklog="löpning|${k}">Löpning</button><button class="btn ghost" type="button" data-quicklog="rörlighet|${k}">Rörlighet</button><button class="btn ghost" type="button" data-otherlog="${k}">Annan träning</button></div>
     ${sw?`<p class="small muted" style="margin:0">”Med vikter” öppnar ${esc(wTitle(sw))}, ditt nästa styrkepass, så att du kan fylla i set och vikter.</p>`:''}</section>
    <button class="btn ghost" type="button" data-dayoff="0">Tillbaka till idag</button></div>`;
@@ -2949,7 +2956,7 @@ function renderOtherLog(){const {k,act}=oth,dt=new Date(k+'T12:00:00'),lut=act==
   const chip=(v,l,on)=>`<button class="chip" type="button" data-othact="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
   const group=(h,inner)=>`<div class="stack" style="gap:6px"><div class="small muted">${esc(h)}</div><div class="chips wrap">${inner}</div></div>`;
   openSheet(`<header class="top"><div><div class="date cap">${esc(k===today()?'Idag':dt.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'}))}</div><h1>Annan träning</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack"><p class="small muted" style="margin:0">Räknas som extra träning. Schemat och dagens pass påverkas inte.</p>
+   <div class="stack">${oth.draft?aiTagHTML(oth.draft):aiBoxHTML(k)}<p class="small muted" style="margin:0">Räknas som extra träning. Schemat och dagens pass påverkas inte.</p>
    <section class="card stack">
     ${oth.open===false?`<div class="row between othpick" style="flex-wrap:nowrap;align-items:center"><div class="grow"><div class="small muted">Vad gjorde du?</div><strong>${esc(othActLabel())}</strong></div><button class="btn ghost sm" type="button" data-othopen aria-label="Byt aktivitet">Byt</button></div>`
     :`<div class="setfield"><div class="lab">Vad gjorde du?</div>
@@ -2966,7 +2973,7 @@ function renderOtherLog(){const {k,act}=oth,dt=new Date(k+'T12:00:00'),lut=act==
      ${addPanel&&addPanel.ctx==='oth'?'<div class="addpanel" id="addPanel"></div>'
       :oth.own!=null?`<div class="addpanel"><label class="f" for="othOwn">Övningens namn<input id="othOwn" type="text" maxlength="60" autocomplete="off" placeholder="t.ex. Armhävningar på knä" value="${esc(oth.own)}"></label><div class="row"><button class="btn sm" type="button" data-othownadd>Lägg till</button><button class="btn ghost sm" type="button" data-othowncancel>Avbryt</button></div></div>`
       :`<div class="addacts"><button class="btn ghost" type="button" data-othlib>+ Från biblioteket</button><button class="btn ghost" type="button" data-othown>+ Skriv egen</button></div>`}</div>`:''}
-    <label class="f" for="othMin">Minuter${act==='styrka'?' (valfritt)':''}<input id="othMin" type="text" inputmode="decimal" autocomplete="off" placeholder="t.ex. 30" value="${esc(oth.min)}"></label>
+    <label class="f" for="othMin">Minuter${act==='styrka'?' (valfritt)':''}<input id="othMin" type="text" inputmode="decimal" autocomplete="off" placeholder="${oth.draft&&!String(oth.min)?'fyll i':'t.ex. 30'}"${oth.draft&&!String(oth.min)?' class="fill"':''} value="${esc(oth.min)}"></label>
     ${lut?`<div class="grid2"><label class="f" for="othKmh">Fart (km/h)<input id="othKmh" type="text" inputmode="decimal" autocomplete="off" value="${esc(oth.kmh)}"></label><label class="f" for="othInc">Lutning (%)<input id="othInc" type="text" inputmode="decimal" autocomplete="off" value="${esc(oth.inc)}"></label></div>`:''}
     <div class="setfield"><div class="lab">Hur jobbigt var det? (1–10, valfritt)</div><div class="chips wrap">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" type="button" data-othint="${n}" aria-pressed="${oth.int===n}">${n}</button>`).join('')}</div></div>
    </section></div>`);
@@ -2989,9 +2996,10 @@ function saveOtherLog(){othRead();const {k}=oth;let act=oth.act;const num=x=>{co
   const e={type:'annat',date:k,activity:act,title};if(min>0)e.min=Math.round(min*10)/10;
   if(ex){e.ex=ex;e.vol=ex.reduce((a,x)=>a+exVol(x),0)}
   if(oth.int)e.intensity=oth.int;
+  if(oth.draft&&oth.draft.kand)e.kand=oth.draft.kand;
   if(act==='lutgang'){const v=num(oth.kmh),i=num(oth.inc);if(v>0)e.kmh=v;if(i!=null&&i>=0)e.incline=i;if(e.kmh)applySteps(e,[{speedKmh:e.kmh,minutes:e.min,inclinePct:e.incline||0}])}
   if(k<today())e.retro=1;
-  addLog(e);oth=null;if(addPanel&&addPanel.ctx==='oth')addPanel=null;closeSheet();toast(title+(ex?' · '+exCountTxt(ex.length):'')+' sparat');if(e.steps)showStepsSummary(e,title)}
+  if(oth.draft)aiSaved(e);addLog(e);oth=null;if(addPanel&&addPanel.ctx==='oth')addPanel=null;closeSheet();toast(title+(ex?' · '+exCountTxt(ex.length):'')+' sparat');if(e.steps)showStepsSummary(e,title)}
 /* Kort sammanfattning av passet: tid, antal set, totalvikt och nya rekord (tyngre än något tidigare pass). */
 function passSummary(L){const sets=(L.ex||[]).reduce((a,e)=>a+(e.sets||[]).length,0),recs=[];
   flatEx(L).forEach(e=>{const top=exTop(e);if(!top)return;let best=0;S.log.forEach(o=>{if(o===L||!isStrLog(o))return;flatEx(o).forEach(x=>{if(x.n===e.n)best=Math.max(best,exTop(x))})});if(best>0&&top>best)recs.push({n:e.n,kg:top,d:top-best})});
@@ -3000,7 +3008,7 @@ function passSummary(L){const sets=(L.ex||[]).reduce((a,e)=>a+(e.sets||[]).lengt
 const KAND={latt:'Lätt',lagom:'Lagom',tungt:'Tungt'};
 function kandHTML(ts){const l=S.log.find(x=>x.ts===+ts);if(!l)return '';
   return `<div class="stack" style="gap:6px" id="kandBox"><strong>Hur kändes det?</strong><div class="kand">${Object.entries(KAND).map(([k,t])=>`<button class="chip" type="button" data-kand="${ts}:${k}" aria-pressed="${l.kand===k}">${t}</button>`).join('')}</div><span class="small muted">Svaret styr nästa gång.</span></div>`}
-function setKand(ts,v){const l=S.log.find(x=>x.ts===+ts);if(!l)return;l.kand=v;markDirty('log',monthOf(l.date));
+function setKand(ts,v){const l=S.log.find(x=>x.ts===+ts);if(!l)return;if(l.kand!==v)track('kandes',v,evTyp(l.type));l.kand=v;markDirty('log',monthOf(l.date));
   const st=S.settings;if(l.type==='styrka'&&st.genPeek){st.genPeek={};st.genCur=null;markDirty('settings')}
   document.querySelectorAll('[data-kand]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kand===ts+':'+v)));
   toast(v==='tungt'?(l.type==='styrka'?'Nästa pass blir lite lättare':'Nästa rutin blir kortare'):v==='latt'?'Noterat – känns det lätt igen blir nästa lite mer':'Noterat')}
@@ -3045,13 +3053,13 @@ function bindOther(root){
   root.querySelectorAll('[data-othrmex]').forEach(b=>b.onclick=()=>{othRead();oth.ex.splice(+b.dataset.othrmex,1);othKeep()});
 }
 let qlog=null;
-function showQuickLog(type,k){qlog={type,k,feel:6};renderQuickLog()}
+function showQuickLog(type,k,draft){qlog={type,k,feel:draft&&draft.rpe?draft.rpe:6,draft:draft||null};renderQuickLog()}
 function renderQuickLog(){const {type,k}=qlog,dt=new Date(k+'T12:00:00');const run=type==='löpning';
   const def={styrka:'Styrkepass',löpning:'Löppass',rörlighet:'Rörlighet'}[type];
   openSheet(`<header class="top"><div><div class="date cap">${esc(dt.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'}))}</div><h1>Logga ${esc(def.toLowerCase())}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack"><section class="card stack">
-    <label class="f" for="qlT">Vad gjorde du?<input id="qlT" type="text" autocomplete="off" placeholder="${esc(def)}" value=""></label>
-    <div class="grid2"><label class="f" for="qlMin">Minuter<input id="qlMin" type="text" inputmode="numeric" autocomplete="off" required aria-required="true"></label>
+   <div class="stack">${qlog.draft?aiTagHTML(qlog.draft):''}<section class="card stack">
+    <label class="f" for="qlT">Vad gjorde du?<input id="qlT" type="text" autocomplete="off" placeholder="${esc(def)}" value="${esc(qlog.draft?qlog.draft.titel||'':'')}"></label>
+    <div class="grid2"><label class="f" for="qlMin">Minuter<input id="qlMin" type="text" inputmode="numeric" autocomplete="off" required aria-required="true" value="${qlog.draft&&qlog.draft.min!=null?esc(kgTxt(qlog.draft.min)):''}"${qlog.draft&&qlog.draft.min==null?' placeholder="fyll i" class="fill"':''}></label>
     ${run?`<label class="f" for="qlKm">Km<input id="qlKm" type="text" inputmode="decimal" autocomplete="off" placeholder="5"></label>`:'<span></span>'}</div>
     ${type!=='rörlighet'?`<div class="setfield"><div class="lab">Hur jobbigt var det? (1–10)</div><div class="chips wrap">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" type="button" data-qlfeel="${n}" aria-pressed="${qlog.feel===n}">${n}</button>`).join('')}</div></div>`:''}
    </section></div>`);
@@ -3061,10 +3069,10 @@ function saveQuickLog(){const {type,k,feel}=qlog;const num=id=>{const v=parseFlo
   const title=($('#qlT').value||'').trim()||{styrka:'Styrkepass',löpning:'Löppass',rörlighet:'Rörlighet'}[type];
   const min=num('qlMin');if(!(min>0)||min>1440){toast('Fyll i hur många minuter passet tog');const el=$('#qlMin');if(el)el.focus();return}
   if(num('qlKm')<0){toast('Km kan inte vara negativt');return}
-  const e={type,date:k,title,min,retro:1};
+  const e={type,date:k,title,min};if(!qlog.draft||k<today())e.retro=1;if(qlog.draft&&qlog.draft.kand)e.kand=qlog.draft.kand;
   if(type==='löpning'){const km=num('qlKm');if(km){e.km=km;e.avg=Math.round(km/(min/60)*10)/10}e.rpe=feel;if(e.avg)applySteps(e,[{speedKmh:km/(min/60),minutes:min,inclinePct:0}])}
   if(type==='styrka')e.rpe=feel;
-  addLog(e);if(type==='rörlighet'){day(k).mob=true;markDirty('days',monthOf(k))}
+  if(qlog.draft)aiSaved(e);addLog(e);if(type==='rörlighet'){day(k).mob=true;markDirty('days',monthOf(k))}
   qlog=null;closeSheet();toast('Sparat på '+new Date(k+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'long'}));if(e.steps)showStepsSummary(e)}
 function bindPast(root){
   root.querySelectorAll('[data-paststeps]').forEach(b=>b.onclick=()=>{const v=parseInt($('#pastSteps').value,10);if(v>100000){toast('Högst 100 000 steg');return}if(v>=0){saveSteps(b.dataset.paststeps,v,false);toast('Steg sparade')}else if(v<0)toast('Steg kan inte vara negativa')});
@@ -3401,17 +3409,18 @@ function skipBox(){
    <div class="row"><button class="btn ghost sm" type="button" data-dayplan="v">Skjut upp till imorgon</button><button class="btn ghost sm" type="button" data-skipday>Hoppa över idag</button>${day().plan?'<button class="btn ghost sm" type="button" data-undoplan>Återställ</button>':''}</div>
    <p class="small muted" style="margin:0">Skjut upp: passet väntar till imorgon. Hoppa över: schemat går vidare och nästa pass kommer imorgon.</p></div>`;
 }
-function showRunEdit(ts){
-  const l=S.log.find(x=>x.ts===+ts); if(!l) return;
-  openSheet(`<header class="top"><div><div class="date">${esc(shortDate(l.date))} · komplettera</div><h1>${esc(l.title)}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack"><section class="card stack"><p class="small muted" style="margin:0">Fyll i eller rätta i efterhand – för hand eller genom att läsa av bilder på löpbandet.</p>
+function showRunEdit(ts,draft){
+  const l=draft?{date:draft.k,title:draft.titel||'Löppass',min:draft.min,km:draft.km,avg:null,note:''}:S.log.find(x=>x.ts===+ts); if(!l) return;
+  const fv=v=>v?String(v).replace('.',','):'',fi=v=>draft?aiFill(fv(v)):'';
+  openSheet(`<header class="top"><div><div class="date">${esc(shortDate(l.date))} · ${draft?'nytt pass':'komplettera'}</div><h1>${esc(l.title)}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack">${draft?aiTagHTML(draft):''}<section class="card stack">${draft?'':'<p class="small muted" style="margin:0">Fyll i eller rätta i efterhand – för hand eller genom att läsa av bilder på löpbandet.</p>'}
     <div class="grid2">
-     <label class="f" for="runMin">Tid (min)<input id="runMin" type="text" inputmode="decimal" autocomplete="off" value="${l.min?String(l.min).replace('.',','):''}"></label>
-     <label class="f" for="runKm">Distans (km)<input id="runKm" type="text" inputmode="decimal" autocomplete="off" value="${l.km?String(l.km).replace('.',','):''}"></label>
-     <label class="f" for="runAvg">Snittfart (km/h)<input id="runAvg" type="text" inputmode="decimal" autocomplete="off" value="${l.avg?String(l.avg).replace('.',','):''}"></label></div>
-    ${photoCtl()}
+     <label class="f" for="runMin">Tid (min)<input id="runMin" type="text" inputmode="decimal" autocomplete="off" value="${fv(l.min)}"${fi(l.min)}></label>
+     <label class="f" for="runKm">Distans (km)<input id="runKm" type="text" inputmode="decimal" autocomplete="off" value="${fv(l.km)}"${fi(l.km)}></label>
+     <label class="f" for="runAvg">Snittfart (km/h)<input id="runAvg" type="text" inputmode="decimal" autocomplete="off" value="${fv(l.avg)}"${draft?' placeholder="räknas ut"':''}></label></div>
+    ${draft?`<div class="setfield"><div class="lab">Hur jobbigt var det? (1–10, valfritt)</div><div class="chips wrap">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" type="button" data-airpe="${n}" aria-pressed="${draft.rpe===n}">${n}</button>`).join('')}</div></div>`:photoCtl()}
     <label class="f" for="runNote">Kommentar<textarea id="runNote" rows="2">${esc(l.note||'')}</textarea></label></section></div>`);
-  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn run" type="button" data-saveedit="${l.ts}">Spara</button>`);
+  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn run" type="button" ${draft?'data-aisaverun':`data-saveedit="${l.ts}"`}>Spara</button>`);
 }
 /* ---------- Loggat styrkepass: läsläge och redigering ---------- */
 const kgTxt=v=>String(v??'').replace('.',',');
@@ -3458,7 +3467,7 @@ function sePickList(q){const t=q.trim().toLowerCase();if(!t)return '';const hits
   return `${hits.map(e=>`<button class="btn ghost sm" type="button" data-sepickname="${esc(e.n)}">${esc(e.n)}</button>`).join('')}${hits.some(e=>e.n.toLowerCase()===t)?'':`<button class="btn ghost sm" type="button" data-sepickname="${esc(q.trim())}">Använd ”${esc(q.trim())}”</button>`}`}
 function sePickBox(lab){return `<div class="stack" style="gap:6px;margin-top:8px"><label class="f" for="seQ">${lab}<input id="seQ" type="text" autocomplete="off" value="${esc(SE.q)}" placeholder="Sök övning eller skriv eget namn"></label><div class="pickl" id="sePick">${sePickList(SE.q)}</div><button class="linkbtn small tall" type="button" data-sepickcancel>Avbryt</button></div>`}
 function renderSE(){
-  const l=S.log.find(x=>x.ts===SE.ts);if(!l){SE=null;return closeSheet()}sheetCtx={t:'slog',ts:SE.ts};
+  const D=SE.draft,l=D?{title:D.title}:S.log.find(x=>x.ts===SE.ts);if(!l){SE=null;return closeSheet()}sheetCtx=D?null:{t:'slog',ts:SE.ts};
   const exH=SE.ex.map((e,i)=>{const rows=e.sets.map((s,j)=>{const D=Array.isArray(s[2])?s[2]:null;
       if(e.pn&&Array.isArray(s[3]))return s[3].map((d,k)=>`<span class="num muted" title="${esc(e.pn[k])}">${k?'':j+1}${LET[k]}</span>
         <input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(d[0]))}" placeholder="kg" data-seskg="${i}:${j}:${k}" aria-label="Vikt set ${j+1}, ${esc(e.pn[k])}">
@@ -3469,21 +3478,21 @@ function renderSE(){
         <input type="text" inputmode="numeric" autocomplete="off" value="${esc(d[1])}" placeholder="reps" data-sedrp="${i}:${j}:${k}" aria-label="Reps set ${j+1}, drop ${k+1}">
         ${k===D.length-1?`<button class="rm" type="button" data-serm="${i}:${j}" aria-label="Ta bort set ${j+1}">×</button>`:'<span></span>'}`).join('');
       return `<span class="num muted">${j+1}</span>
-        <input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(s[0]))}" placeholder="kg" data-sekg="${i}:${j}" aria-label="Vikt set ${j+1}">
-        <input type="text" inputmode="numeric" autocomplete="off" value="${esc(s[1])}" placeholder="reps" data-serp="${i}:${j}" aria-label="Reps set ${j+1}">
+        <input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(s[0]))}" placeholder="${SE.draft&&s[0]===''?'fyll i':'kg'}"${SE.draft&&s[0]===''?' class="fill"':''} data-sekg="${i}:${j}" aria-label="Vikt set ${j+1}">
+        <input type="text" inputmode="numeric" autocomplete="off" value="${esc(s[1])}" placeholder="${SE.draft&&s[1]===''?'fyll i':'reps'}"${SE.draft&&s[1]===''?' class="fill"':''} data-serp="${i}:${j}" aria-label="Reps set ${j+1}">
         <button class="rm" type="button" data-serm="${i}:${j}" aria-label="Ta bort set ${j+1}">×</button>`}).join('');
     return `<div class="ex"><div class="name">${i+1}. ${esc(e.n)}</div>${e.pn?`<div class="small muted">${e.pn.map((pn,k)=>`${LET[k]}: ${esc(pn)}`).join(' · ')}</div>`:''}
       ${e.sets.length?`<div class="sets"><span class="h">Set</span><span class="h">Kg</span><span class="h">Reps</span><span></span>${rows}</div>`:'<p class="small muted" style="margin:6px 0 0">Inga set – övningen tas bort när du sparar.</p>'}
       <div class="acts"><button class="btn ghost sm" type="button" data-seaddset="${i}">+ Set</button>${e.pn?e.pn.map((pn,k)=>`<button class="btn ghost sm" type="button" data-serename="${i}:${k}" aria-label="Byt namn på ${esc(pn)}">Byt namn ${LET[k]}</button>`).join(''):`<button class="btn ghost sm" type="button" data-serename="${i}">Byt namn</button>`}<button class="btn ghost sm" type="button" data-sermex="${i}">Ta bort övningen</button></div>
       ${SE.pick===i?sePickBox(SE.pickK!=null&&e.pn?'Nytt namn för '+e.pn[SE.pickK]:'Nytt namn'):''}</div>`}).join('');
-  openSheet(`<header class="top"><div><div class="date">Redigera loggat pass</div><h1 class="h1sm">${esc(isExtraStr(l)?l.title||OTHER_TITLE.styrka:svTitle(l.title)||'Styrkepass')}</h1></div></header>
-   <div class="stack sledit"><section class="card stack"><div class="grid2">
+  openSheet(`<header class="top"><div><div class="date">${D?'Nytt pass · '+esc(shortDate(SE.date)):'Redigera loggat pass'}</div><h1 class="h1sm">${esc(isExtraStr(l)?l.title||OTHER_TITLE.styrka:svTitle(l.title)||'Styrkepass')}</h1></div></header>
+   <div class="stack sledit">${D?aiTagHTML(D):''}<section class="card stack"><div class="grid2">
      <label class="f" for="seDate">Datum<input id="seDate" type="date" value="${esc(SE.date)}" max="${today()}"></label>
-     <label class="f" for="seMin">Tid (min)<input id="seMin" type="text" inputmode="decimal" autocomplete="off" value="${esc(SE.min)}"></label></div></section>
+     <label class="f" for="seMin">Tid (min)<input id="seMin" type="text" inputmode="decimal" autocomplete="off" value="${esc(SE.min)}"${D?aiFill(SE.min):''}></label></div></section>
     <section class="card">${exH||'<p class="muted" style="margin:0">Inga övningar.</p>'}
      ${SE.pick==='add'?sePickBox('Lägg till övning'):`<div class="acts"><button class="btn ghost" type="button" data-seaddex>+ Lägg till övning</button></div>`}</section>
-    <section class="card stack">${SE.del?`<p style="margin:0"><strong>Ta bort passet?</strong> Det försvinner ur din logg och går inte att ångra.</p><div class="row"><button class="btn ghost" type="button" data-sedelyes>Ja, ta bort</button><button class="btn ghost" type="button" data-sedelno>Behåll</button></div>`
-      :`<button class="btn ghost" type="button" data-sedel>Ta bort passet</button>`}</section></div>`);
+    ${D?'':`<section class="card stack">${SE.del?`<p style="margin:0"><strong>Ta bort passet?</strong> Det försvinner ur din logg och går inte att ångra.</p><div class="row"><button class="btn ghost" type="button" data-sedelyes>Ja, ta bort</button><button class="btn ghost" type="button" data-sedelno>Behåll</button></div>`
+      :`<button class="btn ghost" type="button" data-sedel>Ta bort passet</button>`}</section>`}</div>`);
   stickyBar(`<button class="btn ghost" type="button" data-secancel>Avbryt</button><button class="btn" type="button" data-sesave>Spara</button>`);
   const q=$('#seQ');if(q){q.oninput=()=>{SE.q=q.value;$('#sePick').innerHTML=sePickList(SE.q);bind($('#sePick'))};if(!q.value)q.focus()}
 }
@@ -3496,6 +3505,7 @@ function unresolveToday(){const t=today(),q=seqInit(),d=S.days[t];if(q.res!==t||
   seqChange('Dagens styrkepass borttaget eller öppnat igen',q=>{q.pos=Math.max(0,q.pos-1);q.res=Object.keys(S.days).filter(k=>k<t&&S.days[k]&&S.days[k].did).sort().pop()||null;q.doneType=null});if(d&&d.did==='s')delete d.did;
   markDirty('settings');markDirty('days',monthOf(t))}
 function seSave(){
+  if(SE&&SE.draft)return seSaveDraft();
   const idx=S.log.findIndex(x=>x.ts===SE.ts);if(idx<0)return;
   const date=String(SE.date||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){toast('Välj ett datum som inte ligger i framtiden');return}
   const min=parseFloat(String(SE.min).replace(',','.'));
@@ -3535,7 +3545,7 @@ function bindSE(root){
   root.querySelectorAll('[data-sedel]').forEach(b=>b.onclick=()=>{SE.del=true;seKeep()});
   root.querySelectorAll('[data-sedelno]').forEach(b=>b.onclick=()=>{SE.del=false;seKeep()});
   root.querySelectorAll('[data-sedelyes]').forEach(b=>b.onclick=seDelete);
-  root.querySelectorAll('[data-secancel]').forEach(b=>b.onclick=()=>{const ts=SE.ts;SE=null;showStrengthLog(ts)});
+  root.querySelectorAll('[data-secancel]').forEach(b=>b.onclick=()=>{if(SE&&SE.draft){SE=null;return closeSheet()}const ts=SE.ts;SE=null;showStrengthLog(ts)});
   root.querySelectorAll('[data-sesave]').forEach(b=>b.onclick=seSave);
   root.querySelectorAll('[data-slog]').forEach(b=>b.onclick=()=>showStrengthLog(b.dataset.slog));
   root.querySelectorAll('[data-sledit]').forEach(b=>b.onclick=()=>editStrengthLog(b.dataset.sledit));
@@ -4422,7 +4432,7 @@ function ciHistoryCard(){const H=(S.settings.checkins||[]).slice().reverse();if(
 
 /* ---------- Sheets: pass, löpning, rörlighet, inställningar ---------- */
 function openSheet(html,after){const s=$('#sheet');$('#sheetBody').innerHTML=html;s.classList.add('open');s.scrollTop=0;s.scrollLeft=0;try{window.scrollTo(0,window.scrollY)}catch(e){};document.body.style.overflow='hidden';bind($('#sheetBody'));after&&after();wakeSync()}
-function closeSheet(){sheetCtx=null;swapS=null;$('#sheet').classList.remove('open');document.body.style.overflow='';const st=document.querySelector('.sticky');st&&st.remove();if(!active)stopRest();wakeSync();render()}
+function closeSheet(){aiDiscard();sheetCtx=null;swapS=null;$('#sheet').classList.remove('open');document.body.style.overflow='';const st=document.querySelector('.sticky');st&&st.remove();if(!active)stopRest();wakeSync();render()}
 function lastSetsFor(name){for(let i=S.log.length-1;i>=0;i--){const e=flatEx(S.log[i]).find(x=>x.n===name);if(e&&e.sets?.some(s=>s[0]))return e.sets}return null}
 
 let active=null; // pågående pass
@@ -4923,7 +4933,7 @@ function celebrate(txt,small){let el=$('#cele');
 const MS_TXT={pass:v=>v===1?'Ditt första pass':v+' pass',km:v=>v+' km löpning',ton:v=>v+' ton lyft totalt',mob:v=>v+' rörlighetspass',stepdays:v=>v+' dagar över stegmålet',streak:v=>v+' dagar i rad',okdays:v=>v+' hela dagar'};
 function celeCheck(){const arm=celeArm;celeArm=false;
   try{const k=today(),ok=dayFloor(k).ok;let shown=false;
-    if(arm&&celeSeen&&celeSeen.k===k&&!celeSeen.ok&&ok&&!(S.days[k]&&S.days[k].cele)){day(k).cele=1;markDirty('days',monthOf(k));celebrate('Dagen är hel.');shown=true}
+    if(arm&&celeSeen&&celeSeen.k===k&&!celeSeen.ok&&ok&&!(S.days[k]&&S.days[k].cele)){day(k).cele=1;markDirty('days',monthOf(k));track('golv_natt');celebrate('Dagen är hel.');shown=true}
     celeSeen={k,ok};
     const sig=S.log.length+'/'+Object.keys(S.days).length;if(!arm&&sig===celeSig&&localStorage.getItem(MS_K))return;celeSig=sig;
     let prev=null;try{prev=JSON.parse(localStorage.getItem(MS_K)||'null')}catch(e){}
@@ -5299,6 +5309,7 @@ function viewJag(){
    ${setSec('k','Om dig & kroppen',kSum,body)}
    ${BUILD==='public'&&SB&&sbCfg()?setSec('c','Min krets',!SBUSER?'Kräver inloggning':K.rows&&K.rows.length?kMine().map(k=>k.namn).join(' · '):'Dela om dagen är hel med några få',kretsHTML()):''}
    ${setSec('u','Utseende',({auto:'Följer telefonen',light:'Ljust',dark:'Mörkt'})[S.settings.theme||'auto']||'Följer telefonen',`<div class="setfield"><div class="lab">Tema</div><div class="seg" role="radiogroup" aria-label="Tema">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Auto följer telefonens inställning för ljust och mörkt läge.</p></div>`)}
+   ${aiAvail()?setSec('ai','AI-hjälp',aiSetSum(),aiSetHTML()):''}
    ${setSec('a','Appen',aSum,app)}
    ${seqHistHTML()}
    <p class="small muted num" style="text-align:center;margin:8px 0 0">Version 1.2${VERSION.indexOf('VERSION')<0?' · '+esc(VERSION):''}</p>
@@ -5342,6 +5353,8 @@ function applySetting(k,v,silent){
     case 'ciEvery':ciConf().every=+v;break;
     case 'sex':st.sex=v||'';st.genCur=null;st.splitIdx=0;break;
     case 'heightCm':{const raw=String(v).trim();if(!raw){st.heightCm=null;break}const h=parseDecimal(raw);if(!(h>=100&&h<=230)){toast('Skriv din längd i cm, t.ex. 175');return}st.heightCm=Math.round(h);break}
+    case 'ai':st.ai={on:!!v,consentAt:v?Date.now():null};aiKvot=null;break;
+    case 'stats':if(v){st.stats={on:true,consentAt:Date.now()};statsPid()}else evStop();break;
     default:return;
   }
   markDirty('settings');sugCache=null;sugIdx=0;setSavedAt=Date.now();
@@ -5358,11 +5371,200 @@ function bindSettings(root){
   root.querySelectorAll('details[data-sec]').forEach(d=>d.addEventListener('toggle',()=>{d.open?setOpen.add(d.dataset.sec):setOpen.delete(d.dataset.sec)}));
 }
 
+/* ---------- AI-hjälp ----------
+   settings.ai = {on, consentAt}: samtycke till AI-hjälp (förvalt av). settings.stats = {on, consentAt}: anonym statistik (eget samtycke, förvalt av).
+   settings.statsId = slumpat pseudonym-id för statistiken. settings.aiOffer = erbjudandet att slå på AI-hjälp har visats.
+   AI-funktioner syns bara när AI-hjälpen är på och man är inloggad. Jobbet görs av serverfunktionen "ai" i Supabase – nyckeln och
+   instruktionerna till AI-modellen ligger bara där. Appen räknar, AI:n formulerar: varje siffra i ett förslag måste gå att hitta i det
+   användaren skrev, annars lämnas fältet tomt och markeras "fyll i". Inget sparas förrän användaren tryckt Spara. */
+const AI_TEXT_MAX=1000,AI_UNDERLAG_MAX=4000,AI_TIMEOUT=25000,AI_TXT_K='rs-ai-text',AI_MAX_K='rs-ai-max';
+const aiAvail=()=>BUILD==='public'&&!!sbCfg();
+const aiOn=()=>!!(S.settings.ai&&S.settings.ai.on);
+const aiReady=()=>aiOn()&&aiAvail()&&!!SBUSER;
+let aiTxt=(()=>{try{const o=JSON.parse(localStorage.getItem(AI_TXT_K)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}})();
+/* Texten användaren skrivit sparas på telefonen per dag tills ett förslag sparats, så att den aldrig försvinner. */
+function aiTxtSet(k,v){v=String(v||'').slice(0,AI_TEXT_MAX);if(v)aiTxt[k]=v;else delete aiTxt[k];
+  const old=dkey(addDays(new Date(),-30));Object.keys(aiTxt).forEach(x=>{if(x<old)delete aiTxt[x]});try{localStorage.setItem(AI_TXT_K,JSON.stringify(aiTxt))}catch(e){}}
+let aiBusy=null,aiMsgs={},aiPending=null,aiOfferShown=false,aiDraft=null,aiKvot=null;
+const AI_EXPLAIN=`<p class="small" style="margin:0">AI-hjälpen gör ett jobb åt dig: du beskriver ett pass med egna ord, till exempel ”sprang 5 km på 28 min”, och får loggen ifylld.</p>
+ <p class="small muted" style="margin:0">När du använder den skickas det du skriver och relevanta delar av din träningslogg, som namnen på dina övningar, till en AI-tjänst för att tolkas. Ditt namn och din e-post skickas inte. Inget sparas i appen förrän du har sett förslaget och tryckt Spara. Du kan stänga av AI-hjälpen när som helst under Jag.</p>`;
+const AI_FEL={kvot_slut:'Veckans tolkningar är slut. Fyll i formuläret som vanligt – nya finns på måndag.',
+  natverk:'Ingen anslutning just nu. Fyll i formuläret som vanligt, eller försök igen senare.',
+  tidsgrans:'Det tog för lång tid. Försök igen, eller fyll i formuläret som vanligt.',
+  saknas:'AI-hjälpen går inte att nå just nu. Fyll i formuläret som vanligt.',
+  otolkbart:'Texten gick inte att tolka som träning. Skriv lite mer, eller fyll i formuläret som vanligt.',
+  ej_inloggad:'Logga in igen för att använda AI-hjälpen. Formuläret fungerar som vanligt.',
+  serverfel:'Tolkningen fungerade inte just nu. Försök igen, eller fyll i formuläret som vanligt.'};
+const aiMax=()=>{try{return +localStorage.getItem(AI_MAX_K)||40}catch(e){return 40}};
+function aiKvotSet(k){if(!k||!(+k.max>0))return;try{localStorage.setItem(AI_MAX_K,String(+k.max))}catch(e){}aiKvot={v:dkey(monday(new Date())),anvant:Math.max(0,+k.anvant||0),max:+k.max,at:Date.now()}}
+function aiKvotTxt(){const v=dkey(monday(new Date()));return aiKvot&&aiKvot.v===v?`Använt den här veckan: ${Math.min(aiKvot.anvant,aiKvot.max)} av ${aiKvot.max} tolkningar.`:'Använt den här veckan: –'}
+async function aiKvotLoad(){if(!aiReady()||aiKvotLoad._b||(aiKvot&&Date.now()-aiKvot.at<60000&&aiKvot.v===dkey(monday(new Date()))))return;aiKvotLoad._b=1;
+  try{const c=sbCfg(),ss=await sbSession();if(!ss)return;const v=dkey(monday(new Date()));
+    const r=await fetch(c.supabaseUrl+'/rest/v1/ai_anvandning?select=antal&vecka=eq.'+v,{headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+ss.access_token}});
+    if(!r.ok)return;const j=await r.json();aiKvot={v,anvant:Array.isArray(j)&&j[0]?+j[0].antal||0:0,max:aiMax(),at:Date.now()};
+    const el=document.getElementById('aiKvot');if(el)el.textContent=aiKvotTxt()}catch(e){}finally{aiKvotLoad._b=0}}
+/* Anrop till serverfunktionen. Kastar {fel} med en kod ur AI_FEL. Påverkar aldrig synkstatus eller inloggning. */
+async function aiCall(uppgift,underlag){
+  if(!aiReady())throw {fel:'ej_inloggad'};
+  if(navigator.onLine===false)throw {fel:'natverk'};
+  const c=sbCfg();let ss=null;try{ss=await sbSession()}catch(e){}if(!ss)throw {fel:'ej_inloggad'};
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),AI_TIMEOUT);let r;
+  try{r=await fetch(c.supabaseUrl+'/functions/v1/ai',{method:'POST',signal:ctl.signal,headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+ss.access_token,'Content-Type':'application/json'},body:JSON.stringify({uppgift,underlag})})}
+  catch(e){throw {fel:ctl.signal.aborted?'tidsgrans':'natverk'}}finally{clearTimeout(t)}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(j&&j.kvot)aiKvotSet(j.kvot);
+  if(!r.ok)throw {fel:r.status===404?'saknas':r.status===401?'ej_inloggad':(j&&AI_FEL[j.fel])?j.fel:r.status===504?'tidsgrans':'serverfel'};
+  if(!j||!j.resultat||typeof j.resultat!=='object')throw {fel:'serverfel'};
+  return j.resultat}
+/* Övningsnamn ur banken och programmet (bara namn) som liknar ord i texten – så att underlaget hålls litet. */
+const aiWords=s=>String(s||'').toLocaleLowerCase('sv-SE').split(/[^a-zåäöéü0-9]+/).filter(w=>w.length>=3&&!/^\d+$/.test(w));
+function aiProgNames(){return [...new Set(WORKOUTS.flatMap(w=>(w.x||[]).flatMap(e=>String(e[0]||'').split(' / ').map(x=>x.trim()))).filter(Boolean))]}
+function aiUnderlag(text,k){const T=aiWords(text);
+  const hit=n=>aiWords(n).some(w=>T.some(t=>t.length>=4?(w.includes(t)||(w.length>=4&&t.includes(w))):w.startsWith(t)));
+  const names=T.length?[...new Set([...aiProgNames(),...EXDB.map(e=>e.n)])].filter(n=>n.length<=80&&hit(n)).slice(0,120):[];
+  const u={text:text.slice(0,AI_TEXT_MAX),datum:k,ovningar:names};while(u.ovningar.length&&JSON.stringify(u).length>AI_UNDERLAG_MAX)u.ovningar.pop();return u}
+/* Alla tal som går att härleda ur texten: siffror, enkla talord, timmar som minuter och meter som km. */
+function aiNums(text){const t=String(text||'').toLocaleLowerCase('sv-SE').replace(/(\d)[,.](\d)/g,'$1.$2'),N=new Set(),add=v=>{if(Number.isFinite(v))N.add(Math.round(v*1000)/1000)};
+  const W={en:1,ett:1,'två':2,tre:3,fyra:4,fem:5,sex:6,sju:7,'åtta':8,nio:9,tio:10,elva:11,tolv:12,femton:15,tjugo:20,trettio:30,fyrtio:40,femtio:50,sextio:60,nittio:90,hundra:100,kvart:15,halvtimme:30,halvtimma:30};
+  const val=s=>W[s]!=null?W[s]:parseFloat(s);
+  for(const m of t.matchAll(/\d+(?:\.\d+)?/g))add(+m[0]);
+  for(const w of t.split(/[^a-zåäö]+/))if(W[w]!=null)add(W[w]);
+  for(const m of t.matchAll(/(\d+(?:\.\d+)?|en|ett|två|tre|fyra)\s*(?:h|tim(?:me|mar|ma|mars)?)(?![a-zåäö])(?:\s*(?:och\s*)?(\d+)\s*(?:min|minuter|m)(?![a-zåäö]))?/g))add(val(m[1])*60+(m[2]?+m[2]:0));
+  if(/\b(en|1)\s+och\s+en\s+halv\s+tim/.test(t))add(90);
+  for(const m of t.matchAll(/(\d+(?:\.\d+)?)\s*(?:m|meter)(?![a-zåäö])/g))add(+m[1]/1000);
+  return N}
+const aiHasNum=(N,v)=>typeof v==='number'&&Number.isFinite(v)&&N.has(Math.round(v*1000)/1000);
+const AI_TYP={styrka:'styrka',lopning:'löpning',rorlighet:'rörlighet',annat:'annat'};
+/* Svaret blir ett förslag i appens eget format. Siffror som inte står i texten tas bort; övningsnamn matchas mot banken och programmet,
+   annars behålls användarens egna ord. */
+function aiProposal(r,text,k){const N=aiNums(text),num=v=>aiHasNum(N,v)?v:null,words=aiWords(text);
+  const pool=new Map([...EXDB.map(e=>e.n),...aiProgNames()].map(n=>[normName(n),n]));
+  const p={typ:AI_TYP[r&&r.typ]||null,k,titel:String((r&&r.titel)||'').trim().replace(/\s+/g,' ').slice(0,40),min:num(r&&r.minuter),km:num(r&&r.km),rpe:num(r&&r.anstrangning),
+    kand:['latt','lagom','tungt'].includes(r&&r.kandes)?r.kandes:null,ex:[],skipped:0};
+  if(p.rpe!=null&&!(Number.isInteger(p.rpe)&&p.rpe>=1&&p.rpe<=10))p.rpe=null;
+  if(p.min!=null&&!(p.min>0&&p.min<=1440))p.min=null;if(p.km!=null&&!(p.km>0&&p.km<=300))p.km=null;
+  ((r&&Array.isArray(r.ovningar))?r.ovningar:[]).slice(0,20).forEach(o=>{if(!o)return;let n=o.namn?pool.get(normName(o.namn)):null;
+    if(!n){const own=String(o.egna_ord||'').trim().replace(/\s+/g,' ').slice(0,60),ws=aiWords(own);
+      if(own&&ws.length&&ws.every(w=>words.some(x=>x===w||x.startsWith(w)||w.startsWith(x))))n=own[0].toLocaleUpperCase('sv-SE')+own.slice(1)}
+    if(!n){p.skipped++;return}
+    const sets=num(o.set),reps=num(o.reps),kg=num(o.vikt),ns=Number.isInteger(sets)&&sets>0?Math.min(sets,10):1;
+    p.ex.push({n,sets:[...Array(ns)].map(()=>[kg!=null&&kg>=0?String(kg):'',Number.isInteger(reps)&&reps>0?String(reps):''])})});
+  return p}
+const aiTagHTML=p=>`<p class="aitag">Tolkat från din text – kolla och spara.${p&&p.skipped?' En övning gick inte att tolka – lägg till den själv.':''}</p>`;
+const aiFill=v=>v===''||v==null?' placeholder="fyll i" class="fill"':'';
+function aiBoxHTML(k,nested){if(!aiAvail()||!SBUSER)return '';const tag=nested?'div':'section',cls=nested?'stack':'card stack';
+  if(!aiOn()){if(S.settings.aiOffer&&!aiOfferShown)return '';
+    if(!aiOfferShown){aiOfferShown=true;S.settings.aiOffer='visat';markDirty('settings')}
+    return `<${tag} class="${cls} aioffer" aria-label="AI-hjälp"><h3>Nytt: logga med egna ord</h3>${AI_EXPLAIN}
+     <div class="row"><button class="btn sm" type="button" data-aion>Slå på AI-hjälp</button><button class="btn ghost sm" type="button" data-aino>Inte nu</button></div></${tag}>`}
+  const busy=aiBusy===k,m=aiMsgs[k]||'';
+  return `<${tag} class="${cls} aibox" data-aibox="${k}" data-nested="${nested?1:''}"><label class="f" for="aiTxt">Beskriv vad du gjorde<textarea id="aiTxt" rows="3" maxlength="${AI_TEXT_MAX}" autocomplete="off" data-aitxt="${k}" placeholder="t.ex. sprang 5 km på 28 min, kändes tungt&#10;eller: bänk 3×8 på 80, rodd 3×10 på 60">${esc(aiTxt[k]||'')}</textarea></label>
+   <div class="row" style="align-items:center;flex-wrap:nowrap"><button class="btn sm" type="button" data-aitolka="${k}" ${busy?'disabled':''}>${busy?'Tolkar…':'Tolka'}</button><span class="small muted">Du ser förslaget och sparar själv.</span></div>
+   <p class="small muted aimsg" role="status" aria-live="polite" ${m?'':'hidden'}>${esc(m)}</p></${tag}>`}
+function aiRefresh(k){const sec=document.querySelector(`[data-aibox="${k}"]`);if(!sec)return;const tmp=document.createElement('div');tmp.innerHTML=aiBoxHTML(k,!!sec.dataset.nested);const n=tmp.firstElementChild;if(!n)return;sec.replaceWith(n);bind(n)}
+async function aiTolka(k){if(aiBusy)return;const ta=document.querySelector(`[data-aitxt="${k}"]`);if(ta)aiTxtSet(k,ta.value);const text=String(aiTxt[k]||'').trim();
+  if(!text){aiMsgs[k]='Skriv först vad du gjorde.';return aiRefresh(k)}
+  aiBusy=k;aiMsgs[k]='';aiRefresh(k);let p=null,fel=null;
+  try{const r=await aiCall('tolka_logg',aiUnderlag(text,k));p=aiProposal(r,text,k);if(!p.typ)fel='otolkbart'}catch(e){fel=(e&&e.fel)||'serverfel'}
+  aiBusy=null;const still=!!document.querySelector(`[data-aibox="${k}"]`);
+  if(fel||!still){aiMsgs[k]=fel?(AI_FEL[fel]||AI_FEL.serverfel):'';return aiRefresh(k)}
+  aiMsgs[k]='';aiOpen(p)}
+/* Förslaget öppnas ifyllt men osparat i den vanliga redigeringsvyn för sin typ. aiPending håller koll på om det sparas som det är, ändras eller förkastas. */
+function aiOpen(p){aiDraft=p;
+  const kind=p.typ==='löpning'?'run':p.typ==='styrka'?'se':p.typ==='rörlighet'?'ql':'oth';
+  if(kind==='run')showRunEdit(null,p);else if(kind==='se')editStrengthDraft(p);else if(kind==='ql')showQuickLog('rörlighet',p.k,p);else showOtherDraft(p);
+  aiPending={k:p.k,typ:p.typ,kind,sig:aiSnap(kind)}}
+function aiSnap(kind){const v=id=>{const e=document.getElementById(id);return e?e.value:''};
+  if(kind==='run')return JSON.stringify([v('runMin'),v('runKm'),v('runAvg'),aiDraft&&aiDraft.rpe,v('runNote')]);
+  if(kind==='se')return SE?JSON.stringify([SE.ex.map(e=>[e.n,e.sets]),SE.min,SE.date]):'';
+  if(kind==='ql')return JSON.stringify([v('qlT'),v('qlMin'),qlog&&qlog.feel]);
+  if(oth){othRead();return JSON.stringify([oth.act,oth.custom,oth.title,oth.min,oth.int,oth.kmh,oth.inc,oth.grp,oth.ex])}return ''}
+const T_SV={s:'styrka',r:'löpning',m:'rörlighet'};
+const evTyp=t=>({'styrka':'styrka','löpning':'lopning','rörlighet':'rorlighet','annat':'annat'})[t]||null;
+/* Anropas när ett förslag sparas, precis före addLog. Loggen märks med via:'tolkning'. */
+function aiSaved(e){const a=aiPending,changed=!!a&&aiSnap(a.kind)!==a.sig;aiPending=null;aiDraft=null;e.via='tolkning';e.viaAndrad=changed;track('ai_forslag',changed?'andrat':'oforandrat',evTyp(e.type));
+  if(a){aiTxtSet(a.k,'');delete aiMsgs[a.k]}}
+/* Stängs förslaget utan att sparas räknas det som förkastat. Texten finns kvar. */
+function aiDiscard(){if(!aiPending)return;const a=aiPending;aiPending=null;aiDraft=null;track('ai_forslag','forkastat',evTyp(a.typ))}
+function editStrengthDraft(p){SE={ts:null,draft:{k:p.k,title:p.titel||'Styrkepass',rpe:p.rpe,kand:p.kand,skipped:p.skipped},ex:p.ex.map(e=>({n:e.n,k:null,sets:e.sets.map(s=>[s[0],s[1]])})),
+  min:p.min!=null?kgTxt(p.min):'',date:p.k,pick:null,q:'',del:false};renderSE()}
+function seSaveDraft(){const D=SE.draft,date=String(SE.date||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){toast('Välj ett datum som inte ligger i framtiden');return}
+  const min=parseDecimal(SE.min);
+  const ex=SE.ex.map(e=>({n:e.n,sets:e.sets.filter(s=>s[0]!==''||s[1]!=='').map(s=>[s[0],s[1]])})).filter(e=>e.sets.length);
+  if(!ex.length&&!(min>0)){toast('Fyll i minst ett set eller hur många minuter passet tog');return}
+  const e={type:'styrka',date,title:D.title||'Styrkepass',ex,vol:ex.reduce((a,x)=>a+exVol(x),0)};if(min>0&&min<=1440)e.min=Math.round(min*10)/10;if(D.rpe)e.rpe=D.rpe;if(D.kand)e.kand=D.kand;if(date<today())e.retro=1;
+  aiSaved(e);addLog(e);SE=null;sugCache=null;showStrengthLog(e.ts);toast('Styrkepasset är sparat')}
+function saveRunDraft(){const D=aiDraft;if(!D)return;const num=id=>{const el=$(id);const v=el?parseDecimal(el.value):null;return v>0?v:0};
+  const min=num('#runMin'),km=num('#runKm');let avg=num('#runAvg');if(!(min>0)||min>1440){toast('Fyll i hur många minuter passet tog');const el=$('#runMin');if(el)el.focus();return}
+  if(!avg&&km)avg=km/(min/60);
+  const e={type:'löpning',date:D.k,title:D.titel||'Löppass',min:Math.round(min*10)/10};if(km)e.km=km;if(avg)e.avg=Math.round(avg*10)/10;
+  if(D.rpe){e.rpe=D.rpe;e.load=Math.round(min*D.rpe)}if(D.kand)e.kand=D.kand;const note=($('#runNote')?.value||'').trim();if(note)e.note=note;if(D.k<today())e.retro=1;
+  if(km)applySteps(e,[{speedKmh:km/(min/60),minutes:min,inclinePct:0}]);
+  aiSaved(e);addLog(e);closeSheet();toast('Löppasset är sparat');if(e.steps)showStepsSummary(e)}
+function showOtherDraft(p){const fx=fixedOtherKey(p.titel);const act=fx&&fx!=='styrka'?fx:'ny';
+  showOtherLog(p.k,{act:act==='ny'?'annat':act,min:p.min!=null?decStr(p.min):''});oth.draft=p;oth.title=act==='ny'?p.titel.slice(0,CUSTOM_LEN):'';oth.int=p.rpe||0;oth.kmh=act==='lutgang'?'':oth.kmh;oth.inc=act==='lutgang'?'':oth.inc;oth.open=false;renderOtherLog()}
+/* ---------- Anonym händelselogg (bara när "Hjälp till att göra appen bättre" är på) ----------
+   Händelser ur en fast lista med några korta koder, sparas i en kö på telefonen och skickas i klump högst en gång per dag.
+   Fel ignoreras och påverkar aldrig appen. */
+const EV_K='rs-ev',EV_SENT_K='rs-ev-sent',EV_DAY_K='rs-ev-day';
+const EV_TYPES=['rorelsepaus','forslag_bytt','pass','kandes','golv_natt','inte_pa_topp','ai_forslag'];
+const statsOn=()=>!!(S.settings.stats&&S.settings.stats.on);
+function evLoad(k){try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function evSave(k,a){try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
+const evCode=v=>{if(v==null||v==='')return null;const s=String(v).toLocaleLowerCase('sv-SE').replace(/[åä]/g,'a').replace(/ö/g,'o').replace(/[^a-z0-9_]+/g,'_').slice(0,20);return /^[a-z0-9_]{1,20}$/.test(s)?s:null};
+function track(h,a,b,c){try{if(!statsOn()||!EV_TYPES.includes(h))return;const q=evLoad(EV_K);q.push({d:today(),h,f1:evCode(a),f2:evCode(b),f3:evCode(c)});evSave(EV_K,q.slice(-300))}catch(e){}}
+function newPid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`}
+function statsPid(){const st=S.settings;if(!st.statsId||!/^[0-9a-f-]{36}$/.test(st.statsId)){st.statsId=newPid();markDirty('settings')}return st.statsId}
+/* Sluta dela: stänger av, tömmer kön och byter pseudonym-id så att nya rader inte kan kopplas till gamla. */
+function evStop(){const st=S.settings;st.stats={on:false,consentAt:null};st.statsId=newPid();evSave(EV_K,[])}
+async function evFlush(){try{if(!statsOn()||!SBUSER||!aiAvail())return;let d0=null;try{d0=localStorage.getItem(EV_DAY_K)}catch(e){}if(d0===today())return;
+  const q=evLoad(EV_K);if(!q.length)return;const c=sbCfg(),ss=await sbSession();if(!ss)return;const pid=statsPid();
+  try{localStorage.setItem(EV_DAY_K,today())}catch(e){}
+  const batch=q.slice(0,200);
+  const r=await fetch(c.supabaseUrl+'/rest/v1/handelser',{method:'POST',headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+ss.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify(batch.map(e=>({pid,dag:e.d,handelse:e.h,f1:e.f1,f2:e.f2,f3:e.f3})))});
+  if(!r.ok||!statsOn())return;
+  evSave(EV_K,evLoad(EV_K).slice(batch.length));evSave(EV_SENT_K,evLoad(EV_SENT_K).concat(batch.map(e=>({...e,s:today()}))).slice(-100))}catch(e){}}
+const MOVE_WIN_KOD=['tidig','formiddag','lunch','eftermiddag','kvall','sen'];
+const moveWinKod=d=>MOVE_WIN_KOD[MOVE_WIN.indexOf(moveWin((d||new Date()).getHours()))]||null;
+const moveSort=id=>{const m=MV(id);return m?(m.gang?'gang':m.k||null):null};
+const EV_SV={rorelsepaus:'Rörelsepaus gjord',forslag_bytt:'Bytte förslag på rörelsepaus',pass:'Pass',kandes:'Hur passet kändes',golv_natt:'Dagens golv nått',inte_pa_topp:'Inte på topp startat',ai_forslag:'AI-förslag'};
+const EV_KOD={lugn:'lugn',puls:'pulshöjande',gang:'gång',styrka:'styrka',lopning:'löpning',rorlighet:'rörlighet',annat:'annan träning',genomfort:'genomfört',flyttat:'flyttat',hoppat:'hoppat över',
+  latt:'lätt',lagom:'lagom',tungt:'tungt',idag:'bara idag',d3:'3 dagar',d7:'7 dagar',d14:'14 dagar',sjuk:'sjuk',resa:'på resa',tung:'tung period',
+  oforandrat:'godkänt oförändrat',andrat:'godkänt ändrat',forkastat:'förkastat',tidig:'före 9',formiddag:'9–12',lunch:'12–14',eftermiddag:'14–17',kvall:'17–21',sen:'efter 21'};
+const evText=e=>[EV_SV[e.h]||e.h,...[e.f1,e.f2,e.f3].filter(Boolean).map(x=>EV_KOD[x]||x)].join(' · ');
+function showEvents(){const q=evLoad(EV_K).map(e=>({...e,w:1})),all=evLoad(EV_SENT_K).concat(q).slice(-60).reverse();
+  openSheet(`<header class="top"><div><div class="date">AI-hjälp</div><h1>Det här skickas</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack"><p class="small muted" style="margin:0">Varje rad skickas med ett slumpat id och datumet – inget klockslag, ingen fritext och inget som kopplar raden till ditt konto. ${statsOn()?'Det som väntar skickas nästa gång du öppnar appen en ny dag.':'Delningen är avstängd, så inget mer skickas.'}</p>
+   <section class="card">${all.length?`<div class="list">${all.map(e=>`<div class="li" style="cursor:default;padding:8px 0"><div class="grow"><strong>${esc(evText(e))}</strong><div class="small muted">${esc(shortDate(e.d))} · ${e.w?'väntar':'skickad'}</div></div></div>`).join('')}</div>`:'<p class="small muted" style="margin:0">Inget har skickats.</p>'}</section></div>`);
+  stickyBar('<button class="btn" type="button" data-close>Klar</button>')}
+function aiSetHTML(){const on=aiOn(),so=statsOn();
+  return `${AI_EXPLAIN}
+   ${sTog('ai','AI-hjälp',on,'Förvalt av. Används av Logga med egna ord.')}
+   ${on?(SBUSER?`<p class="small muted" style="margin:0" id="aiKvot">${esc(aiKvotTxt())}</p>`:'<p class="small muted" style="margin:0">Kräver inloggning.</p>'):''}
+   <div style="border-top:1px solid var(--line);padding-top:12px" class="stack">
+   ${sTog('stats','Hjälp till att göra appen bättre',so,'Förvalt av. Ett eget val, skilt från AI-hjälpen.')}
+   <p class="small muted" style="margin:0">Skickar anonym statistik om hur appen används, till exempel att en rörelsepaus gjordes eller att ett pass flyttades. Bara datum och fasta koder – ingen fritext, inga vikter, inga namn och inga hälsovärden. Statistiken har ett slumpat id som inte kopplas till ditt konto och skickas högst en gång per dag.</p>
+   <div class="row"><button class="linkbtn small tall" type="button" data-evsee>Se vad som skickas</button>${so?'<button class="linkbtn small tall" type="button" data-evstop>Sluta dela</button>':''}</div></div>`}
+const aiSetSum=()=>`${aiOn()?'På':'Av'} · statistik ${statsOn()?'på':'av'}`;
+function bindAI(root){
+  root.querySelectorAll('[data-aitxt]').forEach(t=>t.oninput=()=>aiTxtSet(t.dataset.aitxt,t.value));
+  root.querySelectorAll('[data-aitolka]').forEach(b=>b.onclick=()=>aiTolka(b.dataset.aitolka));
+  root.querySelectorAll('[data-aion]').forEach(b=>b.onclick=()=>{S.settings.ai={on:true,consentAt:Date.now()};S.settings.aiOffer='ja';aiOfferShown=false;markDirty('settings');
+    if(oth&&!oth.draft&&$('#sheet').classList.contains('open'))othKeep();else render();toast('AI-hjälpen är på – du kan stänga av den under Jag')});
+  root.querySelectorAll('[data-aino]').forEach(b=>b.onclick=()=>{S.settings.aiOffer='nej';aiOfferShown=false;markDirty('settings');const box=b.closest('.aioffer');if(box)box.remove();toast('Du hittar AI-hjälp under Jag')});
+  root.querySelectorAll('[data-evsee]').forEach(b=>b.onclick=showEvents);
+  root.querySelectorAll('[data-evstop]').forEach(b=>b.onclick=()=>{evStop();markDirty('settings');showSettings();toast('Delningen är avstängd och ditt anonyma id är bytt')});
+  root.querySelectorAll('[data-aisaverun]').forEach(b=>b.onclick=saveRunDraft);
+  root.querySelectorAll('[data-airpe]').forEach(b=>b.onclick=()=>{if(!aiDraft)return;const n=+b.dataset.airpe;aiDraft.rpe=aiDraft.rpe===n?null:n;root.querySelectorAll('[data-airpe]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.airpe===aiDraft.rpe)))});
+  if(root.querySelector&&root.querySelector('#aiKvot'))aiKvotLoad();
+}
+
 /* ---------- Events ---------- */
 function bind(root){
   rpFitAll(root);bindRunProfile(root);
   root.querySelectorAll('[data-gojag]').forEach(b=>b.onclick=()=>{closeSheet();go('jag')});
-  bindKrets(root);
+  bindKrets(root);bindAI(root);
   if(root.querySelector&&root.querySelector('#ancBox'))bindAnchors(root);
   root.querySelectorAll('[data-addsteps]').forEach(b=>b.onclick=()=>{const k=today();setDay(k,{steps:Math.min(100000,Math.max(0,(+day(k).steps||0)+ +b.dataset.addsteps))})});
   root.querySelectorAll('[data-stepq]').forEach(b=>b.onclick=()=>{const v=stepEstimate(b.dataset.stepq);saveSteps(today(),v,true);toast(`Ungefär ${v.toLocaleString('sv-SE')} steg sparade`)});
@@ -5395,7 +5597,7 @@ function bind(root){
   root.querySelectorAll('[data-mvclose]').forEach(b=>b.onclick=()=>{if(mvState){clearInterval(mvState.t);mvState=null}if(firstMv){firstMv=false;go('idag')}closeSheet()});
   root.querySelectorAll('[data-fmnow]').forEach(b=>b.onclick=()=>{firstMv=true;showMove('marsch',true)});
   root.querySelectorAll('[data-fmlater]').forEach(b=>b.onclick=()=>{closeSheet();go('idag');toast('Ditt schema är klart')});
-  root.querySelectorAll('[data-movenext]').forEach(b=>b.onclick=()=>{moveIdx++;render()});
+  root.querySelectorAll('[data-movenext]').forEach(b=>b.onclick=()=>{moveIdx++;track('forslag_bytt',moveWinKod());render()});
   root.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{sugFocus=b.dataset.focus;sugIdx=0;sugCache=null;render()});
   root.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{sugIdx++;render()});
   root.querySelectorAll('[data-lggo]').forEach(b=>b.onclick=lgGo);
@@ -5428,7 +5630,7 @@ function bind(root){
   root.querySelectorAll('[data-pzstart]').forEach(b=>b.onclick=()=>startPause(pz.n,pz.r));
   root.querySelectorAll('[data-pzend]').forEach(b=>b.onclick=endPause);
   root.querySelectorAll('[data-pzext]').forEach(b=>b.onclick=()=>extendPause(+b.dataset.pzext));
-  root.querySelectorAll('[data-lowset]').forEach(b=>b.onclick=()=>{const on=b.dataset.lowset==='1';closeSheet();setDay(today(),{low:on});toast(on?'Lättare pass idag: ett set mindre och ca 10 % lägre vikt':'Normal dag')});
+  root.querySelectorAll('[data-lowset]').forEach(b=>b.onclick=()=>{const on=b.dataset.lowset==='1';if(on)track('inte_pa_topp','idag');closeSheet();setDay(today(),{low:on});toast(on?'Lättare pass idag: ett set mindre och ca 10 % lägre vikt':'Normal dag')});
   root.querySelectorAll('[data-low]').forEach(b=>b.onclick=()=>{const d=day();setDay(today(),{low:!d.low});toast(!d.low?'Normal dag':'Lättare pass idag: ett set mindre, ca 10 % lägre vikt och enklare upplägg')});
   root.querySelectorAll('[data-restore]').forEach(b=>b.onclick=restoreToday);
   root.querySelectorAll("[data-swappass]").forEach(b=>b.onclick=showSwap);
@@ -5454,7 +5656,7 @@ function bind(root){
   root.querySelectorAll('[data-nextrun]').forEach(b=>b.onclick=()=>{runIdx++;render()});
   root.querySelectorAll('[data-runwhere]').forEach(b=>b.onclick=()=>{const cur=runWhere();S.settings.runPref=cur==='band'?'ute':'band';markDirty('settings');runIdx=0;render()});
   root.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{swap=null;setDay(today(),{plan:b.dataset.swap})});
-  root.querySelectorAll('[data-dayplan]').forEach(b=>b.onclick=()=>{swap=null;const v=b.dataset.dayplan;setDay(today(),{plan:v});toast(v==='v'?'Passet väntar till imorgon':'Dagens plan ändrad')});
+  root.querySelectorAll('[data-dayplan]').forEach(b=>b.onclick=()=>{swap=null;const v=b.dataset.dayplan;if(v==='v')track('pass','flyttat',evTyp(T_SV[plannedFor(new Date())]));setDay(today(),{plan:v});toast(v==='v'?'Passet väntar till imorgon':'Dagens plan ändrad')});
   root.querySelectorAll('[data-choose]').forEach(b=>b.onclick=()=>chooseToday(b.dataset.choose));
   root.querySelectorAll('[data-daychoice]').forEach(b=>b.onclick=showDayChoice);
   root.querySelectorAll('[data-undoplan]').forEach(b=>b.onclick=()=>{swap=null;setPlan(today(),null);render()});
@@ -5468,7 +5670,7 @@ function bind(root){
   root.querySelectorAll('[data-movetomorrow]').forEach(b=>b.onclick=()=>{swap=null;const t0=plannedFor(new Date()),tm=addDays(new Date(),1),t1=plannedFor(tm);
     setDay(dkey(tm),{plan:t0});setDay(today(),{plan:(t1==='m'||t1==='v')?'v':t1});toast('Dagens pass är flyttat till imorgon')});
   root.querySelectorAll('[data-weekday]').forEach(b=>b.onclick=()=>showDayPlan(b.dataset.weekday));
-  root.querySelectorAll('[data-dayset]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.dayset.split('|'),dt=new Date(k+'T12:00:00'),base=plannedFor(dt,true),d=day(k);swap=null;
+  root.querySelectorAll('[data-dayset]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.dayset.split('|'),dt=new Date(k+'T12:00:00'),base=plannedFor(dt,true),d=day(k);swap=null;{const cur=plannedFor(dt);if(v!=='reset'&&v!==cur)track('pass','flyttat',evTyp(T_SV[cur]))}
     setPlan(k,v==='reset'||v===base?null:v);closeSheet();toast(v==='reset'||v===base?'Dagen följer schemat igen':'Dagen är ändrad')});
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showWorkout(b.dataset.open));
   root.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{passTab=b.dataset.ptab;libShow=20;render();try{window.scrollTo(0,0)}catch(e){}});
@@ -5605,6 +5807,7 @@ setTimeout(boot,3500);
 setInterval(()=>{if(tab==='idag'&&!$('#sheet').classList.contains('open')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='idag'&&!$('#sheet').classList.contains('open'))render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kOn())kLoad(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(evFlush,3000)});
 </script>
 </body>
 </html>

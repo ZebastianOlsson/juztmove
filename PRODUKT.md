@@ -33,9 +33,19 @@ Vardagsrörelse som grund, träning som tillval. Hybridappar (Edge, Runna) rikta
 - Utgå från "var känns det stelt?" (nacke, rygg, höfter, axlar).
 
 ## Bygg inte
-- Generisk AI-coach.
 - Funktioner som ökar friktionen, kräver mycket loggning eller ger skuldkänslor.
 - Feature-uppblåsning – hellre få saker som fungerar sömlöst.
+
+## AI i appen
+Gäller allt som byggs med AI framöver.
+- AI gör jobb åt användaren och förklarar. Den är inte en samtalspartner som hör av sig.
+- Appen räknar, AI:n formulerar: alla siffror som visas kommer från appens egna data eller från det användaren själv skrivit.
+- Inget sparas eller ändras utan att användaren har sett och godkänt det.
+- Bara övningar ur övningsbanken eller användarens eget program.
+- Appen hänvisar aldrig till vård. Smärta ändrar inte passen av sig själv, utan ger ett valfritt lättare alternativ.
+- Tempo visas bara på övningar som har tempo i programmet.
+- AI-nyckeln ligger aldrig i klienten eller i repot.
+- Två separata samtycken: ett för AI-hjälp (träningsdata skickas till en AI-tjänst), ett för anonym statistik.
 
 ## Tekniska begränsningar
 - Appen är en PWA och kan inte läsa steg från Apple Hälsa eller Health Connect (kräver native). Möjlig brygga: en iOS-genväg som skickar dagens steg till Supabase.
