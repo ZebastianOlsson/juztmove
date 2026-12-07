@@ -356,10 +356,18 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .mobtimer{font-family:var(--display);font-size:56px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
 /* Fartprofil (översikt och tidslinje) */
 .rprof{position:relative;color:var(--muted)}
-.rp-bars{position:relative;height:var(--rph,72px)}.rp-bars svg{display:block;width:100%;height:100%}
+.rp-bars{position:relative;height:var(--rph,80px)}.rp-bars svg{display:block;width:100%;height:100%}
 .rp-easy{fill:var(--run);fill-opacity:.38}.rp-hard{fill:var(--run)}.rp-cool{fill:var(--muted);fill-opacity:.4}
 .rprof.live .rp-base rect{fill-opacity:.16}.rprof.live .rp-base .rp-hard{fill-opacity:.28}
-.rp-mark{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--surface)}
+.rp-mark{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.rp-lab{position:absolute;transform:translateX(-50%);margin-bottom:1px;font-size:11px;line-height:12px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}.rp-lab[hidden]{display:none}
+.rprof.live .rp-bars{touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rp-bars rect.sel{stroke:var(--ink);stroke-width:2px;vector-effect:non-scaling-stroke;fill-opacity:1}.rprof.live .rp-base rect.sel{fill-opacity:.6}
+.rp-selm{position:absolute;top:-6px;bottom:-6px;width:0;margin-left:-1px;border-left:2px dashed var(--ink);pointer-events:none}
+.rv-line{position:relative}
+.rp-tip{position:absolute;bottom:calc(100% + 10px);z-index:6;width:max-content;max-width:min(280px,calc(100% - 8px));background:var(--ink);color:var(--bg);border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;transition:opacity .4s}
+.rp-tip::after{content:'';position:absolute;top:100%;left:var(--ax,50%);margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink)}
+.rp-tip strong{display:block;font-size:15px}.rp-tip .tp-v{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}.rp-tip .tp-w{font-weight:600}.rp-tip.fade{opacity:0}
 .rp-incl,.rp-axis{position:relative;height:14px;font-size:11px;line-height:14px;white-space:nowrap}
 .rp-incl span,.rp-axis span{position:absolute;top:0;transform:translateX(-50%)}.rp-incl span{transform:none}.rp-incl span.r,.rp-axis span.r{transform:translateX(-100%)}.rp-axis span.l{transform:none}
 .rp-incs{display:block;width:100%;height:12px;margin-bottom:2px}
@@ -394,7 +402,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .rv-next.now .nx-pre{display:none}.rv-next.now .nx-now{display:inline;font-weight:800}
 .rv-next.now{animation:rvpulse 1s ease-in-out infinite}
 @keyframes rvpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
-.rv-line{padding:10px 14px 8px}.rv-line .rprof{--rph:56px}.rv-el{margin-top:2px}
+.rv-line{padding:10px 14px 8px}.rv-line .rprof{--rph:64px}.rv-el{margin-top:2px}
 /* Liggande: samma vy, bara CSS. Större siffror bredvid varandra, tidslinjen i full bredd. */
 @media (orientation: landscape) and (max-height: 560px){
  #sheetBody:has(.runview){max-width:none;padding:calc(6px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -406,7 +414,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
  .rv-big,.rv-time{font-size:clamp(56px,min(27vh,11.4vw),128px)}.rv-unit{font-size:17px}.rv-inc{font-size:15px}.rv-inc strong{font-size:17px}
  .rv-next{grid-area:next;justify-content:center;padding:8px 14px}.rv-next .nx-v{font-size:28px;white-space:nowrap}.rv-next .nx-n{display:none}
  .rv-adj{grid-area:adj}.rv-adj .btn{min-height:44px;font-size:20px}.rv-adj .adj-u{display:none}.rv-next .nx-v{font-size:26px}.rv-ask{grid-area:ask}.rv-wl{grid-area:wl}
- .rv-line{grid-area:line;padding:4px 12px 2px}.rv-line .rprof{--rph:38px}.rv-line .rv-el{display:none}
+ .rv-line{grid-area:line;padding:4px 12px 2px}.rv-line .rprof{--rph:50px}.rv-line .rp-incl{display:none}.rv-line .rv-el{display:none}
  body:has(.runview) .sticky{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
 details summary{cursor:pointer;color:var(--muted);font-size:13px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
@@ -487,7 +495,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='cf9751df26';
+const BUILD='public', VERSION='b13fb820e2';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1350,16 +1358,54 @@ const durTxt=sec=>(Math.round(sec/6)/10).toString().replace('.',',')+' min';
 /* Fartprofil som löpbandets graf: x = tid, y = fart. live = tidslinje med markör och fyllda (avklarade) delar. */
 function runProfileHTML(segs,o={}){
   const T=Math.max(1,segs.reduce((a,x)=>Math.max(a,x.to),0)),act=segs.filter(x=>x.sec>0),ks=act.map(x=>x.kmh);if(!ks.length)return '';
-  const lo=Math.max(0,Math.floor(Math.min(...ks))-2),hi=Math.max(...ks),H=k=>hi>lo?14+86*(k-lo)/(hi-lo):60,X=t=>t/T*1000,gap=T>2400?2:3;
-  const bars=act.map(x=>{const x0=X(x.from)+(x.from?gap:0),w=Math.max(1,X(x.to)-x0);return `<rect class="rp-${x.kind}" x="${x0.toFixed(1)}" width="${w.toFixed(1)}" y="${(100-H(x.kmh)).toFixed(1)}" height="${H(x.kmh).toFixed(1)}"/>`}).join('');
+  /* Höjden skalar från lägsta till högsta fart i passet (inte från 0), så att 0,5 km/h syns. Översta 20 % är plats för etiketterna. */
+  const lo=Math.min(...ks),hi=Math.max(...ks),H=k=>hi>lo?16+64*(k-lo)/(hi-lo):48,X=t=>t/T*1000,gap=T>2400?2:3;
+  const bars=act.map(x=>{const x0=X(x.from)+(x.from?gap:0),w=Math.max(1,X(x.to)-x0);return `<rect class="rp-${x.kind}" data-i="${x.i}" x="${x0.toFixed(1)}" width="${w.toFixed(1)}" y="${(100-H(x.kmh)).toFixed(1)}" height="${H(x.kmh).toFixed(1)}"/>`}).join('');
+  const labs=act.map(x=>`<span class="rp-lab num" data-w="${((x.to-x.from)/T).toFixed(4)}" style="left:${((X(x.from)+X(x.to))/20).toFixed(2)}%;bottom:${H(x.kmh).toFixed(1)}%">${o.band===false?pace(x.kmh):fmtK(x.kmh)}</span>`).join('');
   let inc='';if(o.band){let last=-99,prev=null;const labs=[];act.forEach(x=>{const pc=X(x.from)/10;if(x.inc!==prev&&pc-last>=9){labs.push(`<span style="left:${pc.toFixed(1)}%"${pc>88?' class="r"':''}>${decStr(x.inc)} %</span>`);last=pc}prev=x.inc});
     const yi=v=>(12-Math.min(15,Math.max(0,v))/15*10).toFixed(1),pts=act.map(x=>`${X(x.from).toFixed(1)},${yi(x.inc)} ${X(x.to).toFixed(1)},${yi(x.inc)}`).join(' ');
     inc=`<div class="rp-incl" aria-hidden="true">${labs.join('')}</div><svg class="rp-incs" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
   const step=T<=1800?300:T<=3600?600:900;let ax='';for(let t=0;t<T-step*0.4;t+=step)ax+=`<span style="left:${(X(t)/10).toFixed(1)}%"${t?'':' class="l"'}>${t/60}</span>`;ax+=`<span class="r" style="left:100%">${mmss(T)}</span>`;
   const el=Math.min(T,Math.max(0,o.el||0));
-  return `<div class="rprof${o.live?' live':''}" role="img" aria-label="Fartprofil: ${mmss(T)} min, ${fmtK(Math.min(...ks))}–${fmtK(hi)} km/h">${inc}
-   <div class="rp-bars"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${o.live?`<defs><clipPath id="rpClip"><rect id="rpClipR" x="0" y="0" height="100" width="${X(el).toFixed(1)}"/></clipPath></defs><g class="rp-base">${bars}</g><g clip-path="url(#rpClip)">${bars}</g>`:bars}</svg>${o.live?`<div class="rp-mark" id="rpMark" style="left:${(X(el)/10).toFixed(2)}%"></div>`:''}</div>
+  return `<div class="rprof${o.live?' live':''}" role="${o.live?'group':'img'}" aria-label="Fartprofil: ${mmss(T)} min, ${fmtK(Math.min(...ks))}–${fmtK(hi)} km/h${o.live?'. Dra över grafen för att se delarna.':''}">${inc}
+   <div class="rp-bars"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${o.live?`<defs><clipPath id="rpClip"><rect id="rpClipR" x="0" y="0" height="100" width="${X(el).toFixed(1)}"/></clipPath></defs><g class="rp-base">${bars}</g><g clip-path="url(#rpClip)">${bars}</g>`:bars}</svg>${labs}${o.live?`<div class="rp-mark" id="rpMark" style="left:${(X(el)/10).toFixed(2)}%"></div>`:''}</div>
    <div class="rp-axis num" aria-hidden="true">${ax}</div></div>`}
+/* Fartetiketter visas bara där de får plats; mäts om när grafens storlek ändras (t.ex. rotation). */
+let rpRO=null;
+function rpFit(el){const W=el.clientWidth,tall=el.clientHeight>=36;el.querySelectorAll('.rp-lab').forEach(l=>{l.hidden=false;if(!W||!tall){l.hidden=true;return}l.hidden=l.offsetWidth+4>(+l.dataset.w)*W})}
+function rpFitAll(root){(root||document).querySelectorAll('.rp-bars').forEach(el=>{rpFit(el);if(window.ResizeObserver&&!el._ro){if(!rpRO)rpRO=new ResizeObserver(es=>es.forEach(e=>rpFit(e.target)));rpRO.observe(el);el._ro=1}})}
+/* ---------- Utforska tidslinjen under passet ----------
+   Bara visning: läser runState men ändrar aldrig passet (ingen paus, inget hopp, ingen fart). */
+let rpSel=null; // {i, down, t, t2} – bara i minnet
+/* Del under en position: frac = 0 (vänster kant) … 1 (höger kant). Delar med längd 0 hoppas över. */
+function rpSegAt(segs,frac){const act=segs.filter(x=>x.sec>0);if(!act.length)return -1;const T=act[act.length-1].to,t=Math.min(1,Math.max(0,+frac||0))*T;
+  for(const x of act)if(t>=x.from&&t<x.to)return x.i;return act[act.length-1].i}
+function rpInfo(segs,i,elSec,band){const act=segs.filter(x=>x.sec>0),k=act.findIndex(x=>x.i===i);if(k<0)return null;const x=act[k],p=act[k-1];
+  const when=elSec>=x.to?'avklarat':elSec>=x.from?'pågår nu':'om '+mmss(Math.ceil(x.from-elSec));
+  const chg=[];if(p){const d=Math.round((x.kmh-p.kmh)*10)/10;if(d)chg.push(`${d>0?'+':'−'}${fmtK(Math.abs(d))} km/h`);if(band&&x.inc!==p.inc)chg.push(`lutning → ${decStr(x.inc)} %`);if(!chg.length)chg.push('samma fart som delen innan')}
+  return {i,name:x.name,kind:x.kind,speed:band?`${fmtK(x.kmh)} km/h · ${decStr(x.inc)} %`:`${pace(x.kmh)} /km · ${fmtK(x.kmh)} km/h`,time:`${mmss(x.from)}–${mmss(x.to)}`,len:durTxt(x.sec),when,chg:p?chg.join(' · '):'första delen',from:x.from,to:x.to}}
+function rpDraw(){const line=document.querySelector('#sheetBody .rv-line'),bars=line&&line.querySelector('.rp-bars');
+  document.querySelectorAll('#sheetBody .rp-bars rect.sel').forEach(r=>r.classList.remove('sel'));
+  const old=$('#rpTip'),oldM=$('#rpSelM');
+  const s=runState,r=runR();if(!rpSel||!s||!r||!bars){if(old)old.remove();if(oldM)oldM.remove();return}
+  const segs=runSegs(r,s),T=Math.max(1,segs.reduce((a,x)=>Math.max(a,x.to),0)),info=rpInfo(segs,rpSel.i,runElapsed(s,Date.now())/1000,runBand(r));if(!info){if(old)old.remove();if(oldM)oldM.remove();return}
+  bars.querySelectorAll(`rect[data-i="${info.i}"]`).forEach(x=>x.classList.add('sel'));
+  let m=oldM;if(!m){m=document.createElement('div');m.id='rpSelM';m.className='rp-selm';bars.appendChild(m)}m.style.left=((info.from+info.to)/2/T*100).toFixed(2)+'%';
+  let tip=old;if(!tip){tip=document.createElement('div');tip.id='rpTip';tip.className='rp-tip';tip.setAttribute('role','status');line.appendChild(tip)}
+  if(rpSel.down)tip.classList.remove('fade');
+  tip.innerHTML=`<strong>${esc(info.name)}</strong><div class="tp-v num">${esc(info.speed)}</div><div class="num">${info.time} · ${info.len}</div><div class="tp-w num">${esc(info.when)}</div><div class="tp-c">${esc(info.chg)}</div>`;
+  /* Ovanför grafen, centrerad över delen men alltid inom kortet (vänder nära kanterna). */
+  const lb=line.getBoundingClientRect(),bb=bars.getBoundingClientRect(),cx=bb.left-lb.left+(info.from+info.to)/2/T*bb.width,w=tip.offsetWidth,left=Math.max(4,Math.min(lb.width-w-4,cx-w/2));
+  tip.style.left=left+'px';tip.style.setProperty('--ax',Math.max(14,Math.min(w-14,cx-left))+'px')}
+function rpFadeLater(){if(!rpSel)return;clearTimeout(rpSel.t);clearTimeout(rpSel.t2);const sel=rpSel;
+  sel.t=setTimeout(()=>{if(rpSel!==sel)return;const tip=$('#rpTip');if(tip)tip.classList.add('fade');sel.t2=setTimeout(()=>{if(rpSel===sel){rpSel=null;rpDraw()}},400)},3000)}
+function bindRunProfile(root){root.querySelectorAll('.rprof.live .rp-bars').forEach(el=>{
+  const pick=e=>{const s=runState,r=runR();if(!s||!r)return;const b=el.getBoundingClientRect();if(!b.width)return;const i=rpSegAt(runSegs(r,s),(e.clientX-b.left)/b.width);if(i<0)return;
+    if(rpSel){clearTimeout(rpSel.t);clearTimeout(rpSel.t2);rpSel.i=i;rpSel.down=true}else rpSel={i,down:true};rpDraw()};
+  el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}pick(e)};
+  el.onpointermove=e=>{if(rpSel&&rpSel.down)pick(e)};
+  el.onpointerup=el.onpointercancel=e=>{try{el.releasePointerCapture(e.pointerId)}catch(_){}if(rpSel&&rpSel.down){rpSel.down=false;rpFadeLater()}};
+  el.onlostpointercapture=()=>{if(rpSel&&rpSel.down){rpSel.down=false;rpFadeLater()}}})}
 /* Upprepade block (t.ex. 6 × 3 min hårt + 1,5 min jogg) grupperas; ett sista varv utan vila räknas med. */
 function runGroups(segs){const key=x=>x.typ+'|'+x.sec+'|'+x.kmh+'|'+x.inc,out=[],act=segs.filter(x=>x.sec>0);let i=0;
   while(i<act.length){let best=null;
@@ -4922,14 +4968,14 @@ function runSpeedTxt(r,p){return runBand(r)?`${fmtK(p.kmh)} km/h`:`${pace(p.kmh)
 function runTicker(){clearInterval(runT);runT=setInterval(()=>runSync(false),250)}
 function startRun(rid){
   const r=runById(rid);if(!r)return;
-  runState=runNew(r,Date.now());runSave();renderRun();runTicker();
+  rpSel=null;runState=runNew(r,Date.now());runSave();renderRun();runTicker();
 }
 /* Återupptar ett pågående pass efter omladdning. */
 function runRestore(){if(runState)return true;const v=runStoreLoad();if(!v)return false;runState=v;renderRun();runTicker();runSync(true);wakeSync();return !!runState}
 function curPlan(){const s=runState,r=runR(),p=runPos(s.durs,runElapsed(s,Date.now()));return runPlanAt(r,s,Math.min(p.i,r.seg.length-1))}
 function hFactor(r,seg,idx){const p=segPlan(r,seg,idx);return p.kmh/v10()}
 function renderRun(){
-  const s=runState,r=runR();if(!s||!r)return;const now=Date.now(),el=runElapsed(s,now),pos=runPos(s.durs,el),i=Math.min(pos.i,r.seg.length-1),run=runRunning(s);
+  const s=runState,r=runR();if(!s||!r)return;if(rpSel&&rpSel.down){rpSel.down=false;rpFadeLater()}const now=Date.now(),el=runElapsed(s,now),pos=runPos(s.durs,el),i=Math.min(pos.i,r.seg.length-1),run=runRunning(s);
   const left=Math.ceil((pos.done?0:pos.left)/1000), segs=runSegs(r,s), cur=segs[i], nx=segs.slice(i+1).find(x=>x.sec>0), band=runBand(r), adj=+(s.adj[i])||0;
   const typ={w:'Uppvärmning',h:'Hårt',j:'Vila',c:'Nedvarvning',s:'Jämn fart'}[cur.typ];
   sheetCtx={t:'run'};
@@ -4960,7 +5006,8 @@ function runLive(s,r,pos){const left=Math.ceil(pos.left/1000),run=runRunning(s),
   if(nx){nx.classList.toggle('soon',run&&hasNext&&left<=10);nx.classList.toggle('now',run&&hasNext&&left<=5)}
   const ni=$('#runNextIn');if(ni)ni.textContent=hasNext?(run&&left<=5?'byt nu':'om '+mmss(left)):'klar om '+mmss(left);
   const x=Math.min(1,el/T),cr=$('#rpClipR');if(cr)cr.setAttribute('width',(x*1000).toFixed(1));const mk=$('#rpMark');if(mk)mk.style.left=(x*100).toFixed(2)+'%';
-  const e=$('#runEl');if(e)e.textContent=mmss(Math.floor(el/1000));const la=$('#runLeftAll');if(la)la.textContent=mmss(Math.max(0,Math.ceil((T-el)/1000)))}
+  const e=$('#runEl');if(e)e.textContent=mmss(Math.floor(el/1000));const la=$('#runLeftAll');if(la)la.textContent=mmss(Math.max(0,Math.ceil((T-el)/1000)));
+  if(rpSel)rpDraw()}
 /* Räknar om läget från tidsstämplarna. back = efter bakgrund/omladdning: missade delbyten visas med en toast. */
 function runSync(back){const s=runState;if(!s){clearInterval(runT);runT=null;return}const r=runR();if(!r){runState=null;runSave();clearInterval(runT);return}
   const now=Date.now(),pos=runPos(s.durs,runElapsed(s,now));
@@ -5202,6 +5249,7 @@ function bindSettings(root){
 
 /* ---------- Events ---------- */
 function bind(root){
+  rpFitAll(root);bindRunProfile(root);
   root.querySelectorAll('[data-gojag]').forEach(b=>b.onclick=()=>{closeSheet();go('jag')});
   bindKrets(root);
   if(root.querySelector&&root.querySelector('#ancBox'))bindAnchors(root);
