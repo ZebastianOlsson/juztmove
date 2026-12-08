@@ -323,6 +323,133 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     }
   }
 
+
+  // ================= Steg 3 =================
+  if (STEP >= 3) {
+    // --- 3.1 Anteckningar (utan AI) ---
+    for (const scheme of ['light', 'dark']) {
+      const { ctx, page, net, errs } = await open({ scheme, settings: { ...BASE, aiOffer: 'nej' }, log: OLD_LOG });
+      const name = await page.evaluate(() => { const w = genCurrent(); startWorkout(w.i); return w.x[0][0] });
+      await page.waitForTimeout(150);
+      ok(!!(await page.$('[data-exnote]')) && !!(await page.$('[data-passnote]')), `pågående pass (${scheme}): fält för anteckning per övning och för passet`);
+      ok(await page.$eval('[data-exnote]', t => t.maxLength === 200 && parseFloat(getComputedStyle(t).fontSize) >= 16), 'anteckningen: högst 200 tecken och minst 16 px');
+      await page.click('.exnote summary');
+      await page.fill(`[data-exnote="${name}"]`, 'Sätet på 4, smalt grepp');
+      await page.fill('[data-passnote]', 'Fullt på gymmet');
+      await page.evaluate(() => { active.sets.forEach(a => a.forEach(s => { s[0] = '20'; s[1] = '10'; s[2] = true })); renderActive() });
+      ok(await page.inputValue(`[data-exnote="${name}"]`) === 'Sätet på 4, smalt grepp', 'anteckningen finns kvar när passet ritas om');
+      await shot(page, 'b3-anteckning-' + scheme);
+      await page.evaluate(() => finishWorkout()); await page.waitForTimeout(400);
+      const L = await page.evaluate(() => S.log[S.log.length - 1]);
+      ok(L.ex[0].note === 'Sätet på 4, smalt grepp' && L.note === 'Fullt på gymmet' && L.ex.slice(1).every(e => !('note' in e)), 'sparas i loggen som nya fält (bara där det finns text)');
+      // Nästa gång samma övning dyker upp
+      await page.evaluate(n => { closeSheet(); regW({ i: 't-nasta', p: 'GEN', t: 'Test', g: ['Ben'], x: [[n, '', '3 × 10', 'straight', '', '60 s', '', 0, 3, ['10', '10', '10']]] }); showWorkout('t-nasta') }, name);
+      ok(/Förra gången: ”Sätet på 4, smalt grepp”/.test(await sheetText(page)), 'nästa gång: anteckningen visas i passvyn');
+      await page.evaluate(() => { closeSheet(); startWorkout('t-nasta') }); await page.waitForTimeout(150);
+      ok(/Förra gången: ”Sätet på 4, smalt grepp”/.test(await sheetText(page)) && await page.inputValue('[data-exnote]') === '', 'nästa gång: visas i pågående pass, nytt fält är tomt');
+      await page.evaluate(() => { active = null; clearActive(); closeSheet() });
+      // Loggat pass: visa och redigera
+      await page.evaluate(ts => showStrengthLog(ts), L.ts); await page.waitForTimeout(100);
+      ok(/Anteckning: Fullt på gymmet/.test(await sheetText(page)) && /Anteckning: Sätet på 4/.test(await sheetText(page)), 'loggat pass: anteckningarna visas');
+      await page.evaluate(ts => editStrengthLog(ts), L.ts); await page.waitForTimeout(100);
+      await page.fill('[data-senote="0"]', ''); await page.fill('[data-senote="1"]', 'Tung idag'); await page.fill('#seNote', 'Lugnt på gymmet');
+      await page.click('[data-sesave]'); await page.waitForTimeout(200);
+      const L2 = await page.evaluate(ts => S.log.find(l => l.ts === ts), L.ts);
+      ok(!('note' in L2.ex[0]) && L2.ex[1].note === 'Tung idag' && L2.note === 'Lugnt på gymmet', 'loggat pass: anteckningar kan ändras, läggas till och tas bort');
+      // Gammal logg utan anteckningar: redigera och spara ändrar inga fält
+      const old = await page.evaluate(() => S.log.find(l => l.date === '2026-11-02').ts);
+      await page.evaluate(ts => { closeSheet(); editStrengthLog(ts) }, old); await page.click('[data-sesave]'); await page.waitForTimeout(150);
+      ok(await page.evaluate(ts => { const l = S.log.find(x => x.ts === ts); return !('note' in l) && l.ex.every(e => !('note' in e)) }, old), 'gammal logg: inga nya fält när den sparas utan anteckning');
+      ok(net.aiCalls.length === 0, 'anteckningar utan AI: inga anrop');
+      allErrs.push(...errs); await ctx.close();
+    }
+    // Med AI: anteckningarna följer med i underlaget
+    {
+      const LOG = [...OLD_LOG, { type: 'styrka', date: await (async () => { const d = new Date(); d.setDate(d.getDate() - 3); return d.toISOString().slice(0, 10) })(), title: 'Ben', ts: 1765000000000, vol: 600, min: 30,
+        ex: [{ n: 'Benpress', sets: [['100', '10']], note: 'Fötterna högt på plattan' }] }];
+      const { ctx, page, net, errs } = await open({ settings: AI_ON, log: LOG });
+      const A = await page.evaluate(() => aiPassUnderlag('ben', null, 30).anteckningar);
+      ok(Array.isArray(A) && A.some(a => a.n === 'Benpress' && a.text === 'Fötterna högt på plattan'), 'med AI: senaste anteckningarna skickas till bygg_pass');
+      allErrs.push(...errs); await ctx.close();
+    }
+
+    // --- 3.2 Foto blir program ---
+    {
+      const a = await open({ settings: { ...BASE, aiOffer: 'nej' }, lib: LIB });
+      await a.page.evaluate(() => { go('bibliotek'); passTab = 'plan'; render() }); await a.page.waitForTimeout(100);
+      ok(!(await a.page.$('[data-aiimg]')), 'utan AI: ingen bildinläsning under Ditt upplägg');
+      allErrs.push(...a.errs); await a.ctx.close();
+    }
+    const SVAR = { body: { resultat: { lasbart: true, pass: [
+      { ovningar: [{ namn: 'Bänkpress', namn_i_bilden: 'Bench press', set: 4, reps: '8', vila: '90 s', tempo: '3:1:1:0' }, { namn: null, namn_i_bilden: 'Kabelcross högt', set: null, reps: '12', vila: null, tempo: null }] },
+      { ovningar: [{ namn: 'Knäböj med skivstång', namn_i_bilden: 'Squat', set: 5, reps: '5', vila: '3 min', tempo: null }] }] }, kvot: { anvant: 6, max: 40 } } };
+    for (const scheme of ['light', 'dark']) {
+      const { ctx, page, net, errs } = await open({ scheme, settings: { ...AI_ON, mode: 'program', lastProg: 'dp-a' }, lib: LIB, log: OLD_LOG, ai: (upp) => upp === 'tolka_program' ? SVAR : null });
+      const png = Buffer.from((await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1200; const g = c.getContext('2d'); g.fillStyle = '#eee'; g.fillRect(0, 0, 2400, 1200); g.fillStyle = '#111'; g.font = '80px sans-serif'; g.fillText('Bench press 4x8', 100, 200); return c.toDataURL('image/png') })).split(',')[1], 'base64');
+      const upload = async () => { await page.evaluate(() => { closeSheet(); go('bibliotek'); passTab = 'plan'; render() }); await page.setInputFiles('[data-aiimg]', { name: 'program.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(900) };
+      const s0 = await page.evaluate(() => JSON.stringify({ lp: S.settings.lastProg, m: S.settings.mode, seq: DP_SEQ.map(w => w.i) }));
+      await page.waitForTimeout(300); net.bg.length = 0; net.aiCalls.length = 0; net.userCalls.length = 0;
+      await upload();
+      const call = net.userCalls.find(c => c.body.uppgift === 'tolka_program'), B = call && call.body.underlag;
+      ok(B && B.bild.media_type === 'image/jpeg' && B.bild.data.length < 1300000 && B.ovningar.includes('Bänkpress') && B.ovningar.includes('Egen maskinpress') && B.datum, `bild (${scheme}): skickas som JPEG med övningslistan`);
+      const dim = B && await page.evaluate(async d => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + d; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, B.bild.data);
+      ok(dim && dim[0] === 1600 && dim[1] === 800, `bilden skalas ner i webbläsaren (${dim})`);
+      ok(B && !JSON.stringify(call.body).includes(USER.email) && !JSON.stringify(call.body).includes(USER.id), 'bild: ingen e-post eller användar-id');
+      const st = await sheetText(page);
+      ok(!!(await page.$('#sheetBody img.aiimg')) && /Kolla passet innan du sparar/.test(st) && /I bilden: Bench press/.test(st), 'granskning: bilden överst och tolkningen under');
+      const titles = await page.$$eval('[data-imgt]', x => x.map(i => i.value));
+      ok(titles.length === 2 && titles.every(t => /^Pass [AB]( – |$)/.test(t)), `neutrala titlar som appen föreslår (${titles.join(' | ')})`);
+      ok(await page.$eval('[data-imgf="0:1:set"]', i => i.classList.contains('fill') && i.placeholder === 'fyll i') && await page.inputValue('[data-imgf="0:0:tempo"]') === '3:1:1:0' && await page.inputValue('[data-imgf="0:1:tempo"]') === '', 'oläsbart markeras "fyll i", tempo bara där det står');
+      await page.evaluate(() => { const h = document.querySelector('#sheetBody img.aiimg'); if (h) h.scrollIntoView() }); await shot(page, 'b3-bild-' + scheme);
+      // Avbryt: ingenting sparas
+      await page.click('.sticky [data-close]'); await page.waitForTimeout(150);
+      const evs = () => page.evaluate(() => evLoad(EV_K).filter(e => e.h === 'ai_forslag').map(e => [e.f1, e.f2, e.f3].join()));
+      ok(net.libWrites.length === 0 && await page.evaluate(() => !Object.values(WBYID).some(w => w.p === 'EGEN')) && (await evs()).includes('forkastat,program,bild'), 'Avbryt: ingenting sparas, förslaget loggas som förkastat');
+      // Igen: ändra och spara
+      await upload();
+      await page.click('[data-imgsave]'); await page.waitForTimeout(150);
+      ok(net.libWrites.length === 0 && !!(await page.$('[data-imgsave]')), 'tomma set stoppar sparandet');
+      await page.fill('[data-imgf="0:1:set"]', '3'); await page.fill('[data-imgt="1"]', 'Benpass');
+      await page.click('[data-imgadd="1"]'); await page.fill('[data-imgf="1:1:n"]', 'Benpress'); await page.fill('[data-imgf="1:1:set"]', '3'); await page.fill('[data-imgf="1:1:reps"]', '10');
+      await page.click('[data-imgrm="0:1"]'); await page.click('[data-imgadd="0"]');
+      await page.fill('[data-imgf="0:1:n"]', 'Kabelcross högt'); await page.fill('[data-imgf="0:1:set"]', '3'); await page.fill('[data-imgf="0:1:reps"]', '12');
+      await page.click('[data-imgsave]'); await page.waitForTimeout(400);
+      const lib = net.lib, E = lib && lib.workouts.filter(w => w.p === 'EGEN');
+      ok(net.libWrites.length === 1 && lib.programs.some(p => p.k === 'EGEN') && lib.workouts.filter(w => w.p === 'DP').length === 2 && E.length === 2, 'sparat i det privata biblioteket, det egna programmet finns kvar');
+      ok(E && E[0].x[0][0] === 'Bänkpress' && E[0].x[0][4] === '3:1:1:0' && E[0].x[0][8] === 4 && E[0].x[0][5] === '90 s' && E[0].x[1][0] === 'Kabelcross högt' && E[0].x[1][4] === '' && E[1].t === 'Benpass' && E[1].x.length === 2 && E[1].x[0][5] === '3 min', 'raderna blir pass: namn, set, reps, vila och tempo som granskat');
+      ok((await evs()).includes('andrat,program,bild') && /Passen är sparade/.test(await sheetText(page)), 'sparat: loggas som ändrat, valen visas');
+      const id0 = E && E[0].i;
+      await page.click(`[data-imgprog="${id0}"]`); await page.waitForTimeout(400);
+      const dp = net.lib.workouts.filter(w => w.p === 'DP');
+      ok(net.libWrites.length === 2 && dp.length === 3 && dp[2].x[0][0] === 'Bänkpress' && await page.evaluate(() => DP_SEQ[DP_SEQ.length - 1].x[0][0] === 'Bänkpress' && S.settings.lastProg === 'dp-a'), 'Lägg till i mitt program: sist i programmet, platsen oförändrad');
+      ok(s0 !== await page.evaluate(() => JSON.stringify({ lp: S.settings.lastProg, m: S.settings.mode, seq: DP_SEQ.map(w => w.i) })) && await page.evaluate(() => S.settings.mode === 'program' && programNext().i === 'dp-b'), 'programmets ordning och nästa pass oförändrade');
+      await page.click(`[data-start="${id0}"]`); await page.waitForTimeout(200);
+      ok(await page.evaluate(id => !!active && active.wid === id, id0), 'Starta: det inlästa passet startar direkt');
+      await page.evaluate(() => { active = null; clearActive(); closeSheet() });
+      allErrs.push(...errs); await ctx.close();
+    }
+    // Oläsbar bild, kvot slut och serverfel: inget sparas, lugn rad
+    {
+      const { ctx, page, net, errs } = await open({ settings: AI_ON, log: OLD_LOG });
+      const png = Buffer.from((await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 300; return c.toDataURL('image/png') })).split(',')[1], 'base64');
+      for (const [name, resp, re] of [['oläsbar bild', { body: { resultat: { lasbart: false, pass: [] } } }, /gick inte att läsa något träningspass/], ['kvot slut', { status: 429, body: { fel: 'kvot_slut', kvot: { anvant: 40, max: 40 } } }, /slut – nya finns på måndag/],
+        ['serverfel', { status: 502, body: { fel: 'serverfel' } }, /fungerade inte just nu/], ['inget nät', { abort: true }, /Ingen anslutning/]]) {
+        net.ai = (upp) => upp === 'tolka_program' ? resp : null;
+        await page.evaluate(() => { closeSheet(); go('bibliotek'); passTab = 'plan'; render() });
+        await page.setInputFiles('[data-aiimg]', { name: 'x.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(600);
+        ok(re.test(await page.textContent('[data-aiimgbox] .aimsg')) && !(await page.evaluate(() => $('#sheet').classList.contains('open'))) && net.libWrites.length === 0, `bild, ${name}: lugn rad, inget sparas`);
+      }
+      // Schemaläget utan bibliotek fortsätter som förut efter första inlästa passet
+      net.ai = (upp) => upp === 'tolka_program' ? SVAR : null;
+      await page.evaluate(() => { S.settings.mode = 'program'; closeSheet(); go('bibliotek'); passTab = 'plan'; render() });
+      const gen0 = await page.evaluate(() => S.settings.mode === 'program' && !WORKOUTS.length);
+      await page.setInputFiles('[data-aiimg]', { name: 'x.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(600);
+      await page.fill('[data-imgf="0:1:set"]', '3'); await page.click('[data-imgsave]'); await page.waitForTimeout(400);
+      ok(gen0 && net.libWrites.length === 1 && net.lib.programs.length === 1 && await page.evaluate(() => S.settings.mode === 'gen' && genCurrent().p === 'GEN'), 'utan bibliotek: schemaläget gäller som förut efter första inlästa passet');
+      allErrs.push(...errs); await ctx.close();
+    }
+  }
+
   // --- befintlig användare med äldre data och eget program ---
   for (const scheme of ['light', 'dark']) {
     const old = { ...BASE, mode: 'program', lastProg: 'dp-a', goals: ['styrka'], goal: 'styrka' };

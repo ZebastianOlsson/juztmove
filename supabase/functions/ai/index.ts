@@ -5,18 +5,21 @@
    Hemligheter / miljövariabler (Supabase → Edge Functions → Secrets):
      ANTHROPIC_API_KEY  nyckeln till AI-tjänsten (krävs, ligger aldrig i klienten eller repot)
      AI_MODELL          modellnamn (krävs): den minsta modellen som klarar uppgiften
+     AI_BILDMODELL      valfritt: modell för bilduppgifter (Läs in ett pass från en bild), förval AI_MODELL.
+                        Behövs bara om AI_MODELL inte kan läsa bilder.
      AI_KVOT            anrop per användare och vecka, förval 40
      AI_MAX_UNDERLAG    högsta antal tecken i underlaget, förval 4000
      AI_TIMEOUT_MS      tidsgräns för anropet till AI-tjänsten, förval 20000
      AI_ORIGINS         valfritt: fler tillåtna adresser, kommaseparerade
    SUPABASE_URL, SUPABASE_ANON_KEY och SUPABASE_SERVICE_ROLE_KEY finns automatiskt i Supabase.
 
-   Loggar aldrig underlagets innehåll. Skickar aldrig e-post, namn eller användar-id till AI-tjänsten. */
+   Loggar aldrig underlagets innehåll. Bilder sparas eller loggas aldrig – de skickas bara vidare till AI-tjänsten. Skickar aldrig e-post, namn eller användar-id till AI-tjänsten. */
 import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
-import { UPPGIFTER, arUppgift, tillatOrigin, veckaFor } from './uppgifter.ts';
+import { UPPGIFTER, arUppgift, tillatOrigin, veckaFor, innehall } from './uppgifter.ts';
 
 const env = (k: string, d = '') => Deno.env.get(k) ?? d;
 const MODELL = env('AI_MODELL').trim();
+const BILDMODELL = env('AI_BILDMODELL').trim() || MODELL;
 const KVOT = Math.max(1, parseInt(env('AI_KVOT', '40'), 10) || 40);
 const MAX_UNDERLAG = Math.max(500, parseInt(env('AI_MAX_UNDERLAG', '4000'), 10) || 4000);
 const TIMEOUT_MS = Math.max(3000, parseInt(env('AI_TIMEOUT_MS', '20000'), 10) || 20000);
@@ -122,11 +125,11 @@ Deno.serve(async (req) => {
   let msg: Anthropic.Message;
   try {
     msg = await ai.messages.create({
-      model: MODELL,
+      model: U.bild ? BILDMODELL : MODELL,
       max_tokens: U.maxTokens,
       system: U.system,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: U.schema } },
-      messages: [{ role: 'user', content: JSON.stringify(u.v) }],
+      messages: [{ role: 'user', content: innehall(uppgift, u.v) }],
     });
   } catch (e) {
     await aterbetala(uid, vecka);

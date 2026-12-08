@@ -48,6 +48,8 @@ Gäller allt som byggs med AI framöver.
 - Två separata samtycken: ett för AI-hjälp (träningsdata skickas till en AI-tjänst), ett för anonym statistik.
 - Varje AI-förslag kontrolleras av appen mot dess egna regler (kända övningar, set och antal övningar för nivån, tid ±15 %, inga dubbletter, fokusets muskelgrupper täckta). Underkänns det används den vanliga passgeneratorn tyst.
 - Användaren väntar aldrig på AI: finns inget färdigt AI-pass visas generatorns pass direkt. Ett pass som redan visats idag byts aldrig ut i bakgrunden.
+- Anteckningar (per övning och per pass, högst 200 tecken) sparas i loggen och visas nästa gång övningen dyker upp, även utan AI. Smärta i en anteckning ändrar aldrig ett pass.
+- Ett foto av ett träningsprogram blir pass först efter granskning. Bilden skalas ner i telefonen, skickas en gång och sparas aldrig. Titeln föreslås av appen, aldrig från bilden. Passen sparas i det privata biblioteket.
 - I programläget ändrar AI aldrig programmet. I löpningen väljer AI aldrig pass, fart eller längd – den formulerar bara en kort därför-rad.
 
 ## Tekniska begränsningar

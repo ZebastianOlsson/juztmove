@@ -15,7 +15,7 @@ function serve() {
 /* net.ai: svar från serverfunktionen – objekt eller funktion (uppgift, underlag) => {status, body, raw, abort}. */
 function makeOpen(browser, url) {
   return async function open({ scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null, ai = null } = {}) {
-    const net = { ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
+    const net = { lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -40,7 +40,9 @@ function makeOpen(browser, url) {
       if (/\/rest\/v1\/ai_anvandning/.test(u)) return r.fulfill({ headers: CORS, json: [{ antal: net.quota }] });
       if (/\/auth\/v1\/user/.test(u)) return r.fulfill({ headers: CORS, json: USER });
       if (/\/rest\/v1\/user_docs/.test(u)) {
-        if (m === 'GET') return r.fulfill({ headers: CORS, json: login ? [{ doc: 'settings', body: { settings } }, ...(log.length ? [{ doc: 'log-' + log[0].date.slice(0, 7), body: { log } }] : []), ...(lib ? [{ doc: 'library', body: { lib } }] : [])] : [] });
+        if (m === 'GET' && /doc=eq\.library/.test(u)) return r.fulfill({ headers: CORS, json: net.lib ? [{ body: { lib: net.lib } }] : [] });
+        if (m === 'POST') { try { const rows = JSON.parse(q.postData() || '[]'); (Array.isArray(rows) ? rows : [rows]).forEach(x => { if (x && x.doc === 'library') { net.lib = x.body.lib; net.libWrites.push(x.body.lib) } }) } catch (e) {} }
+        if (m === 'GET') return r.fulfill({ headers: CORS, json: login ? [{ doc: 'settings', body: { settings } }, ...(log.length ? [{ doc: 'log-' + log[0].date.slice(0, 7), body: { log } }] : []), ...(net.lib ? [{ doc: 'library', body: { lib: net.lib } }] : [])] : [] });
         net.writes.push(q.postData() || ''); return r.fulfill({ status: 201, headers: CORS, json: [] });
       }
       return r.fulfill({ headers: CORS, json: [] });

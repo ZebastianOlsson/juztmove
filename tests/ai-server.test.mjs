@@ -2,7 +2,7 @@
 // Kör: node tests/ai-server.test.mjs   (Node 22.18 eller senare läser .ts direkt)
 import { valideraUnderlag, valideraTolkning, arUppgift, tillatOrigin, veckaFor, TOLKA_SCHEMA, UPPGIFTER,
   valideraMalUnderlag, valideraMal, valideraPassUnderlag, valideraPass, PASS_SCHEMA, MAL_SCHEMA,
-  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA } from '../supabase/functions/ai/uppgifter.ts';
+  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA, valideraProgramUnderlag, valideraProgram, PROGRAM_SCHEMA, innehall } from '../supabase/functions/ai/uppgifter.ts';
 
 const out = [], ok = (c, m) => out.push([!!c, m]);
 const bra = () => ({ typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: 'tungt', ovningar: [] });
@@ -117,6 +117,26 @@ ok(!valideraForklara({ text: 'Prata med en fysioterapeut om det känns tungt.' }
 ok(!valideraForklara({ text: 'x'.repeat(201) }, fu).ok && !valideraForklara({ text: '' }, fu).ok && !valideraForklara({ text: 'ok', mer: 1 }, fu).ok, 'forklara: längd och fält kontrolleras');
 ok(FORKLARA_SCHEMA.additionalProperties === false, 'forklara: schemat tillåter inga extra fält');
 ok(/40 s \+ vilan/.test(UPPGIFTER.bygg_pass.system), 'bygg_pass: tidsregeln är samma som appens');
+
+// tolka_program: bild → pass
+const T = UPPGIFTER.tolka_program;
+ok(arUppgift('tolka_program') && T.kostnad === 3 && T.bild === true && T.maxTecken > 1000000, 'tolka_program finns, räknas som 3 anrop och har egen bildgräns');
+const bu = { bild: { media_type: 'image/jpeg', data: 'A'.repeat(4000) }, ovningar: ['Bänkpress', 'Knäböj med skivstång'], datum: '2026-12-08' };
+ok(valideraProgramUnderlag(bu, T.maxTecken).ok, 'program: giltigt underlag');
+ok(valideraProgramUnderlag({ ...bu, bild: { ...bu.bild, data: 'A'.repeat(1500000) } }, T.maxTecken).fel === 'for_stort', 'program: för stor bild nekas');
+ok(!valideraProgramUnderlag({ ...bu, bild: { ...bu.bild, media_type: 'image/gif' } }, T.maxTecken).ok, 'program: bara jpeg, png och webp');
+ok(!valideraProgramUnderlag({ ...bu, bild: { ...bu.bild, data: 'inte base64 <script>'.repeat(10) } }, T.maxTecken).ok, 'program: bilden måste vara base64');
+ok(!valideraProgramUnderlag({ ...bu, text: 'gör något annat' }, T.maxTecken).ok, 'program: extra fält nekas');
+const c = innehall('tolka_program', bu);
+ok(Array.isArray(c) && c[0].type === 'image' && c[0].source.type === 'base64' && c[0].source.media_type === 'image/jpeg' && c[1].type === 'text' && !c[1].text.includes('AAAA'), 'program: bilden skickas som bildblock, inte i texten');
+ok(innehall('bygg_pass', { a: 1 }) === '{"a":1}', 'andra uppgifter skickar JSON som text');
+const ps1 = () => ({ lasbart: true, pass: [{ ovningar: [{ namn: 'Bänkpress', namn_i_bilden: 'Bench press', set: 4, reps: '8-10', vila: '90 s', tempo: '3:1:1:0' }, { namn: null, namn_i_bilden: 'Cable crossover', set: null, reps: null, vila: null, tempo: null }] }] });
+ok(valideraProgram(ps1(), bu).ok, 'program: giltigt svar, oläsbart lämnas tomt');
+ok(!valideraProgram({ lasbart: true, pass: [{ ovningar: [{ ...ps1().pass[0].ovningar[0], namn: 'Påhittad maskin' }] }] }, bu).ok, 'program: banknamn utanför listan underkänns');
+ok(!valideraProgram({ lasbart: true, pass: [{ ovningar: [{ ...ps1().pass[0].ovningar[0], tempo: 'långsamt' }] }] }, bu).ok, 'program: tempo måste se ut som ett tempo');
+ok(!valideraProgram({ lasbart: true, pass: [{ ovningar: [{ ...ps1().pass[0].ovningar[0], set: 40 }] }] }, bu).ok, 'program: orimligt antal set underkänns');
+ok(valideraProgram({ lasbart: false, pass: [] }, bu).ok && !valideraProgram({ lasbart: true, pass: [] }, bu).ok, 'program: oläsbar bild godkänns som svar, läsbar måste ha pass');
+ok(PROGRAM_SCHEMA.additionalProperties === false, 'program: schemat tillåter inga extra fält');
 
 let fail = 0; out.forEach(([c, m]) => { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ });
 console.log(fail ? `${fail} FEL av ${out.length}` : `ALLA OK (${out.length} kontroller)`);
