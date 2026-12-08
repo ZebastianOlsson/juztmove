@@ -22,6 +22,8 @@ const MAX_UNDERLAG = Math.max(500, parseInt(env('AI_MAX_UNDERLAG', '4000'), 10) 
 const TIMEOUT_MS = Math.max(3000, parseInt(env('AI_TIMEOUT_MS', '20000'), 10) || 20000);
 const EXTRA_ORIGINS = env('AI_ORIGINS').split(',').map(s => s.trim()).filter(Boolean);
 const SB_URL = env('SUPABASE_URL');
+/* Största tillåtna anrop: den största uppgiftens gräns plus marginal för JSON-ramen. */
+const MAX_RAW = Math.max(MAX_UNDERLAG, ...Object.values(UPPGIFTER).map(x => x.maxTecken)) + 1000;
 
 function nyckelFranLista(namn: string): string {
   try { const o = JSON.parse(env(namn, '{}')); return o.default || Object.values(o)[0] || ''; } catch { return ''; }
@@ -73,13 +75,21 @@ async function rpc(fn: string, args: Record<string, unknown>): Promise<unknown> 
   return await r.json();
 }
 /* Tar ett anrop ur veckans kvot. Returnerar antal använda, eller null om kvoten är slut. */
-async function taKvot(uid: string, vecka: string): Promise<number | null> {
-  const n = await rpc('ai_ta_kvot', { p_user: uid, p_vecka: vecka, p_max: KVOT });
+/* En uppgift kan kosta mer än ett anrop (bilder). Räcker inte kvoten lämnas det redan tagna tillbaka. */
+let KOSTNAD = 1;
+async function taKvot(uid: string, vecka: string, kostnad = 1): Promise<number | null> {
+  KOSTNAD = kostnad;
+  let n: unknown = null;
+  for (let i = 0; i < kostnad; i++) {
+    n = await rpc('ai_ta_kvot', { p_user: uid, p_vecka: vecka, p_max: KVOT });
+    if (typeof n !== 'number') { for (let j = 0; j < i; j++) await aterbetala1(uid, vecka); return null; }
+  }
   return typeof n === 'number' ? n : null;
 }
-async function aterbetala(uid: string, vecka: string) {
+async function aterbetala1(uid: string, vecka: string) {
   try { await rpc('ai_aterbetala', { p_user: uid, p_vecka: vecka }); } catch (e) { console.error('ai: återbetalning misslyckades', (e as Error).message); }
 }
+async function aterbetala(uid: string, vecka: string) { for (let i = 0; i < KOSTNAD; i++) await aterbetala1(uid, vecka); }
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('Origin');
@@ -91,7 +101,7 @@ Deno.serve(async (req) => {
   if (!uid) return felSvar(401, 'ej_inloggad', origin);
 
   const raw = await req.text();
-  if (raw.length > MAX_UNDERLAG + 1000) return felSvar(413, 'for_stort', origin);
+  if (raw.length > MAX_RAW) return felSvar(413, 'for_stort', origin);
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return felSvar(400, 'ogiltigt_underlag', origin); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return felSvar(400, 'ogiltigt_underlag', origin);
@@ -100,12 +110,12 @@ Deno.serve(async (req) => {
   if (!arUppgift(uppgift)) return felSvar(400, 'okand_uppgift', origin);
   if (!MODELL) { console.error('ai: AI_MODELL saknas'); return felSvar(503, 'serverfel', origin); }
   const U = UPPGIFTER[uppgift];
-  const u = U.underlag(underlag, MAX_UNDERLAG);
+  const u = U.underlag(underlag, uppgift === 'tolka_logg' ? MAX_UNDERLAG : U.maxTecken);
   if (!u.ok) return felSvar(u.fel === 'for_stort' ? 413 : 400, u.fel, origin);
 
   const vecka = veckaFor(new Date());
   let anvant: number | null;
-  try { anvant = await taKvot(uid, vecka); } catch (e) { console.error('ai: kvoten kunde inte läsas', (e as Error).message); return felSvar(503, 'serverfel', origin); }
+  try { anvant = await taKvot(uid, vecka, U.kostnad); } catch (e) { console.error('ai: kvoten kunde inte läsas', (e as Error).message); return felSvar(503, 'serverfel', origin); }
   if (anvant === null) return felSvar(429, 'kvot_slut', origin, { kvot: { anvant: KVOT, max: KVOT } });
   const kvot = { anvant, max: KVOT };
 
@@ -127,12 +137,12 @@ Deno.serve(async (req) => {
     return felSvar(502, 'serverfel', origin);
   }
 
-  if (msg.stop_reason === 'refusal') { await aterbetala(uid, vecka); return felSvar(422, 'otolkbart', origin, { kvot: { ...kvot, anvant: kvot.anvant - 1 } }); }
+  if (msg.stop_reason === 'refusal') { await aterbetala(uid, vecka); return felSvar(422, 'otolkbart', origin, { kvot: { ...kvot, anvant: kvot.anvant - U.kostnad } }); }
   if (msg.stop_reason === 'max_tokens') { await aterbetala(uid, vecka); console.error('ai: svaret blev för långt'); return felSvar(502, 'serverfel', origin); }
   const text = msg.content.find((b): b is Anthropic.TextBlock => b.type === 'text')?.text ?? '';
   let data: unknown;
   try { data = JSON.parse(text); } catch { await aterbetala(uid, vecka); console.error('ai: svaret var inte JSON'); return felSvar(502, 'ogiltigt_svar', origin); }
-  const v = U.svar(data);
+  const v = U.svar(data, u.v);
   if (!v.ok) { await aterbetala(uid, vecka); console.error('ai: svaret följde inte schemat'); return felSvar(502, 'ogiltigt_svar', origin); }
   return svar(200, { resultat: v.v, kvot }, origin);
 });

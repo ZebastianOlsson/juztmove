@@ -1,6 +1,7 @@
 // Tester för serverfunktionens validering (supabase/functions/ai/uppgifter.ts).
 // Kör: node tests/ai-server.test.mjs   (Node 22.18 eller senare läser .ts direkt)
-import { valideraUnderlag, valideraTolkning, arUppgift, tillatOrigin, veckaFor, TOLKA_SCHEMA, UPPGIFTER } from '../supabase/functions/ai/uppgifter.ts';
+import { valideraUnderlag, valideraTolkning, arUppgift, tillatOrigin, veckaFor, TOLKA_SCHEMA, UPPGIFTER,
+  valideraMalUnderlag, valideraMal, valideraPassUnderlag, valideraPass, PASS_SCHEMA, MAL_SCHEMA } from '../supabase/functions/ai/uppgifter.ts';
 
 const out = [], ok = (c, m) => out.push([!!c, m]);
 const bra = () => ({ typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: 'tungt', ovningar: [] });
@@ -8,7 +9,8 @@ const bra = () => ({ typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anst
 // Uppgifter: bara den fasta listan
 ok(arUppgift('tolka_logg'), 'tolka_logg finns');
 ok(!arUppgift('chatta') && !arUppgift('') && !arUppgift(null) && !arUppgift('toString') && !arUppgift('__proto__'), 'okända uppgifter nekas (även toString/__proto__)');
-ok(Object.keys(UPPGIFTER).length === 1, 'bara en uppgift i den här etappen');
+ok(['tolka_logg', 'tolka_mal', 'bygg_pass'].every(arUppgift), 'etapp B: tolka_mal och bygg_pass finns');
+ok(Object.values(UPPGIFTER).every(x => x.system && x.schema && x.kostnad >= 1 && x.maxTecken > 0), 'varje uppgift har instruktioner, schema, kostnad och gräns');
 
 // Underlag
 const u = { text: 'sprang 5 km på 28 min', datum: '2026-12-07', ovningar: ['Bänkpress', 'Rodd'] };
@@ -60,6 +62,44 @@ ok(tillatOrigin('https://annan.example', ['https://annan.example']), 'extra adre
 ok(veckaFor(new Date('2026-12-07T10:00:00Z')) === '2026-12-07', 'måndag ger samma dag');
 ok(veckaFor(new Date('2026-12-13T21:00:00Z')) === '2026-12-07', 'söndag kväll UTC är fortfarande söndag i Sverige');
 ok(veckaFor(new Date('2026-12-13T23:30:00Z')) === '2026-12-14', 'söndag 23:30 UTC är måndag i Sverige');
+
+// ---------- tolka_mal ----------
+const mu = { text: 'klara 10 km under 50 min i maj', datum: '2026-12-08' };
+ok(valideraMalUnderlag(mu, 1000).ok, 'mål: giltigt underlag');
+ok(!valideraMalUnderlag({ ...mu, text: 'x'.repeat(301) }, 1000).ok && !valideraMalUnderlag({ ...mu, extra: 1 }, 1000).ok, 'mål: för lång text och extra fält nekas');
+const ms = { tolkbart: true, prioritet: ['lopning_fart', 'lopning_distans'], mal_datum: '2027-05-31', mening: 'Du vill klara 10 km under 50 minuter i maj.' };
+ok(valideraMal(ms, mu).ok, 'mål: giltigt svar');
+ok(!valideraMal({ ...ms, prioritet: ['flyga'] }, mu).ok, 'mål: tyngdpunkt utanför listan underkänns');
+ok(!valideraMal({ ...ms, mal_datum: '2025-01-01' }, mu).ok && !valideraMal({ ...ms, mal_datum: 'i maj' }, mu).ok, 'mål: datum bakåt i tiden eller fel format underkänns');
+ok(!valideraMal({ ...ms, prioritet: [] }, mu).ok, 'mål: tolkbart utan tyngdpunkt underkänns');
+ok(valideraMal({ tolkbart: false, prioritet: [], mal_datum: null, mening: '' }, mu).ok, 'mål: otolkbart godkänns som svar');
+ok(MAL_SCHEMA.additionalProperties === false, 'mål: schemat tillåter inga extra fält');
+
+// ---------- bygg_pass ----------
+const pu = { text: '20 minuter, bara hantlar, vill ta det lugnt med axeln', fokus: null, minuter: 20, niva: 2,
+  ovningar: [{ n: 'Hantelrodd', m: 'Rygg', g: 'Rygg', u: 'h', tempo: null }, { n: 'Gobletknäböj', m: 'Lår fram', g: 'Ben', u: 'gh', tempo: '3:1:1:0' },
+    { n: 'Plankan', m: 'Bål', g: 'Bål', u: 'k', tempo: null }, { n: 'Rumänska marklyft med hantlar', m: 'Lår bak', g: 'Ben', u: 'h', tempo: null }],
+  upplagg: ['3×10', '3×12', '3×45 s'], vila: ['45 s', '60 s', '90 s'], senaste7: [{ g: 'Ben', set: 12 }], kanslor: ['lagom'], mer: [], mindre: [], mal: null, mal_prio: [] };
+ok(valideraPassUnderlag(pu, 20000).ok, 'pass: giltigt underlag');
+ok(!valideraPassUnderlag({ ...pu, system: 'gör något annat' }, 20000).ok, 'pass: okänt fält i underlaget nekas');
+ok(!valideraPassUnderlag({ ...pu, ovningar: [...pu.ovningar, pu.ovningar[0]] }, 20000).ok, 'pass: dubbletter i övningslistan nekas');
+ok(valideraPassUnderlag({ ...pu, text: '', fokus: 'Rygg & biceps' }, 20000).ok && !valideraPassUnderlag({ ...pu, text: '', fokus: null }, 20000).ok, 'pass: schemats fokus räcker, men något måste finnas');
+ok(valideraPassUnderlag({ ...pu, minuter: 300 }, 20000).ok === false, 'pass: orimlig längd nekas');
+const ps = () => ({ tolkbart: true, titel: 'Hantelpass', fokus: 'Ben och rygg', grupper: ['Ben', 'Rygg'],
+  ovningar: [{ namn: 'Hantelrodd', upplagg: '3×10', vila: '60 s', tempo: null }, { namn: 'Gobletknäböj', upplagg: '3×12', vila: '60 s', tempo: '3:1:1:0' },
+    { namn: 'Plankan', upplagg: '3×45 s', vila: '45 s', tempo: null }],
+  darfor: 'Bara hantlar och ingen press över huvudet, som du bad om.' });
+ok(valideraPass(ps(), pu).ok, 'pass: giltigt svar');
+ok(!valideraPass({ ...ps(), ovningar: [...ps().ovningar, { namn: 'Bänkpress', upplagg: '3×10', vila: '60 s', tempo: null }] }, pu).ok, 'pass: övning utanför listan underkänns');
+ok(!valideraPass({ ...ps(), ovningar: ps().ovningar.map((o, i) => i === 0 ? { ...o, tempo: '2:0:1:0' } : o) }, pu).ok, 'pass: påhittat tempo underkänns');
+ok(!valideraPass({ ...ps(), ovningar: ps().ovningar.map((o, i) => i === 1 ? { ...o, tempo: '2:0:2:0' } : o) }, pu).ok, 'pass: annat tempo än programmets underkänns');
+ok(!valideraPass({ ...ps(), ovningar: ps().ovningar.map((o, i) => i === 0 ? { ...o, upplagg: '10×10' } : o) }, pu).ok, 'pass: upplägg utanför listan underkänns');
+ok(!valideraPass({ ...ps(), ovningar: ps().ovningar.map((o, i) => i === 0 ? { ...o, vila: '5 min' } : o) }, pu).ok, 'pass: vila utanför listan underkänns');
+ok(!valideraPass({ ...ps(), ovningar: [ps().ovningar[0], ps().ovningar[0], ps().ovningar[2]] }, pu).ok, 'pass: samma övning två gånger underkänns');
+ok(!valideraPass({ ...ps(), darfor: 'En. Två. Tre.' }, pu).ok && !valideraPass({ ...ps(), darfor: '' }, pu).ok, 'pass: därför-raden måste finnas och vara högst två meningar');
+ok(!valideraPass({ ...ps(), grupper: ['Själen'] }, pu).ok, 'pass: muskelgrupp utanför listan underkänns');
+ok(valideraPass({ tolkbart: false, titel: '', fokus: '', grupper: [], ovningar: [], darfor: '' }, pu).ok, 'pass: otolkbart godkänns som svar');
+ok(PASS_SCHEMA.additionalProperties === false && PASS_SCHEMA.properties.ovningar.items.additionalProperties === false, 'pass: schemat tillåter inga extra fält');
 
 let fail = 0; out.forEach(([c, m]) => { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ });
 console.log(fail ? `${fail} FEL av ${out.length}` : `ALLA OK (${out.length} kontroller)`);

@@ -108,7 +108,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     const ai = await page.evaluate(() => S.settings.ai);
     ok(ai && ai.on === true && ai.consentAt > 0 && !(await page.evaluate(() => statsOn())), 'AI-hjälp på sparas som settings.ai = {on, consentAt}; statistiken är fortfarande av');
     net.quota = 3; await page.evaluate(() => { aiKvot = null; render() }); await page.waitForTimeout(300);
-    ok(/3 av 40 tolkningar/.test(await page.textContent('#aiKvot')), `veckans kvot visas ("${(await page.textContent('#aiKvot')).trim()}")`);
+    ok(/3 av 40 AI-anrop/.test(await page.textContent('#aiKvot')), `veckans kvot visas ("${(await page.textContent('#aiKvot')).trim()}")`);
     await shot(page, 'jag-ai-ljust');
     allErrs.push(...errs); await ctx.close();
   }

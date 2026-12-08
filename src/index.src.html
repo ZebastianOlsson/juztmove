@@ -2416,6 +2416,7 @@ function showSwap(){
   openSheet(`<header class="top"><div><div class="date">Dagens styrkepass</div><h1 class="h1sm">Vill du köra något annat idag?</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack">
     ${dayChoiceHTML()}
+    ${aiBoxB('pass')}
     <div class="opts"><button class="opt" type="button" data-swback aria-pressed="${!ch}"><strong>${pm?'Fortsätt med mitt program':gen?'Fortsätt med mitt schema':'Dagens förslag'}</strong><span class="small muted">${pm?'Nästa pass i programmet, där du är nu.':gen?'Nästa fokus i ditt schema.':'Passet appen föreslår idag.'}</span></button></div>
     <section class="card stack"><h3 style="margin:0">Annat fokus</h3>
      <div class="chips wrap big44">${groups.map(g=>`<button class="chip" type="button" ${gen?`data-swgen="${esc(g)}"`:`data-swfocus="${esc(g)}"`} aria-pressed="${ch&&cur===g}">${esc(g)}</button>`).join('')}</div>
@@ -2502,7 +2503,8 @@ function renderOB(){
     body=`<h1>Vad vill du främst? Välj upp till tre.</h1><p class="muted">Ordningen du väljer i blir prioriteten. Appen bygger alltid på vardagsrörelse.</p><div class="opts">
     ${a.sex==='k'?G('rumpa','Rumpa och ben','Mest fokus på säte och ben – hela kroppen tränas'):''}${G('rorelse','Röra mig mer i vardagen','Steg, pauser och lite rörlighet')}${G('styrka','Bli starkare','Helkroppspass med tunga baslyft')}
     ${G('muskler',a.sex==='k'?'Bygga muskler och forma kroppen':'Bygga muskler','Mer volym och variation')}${a.sex==='k'?'':G('rumpa','Rumpa och ben','Mest fokus på säte och ben – hela kroppen tränas')}
-    ${G('form','Form och kondition','Supersets, kort vila och konditionspass')}${G('kondition','Bättre kondition','Mest löpning')}${G('balans','Allt i balans','Styrka, kondition och rörelse – väljs ensamt')}</div>`}
+    ${G('form','Form och kondition','Supersets, kort vila och konditionspass')}${G('kondition','Bättre kondition','Mest löpning')}${G('balans','Allt i balans','Styrka, kondition och rörelse – väljs ensamt')}</div>
+    ${aiReady()?`<label class="f">Beskriv ditt mål med egna ord (valfritt)<textarea rows="2" maxlength="300" autocomplete="off" data-aitxt="mal" placeholder="t.ex. klara 10 km under 50 min i maj">${esc(aiTxt.mal||'')}</textarea></label><p class="small muted" style="margin:0">Du ser hur appen tolkar målet innan något sparas.</p>`:''}`}
   if(step==='steps') body=`<h1>Hur mycket går du en vanlig dag?</h1><p class="muted">Ungefär räcker. Stegmålet börjar strax över och anpassas sedan efter dig.</p><div class="opts">
     ${obOpt('stepsNow',0,'Under 4 000 steg')}${obOpt('stepsNow',1,'4 000–7 000 steg')}${obOpt('stepsNow',2,'7 000–10 000 steg')}${obOpt('stepsNow',3,'Över 10 000 steg')}</div>`;
   if(step==='days') body=`<h1>Hur mycket vill du träna?</h1><p class="muted">Utöver promenader och rörelsepauser.</p>
@@ -2610,7 +2612,7 @@ function bindOB(root){
   root.querySelectorAll('[data-obtimeclear]').forEach(b=>b.onclick=()=>{OB.a[b.dataset.obtimeclear]='';const i=$('#obTime');if(i)i.value=''});
   root.querySelectorAll('[data-obnext]').forEach(b=>b.onclick=()=>{OB._dir=1;
     if(OB_STEPS[OB.i]==='run'){const a=OB.a,five=a.runLevel==='5k',raw=String((five?a.fiveK:a.tenK)||'').trim();
-      if(a.runLevel!=='nyb'&&raw&&!(five?parseFiveK(raw):parseTenK(raw))){toast(five?'Skriv 5 km-tiden i minuter, t.ex. 30':'Skriv 10 km-tiden i minuter, t.ex. 50');return}}if(OB.i===OB_STEPS.length-1)return obSave();if(OB_STEPS[OB.i]==='split')OB.a.plan=null;OB.i++;renderOB();$('#sheet').scrollTop=0});
+      if(a.runLevel!=='nyb'&&raw&&!(five?parseFiveK(raw):parseTenK(raw))){toast(five?'Skriv 5 km-tiden i minuter, t.ex. 30':'Skriv 10 km-tiden i minuter, t.ex. 50');return}}if(OB.i===OB_STEPS.length-1){obSave();aiMalAfterOnb();return}if(OB_STEPS[OB.i]==='split')OB.a.plan=null;OB.i++;renderOB();$('#sheet').scrollTop=0});
   root.querySelectorAll('[data-obback]').forEach(b=>b.onclick=()=>{OB._dir=-1;OB.i=Math.max(obFirst(),OB.i-1);renderOB()});
 }
 /* Personligt stegmål: en gång i veckan (från måndag) sätts målet till 60:e percentilen av de senaste 10 dagarna med steg,
@@ -3984,7 +3986,7 @@ function planGen(){
 const BUILD_FOCUS=[['Helkropp A','Helkropp'],['Ben','Ben'],['Rumpa & ben','Rumpa & ben'],['Överkropp','Överkropp'],['Push','Press (push)'],['Pull','Drag (pull)'],['Bröst & triceps','Bröst & triceps'],['Rygg & biceps','Rygg & biceps'],['Axlar & bål','Axlar & bål'],['Armar','Armar'],['Knästarka ben','Knästarka ben']];
 function viewFind(){
   const build=`<section class="card stack"><h3>Bygg ett eget pass</h3><p class="small muted" style="margin:0">Välj vad du vill träna så sätter appen ihop ett pass efter din utrustning och nivå. Ditt schema påverkas inte.</p>
-    <div class="chips wrap">${BUILD_FOCUS.map(([f,l])=>`<button class="chip" type="button" data-genbuild="${esc(f)}">${esc(l)}</button>`).join('')}</div></section>`;
+    <div class="chips wrap">${BUILD_FOCUS.map(([f,l])=>`<button class="chip" type="button" data-genbuild="${esc(f)}">${esc(l)}</button>`).join('')}</div>${aiBoxB('pass',true)}</section>`;
   if(!WORKOUTS.length)return build;
   const q=libQ.toLowerCase(),DD=doneDates();
   const AG=avoidGroups();
@@ -4669,16 +4671,17 @@ function exerciseHTML(e,i,mode,noTempo){
 }
 function showWorkout(id){
   const w=AW(WBYID[id]);if(!w)return;sheetCtx={t:'w',id};const st=S.settings,DD=doneDates(),last=DD.get(String(w.i).replace(/-latt$/,''));
-  const path=w.p==='GEN'?`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`${PROG[w.p]?.n||''}${w.s?' · split '+w.s:''}${w.wk!=null?' · vecka '+w.wk+' · dag '+w.d:''}`;
+  const path=w.ai?(w.ai.kalla==='beskrivning'?'Byggt efter din beskrivning':'Eget pass'):w.p==='GEN'?`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`${PROG[w.p]?.n||''}${w.s?' · split '+w.s:''}${w.wk!=null?' · vecka '+w.wk+' · dag '+w.d:''}`;
   const isNext=w.p==='DP'&&st.mode==='program'&&DP_SEQ.length&&String(w.i).replace(/-latt$/,'')===programNext().i;
   const note=w.p==='DP'&&st.mode==='program'&&!isNext?'Det här är inte nästa pass i programmet. Kör du det ändå ligger din plats i programmet kvar.':'';
   openSheet(`<header class="top"><div><div class="date">${esc(path)}</div><h1 class="h1sm">${esc(wTitle(w))}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack"><div class="card stack"><div class="row">${(w.g||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join(' ')}${isNext?' <span class="pill run">Nästa i programmet</span>':''}</div>
+   <div class="stack">${aiWhyHTML(w)}<div class="card stack"><div class="row">${(w.g||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join(' ')}${isNext?' <span class="pill run">Nästa i programmet</span>':''}</div>
      <div class="small muted num">${esc(wMeta(w))}${last?' · senast gjort '+esc(shortDate(last)):''}</div>${note?`<p class="small muted" style="margin:0">${note}</p>`:''}
      ${(()=>{const k=painLeg();if(!k||!legFocus(w))return '';const lab=esc(painAreaLabel());return WBYID[id]&&WBYID[id].gentle?`<div class="note gentlenote">Skonsam version för ${lab} · <button class="linkbtn" type="button" data-gentlew="${esc(id)}:0">Kör vanliga passet</button></div>`:`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(id)}:1">Skonsamt för ${lab}</button></div>`})()}</div>
     ${(()=>{const pl=prefillPlan(w);return pl.ok&&pl.fill?`<button class="btn ghost" type="button" data-startpre="${esc(w.i)}">Förifyll vikter (${pl.fill} av ${pl.all} set)</button>`:''})()}
     ${tempoTop(sharedTempo(w))}<div class="card">${w.x.map((e,i)=>exerciseHTML(e,i,'view',!!sharedTempo(w))).join('')}</div></div>`);
-  stickyBar(`<button class="btn ghost" type="button" data-close>Tillbaka</button><button class="btn" type="button" data-start="${w.i}">Starta passet</button>`);
+  if(w.ai&&w.ai.kalla==='beskrivning'&&!active)stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn ghost" type="button" data-airebuild="${esc(w.i)}">Bygg om</button><button class="btn" type="button" data-aistart="${esc(w.i)}">Starta</button>`);
+  else stickyBar(`<button class="btn ghost" type="button" data-close>Tillbaka</button><button class="btn" type="button" data-start="${w.i}">Starta passet</button>`);
 }
 function stickyBar(inner){document.querySelector('.sticky')?.remove();const d=document.createElement('div');d.className='sticky';d.innerHTML=`<div class="in">${inner}</div>`;document.body.appendChild(d);bind(d)}
 function startWorkout(id,date,pre){
@@ -5232,7 +5235,7 @@ function viewJag(){
    ${lib&&st.mode==='program'&&DP_SEQ.length?`<div class="setfield"><div class="lab">Senaste passet du gjorde</div><div class="grid2"><select data-setin="setSplit" aria-label="Split">${[...new Set(DP_SEQ.map(w=>w.s))].map(n=>`<option value="${n}" ${n===pSplit?'selected':''}>Split ${n}</option>`).join('')}</select>
       <select data-setin="lastProg" aria-label="Pass">${progOptions(pSplit,progBase(st.lastProg))}</select></div><p class="small muted" style="margin:4px 0 0">Nästa pass blir <strong>${esc(nx?wTitle(nx):'')}</strong>${nx?` (split ${nx.s}, vecka ${nx.wk}, dag ${nx.d})`:''}.</p></div>`:''}
    ${lib&&st.mode==='mix'?`<div class="setfield"><div class="lab">Program att blanda från</div><div class="chips wrap">${LIB.programs.map(p=>`<button class="chip" type="button" data-set="prog" data-val="${p.k}" aria-pressed="${(st.programs||[]).includes(p.k)}">${esc(p.n)}</button>`).join('')}</div></div>`:''}
-   <div class="setfield"><div class="lab">Mål – välj upp till tre, i prioritetsordning</div><div class="chips wrap">${['rumpa','rorelse','styrka','muskler','form','kondition','balans'].map(g=>{const i=goalsOf().indexOf(g);return `<button class="chip goalchip" type="button" data-set="goalt" data-val="${g}" aria-pressed="${i>=0}">${i>=0?`<span class="gnum">${i+1}</span>`:''}${esc(GOAL_SV[g])}</button>`}).join('')}</div><p class="small muted" style="margin:0">”Allt i balans” väljs ensamt.</p></div>
+   <div class="setfield"><div class="lab">Mål – välj upp till tre, i prioritetsordning</div><div class="chips wrap">${['rumpa','rorelse','styrka','muskler','form','kondition','balans'].map(g=>{const i=goalsOf().indexOf(g);return `<button class="chip goalchip" type="button" data-set="goalt" data-val="${g}" aria-pressed="${i>=0}">${i>=0?`<span class="gnum">${i+1}</span>`:''}${esc(GOAL_SV[g])}</button>`}).join('')}</div><p class="small muted" style="margin:0">”Allt i balans” väljs ensamt.</p></div>${aiBoxB('mal',true,true)}
    ${st.mode!=='program'||!lib?sOpt('passLen','Passlängd',gen?[[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min']]:[[30,'Max 30 min'],[45,'Max 45 min'],[60,'Max 60 min'],[0,'Ingen gräns']],passLen):''}
    ${sOpt('level','Erfarenhet',[[1,'Nybörjare'],[2,'Tränar ibland'],[3,'Van']],st.level||2)}
    ${sOpt('equip','Var tränar du?',[['gym','Gym'],['hantlar','Hantlar hemma'],['kropp','Bara kroppsvikt']],st.equip||'gym')}
@@ -5248,7 +5251,7 @@ function viewJag(){
   const timeField=lvl==='nyb'?sOpt('nybJog','Vilken fart joggar du lugnt i? (km/h)',[[6,'6'],[7,'7'],[8,'8'],['','Vet inte']],+st.nybJog||'')
    :lvl==='5k'?`<label class="setfield"><span class="lab">Din 5 km-tid (minuter)</span><input type="text" inputmode="decimal" autocomplete="off" data-setin="fiveK" value="${esc(st.fiveK||'')}" placeholder="t.ex. 30"></label>`
    :`<label class="setfield"><span class="lab">Din 10 km-tid (minuter)</span><input type="text" inputmode="text" autocomplete="off" data-setin="tenK" value="${esc(st.tenK||'')}" placeholder="t.ex. 48"></label>`;
-  const run=`${sStep('cardio','Löppass per vecka',+st.cardio||0,0,4)}
+  const run=`${sStep('cardio','Löppass per vecka',+st.cardio||0,0,4)}${aiBoxB('mal',true,true)}
    ${sOpt('runPref','Var springer du?',[['auto','Band vintertid, ute annars'],['band','Alltid löpband'],['ute','Alltid ute']],st.runPref||'auto')}
    ${sOpt('runLevel','Nivå',[['nyb','Inte 5 km än'],['5k','Runt 5 km'],['10k','10 km eller mer']],st.runLevel||'10k')}
    ${sOpt('runStyle','Helst',[['intervaller','Intervaller och korta pass'],['lugnt','Lugna, längre pass']],st.runStyle||'intervaller')}
@@ -5381,7 +5384,7 @@ let aiTxt=(()=>{try{const o=JSON.parse(localStorage.getItem(AI_TXT_K)||'{}');ret
 function aiTxtSet(k,v){v=String(v||'').slice(0,AI_TEXT_MAX);if(v)aiTxt[k]=v;else delete aiTxt[k];
   const old=dkey(addDays(new Date(),-30));Object.keys(aiTxt).forEach(x=>{if(x<old)delete aiTxt[x]});try{localStorage.setItem(AI_TXT_K,JSON.stringify(aiTxt))}catch(e){}}
 let aiBusy=null,aiMsgs={},aiPending=null,aiOfferShown=false,aiDraft=null,aiKvot=null;
-const AI_EXPLAIN=`<p class="small" style="margin:0">AI-hjälpen gör ett jobb åt dig: du beskriver ett pass med egna ord, till exempel ”sprang 5 km på 28 min”, och får loggen ifylld.</p>
+const AI_EXPLAIN=`<p class="small" style="margin:0">AI-hjälpen gör jobb åt dig: du beskriver med egna ord ett pass du gjort (”sprang 5 km på 28 min”), ditt mål eller passet du vill ha, och appen fyller i, tolkar eller bygger det.</p>
  <p class="small muted" style="margin:0">När du använder den skickas det du skriver och relevanta delar av din träningslogg, som namnen på dina övningar, till en AI-tjänst för att tolkas. Ditt namn och din e-post skickas inte. Inget sparas i appen förrän du har sett förslaget och tryckt Spara. Du kan stänga av AI-hjälpen när som helst under Jag.</p>`;
 const AI_FEL={kvot_slut:'Veckans tolkningar är slut. Fyll i formuläret som vanligt – nya finns på måndag.',
   natverk:'Ingen anslutning just nu. Fyll i formuläret som vanligt, eller försök igen senare.',
@@ -5392,7 +5395,7 @@ const AI_FEL={kvot_slut:'Veckans tolkningar är slut. Fyll i formuläret som van
   serverfel:'Tolkningen fungerade inte just nu. Försök igen, eller fyll i formuläret som vanligt.'};
 const aiMax=()=>{try{return +localStorage.getItem(AI_MAX_K)||40}catch(e){return 40}};
 function aiKvotSet(k){if(!k||!(+k.max>0))return;try{localStorage.setItem(AI_MAX_K,String(+k.max))}catch(e){}aiKvot={v:dkey(monday(new Date())),anvant:Math.max(0,+k.anvant||0),max:+k.max,at:Date.now()}}
-function aiKvotTxt(){const v=dkey(monday(new Date()));return aiKvot&&aiKvot.v===v?`Använt den här veckan: ${Math.min(aiKvot.anvant,aiKvot.max)} av ${aiKvot.max} tolkningar.`:'Använt den här veckan: –'}
+function aiKvotTxt(){const v=dkey(monday(new Date()));return aiKvot&&aiKvot.v===v?`Använt den här veckan: ${Math.min(aiKvot.anvant,aiKvot.max)} av ${aiKvot.max} AI-anrop.`:'Använt den här veckan: –'}
 async function aiKvotLoad(){if(!aiReady()||aiKvotLoad._b||(aiKvot&&Date.now()-aiKvot.at<60000&&aiKvot.v===dkey(monday(new Date()))))return;aiKvotLoad._b=1;
   try{const c=sbCfg(),ss=await sbSession();if(!ss)return;const v=dkey(monday(new Date()));
     const r=await fetch(c.supabaseUrl+'/rest/v1/ai_anvandning?select=antal&vecka=eq.'+v,{headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+ss.access_token}});
@@ -5487,7 +5490,8 @@ const evTyp=t=>({'styrka':'styrka','löpning':'lopning','rörlighet':'rorlighet'
 function aiSaved(e){const a=aiPending,changed=!!a&&aiSnap(a.kind)!==a.sig;aiPending=null;aiDraft=null;e.via='tolkning';e.viaAndrad=changed;track('ai_forslag',changed?'andrat':'oforandrat',evTyp(e.type));
   if(a){aiTxtSet(a.k,'');delete aiMsgs[a.k]}}
 /* Stängs förslaget utan att sparas räknas det som förkastat. Texten finns kvar. */
-function aiDiscard(){if(!aiPending)return;const a=aiPending;aiPending=null;aiDraft=null;track('ai_forslag','forkastat',evTyp(a.typ))}
+function aiDiscard(){if(malDraft){malDraft=null;track('ai_forslag','forkastat','mal')}if(aiPassPending){aiPassPending=null;track('ai_forslag','forkastat','styrka','beskrivning')}
+  if(!aiPending)return;const a=aiPending;aiPending=null;aiDraft=null;track('ai_forslag','forkastat',evTyp(a.typ))}
 function editStrengthDraft(p){SE={ts:null,draft:{k:p.k,title:p.titel||'Styrkepass',rpe:p.rpe,kand:p.kand,skipped:p.skipped},ex:p.ex.map(e=>({n:e.n,k:null,sets:e.sets.map(s=>[s[0],s[1]])})),
   min:p.min!=null?kgTxt(p.min):'',date:p.k,pick:null,q:'',del:false};renderSE()}
 function seSaveDraft(){const D=SE.draft,date=String(SE.date||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){toast('Välj ett datum som inte ligger i framtiden');return}
@@ -5531,7 +5535,7 @@ const MOVE_WIN_KOD=['tidig','formiddag','lunch','eftermiddag','kvall','sen'];
 const moveWinKod=d=>MOVE_WIN_KOD[MOVE_WIN.indexOf(moveWin((d||new Date()).getHours()))]||null;
 const moveSort=id=>{const m=MV(id);return m?(m.gang?'gang':m.k||null):null};
 const EV_SV={rorelsepaus:'Rörelsepaus gjord',forslag_bytt:'Bytte förslag på rörelsepaus',pass:'Pass',kandes:'Hur passet kändes',golv_natt:'Dagens golv nått',inte_pa_topp:'Inte på topp startat',ai_forslag:'AI-förslag'};
-const EV_KOD={lugn:'lugn',puls:'pulshöjande',gang:'gång',styrka:'styrka',lopning:'löpning',rorlighet:'rörlighet',annat:'annan träning',genomfort:'genomfört',flyttat:'flyttat',hoppat:'hoppat över',
+const EV_KOD={mal:'mål',beskrivning:'byggt efter beskrivning',schema:'i schemat',lopning_forklaring:'förklaring löpning',lugn:'lugn',puls:'pulshöjande',gang:'gång',styrka:'styrka',lopning:'löpning',rorlighet:'rörlighet',annat:'annan träning',genomfort:'genomfört',flyttat:'flyttat',hoppat:'hoppat över',
   latt:'lätt',lagom:'lagom',tungt:'tungt',idag:'bara idag',d3:'3 dagar',d7:'7 dagar',d14:'14 dagar',sjuk:'sjuk',resa:'på resa',tung:'tung period',
   oforandrat:'godkänt oförändrat',andrat:'godkänt ändrat',forkastat:'förkastat',tidig:'före 9',formiddag:'9–12',lunch:'12–14',eftermiddag:'14–17',kvall:'17–21',sen:'efter 21'};
 const evText=e=>[EV_SV[e.h]||e.h,...[e.f1,e.f2,e.f3].filter(Boolean).map(x=>EV_KOD[x]||x)].join(' · ');
@@ -5542,15 +5546,150 @@ function showEvents(){const q=evLoad(EV_K).map(e=>({...e,w:1})),all=evLoad(EV_SE
   stickyBar('<button class="btn" type="button" data-close>Klar</button>')}
 function aiSetHTML(){const on=aiOn(),so=statsOn();
   return `${AI_EXPLAIN}
-   ${sTog('ai','AI-hjälp',on,'Förvalt av. Används av Logga med egna ord.')}
+   ${sTog('ai','AI-hjälp',on,'Förvalt av. Används av Logga med egna ord, Ditt mål och Beskriv passet du vill ha.')}
    ${on?(SBUSER?`<p class="small muted" style="margin:0" id="aiKvot">${esc(aiKvotTxt())}</p>`:'<p class="small muted" style="margin:0">Kräver inloggning.</p>'):''}
    <div style="border-top:1px solid var(--line);padding-top:12px" class="stack">
    ${sTog('stats','Hjälp till att göra appen bättre',so,'Förvalt av. Ett eget val, skilt från AI-hjälpen.')}
    <p class="small muted" style="margin:0">Skickar anonym statistik om hur appen används, till exempel att en rörelsepaus gjordes eller att ett pass flyttades. Bara datum och fasta koder – ingen fritext, inga vikter, inga namn och inga hälsovärden. Statistiken har ett slumpat id som inte kopplas till ditt konto och skickas högst en gång per dag.</p>
    <div class="row"><button class="linkbtn small tall" type="button" data-evsee>Se vad som skickas</button>${so?'<button class="linkbtn small tall" type="button" data-evstop>Sluta dela</button>':''}</div></div>`}
 const aiSetSum=()=>`${aiOn()?'På':'Av'} · statistik ${statsOn()?'på':'av'}`;
+/* ======================================================================
+   Etapp B steg 1: mål med egna ord och passbyggare på begäran.
+   Allt kräver AI-hjälp påslagen. Fel eller ett svar som bryter appens regler ger appens vanliga beteende.
+   ====================================================================== */
+const PRIO_SV={ben:'Ben',rumpa:'Rumpa',brost:'Bröst',rygg:'Rygg',axlar:'Axlar',armar:'Armar',bal:'Bålen',styrka:'Bli starkare',muskelmassa:'Muskelmassa',uthallighet:'Uthållighet',
+  kondition:'Kondition',lopning_fart:'Snabbare löpning',lopning_distans:'Längre löpning',rorlighet:'Rörlighet',hallning:'Hållning',vardagsstyrka:'Orka vardagen'};
+const AI_MUSKEL={quads:'Lår fram',hams:'Lår bak',glutes:'Rumpa',add:'Insida lår',calves:'Vader',tib:'Underben',chest:'Bröst',back:'Rygg',lower:'Ländrygg',traps:'Övre rygg',
+  shoulders:'Axlar',rear:'Bakre axlar',biceps:'Biceps',triceps:'Triceps',forearms:'Underarmar',core:'Bål',full:'Helkropp'};
+const AI_FEL_B={kvot_slut:'Veckans AI-anrop är slut – nya finns på måndag. Allt annat fungerar som vanligt.',natverk:'Ingen anslutning just nu. Försök igen senare.',
+  tidsgrans:'Det tog för lång tid. Försök igen.',saknas:'AI-hjälpen går inte att nå just nu.',ej_inloggad:'Logga in igen för att använda AI-hjälpen.',serverfel:'Det fungerade inte just nu. Försök igen.',
+  otolkbart_mal:'Texten gick inte att tolka som ett mål. Skriv vad du vill uppnå, t.ex. ”starkare rygg och bättre hållning”.',
+  otolkbart_pass:'Beskrivningen gick inte att göra ett pass av. Skriv vad du vill träna och hur länge, t.ex. ”ben och rumpa, 45 min, gym”.'};
+const AI_BOXB={
+  mal:{lab:'Beskriv ditt mål med egna ord',ph:'t.ex. klara 10 km under 50 min i maj&#10;eller: starkare rygg och bättre hållning&#10;eller: orka leka med barnen',btn:'Tolka',busy:'Tolkar…',note:'Du ser tolkningen och sparar själv.',max:300},
+  pass:{lab:'Beskriv passet du vill ha',ph:'t.ex. 20 minuter, bara hantlar, vill ta det lugnt med axeln&#10;eller: ben och rumpa, 45 min, gym',btn:'Bygg pass',busy:'Bygger…',note:'Du ser passet innan du startar. Schemat påverkas inte.',max:500}};
+let malDraft=null,aiPassPending=null,malEdit=false;
+/* Engångserbjudandet när AI-hjälpen är av (samma som i etapp A, visas en gång). */
+function aiOfferHTML(tag,cls,title){if(S.settings.aiOffer&&!aiOfferShown)return '';
+  if(!aiOfferShown){aiOfferShown=true;S.settings.aiOffer='visat';markDirty('settings')}
+  return `<${tag} class="${cls} aioffer" aria-label="AI-hjälp"><h3>${esc(title)}</h3>${AI_EXPLAIN}
+   <div class="row"><button class="btn sm" type="button" data-aion>Slå på AI-hjälp</button><button class="btn ghost sm" type="button" data-aino>Inte nu</button></div></${tag}>`}
+const malOf=()=>{const m=S.settings.mal;return m&&m.tolkat&&typeof m.tolkat==='object'&&m.tolkat.mening?m:null};
+function malSumHTML(m){const t=m.tolkat,pr=(t.prioritet||[]).map(p=>PRIO_SV[p]).filter(Boolean);
+  return `<p style="margin:0"><strong>${esc(t.mening)}</strong></p>${pr.length||t.mal_datum?`<div class="small muted">${[pr.length?'Prioriteras: '+pr.join(', '):'',t.mal_datum?'Måldatum '+shortDate(t.mal_datum):''].filter(Boolean).map(esc).join(' · ')}</div>`:''}`}
+function aiBoxB(k,nested,noOffer){if(!aiAvail()||!SBUSER)return '';const C=AI_BOXB[k],tag=nested?'div':'section',cls=nested?'stack':'card stack';
+  if(!aiOn())return noOffer?'':aiOfferHTML(tag,cls,'Nytt: AI-hjälp');
+  const busy=aiBusy===k,m=aiMsgs[k]||'',mal=k==='mal'?malOf():null;
+  if(mal&&!malEdit)return `<${tag} class="${cls} aibox" data-aibox="${k}" data-nested="${nested?1:''}"><div class="lab">Ditt mål med egna ord</div>${malSumHTML(mal)}
+    <div class="row"><button class="linkbtn small tall" type="button" data-malredo>Ändra</button><button class="linkbtn small tall" type="button" data-maldel>Ta bort</button></div>
+    <p class="small muted" style="margin:0">Målet vägs in när AI-hjälpen bygger pass. Valen ovan gäller som vanligt.</p></${tag}>`;
+  return `<${tag} class="${cls} aibox" data-aibox="${k}" data-nested="${nested?1:''}"><label class="f">${C.lab}<textarea rows="3" maxlength="${C.max}" autocomplete="off" data-aitxt="${k}" placeholder="${C.ph}">${esc(aiTxt[k]||'')}</textarea></label>
+   <div class="row" style="align-items:center;flex-wrap:nowrap"><button class="btn sm" type="button" data-aigo="${k}" ${busy?'disabled':''}>${busy?C.busy:C.btn}</button><span class="small muted">${C.note}</span></div>
+   <p class="small muted aimsg" role="status" aria-live="polite" ${m?'':'hidden'}>${esc(m)}</p></${tag}>`}
+function aiRefreshB(k){document.querySelectorAll(`[data-aibox="${k}"]`).forEach(sec=>{const tmp=document.createElement('div');tmp.innerHTML=aiBoxB(k,!!sec.dataset.nested);const n=tmp.firstElementChild;if(!n)return;sec.replaceWith(n);bind(n)})}
+const aiBoxText=(k,el)=>{const box=el&&el.closest('[data-aibox]'),ta=box&&box.querySelector('textarea');if(ta)aiTxtSet(k,ta.value);return String(aiTxt[k]||'').trim()};
+/* Siffror i AI:ns text måste finnas i underlaget (appen räknar, AI:n formulerar). Inga hänvisningar till vård. */
+const AI_VARD=/vård|läkare|doktor|fysioterap|sjukgymnast|naprapat|kiropraktor|diagnos|behandl/i;
+function aiTextOk(t,src){t=String(t||'');if(AI_VARD.test(t))return false;const S0=String(src||'').replace(/(\d),(\d)/g,'$1.$2');
+  return (t.replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g)||[]).every(n=>new RegExp('(^|[^0-9.])'+n.replace('.','\\.')+'(?![0-9])').test(S0))}
+
+/* ---------- 1.1 Mål med egna ord ---------- */
+async function aiMalTolka(el){if(aiBusy)return;const text=el?aiBoxText('mal',el):String(aiTxt.mal||'').trim();
+  if(!text){aiMsgs.mal='Skriv först vad du vill uppnå.';return aiRefreshB('mal')}
+  aiBusy='mal';aiMsgs.mal='';aiRefreshB('mal');let r=null,fel=null;const U={text:text.slice(0,300),datum:today()};
+  try{r=await aiCall('tolka_mal',U);if(!r||!r.tolkbart)fel='otolkbart_mal'}catch(e){fel=(e&&e.fel)||'serverfel'}
+  aiBusy=null;if(fel){aiMsgs.mal=AI_FEL_B[fel]||AI_FEL_B.serverfel;return aiRefreshB('mal')}
+  aiMsgs.mal='';aiRefreshB('mal');showMalReview(text,r)}
+function showMalReview(text,r){
+  const prio=(Array.isArray(r.prioritet)?r.prioritet:[]).filter(p=>PRIO_SV[p]).slice(0,4);
+  const datum=typeof r.mal_datum==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.mal_datum)&&r.mal_datum>=today()?r.mal_datum:'';
+  let mening=String(r.mening||'').trim().slice(0,160);if(!mening||!aiTextOk(mening,text+' '+datum))mening=text.slice(0,160);
+  malDraft={text,prio,datum,mening};malDraft.sig=JSON.stringify([prio,datum,mening]);renderMalReview()}
+function renderMalReview(){const D=malDraft;if(!D)return;
+  openSheet(`<header class="top"><div><div class="date">Ditt mål</div><h1 class="h1sm">Så här tolkar appen ditt mål</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack"><p class="aitag">Tolkat från din text – kolla och spara.</p><section class="card stack"><p class="small muted" style="margin:0">Du skrev: ”${esc(D.text)}”</p>
+    <label class="f" for="malMening">Målet i en mening<textarea id="malMening" rows="2" maxlength="160">${esc(D.mening)}</textarea></label>
+    <div class="setfield"><div class="lab">Det här prioriteras (upp till fyra)</div><div class="chips wrap">${Object.entries(PRIO_SV).map(([k,t])=>`<button class="chip" type="button" data-malprio="${k}" aria-pressed="${D.prio.includes(k)}">${esc(t)}</button>`).join('')}</div></div>
+    <label class="f" for="malDatum">Måldatum (valfritt)<input id="malDatum" type="date" min="${today()}" value="${esc(D.datum)}"></label></section>
+    <p class="small muted" style="margin:0">Målet vägs in när AI-hjälpen bygger pass. Det vanliga målvalet under Styrka gäller som förut.</p></div>`);
+  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-malsave>Spara målet</button>`)}
+function malRead(){const D=malDraft;if(!D)return;const m=$('#malMening'),d=$('#malDatum');if(m)D.mening=m.value.trim().slice(0,160);if(d)D.datum=d.value&&d.value>=today()?d.value:''}
+function malSave(){const D=malDraft;if(!D)return;malRead();if(!D.mening){toast('Skriv målet i en mening');return}if(!D.prio.length){toast('Välj minst en sak att prioritera');return}
+  const changed=JSON.stringify([D.prio,D.datum,D.mening])!==D.sig;
+  S.settings.mal={text:D.text,tolkat:{prioritet:D.prio.slice(),mal_datum:D.datum||null,mening:D.mening},at:Date.now()};markDirty('settings');
+  track('ai_forslag',changed?'andrat':'oforandrat','mal');malDraft=null;malEdit=false;aiTxtSet('mal','');closeSheet();toast('Målet är sparat')}
+function aiMalAfterOnb(){if(aiReady()&&String(aiTxt.mal||'').trim()&&!malOf())setTimeout(()=>{if(!$('#sheet').classList.contains('open'))aiMalTolka()},600)}
+
+/* ---------- 1.2 Passbyggare ---------- */
+const AI_VILA=['30 s','45 s','60 s','90 s','2 min','3 min'];
+const aiMaxSets=lv=>({1:3,2:4,3:5})[lv]||4,aiMaxEx=lv=>({1:6,2:8,3:8})[lv]||8;
+function aiUpplagg(lv){const out=[],mx=aiMaxSets(lv);for(let s=2;s<=mx;s++)(lv===1?['8','10','12','15']:['5','6','8','10','12','15']).forEach(r=>out.push(s+'×'+r));
+  ['30 s','45 s','60 s'].forEach(t=>{out.push('2×'+t);out.push('3×'+t)});out.push('1×3 min');return out}
+const EXN=new Map(EXDB.map(e=>[e.n,e]));
+/* Tillåtna övningar: banken och ditt eget program, filtrerat på utrustning, nivå, bortvalda muskelgrupper, undvikna övningar och besvär. */
+function aiAllowedEx(){const lv=S.settings.level||2,iss=effIssues(),tempo=new Map(),out=[];
+  DP_SEQ.forEach(w=>(w.x||[]).forEach(e=>String(e[0]||'').split(' / ').forEach(n=>{n=n.trim();if(n&&!tempo.has(n))tempo.set(n,e[4]&&/\d/.test(e[4])?String(e[4]).slice(0,12):null)})));
+  EXDB.forEach(e=>{if(equipOk(e)&&e.lv<=lv&&!e.st.some(t=>iss.includes(t))&&!isAvoided(e.n)&&!groupAvoided(e.n))out.push({n:e.n,m:AI_MUSKEL[e.m]||'',g:MUSCLE_GROUP[e.m]||'',u:e.eq,tempo:tempo.get(e.n)||null})});
+  tempo.forEach((t,n)=>{if(!EXN.has(n)&&n.length<=80&&!isAvoided(n)&&!groupAvoided(n)&&out.length<200)out.push({n,m:'',g:'',u:'',tempo:t})});
+  return out.slice(0,200)}
+const aiGroupOf=n=>{const e=EXN.get(n);return e?MUSCLE_GROUP[e.m]||null:null};
+function aiSenaste7(){const from=dkey(addDays(new Date(),-7)),G={};S.log.filter(l=>l.type==='styrka'&&l.date>=from).forEach(l=>flatEx(l).forEach(e=>{const g=aiGroupOf(e.n);if(g)G[g]=(G[g]||0)+(e.sets||[]).length}));
+  return Object.entries(G).map(([g,set])=>({g,set:Math.min(300,set)}))}
+const aiKanslor=()=>S.log.filter(l=>l.type==='styrka'&&KAND[l.kand]).slice(-3).map(l=>l.kand);
+const aiPref=v=>Object.entries(S.settings.exPref||{}).filter(([n,p])=>+p===v&&n.length<=80).map(([n])=>n).slice(0,40);
+function aiMinutesFrom(text){const t=String(text||'').toLowerCase();let m=t.match(/(\d{1,3})\s*(min|minuter|m\b)/);if(m)return +m[1];
+  if(/en och en halv timme|1,5 ?h|1\.5 ?h|90 min/.test(t))return 90;if(/\b(en|1) ?(timme|h)\b/.test(t))return 60;if(/halvtimme/.test(t))return 30;return 0}
+function aiPassUnderlag(text,fokus,mins){const mal=malOf(),lv=S.settings.level||2;
+  const U={text:String(text||'').slice(0,500),fokus:fokus||null,minuter:Math.max(10,Math.min(120,mins||S.settings.minutes||45)),niva:[1,2,3].includes(lv)?lv:2,
+    ovningar:aiAllowedEx(),upplagg:aiUpplagg(lv),vila:AI_VILA.slice(),senaste7:aiSenaste7(),kanslor:aiKanslor(),mer:aiPref(1),mindre:aiPref(-1),
+    mal:mal?mal.tolkat.mening:null,mal_prio:mal?(mal.tolkat.prioritet||[]).slice(0,4):[]};
+  return U}
+/* Appens egna regler: kända namn, inga dubbletter, set och antal övningar inom nivån, tid ±15 %, fokusgrupperna täckta, tempo bara från programmet, därför-raden bara med uppgifter ur underlaget. */
+function aiPassRows(r,U,need){if(!r||!r.tolkbart||!Array.isArray(r.ovningar))return null;const lv=U.niva,A=new Map(U.ovningar.map(o=>[o.n,o])),seen=new Set(),rows=[];
+  if(r.ovningar.length<2||r.ovningar.length>aiMaxEx(lv))return null;
+  for(const o of r.ovningar){const a=A.get(o&&o.namn);if(!a||seen.has(o.namn))return null;seen.add(o.namn);
+    if(!U.upplagg.includes(o.upplagg)||!U.vila.includes(o.vila))return null;if(o.tempo!=null&&o.tempo!==a.tempo)return null;
+    const m=String(o.upplagg).match(/^(\d+)×(.+)$/);if(!m)return null;const sets=+m[1],rep=m[2].trim();if(sets<1||sets>aiMaxSets(lv))return null;
+    const e=EXN.get(o.namn),timed=/\d\s*(s|min)$/.test(rep);if(e&&e.t&&!timed)return null;if(e&&!e.t&&e.p!=='backwalk'&&timed&&e.p!=='core')return null;
+    rows.push([o.namn,'',`${sets} × ${rep}`,'straight',o.tempo||'',o.vila,'',0,sets,Array(sets).fill(rep)])}
+  const est=estMinutes({x:rows});if(Math.abs(est-U.minuter)>U.minuter*0.15)return null;
+  const cov=new Set(rows.map(x=>aiGroupOf(x[0])).filter(Boolean));
+  if([...(r.grupper||[]),...(need||[])].some(g=>g!=='Helkropp'&&!cov.has(g)))return null;
+  if(!String(r.darfor||'').trim()||!aiTextOk(r.darfor,JSON.stringify(U)))return null;
+  return rows}
+function aiPassWorkout(r,U,rows,kalla,text,focus){const groups=[...new Set(rows.map(x=>aiGroupOf(x[0])).filter(Boolean))];
+  return {i:'ai-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:'GEN',t:String(r.titel||'Styrkepass').slice(0,40),g:groups.length?groups:(r.grupper||[]).slice(0,4),
+    x:rows,theme:'raka',...(focus?{focus}:{}),ai:{kalla,darfor:String(r.darfor).trim(),text:String(text||'').slice(0,500),fokus:String(r.fokus||'').slice(0,40)}}}
+/* Vilket vanligt fokus en beskrivning ligger närmast, när generatorn får ta över. */
+function aiGuessFocus(text,grupper){const t=String(text||'').toLowerCase(),G=grupper||[];
+  if(/rump|säte|glute/.test(t))return 'Rumpa & ben';if(/\bben\b|lår|knäböj|underkropp/.test(t)||(G.length===1&&G[0]==='Ben'))return 'Ben';
+  if(/arm|biceps|triceps/.test(t))return 'Armar';if(/axl/.test(t))return 'Axlar & bål';if(/rygg|drag|pull/.test(t))return 'Rygg & biceps';
+  if(/bröst|press|push/.test(t))return 'Bröst & triceps';if(/överkropp/.test(t))return 'Överkropp';return 'Helkropp A'}
+async function aiBuildPass(text){const mins=aiMinutesFrom(text),U=aiPassUnderlag(text,null,mins);
+  const r=await aiCall('bygg_pass',U);if(!r||!r.tolkbart)throw {fel:'otolkbart_pass'};
+  const rows=aiPassRows(r,U,[]);if(!rows){const w=genWorkout(aiGuessFocus(text,r.grupper));regW(w);return {w,fallback:true}}
+  const w=aiPassWorkout(r,U,rows,'beskrivning',text,null);regW(w);return {w}}
+async function aiPassGo(el){if(aiBusy)return;const text=aiBoxText('pass',el);if(!text){aiMsgs.pass='Skriv först vilket pass du vill ha.';return aiRefreshB('pass')}
+  aiBusy='pass';aiMsgs.pass='';aiRefreshB('pass');let res=null,fel=null;
+  try{res=await aiBuildPass(text)}catch(e){fel=(e&&e.fel)||'serverfel'}
+  aiBusy=null;if(fel){aiMsgs.pass=AI_FEL_B[fel]||AI_FEL_B.serverfel;return aiRefreshB('pass')}
+  aiMsgs.pass='';aiRefreshB('pass');if(!res.fallback)aiPassPending={id:res.w.i};showWorkout(res.w.i)}
+async function aiRebuild(id){const w=WBYID[id];if(!w||!w.ai||aiBusy)return;const b=document.querySelector('[data-airebuild]');if(b){b.disabled=true;b.textContent='Bygger…'}
+  aiBusy='pass';let res=null;try{res=await aiBuildPass(w.ai.text)}catch(e){}aiBusy=null;
+  if(!res){if(b){b.disabled=false;b.textContent='Bygg om'}toast('Det gick inte att bygga om just nu – passet nedan finns kvar');return}
+  track('ai_forslag','forkastat','styrka','beskrivning');aiPassPending=res.fallback?null:{id:res.w.i};showWorkout(res.w.i)}
+function aiWhyHTML(w){return w&&w.ai&&w.ai.darfor?`<div class="aitag"><strong>Därför ser det ut så här:</strong> ${esc(w.ai.darfor)}</div>`:''}
 function bindAI(root){
   root.querySelectorAll('[data-aitxt]').forEach(t=>t.oninput=()=>aiTxtSet(t.dataset.aitxt,t.value));
+  root.querySelectorAll('[data-aigo]').forEach(b=>b.onclick=()=>{const k=b.dataset.aigo;if(k==='mal')aiMalTolka(b);else if(k==='pass')aiPassGo(b)});
+  root.querySelectorAll('[data-malredo]').forEach(b=>b.onclick=()=>{const m=malOf();malEdit=true;if(m&&!aiTxt.mal)aiTxtSet('mal',m.text||'');aiRefreshB('mal')});
+  root.querySelectorAll('[data-maldel]').forEach(b=>b.onclick=()=>{S.settings.mal=null;malEdit=false;markDirty('settings');aiRefreshB('mal');toast('Ditt eget mål är borttaget')});
+  root.querySelectorAll('[data-malprio]').forEach(b=>b.onclick=()=>{const D=malDraft;if(!D)return;malRead();const k=b.dataset.malprio;
+    if(D.prio.includes(k))D.prio=D.prio.filter(x=>x!==k);else if(D.prio.length>=4){toast('Högst fyra – ta bort en först');return}else D.prio=[...D.prio,k];
+    document.querySelectorAll('[data-malprio]').forEach(x=>x.setAttribute('aria-pressed',String(D.prio.includes(x.dataset.malprio))))});
+  root.querySelectorAll('[data-malsave]').forEach(b=>b.onclick=malSave);
+  root.querySelectorAll('[data-aistart]').forEach(b=>b.onclick=()=>{const id=b.dataset.aistart;if(aiPassPending&&aiPassPending.id===id){aiPassPending=null;track('ai_forslag','oforandrat','styrka','beskrivning')}startWorkout(id)});
+  root.querySelectorAll('[data-airebuild]').forEach(b=>b.onclick=()=>aiRebuild(b.dataset.airebuild));
   root.querySelectorAll('[data-aitolka]').forEach(b=>b.onclick=()=>aiTolka(b.dataset.aitolka));
   root.querySelectorAll('[data-aion]').forEach(b=>b.onclick=()=>{S.settings.ai={on:true,consentAt:Date.now()};S.settings.aiOffer='ja';aiOfferShown=false;markDirty('settings');
     if(oth&&!oth.draft&&$('#sheet').classList.contains('open'))othKeep();else render();toast('AI-hjälpen är på – du kan stänga av den under Jag')});
