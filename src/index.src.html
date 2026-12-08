@@ -360,6 +360,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .note{font-size:13px;color:var(--muted);background:var(--bg);border-radius:10px;padding:8px 10px}
 .toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:18px;font-size:14px;z-index:20;display:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .opt:disabled{opacity:.5;cursor:default}
+.draftnote .btn.sm,.draftask .btn{min-height:44px}.draftask{flex-wrap:nowrap}.draftask .btn{flex:1;padding:0 10px}
 .updnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;background:var(--accent-soft);color:var(--ink);font-size:14px;font-weight:500}
 .exacts .linkbtn{min-height:44px;display:inline-flex;align-items:center}
 .sets .wide{grid-column:2 / span 2}
@@ -981,7 +982,7 @@ function showNewPw(){openSheet(`<header class="top"><div><div class="date">JuztM
 async function saveNewPw(){const pw=$('#npw').value||'';if(pw.length<6){toast('Minst 6 tecken');return}
   try{await sbFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw})})}catch(e){toast('Kunde inte spara: '+e.message);return}
   loginState.mode='login';closeSheet();toast('Lösenordet är bytt – använd det när du loggar in i appen')}
-function afterLogin(){if(!S.settings.onb&&!$('#sheet').classList.contains('open'))setTimeout(()=>{if(!S.settings.onb&&!$('#sheet').classList.contains('open'))showOnboarding()},600)}
+function afterLogin(){if(S.settings.onb)setTimeout(draftBoot,0);if(!S.settings.onb&&!$('#sheet').classList.contains('open'))setTimeout(()=>{if(!S.settings.onb&&!$('#sheet').classList.contains('open'))showOnboarding()},600)}
 let CLAUDE_SAMPLE=false;
 async function initCloud(){
   if(BUILD!=='public'&&window.claude&&window.claude.use){window.claude.use('sample').then(x=>{CLAUDE_SAMPLE=!!x}).catch(()=>{})}
@@ -2807,7 +2808,7 @@ function render(){
   const v=$('#view');
   try{
     autoAdvance();
-    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(newVer&&!active&&!runState&&!mobState?'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>':'')+({idag:viewToday,vecka:viewWeek,bibliotek:viewLibrary,framsteg:viewProgress,jag:viewJag})[tab]();
+    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState?'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>':'')+({idag:viewToday,vecka:viewWeek,bibliotek:viewLibrary,framsteg:viewProgress,jag:viewJag})[tab]();
     if(tab==='idag'&&dayOff===0){markDoneSeen();setTimeout(aiGenPrep,0)}
     bind(v);
     celeCheck();
@@ -2968,7 +2969,7 @@ function renderOtherLog(){const {k,act}=oth,dt=new Date(k+'T12:00:00'),lut=act==
   if(act==='egen'&&!cust.some(x=>normName(x)===normName(oth.custom))){oth.act='ny';return renderOtherLog()}
   const chip=(v,l,on)=>`<button class="chip" type="button" data-othact="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`;
   const group=(h,inner)=>`<div class="stack" style="gap:6px"><div class="small muted">${esc(h)}</div><div class="chips wrap">${inner}</div></div>`;
-  openSheet(`<header class="top"><div><div class="date cap">${esc(k===today()?'Idag':dt.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'}))}</div><h1>Annan träning</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+  openSheet(`<header class="top"><div><div class="date cap">${esc(k===today()?'Idag':dt.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'}))}</div><h1>Annan träning</h1></div><button class="btn ghost sm" type="button" data-draftclose>Stäng</button></header>
    <div class="stack">${oth.draft?aiTagHTML(oth.draft):aiBoxHTML(k)}<p class="small muted" style="margin:0">Räknas som extra träning. Schemat och dagens pass påverkas inte.</p>
    <section class="card stack">
     ${oth.open===false?`<div class="row between othpick" style="flex-wrap:nowrap;align-items:center"><div class="grow"><div class="small muted">Vad gjorde du?</div><strong>${esc(othActLabel())}</strong></div><button class="btn ghost sm" type="button" data-othopen aria-label="Byt aktivitet">Byt</button></div>`
@@ -2990,10 +2991,10 @@ function renderOtherLog(){const {k,act}=oth,dt=new Date(k+'T12:00:00'),lut=act==
     ${lut?`<div class="grid2"><label class="f" for="othKmh">Fart (km/h)<input id="othKmh" type="text" inputmode="decimal" autocomplete="off" value="${esc(oth.kmh)}"></label><label class="f" for="othInc">Lutning (%)<input id="othInc" type="text" inputmode="decimal" autocomplete="off" value="${esc(oth.inc)}"></label></div>`:''}
     <div class="setfield"><div class="lab">Hur jobbigt var det? (1–10, valfritt)</div><div class="chips wrap">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" type="button" data-othint="${n}" aria-pressed="${oth.int===n}">${n}</button>`).join('')}</div></div>
    </section></div>`);
-  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-othsave>Spara</button>`);
+  stickyBar(`<button class="btn ghost" type="button" data-draftdrop>Avbryt</button><button class="btn" type="button" data-othsave>Spara</button>`);
   if(act==='styrka'&&addPanel&&addPanel.ctx==='oth')renderAddPanel();
   const ow=$('#othOwn');if(ow&&!ow.value)try{ow.focus({preventScroll:true})}catch(e){}
-}
+  draftMark('oth')}
 function saveOtherLog(){othRead();const {k}=oth;let act=oth.act;const num=x=>{const v=parseFloat(String(x||'').replace(',','.'));return isNaN(v)?null:v};
   let title;
   if(act==='ny'){const name=String(oth.title||'').trim().replace(/\s+/g,' ').slice(0,CUSTOM_LEN);if(!name){toast('Skriv kort vad du gjorde');return}
@@ -3012,7 +3013,7 @@ function saveOtherLog(){othRead();const {k}=oth;let act=oth.act;const num=x=>{co
   if(oth.draft&&oth.draft.kand)e.kand=oth.draft.kand;
   if(act==='lutgang'){const v=num(oth.kmh),i=num(oth.inc);if(v>0)e.kmh=v;if(i!=null&&i>=0)e.incline=i;if(e.kmh)applySteps(e,[{speedKmh:e.kmh,minutes:e.min,inclinePct:e.incline||0}])}
   if(k<today())e.retro=1;
-  if(oth.draft)aiSaved(e);addLog(e);oth=null;if(addPanel&&addPanel.ctx==='oth')addPanel=null;closeSheet();toast(title+(ex?' · '+exCountTxt(ex.length):'')+' sparat');if(e.steps)showStepsSummary(e,title)}
+  if(oth.draft)aiSaved(e);addLog(e);draftClear();oth=null;if(addPanel&&addPanel.ctx==='oth')addPanel=null;closeSheet();toast(title+(ex?' · '+exCountTxt(ex.length):'')+' sparat');if(e.steps)showStepsSummary(e,title)}
 /* Kort sammanfattning av passet: tid, antal set, totalvikt och nya rekord (tyngre än något tidigare pass). */
 function passSummary(L){const sets=(L.ex||[]).reduce((a,e)=>a+(e.sets||[]).length,0),recs=[];
   flatEx(L).forEach(e=>{const top=exTop(e);if(!top)return;let best=0;S.log.forEach(o=>{if(o===L||!isStrLog(o))return;flatEx(o).forEach(x=>{if(x.n===e.n)best=Math.max(best,exTop(x))})});if(best>0&&top>best)recs.push({n:e.n,kg:top,d:top-best})});
@@ -3513,7 +3514,7 @@ function renderSE(){
       :`<button class="btn ghost" type="button" data-sedel>Ta bort passet</button>`}</section>`}</div>`);
   stickyBar(`<button class="btn ghost" type="button" data-secancel>Avbryt</button><button class="btn" type="button" data-sesave>Spara</button>`);
   const q=$('#seQ');if(q){q.oninput=()=>{SE.q=q.value;$('#sePick').innerHTML=sePickList(SE.q);bind($('#sePick'))};if(!q.value)q.focus()}
-}
+  draftMark('se')}
 const seClean=v=>String(v).replace(',','.').replace(/[^0-9.]/g,'');
 /* Reps får inte vara negativa: ett inledande minustecken tas bort. */
 const repClean=v=>String(v).replace(/^\s*[-−]+\s*/,'');
@@ -3539,11 +3540,11 @@ function seSave(){
     if(!sets.length)return null;const o={...base,n:e.n,sets};if(o.parts&&!String(e.n).includes(' / '))delete o.parts;return seNoteSet(o,e)}).filter(Boolean);
   c.ex=ex;c.vol=ex.reduce((a,e)=>a+exVol(e),0);if(!isNaN(min)&&min>0)c.min=Math.round(min*10)/10;c.date=date;c.edited=Date.now();
   {const pn=String(SE.note||'').trim().slice(0,NOTE_MAX);if(pn)c.note=pn;else if(typeof c.note==='string')delete c.note}
-  S.log[idx]=c;markDirty('log',monthOf(orig.date));if(monthOf(date)!==monthOf(orig.date))markDirty('log',monthOf(date));
+  S.log[idx]=c;draftClear();markDirty('log',monthOf(orig.date));if(monthOf(date)!==monthOf(orig.date))markDirty('log',monthOf(date));
   if(orig.type==='styrka'&&orig.date===today()&&date!==today())unresolveToday();
   if(c.wobj)regW(c.wobj);sugCache=null;SE=null;showStrengthLog(c.ts);toast('Passet är uppdaterat')}
 function seDelete(){const idx=S.log.findIndex(x=>x.ts===SE.ts);if(idx<0)return;const l=S.log[idx];S.log.splice(idx,1);if(l.wid&&DP_SEQ.some(w=>w.i===progBase(l.wid)))progAfterRemove(l,null);S.settings.delTs=[...(S.settings.delTs||[]),l.ts].slice(-300);markDirty('settings');markDirty('log',monthOf(l.date));
-  if(l.type==='styrka'&&l.date===today())unresolveToday();SE=null;sugCache=null;closeSheet();toast('Passet är borttaget')}
+  if(l.type==='styrka'&&l.date===today())unresolveToday();SE=null;draftClear();sugCache=null;closeSheet();toast('Passet är borttaget')}
 function bindSE(root){
   const ix=v=>v.split(':').map(Number);
   root.querySelectorAll('[data-sekg]').forEach(x=>x.oninput=()=>{const [i,j]=ix(x.dataset.sekg);SE.ex[i].sets[j][0]=seClean(x.value)});
@@ -3567,7 +3568,7 @@ function bindSE(root){
   root.querySelectorAll('[data-sedel]').forEach(b=>b.onclick=()=>{SE.del=true;seKeep()});
   root.querySelectorAll('[data-sedelno]').forEach(b=>b.onclick=()=>{SE.del=false;seKeep()});
   root.querySelectorAll('[data-sedelyes]').forEach(b=>b.onclick=seDelete);
-  root.querySelectorAll('[data-secancel]').forEach(b=>b.onclick=()=>{if(SE&&SE.draft){SE=null;return closeSheet()}const ts=SE.ts;SE=null;showStrengthLog(ts)});
+  root.querySelectorAll('[data-secancel]').forEach(b=>b.onclick=()=>{draftClear();if(SE&&SE.draft){SE=null;return closeSheet()}const ts=SE.ts;SE=null;showStrengthLog(ts)});
   root.querySelectorAll('[data-sesave]').forEach(b=>b.onclick=seSave);
   root.querySelectorAll('[data-slog]').forEach(b=>b.onclick=()=>showStrengthLog(b.dataset.slog));
   root.querySelectorAll('[data-sledit]').forEach(b=>b.onclick=()=>editStrengthLog(b.dataset.sledit));
@@ -4511,6 +4512,67 @@ function doResume(ts){const idx=S.log.findIndex(x=>x.ts===ts);if(idx<0||active)r
   if(v&&v.a&&v.a.wid&&Array.isArray(v.a.sets)&&v.a.w&&Array.isArray(v.a.w.x)&&(!v.uid||!S.uid||v.uid===S.uid)){active=v.a;if(!WBYID[active.wid])WBYID[active.wid]=active.w}}catch(e){}})();
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(active)saveActive()}));
 window.addEventListener('pagehide',()=>{if(active)saveActive();runSave()});
+/* ---------- Utkast: Annan träning, Redigera loggat pass och formuläret efter löppass ----------
+   iOS kan stänga hemskärmsappen i bakgrunden. Det som fylls i sparas därför löpande i localStorage 'rs-draft' =
+   {uid,kind:'oth'|'se'|'runlog',at,data,base} – base är läget när arket öppnades, så att vi vet om något är ändrat.
+   Utkastet tas bort först när passet sparats eller man uttryckligen avbryter/slänger. */
+const DRAFTK='rs-draft';
+let draftObj=null,draftBase=null,draftT=0,draftBooted=false;
+const draftObjOf=k=>k==='oth'?oth:k==='se'?SE:k==='runlog'?runLog:null;
+function draftKind(){if(!$('#sheet').classList.contains('open'))return null;const s=document.querySelector('.sticky');if(!s)return null;
+  if(oth&&s.querySelector('[data-othsave]'))return 'oth';if(SE&&s.querySelector('[data-sesave]'))return 'se';if(runLog&&runLog.rid&&s.querySelector('[data-saverun]'))return 'runlog';return null}
+/* Läser alltid fälten först, så att även text som inte bekräftats kommer med. */
+function draftData(k){const J=o=>JSON.parse(JSON.stringify(o));
+  if(k==='oth'){othRead();return {oth:J(oth)}}
+  if(k==='se'){const q=$('#seQ');if(q)SE.q=q.value;return {se:J(SE)}}
+  const v=id=>{const e=$(id);return e?e.value:null};return {rl:J(runLog),min:v('#runMin'),km:v('#runKm'),avg:v('#runAvg'),note:v('#runNote'),pain:v('#painS')}}
+/* Anropas när arket ritats: ett nytt objekt (nytt ark) får ett nytt utgångsläge. */
+function draftMark(k){const o=draftObjOf(k);if(!o||o===draftObj)return;draftObj=o;try{draftBase=JSON.stringify(draftData(k))}catch(e){draftBase=null}}
+function draftLoad(){try{const d=JSON.parse(localStorage.getItem(DRAFTK)||'null');return d&&['oth','se','runlog'].includes(d.kind)&&d.data&&typeof d.data==='object'?d:null}catch(e){return null}}
+const draftMine=d=>!!d&&(d.uid||null)===(S.uid||null);
+function draftDirty(k){try{return JSON.stringify(draftData(k))!==draftBase}catch(e){return false}}
+function draftSave(){clearTimeout(draftT);const k=draftKind();if(!k)return;if(draftObjOf(k)!==draftObj)draftMark(k);
+  let data,js;try{data=draftData(k);js=JSON.stringify(data)}catch(e){return}
+  if(js===draftBase){/* Inget ändrat (eller ändrat tillbaka) – ta bort ett utkast från samma ark. */const d=draftLoad();if(d&&d.kind===k&&d.base===draftBase)try{localStorage.removeItem(DRAFTK)}catch(e){}return}
+  try{localStorage.setItem(DRAFTK,JSON.stringify({uid:S.uid||null,kind:k,at:Date.now(),data,base:draftBase}))}catch(e){}}
+function draftClear(){clearTimeout(draftT);draftObj=null;draftBase=null;try{localStorage.removeItem(DRAFTK)}catch(e){}}
+['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(draftT);draftT=setTimeout(draftSave,300)}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)draftSave()});
+window.addEventListener('pagehide',draftSave);document.addEventListener('freeze',draftSave);
+/* Avbryt: släng det som fyllts i och stäng arket. */
+function draftDrop(){const k=draftKind();draftClear();if(k==='oth'){oth=null;if(addPanel&&addPanel.ctx==='oth')addPanel=null}closeSheet()}
+/* Stäng: utan ändringar stängs arket direkt, annars frågar vi i appens egen dialog. */
+function draftCloseBtn(){const k=draftKind();if(!k||!draftDirty(k)){if(k){const d=draftLoad();if(d&&d.kind===k&&d.base===draftBase)draftClear()}if(k==='oth')oth=null;return closeSheet()}
+  draftSave();const s=document.querySelector('.sticky'),prev=s?s.querySelector('.in').innerHTML:'';
+  stickyBar(`<div class="confirm"><div class="cmsg" role="alert">Du har inte sparat. Spara, släng eller fortsätt?</div><div class="row draftask"><button class="btn ghost" type="button" data-dccont>Fortsätt</button><button class="btn ghost" type="button" data-dcdrop>Släng</button><button class="btn" type="button" data-dcsave>Spara</button></div></div>`);
+  const b=document.querySelector('.sticky');
+  b.querySelector('[data-dccont]').onclick=()=>stickyBar(prev);
+  b.querySelector('[data-dcdrop]').onclick=()=>{stickyBar(prev);draftDrop();toast('Det osparade är slängt')};
+  b.querySelector('[data-dcsave]').onclick=()=>{stickyBar(prev);const sv=document.querySelector('.sticky [data-othsave],.sticky [data-sesave],.sticky [data-saverun]');if(sv)sv.click()}}
+/* Öppnar arket igen med allt ifyllt. */
+function draftResume(d){d=d||draftLoad();if(!d||!draftMine(d))return false;const D=d.data;
+  try{
+    if(d.kind==='oth'&&D.oth&&D.oth.k){addPanel=null;oth=D.oth;draftObj=oth;draftBase=d.base;renderOtherLog();return true}
+    if(d.kind==='se'&&D.se&&Array.isArray(D.se.ex)&&(D.se.draft||S.log.some(x=>x.ts===D.se.ts))){SE=D.se;draftObj=SE;draftBase=d.base;renderSE();return true}
+    if(d.kind==='runlog'&&D.rl&&runById(D.rl.rid)){showRunLog(D.rl.rid,null,D.rl.actual);runLog={...runLog,...D.rl};
+      const put=(id,v)=>{const e=$(id);if(e&&v!=null)e.value=v};put('#runMin',D.min);put('#runKm',D.km);put('#runAvg',D.avg);put('#runNote',D.note);put('#painS',D.pain);
+      if($('#painV')&&D.pain!=null)$('#painV').textContent=D.pain;const H=$('#runKmEst');if(H)H.hidden=$('#runKm').value!==H.dataset.est;
+      document.querySelectorAll('#sheetBody [data-rpe]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.rpe===runLog.rpe)));
+      document.querySelectorAll('#sheetBody [data-parea]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.parea===(runLog.area||''))));
+      const pb=$('#painBox');if(pb)pb.hidden=!runLog.area;
+      draftObj=runLog;draftBase=d.base;return true}
+  }catch(e){try{console.warn(e)}catch(_){}}
+  draftClear();return false}
+const draftWhen=d=>new Date(+d.at||Date.now()).toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
+/* Vid start: yngre än 24 h öppnas direkt, äldre frågar vi om en gång. */
+function draftBoot(){if(draftBooted)return;const d=draftLoad();if(!d||!draftMine(d))return;draftBooted=true;
+  if($('#sheet').classList.contains('open')){render();return}
+  if(Date.now()-(+d.at||0)<864e5){if(draftResume(d))toast('Det du höll på med är öppet igen');else render();return}
+  if(d.asked){render();return}
+  d.asked=1;try{localStorage.setItem(DRAFTK,JSON.stringify(d))}catch(e){}render();
+  stickyBar(`<div class="confirm"><div class="cmsg" role="alert">Fortsätta där du var (${esc(draftWhen(d))})?</div><div class="row"><button class="btn ghost" type="button" data-draftask="0">Släng</button><button class="btn" type="button" data-draftask="1">Fortsätt</button></div></div>`)}
+function draftRowHTML(){const d=draftLoad();if(!d||!draftMine(d)||$('#sheet').classList.contains('open'))return '';
+  return `<div class="note updnote draftnote" role="status"><span>Osparad träning${d.kind==='runlog'?' · löppass':d.kind==='se'?' · ändrat pass':''}</span><button class="btn sm" type="button" data-draftresume>Fortsätt</button></div>`}
 window.addEventListener('pageshow',()=>{if(runState){runSync(true);wakeSync()}});
 /* Set som användaren själv har fyllt i (förifyllda vikter räknas inte). */
 function filledSets(){if(!active)return 0;let n=0;active.sets.forEach((r,i)=>r.forEach((s,j)=>{
@@ -5075,7 +5137,7 @@ function showRunLog(rid,doneMin,actual){
   if(actual&&actual.length){const sec=actual.reduce((s,x)=>s+x.sec,0);const d=actual.reduce((s,x)=>s+x.kmh*x.sec/3600,0);km=d.toFixed(2).replace('.',',');avg=sec?fmtK(d/(sec/3600)):'';doneMin=Math.max(1,Math.round(sec/60))}
   if(!km){const d=planDistance(r);if(d>0)km=est=fmtK(d)}
   const tgt=rpeTarget(r);
-  openSheet(`<header class="top"><div><div class="date">${esc(passTypeLabel(r))} · mål ${String(tgt).replace('.',',')}/10</div><h1>${esc(r.t)}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+  openSheet(`<header class="top"><div><div class="date">${esc(passTypeLabel(r))} · mål ${String(tgt).replace('.',',')}/10</div><h1>${esc(r.t)}</h1></div><button class="btn ghost sm" type="button" data-draftclose>Stäng</button></header>
    <div class="stack">
    <section class="card stack"><h3>Hur jobbigt var det?</h3><p class="small muted" style="margin:0">1 = väldigt lätt · 5 = bekvämt jobbigt · 7 = jobbigt, korta ord · 9–10 = max. Målet för det här passet är ${String(tgt).replace('.',',')}.</p>
      <div class="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="rpeb" data-rpe="${n}" aria-pressed="false">${n}</button>`).join('')}</div></section>
@@ -5089,8 +5151,8 @@ function showRunLog(rid,doneMin,actual){
        <label class="f" for="runAvg">Snittfart (km/h)<input id="runAvg" type="text" inputmode="decimal" autocomplete="off" value="${avg}" placeholder="räknas ut"></label></div>
        ${photoCtl()}
      </details></section></div>`);
-  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn run" type="button" data-saverun="${r.id}">Spara löppass</button>`);
-  bindRunCalc();
+  stickyBar(`<button class="btn ghost" type="button" data-draftdrop>Avbryt</button><button class="btn run" type="button" data-saverun="${r.id}">Spara löppass</button>`);
+  bindRunCalc();draftMark('runlog');
 }
 function saveRun(r){
   const st=S.settings; if(!runLog.rpe){toast('Välj hur jobbigt det var (1–10)');return}
@@ -5105,7 +5167,7 @@ function saveRun(r){
   /* Steg: faktiska delar om farten justerats med +/− i timern, annars planens delar. */
   const adjusted=actual&&actual.some(x=>x.adj);
   applySteps(runEntry,adjusted?actual.map(x=>({speedKmh:x.kmh,minutes:x.sec/60,inclinePct:x.inc})):planned.map(x=>({speedKmh:x.kmh,minutes:x.min,inclinePct:x.inc})));
-  addLog(runEntry);
+  addLog(runEntry);draftClear();
   const prev=S.log.filter(l=>l.type==='löpning').slice(-2,-1)[0];
   st.runEase=0; st.runPainEase=0;
   let msg=r.gentle?'Skonsamt pass sparat. Farterna justeras inte efter det här passet.':adaptRun(r,runLog.rpe,hardAct), warn='';
@@ -5578,7 +5640,7 @@ function seSaveDraft(){const D=SE.draft,date=String(SE.date||'');if(!/^\d{4}-\d{
   const ex=SE.ex.map(e=>seNoteSet({n:e.n,sets:e.sets.filter(s=>s[0]!==''||s[1]!=='').map(s=>[s[0],s[1]])},e)).filter(e=>e.sets.length);
   if(!ex.length&&!(min>0)){toast('Fyll i minst ett set eller hur många minuter passet tog');return}
   const e={type:'styrka',date,title:D.title||'Styrkepass',ex,vol:ex.reduce((a,x)=>a+exVol(x),0)};{const pn=String(SE.note||'').trim().slice(0,NOTE_MAX);if(pn)e.note=pn}if(min>0&&min<=1440)e.min=Math.round(min*10)/10;if(D.rpe)e.rpe=D.rpe;if(D.kand)e.kand=D.kand;if(date<today())e.retro=1;
-  aiSaved(e);addLog(e);SE=null;sugCache=null;showStrengthLog(e.ts);toast('Styrkepasset är sparat')}
+  aiSaved(e);addLog(e);draftClear();SE=null;sugCache=null;showStrengthLog(e.ts);toast('Styrkepasset är sparat')}
 function saveRunDraft(){const D=aiDraft;if(!D)return;const num=id=>{const el=$(id);const v=el?parseDecimal(el.value):null;return v>0?v:0};
   const min=num('#runMin'),km=num('#runKm');let avg=num('#runAvg');if(!(min>0)||min>1440){toast('Fyll i hur många minuter passet tog');const el=$('#runMin');if(el)el.focus();return}
   if(!avg&&km)avg=km/(min/60);
@@ -6106,6 +6168,10 @@ function bind(root){
   {const eq=root.querySelector('#exQ');if(eq){eq.oninput=()=>{exQ=eq.value;const pos=eq.selectionStart;render();const n=$('#exQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}}}
   root.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));
   root.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(mobState){clearInterval(mobState.t);mobState=null}closeSheet()});
+  root.querySelectorAll('[data-draftclose]').forEach(b=>b.onclick=draftCloseBtn);
+  root.querySelectorAll('[data-draftdrop]').forEach(b=>b.onclick=()=>draftDrop());
+  root.querySelectorAll('[data-draftresume]').forEach(b=>b.onclick=()=>{if(!draftResume())render()});
+  root.querySelectorAll('[data-draftask]').forEach(b=>b.onclick=()=>{document.querySelector('.sticky')?.remove();if(b.dataset.draftask==='1'){if(!draftResume())render()}else{draftClear();render();toast('Det osparade är slängt')}});
   root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{const n=filledSets(),drop=()=>{active=null;clearActive();closeSheet();toast('Passet avbröts')};
     if(n)confirmBar(`Kasta passet? ${n} set är ${n===1?'ifyllt':'ifyllda'}`,'Kasta passet',drop,'Fortsätt passet');else drop()});
   root.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>{if(active)renderActive()});
@@ -6210,7 +6276,7 @@ startAnims();
 let booted=false;
 function boot(){if(booted)return;booted=true;regLogs();seedRun();if(runState||runRestore())return;
   if(BUILD==='public'&&SB&&!SBUSER&&!S.settings.skipLogin){showLogin();return}
-  if(!S.settings.onb){ if(BUILD==='owner'){S.settings.onb={preset:true};markDirty('settings');render()} else showOnboarding() } }
+  if(!S.settings.onb){ if(BUILD==='owner'){S.settings.onb={preset:true};markDirty('settings');render()} else showOnboarding() } else draftBoot() }
 runRestore();
 initCloud().finally(()=>{regLogs();boot()});
 setTimeout(boot,3500);
