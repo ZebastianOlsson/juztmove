@@ -46,6 +46,9 @@ Gäller allt som byggs med AI framöver.
 - Tempo visas bara på övningar som har tempo i programmet.
 - AI-nyckeln ligger aldrig i klienten eller i repot.
 - Två separata samtycken: ett för AI-hjälp (träningsdata skickas till en AI-tjänst), ett för anonym statistik.
+- Varje AI-förslag kontrolleras av appen mot dess egna regler (kända övningar, set och antal övningar för nivån, tid ±15 %, inga dubbletter, fokusets muskelgrupper täckta). Underkänns det används den vanliga passgeneratorn tyst.
+- Användaren väntar aldrig på AI: finns inget färdigt AI-pass visas generatorns pass direkt. Ett pass som redan visats idag byts aldrig ut i bakgrunden.
+- I programläget ändrar AI aldrig programmet. I löpningen väljer AI aldrig pass, fart eller längd – den formulerar bara en kort därför-rad.
 
 ## Tekniska begränsningar
 - Appen är en PWA och kan inte läsa steg från Apple Hälsa eller Health Connect (kräver native). Möjlig brygga: en iOS-genväg som skickar dagens steg till Supabase.

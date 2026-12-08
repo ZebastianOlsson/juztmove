@@ -27,7 +27,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
 
   /* Ny sida med mockad Supabase. net.ai styr serverfunktionens svar. */
   async function open({ scheme = 'light', login = true, settings = OLD_SETTINGS, log = [], local = null } = {}) {
-    const net = { ai: null, aiCalls: [], ev: [], writes: [], quota: 0 };
+    const net = { ai: null, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -41,6 +41,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       if (/\/functions\/v1\/ai/.test(u)) {
         net.aiCalls.push({ body: JSON.parse(q.postData() || '{}'), auth: q.headers()['authorization'] || '' });
+        { const c = net.aiCalls[net.aiCalls.length - 1], b = c.body || {}; if (b.uppgift === 'forklara' || (b.uppgift === 'bygg_pass' && b.underlag && !b.underlag.text)) net.bg.push(c); else net.userCalls.push(c) }
         const a = typeof net.ai === 'function' ? net.ai() : net.ai;
         if (!a) return r.fulfill({ status: 500, headers: CORS, json: { fel: 'serverfel' } });
         if (a.abort) return r.abort('internetdisconnected');
@@ -101,7 +102,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     // Inställningar: AI-hjälp under Jag
     await page.evaluate(() => { go('jag'); setOpen.add('ai'); render() }); await page.waitForTimeout(150);
     const jag = await page.evaluate(() => document.querySelector('details[data-sec="ai"]').textContent.replace(/\s+/g, ' '));
-    ok(/AI-hjälp/.test(jag) && /inget sparas i appen förrän du har sett förslaget/i.test(jag) && /stänga av AI-hjälpen när som helst/.test(jag), 'Jag → AI-hjälp förklarar i klartext');
+    ok(/AI-hjälp/.test(jag) && /ingenting sparas i din logg eller ditt program förrän du har sett förslaget/i.test(jag) && /stänga av AI-hjälpen när som helst/.test(jag), 'Jag → AI-hjälp förklarar i klartext');
     ok(/Hjälp till att göra appen bättre/.test(jag) && /Se vad som skickas/.test(jag), 'egen rad för anonym statistik och "Se vad som skickas"');
     ok(await page.evaluate(() => !document.querySelector('[data-settog="ai"]').checked && !document.querySelector('[data-settog="stats"]').checked), 'båda reglagen är av');
     await page.click('[data-settog="ai"]'); await page.waitForTimeout(300);
@@ -127,7 +128,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     await shot(page, 'annan-ai-ljust');
     net.ai = { body: { resultat: RUN, kvot: { anvant: 4, max: 40 } } };
     await page.click('[data-aitolka]'); await page.waitForTimeout(400);
-    const call = net.aiCalls[0];
+    const call = net.userCalls[0];
     ok(call && call.body.uppgift === 'tolka_logg' && call.body.underlag.text === 'sprang 5 km på 28 min, kändes tungt' && /^\d{4}-\d{2}-\d{2}$/.test(call.body.underlag.datum) && Array.isArray(call.body.underlag.ovningar), 'anropet: uppgift, text, datum och övningsnamn');
     ok(call && Object.keys(call.body.underlag).sort().join() === 'datum,ovningar,text' && !JSON.stringify(call.body).includes(USER.email) && !JSON.stringify(call.body).includes(USER.id), 'inget e-post eller användar-id i underlaget');
     ok(call && call.auth === 'Bearer eyJ.test.token', 'anropet skickar inloggningen');
@@ -157,7 +158,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     await page.evaluate(() => showOtherLog(today()));
     await page.fill('#aiTxt', 'bänk 3×8 på 80, rodd 3×10 på 60');
     await page.click('[data-aitolka]'); await page.waitForTimeout(400);
-    const u = net.aiCalls[0] && net.aiCalls[0].body.underlag;
+    const u = net.userCalls[0] && net.userCalls[0].body.underlag;
     ok(u && u.ovningar.includes('Bänkpress') && u.ovningar.some(n => /rodd/i.test(n)) && u.ovningar.length < 60, `bara övningsnamn som liknar texten skickas (${u && u.ovningar.length} namn)`);
     ok(await page.$('[data-sesave]') && /Tolkat från din text/.test(await sheetText(page)) && /Nytt pass/.test(await sheetText(page)), 'förslaget öppnas i redigeringsvyn för styrkepass');
     ok(await page.$$eval('[data-aikand]', b => b.length === 3 && b.every(x => x.getAttribute('aria-pressed') === 'false')), 'styrka: "Hur kändes det?" finns, inget valt när texten inte säger det');
@@ -250,11 +251,11 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     ok(!!(await page.$('#aiTxt')), 'tidigare dagar: fältet finns under "Lägg till ett pass"');
     net.ai = { body: { resultat: { typ: 'rorlighet', titel: 'Rörlighet', minuter: 10, km: null, anstrangning: null, kandes: null, ovningar: [] } } };
     await page.fill('#aiTxt', 'rörlighet höfter 10 min'); await page.click('[data-aitolka]'); await page.waitForTimeout(350);
-    ok(net.aiCalls[0].body.underlag.datum === await page.evaluate(() => dkey(addDays(new Date(), -2))), 'datumet är den valda dagen');
+    ok(net.userCalls[0].body.underlag.datum === await page.evaluate(() => dkey(addDays(new Date(), -2))), 'datumet är den valda dagen');
     ok(await page.inputValue('#qlMin') === '10' && /Tolkat från din text/.test(await sheetText(page)), 'rörlighet: förslaget fylls i snabbloggen');
     await page.click('[data-qlsave]'); await page.waitForTimeout(200);
     const r = await page.evaluate(() => { const k = dkey(addDays(new Date(), -2)), L = S.log[S.log.length - 1]; return { L, ok: dayFloor(k).ok, mob: day(k).mob } });
-    ok(r.L.type === 'rörlighet' && r.L.date === net.aiCalls[0].body.underlag.datum && r.L.via === 'tolkning' && r.L.retro === 1 && r.mob, 'sparas på den dagen (efterhand) och dagen räknar rörligheten');
+    ok(r.L.type === 'rörlighet' && r.L.date === net.userCalls[0].body.underlag.datum && r.L.via === 'tolkning' && r.L.retro === 1 && r.mob, 'sparas på den dagen (efterhand) och dagen räknar rörligheten');
     await shot(page, 'tidigare-dag-ljust');
     allErrs.push(...errs); await ctx.close();
   }

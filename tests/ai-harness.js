@@ -14,8 +14,8 @@ function serve() {
 }
 /* net.ai: svar från serverfunktionen – objekt eller funktion (uppgift, underlag) => {status, body, raw, abort}. */
 function makeOpen(browser, url) {
-  return async function open({ scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null } = {}) {
-    const net = { ai: null, aiCalls: [], ev: [], writes: [], quota: 0 };
+  return async function open({ scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null, ai = null } = {}) {
+    const net = { ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -30,6 +30,7 @@ function makeOpen(browser, url) {
       if (/\/functions\/v1\/ai/.test(u)) {
         const body = JSON.parse(q.postData() || '{}');
         net.aiCalls.push({ body, auth: q.headers()['authorization'] || '' });
+        { const c = net.aiCalls[net.aiCalls.length - 1], b = c.body || {}; if (b.uppgift === 'forklara' || (b.uppgift === 'bygg_pass' && b.underlag && !b.underlag.text)) net.bg.push(c); else net.userCalls.push(c) }
         const a = typeof net.ai === 'function' ? net.ai(body.uppgift, body.underlag) : net.ai;
         if (!a) return r.fulfill({ status: 500, headers: CORS, json: { fel: 'serverfel' } });
         if (a.abort) return r.abort('internetdisconnected');

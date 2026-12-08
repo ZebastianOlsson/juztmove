@@ -1,7 +1,8 @@
 // Tester för serverfunktionens validering (supabase/functions/ai/uppgifter.ts).
 // Kör: node tests/ai-server.test.mjs   (Node 22.18 eller senare läser .ts direkt)
 import { valideraUnderlag, valideraTolkning, arUppgift, tillatOrigin, veckaFor, TOLKA_SCHEMA, UPPGIFTER,
-  valideraMalUnderlag, valideraMal, valideraPassUnderlag, valideraPass, PASS_SCHEMA, MAL_SCHEMA } from '../supabase/functions/ai/uppgifter.ts';
+  valideraMalUnderlag, valideraMal, valideraPassUnderlag, valideraPass, PASS_SCHEMA, MAL_SCHEMA,
+  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA } from '../supabase/functions/ai/uppgifter.ts';
 
 const out = [], ok = (c, m) => out.push([!!c, m]);
 const bra = () => ({ typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: 'tungt', ovningar: [] });
@@ -100,6 +101,22 @@ ok(!valideraPass({ ...ps(), darfor: 'En. Två. Tre.' }, pu).ok && !valideraPass(
 ok(!valideraPass({ ...ps(), grupper: ['Själen'] }, pu).ok, 'pass: muskelgrupp utanför listan underkänns');
 ok(valideraPass({ tolkbart: false, titel: '', fokus: '', grupper: [], ovningar: [], darfor: '' }, pu).ok, 'pass: otolkbart godkänns som svar');
 ok(PASS_SCHEMA.additionalProperties === false && PASS_SCHEMA.properties.ovningar.items.additionalProperties === false, 'pass: schemat tillåter inga extra fält');
+
+// forklara: en rad som förklarar det appen redan bestämt
+ok(arUppgift('forklara') && UPPGIFTER.forklara.kostnad === 1, 'forklara finns och kostar ett anrop');
+const fu = { sammanhang: 'lopning', fakta: ['Dagens pass: Fartlek, ca 35 min.', 'Förra veckan loggade du 80 min löpning.', 'Förra löppasset kändes tungt, ansträngning 8/10.'] };
+ok(valideraForklaraUnderlag(fu, 3000).ok, 'forklara: giltigt underlag');
+ok(!valideraForklaraUnderlag({ ...fu, sammanhang: 'chatt' }, 3000).ok, 'forklara: okänt sammanhang nekas');
+ok(!valideraForklaraUnderlag({ ...fu, fakta: [] }, 3000).ok && !valideraForklaraUnderlag({ ...fu, fakta: Array(13).fill('x') }, 3000).ok, 'forklara: fakta måste finnas, högst 12');
+ok(!valideraForklaraUnderlag({ ...fu, extra: 1 }, 3000).ok, 'forklara: extra fält nekas');
+ok(valideraForklaraUnderlag({ ...fu, fakta: Array(12).fill('y'.repeat(300)) }, 3000).fel === 'for_stort', 'forklara: för stort underlag');
+ok(valideraForklara({ text: 'Ett lugnare pass idag – förra passet kändes tungt, 8/10.' }, fu).ok, 'forklara: giltigt svar');
+ok(!valideraForklara({ text: 'Spring 12 km/h idag.' }, fu).ok, 'forklara: siffra som inte står i fakta underkänns');
+ok(!valideraForklara({ text: 'En. Två. Tre.' }, fu).ok, 'forklara: högst två meningar');
+ok(!valideraForklara({ text: 'Prata med en fysioterapeut om det känns tungt.' }, fu).ok, 'forklara: vård nämns aldrig');
+ok(!valideraForklara({ text: 'x'.repeat(201) }, fu).ok && !valideraForklara({ text: '' }, fu).ok && !valideraForklara({ text: 'ok', mer: 1 }, fu).ok, 'forklara: längd och fält kontrolleras');
+ok(FORKLARA_SCHEMA.additionalProperties === false, 'forklara: schemat tillåter inga extra fält');
+ok(/40 s \+ vilan/.test(UPPGIFTER.bygg_pass.system), 'bygg_pass: tidsregeln är samma som appens');
 
 let fail = 0; out.forEach(([c, m]) => { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ });
 console.log(fail ? `${fail} FEL av ${out.length}` : `ALLA OK (${out.length} kontroller)`);

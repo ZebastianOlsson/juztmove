@@ -102,6 +102,7 @@ h3{font-size:18px}
 .stepq{display:flex;gap:6px;flex-wrap:nowrap;margin-top:8px}.stepq input{flex:1;min-width:0;font-size:16px}
 .kand{display:flex;gap:6px;flex-wrap:wrap}
 .why1{font-size:13px;color:var(--muted)}
+.why1.aiwhy{color:var(--ink)}
 .krow{display:flex;gap:6px 14px;flex-wrap:wrap;margin:-6px 0 14px}
 .kp{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;min-height:36px;cursor:pointer;color:var(--ink);font:inherit}
 .kp[aria-pressed="true"] .kn{text-decoration:underline}
@@ -2380,7 +2381,7 @@ function swapBackHTML(gen){const pm=!gen&&progMode();
   return `<div class="row" style="align-items:center;gap:8px"><span class="small muted">${pm?'Avsteg från programmet idag':gen?'Avsteg från ditt schema idag':'Annat pass än dagens förslag'}</span><button class="linkbtn small tall" type="button" data-swback>${pm?'Tillbaka till mitt program':gen?'Tillbaka till mitt schema':'Tillbaka till dagens förslag'}</button></div>`}
 function passLineHTML(w,gen){
   if(swapped(gen))return swapBackHTML(gen);
-  if(gen)return `<div class="small muted">Ditt schema${w.focus?' · '+esc(w.focus):''}${THEMES[w.theme]?' · '+esc(THEMES[w.theme]):''}</div>`;
+  if(gen)return `<div class="small muted">Ditt schema${w.focus?' · '+esc(w.focus):''}${w.ai?' · byggt med AI-hjälp':THEMES[w.theme]?' · '+esc(THEMES[w.theme]):''}</div>`;
   if(progMode()&&w.s!=null)return `<div class="small muted num">Ditt program · ${esc(progLabel(w))}</div>`;
   return w.s!=null&&w.wk!=null?`<div class="small muted num">${esc(progLabel(w))}</div>`:''}
 /* Schemahistorik under Jag: köns senaste ändringar (settings.seqLog), nyast först. */
@@ -2417,6 +2418,7 @@ function showSwap(){
    <div class="stack">
     ${dayChoiceHTML()}
     ${aiBoxB('pass')}
+    ${gen&&S.settings.genCur&&S.settings.genCur.ai?`<div class="opts"><button class="opt" type="button" data-swplain><strong>Det vanliga passet i stället</strong><span class="small muted">Samma fokus${S.settings.genCur.focus?' ('+esc(S.settings.genCur.focus)+')':''}, byggt av appen utan AI-hjälp.</span></button></div>`:''}
     <div class="opts"><button class="opt" type="button" data-swback aria-pressed="${!ch}"><strong>${pm?'Fortsätt med mitt program':gen?'Fortsätt med mitt schema':'Dagens förslag'}</strong><span class="small muted">${pm?'Nästa pass i programmet, där du är nu.':gen?'Nästa fokus i ditt schema.':'Passet appen föreslår idag.'}</span></button></div>
     <section class="card stack"><h3 style="margin:0">Annat fokus</h3>
      <div class="chips wrap big44">${groups.map(g=>`<button class="chip" type="button" ${gen?`data-swgen="${esc(g)}"`:`data-swfocus="${esc(g)}"`} aria-pressed="${ch&&cur===g}">${esc(g)}</button>`).join('')}</div>
@@ -2427,7 +2429,7 @@ function showSwap(){
     </div></div>`);
 }
 const RESTORE_BTN='<button class="btn ghost sm restore" type="button" data-restore>↩ Tillbaka till dagens pass</button>';
-function regenerate(){keepOrig();const f=S.settings.genCur?.focus;S.settings.genCur=genWorkout(f||nextFocus());markDirty('settings');regW(S.settings.genCur)}
+function regenerate(){keepOrig();aiGenReject();const f=S.settings.genCur?.focus;S.settings.genCur=genWorkout(f||nextFocus());markDirty('settings');regW(S.settings.genCur)}
 
 /* ---------- Löpspår för nybörjare och 5 km ---------- */
 const WALK=(n,run,walk)=>[[5,'w','Rask promenad'],...[...Array(n)].flatMap((_,i)=>[[run,'h',`Jogga ${i+1}/${n} – i pratfart`],[walk,'j','Gå']]),[5,'c','Lugn promenad']];
@@ -2792,7 +2794,7 @@ function render(){
   try{
     autoAdvance();
     painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(newVer&&!active&&!runState&&!mobState?'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>':'')+({idag:viewToday,vecka:viewWeek,bibliotek:viewLibrary,framsteg:viewProgress,jag:viewJag})[tab]();
-    if(tab==='idag'&&dayOff===0)markDoneSeen();
+    if(tab==='idag'&&dayOff===0){markDoneSeen();setTimeout(aiGenPrep,0)}
     bind(v);
     celeCheck();
     kTick();
@@ -3128,6 +3130,7 @@ function viewToday(){
     const gen=S.settings.mode==='gen'||!WORKOUTS.length;
     const doneW=done.find(l=>l.type==='styrka');if(doneW)inHero.add(doneW);
     const w0=doneW&&wById(doneW.wid)?wById(doneW.wid):gen?genCurrent():suggestion();
+    if(gen&&!doneW&&w0)genSeenMark(w0);
     const gk=!doneW&&w0&&painLeg()&&legFocus(w0)?painLeg():null,gOn=!!gk&&gentleSel('s');
     const w=gOn?gentleW(w0,gk):!doneW&&(d.low||pauseBackOn())?lighten(w0):w0, aw=w?AW(w):w;
     hero=doneW&&w?doneCard('pass:'+doneW.ts,{id:'h-pass',label:'Dagens pass · styrka',title:w.t?wTitle(w):'Styrkepass',
@@ -3137,7 +3140,7 @@ function viewToday(){
     :`<section class="card hero pass t-s stack" aria-labelledby="h-pass">${lowNote()}
       <div class="row between"><span class="kind s">Dagens pass · styrka</span></div>
       ${!w&&swapped(gen)?swapBackHTML(gen):''}
-      ${w?`<h2 id="h-pass">${esc(w.t?wTitle(w):'Styrkepass')}</h2>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':[w.why,(kgEase()||{}).why].filter(Boolean).map(t=>`<div class="why1">${esc(t)}</div>`).join('')}${workoutSummary(w)}
+      ${w?`<h2 id="h-pass">${esc(w.t?wTitle(w):'Styrkepass')}</h2>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why].filter(Boolean).map(t=>`<div class="why1">${esc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
       <div class="small muted">${aw.x.slice(0,5).map(e=>esc(e[0])+(exTempo(e)?` <span class="tempotag num">tempo ${esc(exTempo(e))}</span>`:'')).join(' · ')}${aw.x.length>5?' …':''}</div>
       ${doneW?`<div class="donebox">✓ Klart för idag${doneW.min?` · ${doneW.min} min`:''}${doneW.vol?` · ${Math.round(doneW.vol).toLocaleString('sv-SE')} kg totalt`:''}</div><div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">Visa passet</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">Fortsätt passet</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">Visa passmallen</button></div>`
       :`${progSkipToday()?`<div class="small muted">Du hoppade över ${esc(progSkipToday().mode==='g'?progSkipToday().label:shortProg(WBYID[progSkipToday().wid]))} idag. <button class="linkbtn small tall" type="button" data-progskipundo>Ångra</button></div>`:''}
@@ -3149,6 +3152,7 @@ function viewToday(){
     const catTxt=r.track==='nyb'?`Steg ${RUNS_NYB.indexOf(r)+1} av ${RUNS_NYB.length}`:{1:'Intervaller',2:r.track==='5k'?'Lugnt/längre':'Kortare tempo',3:'Lättare vecka'}[r.cat];
     const runBody=`<div class="row"><span class="pill run">${r.where==='band'?'Löpband':r.where==='ute'?'Utomhus':'Ute eller band'}</span><span class="pill line">${catTxt}</span><span class="small muted num">ca ${r.min} min</span></div>
       <p style="margin:0">${esc(runDesc(r))}</p>
+      ${doneRun||rOn||runIdx%list.length!==0?'':aiRunRadHTML(r,r===list[0])}
       ${(()=>{const ne=needEasy();return (ne.loadHigh?`<div class="note waitnote">Belastningen senaste veckan är ${Math.round(ne.ratio*100)} % av ditt snitt – över 130 %. Ta ett lättare pass idag.</div>`:'')+(ne.twoHard?'<div class="note waitnote">Två tunga pass i rad – dags för ett lätt pass.</div>':'')})()}
       <div class="note num">Din 10 km-fart: <strong>${fmtK(sp.v10)} km/h</strong>${comebackOn()?' (comeback −5 %)':''} · mål för passet: <strong>${String(rpeTarget(r)).replace('.',',')}/10</strong><br><span class="small muted">${sp.from==='plan'?'Kalibrerad efter dina loggade pass.':sp.from==='tenk'?'Räknad från din 10 km-tid – kalibreras efter några pass.':sp.from==='fivek'?'Räknad från din 5 km-tid – kalibreras efter några pass.':`Startvärde – ange din ${S.settings.runLevel==='5k'?'5':'10'} km-tid under Jag.`}${S.settings.runEase?' Lättare pass idag.':''}${S.settings.noSteep?' Ingen lutning över 8 % efter smärta.':''}</span></div>
       ${runOverviewHTML(r)}<p class="small muted" style="margin:0">Timern säger till 5 sekunder innan farten ska ändras. Känns en hård del omöjlig: sänk 0,5 km/h och håll den farten resten av passet.</p>
@@ -4670,12 +4674,12 @@ function exerciseHTML(e,i,mode,noTempo){
    </div></div>${rows}</div>`;
 }
 function showWorkout(id){
-  const w=AW(WBYID[id]);if(!w)return;sheetCtx={t:'w',id};const st=S.settings,DD=doneDates(),last=DD.get(String(w.i).replace(/-latt$/,''));
-  const path=w.ai?(w.ai.kalla==='beskrivning'?'Byggt efter din beskrivning':'Eget pass'):w.p==='GEN'?`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`${PROG[w.p]?.n||''}${w.s?' · split '+w.s:''}${w.wk!=null?' · vecka '+w.wk+' · dag '+w.d:''}`;
+  const w=AW(WBYID[id]);if(!w)return;genSeenMark(WBYID[id]);sheetCtx={t:'w',id};const st=S.settings,DD=doneDates(),last=DD.get(String(w.i).replace(/-latt$/,''));
+  const path=w.ai?(w.ai.kalla==='beskrivning'?'Byggt efter din beskrivning':w.ai.kalla==='schema'?'Ditt schema · byggt med AI-hjälp':'Eget pass'):w.p==='GEN'?`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`${PROG[w.p]?.n||''}${w.s?' · split '+w.s:''}${w.wk!=null?' · vecka '+w.wk+' · dag '+w.d:''}`;
   const isNext=w.p==='DP'&&st.mode==='program'&&DP_SEQ.length&&String(w.i).replace(/-latt$/,'')===programNext().i;
   const note=w.p==='DP'&&st.mode==='program'&&!isNext?'Det här är inte nästa pass i programmet. Kör du det ändå ligger din plats i programmet kvar.':'';
   openSheet(`<header class="top"><div><div class="date">${esc(path)}</div><h1 class="h1sm">${esc(wTitle(w))}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack">${aiWhyHTML(w)}<div class="card stack"><div class="row">${(w.g||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join(' ')}${isNext?' <span class="pill run">Nästa i programmet</span>':''}</div>
+   <div class="stack">${aiWhyHTML(w)}${active?'':aiProgRadHTML(w)}<div class="card stack"><div class="row">${(w.g||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join(' ')}${isNext?' <span class="pill run">Nästa i programmet</span>':''}</div>
      <div class="small muted num">${esc(wMeta(w))}${last?' · senast gjort '+esc(shortDate(last)):''}</div>${note?`<p class="small muted" style="margin:0">${note}</p>`:''}
      ${(()=>{const k=painLeg();if(!k||!legFocus(w))return '';const lab=esc(painAreaLabel());return WBYID[id]&&WBYID[id].gentle?`<div class="note gentlenote">Skonsam version för ${lab} · <button class="linkbtn" type="button" data-gentlew="${esc(id)}:0">Kör vanliga passet</button></div>`:`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(id)}:1">Skonsamt för ${lab}</button></div>`})()}</div>
     ${(()=>{const pl=prefillPlan(w);return pl.ok&&pl.fill?`<button class="btn ghost" type="button" data-startpre="${esc(w.i)}">Förifyll vikter (${pl.fill} av ${pl.all} set)</button>`:''})()}
@@ -4885,7 +4889,8 @@ function finishWorkout(){
   const pos0=DP_SEQ.length?progPos():-1;
   const st0=S.settings,snap={a:JSON.parse(JSON.stringify(active)),st:JSON.parse(JSON.stringify({lastProg:st0.lastProg,splitIdx:st0.splitIdx,lastTheme:st0.lastTheme,genCur:st0.genCur,genOrig:st0.genOrig})),at:Date.now()};
   addLog({type:'styrka',date:active.date||today(),wid:w.i,title:w.t||'Styrkepass',g:w.g,ex,vol,min,low:!!day().low,...(w.p==='GEN'?{wobj:w.x.some(isAdded)?{...w,x:w.x.filter(e=>!isAdded(e))}:w}:{})});
-  if(w.p==='GEN'){const st=S.settings;if(w.focus===nextFocus())st.splitIdx=(st.splitIdx||0)+1;st.lastTheme=w.theme;st.genCur=null;st.genOrig=null;markDirty('settings')}
+  if(w.p==='GEN'){const st=S.settings;if(w.focus===nextFocus())st.splitIdx=(st.splitIdx||0)+1;if(!w.ai)st.lastTheme=w.theme;st.genCur=null;st.genOrig=null;markDirty('settings');
+    if(w.ai&&w.ai.kalla==='schema'){const o=WBYID[w.i]||w,a=o.x.map(e=>e[0]).join('|'),b=ex.map(e=>e.n).join('|');track('ai_forslag',a===b&&!w.x.some(isAdded)?'oforandrat':'andrat','styrka','schema')}}
   /* Programpass längre fram än platsen flyttar platsen dit. Ett äldre pass som körs om ändrar ingenting.
      Sista passet → första: programmet går ett varv och tidigare loggar räknas inte längre. */
   if(w.p==='DP'&&S.settings.mode==='program'){const wi=DP_SEQ.findIndex(x=>x.i===progBase(w.i));
@@ -4894,6 +4899,7 @@ function finishWorkout(){
   const fdate=active.date||today(), L=S.log[S.log.length-1], sum=passSummary(L);
   snap.ts=L.ts;snap.uid=S.uid||null;snap.after={lastProg:S.settings.lastProg,splitIdx:S.settings.splitIdx};try{localStorage.setItem(LASTK,JSON.stringify(snap))}catch(e){}
   active=null; clearActive(); sugIdx=0; sugCache=null; closeSheet(); showMoreAfter(fdate,sum,L.ts);
+  setTimeout(aiGenPrep,0);
 }
 /* Vilotimern räknar mot en sluttid så att den stämmer efter skärmlås eller appbyte. */
 let restT=null,restLeft=0,restEnd=0;
@@ -5384,8 +5390,8 @@ let aiTxt=(()=>{try{const o=JSON.parse(localStorage.getItem(AI_TXT_K)||'{}');ret
 function aiTxtSet(k,v){v=String(v||'').slice(0,AI_TEXT_MAX);if(v)aiTxt[k]=v;else delete aiTxt[k];
   const old=dkey(addDays(new Date(),-30));Object.keys(aiTxt).forEach(x=>{if(x<old)delete aiTxt[x]});try{localStorage.setItem(AI_TXT_K,JSON.stringify(aiTxt))}catch(e){}}
 let aiBusy=null,aiMsgs={},aiPending=null,aiOfferShown=false,aiDraft=null,aiKvot=null;
-const AI_EXPLAIN=`<p class="small" style="margin:0">AI-hjälpen gör jobb åt dig: du beskriver med egna ord ett pass du gjort (”sprang 5 km på 28 min”), ditt mål eller passet du vill ha, och appen fyller i, tolkar eller bygger det.</p>
- <p class="small muted" style="margin:0">När du använder den skickas det du skriver och relevanta delar av din träningslogg, som namnen på dina övningar, till en AI-tjänst för att tolkas. Ditt namn och din e-post skickas inte. Inget sparas i appen förrän du har sett förslaget och tryckt Spara. Du kan stänga av AI-hjälpen när som helst under Jag.</p>`;
+const AI_EXPLAIN=`<p class="small" style="margin:0">AI-hjälpen gör jobb åt dig: du beskriver med egna ord ett pass du gjort (”sprang 5 km på 28 min”), ditt mål eller passet du vill ha, och appen fyller i, tolkar eller bygger det. I schemaläget bygger den också nästa styrkepass åt dig och förklarar kort varför passen ser ut som de gör.</p>
+ <p class="small muted" style="margin:0">När du använder den skickas det du skriver och relevanta delar av din träningslogg, som namnen på dina övningar, till en AI-tjänst för att tolkas. Ditt namn och din e-post skickas inte. Ingenting sparas i din logg eller ditt program förrän du har sett förslaget och godkänt det. Du kan stänga av AI-hjälpen när som helst under Jag.</p>`;
 const AI_FEL={kvot_slut:'Veckans tolkningar är slut. Fyll i formuläret som vanligt – nya finns på måndag.',
   natverk:'Ingen anslutning just nu. Fyll i formuläret som vanligt, eller försök igen senare.',
   tidsgrans:'Det tog för lång tid. Försök igen, eller fyll i formuläret som vanligt.',
@@ -5546,7 +5552,7 @@ function showEvents(){const q=evLoad(EV_K).map(e=>({...e,w:1})),all=evLoad(EV_SE
   stickyBar('<button class="btn" type="button" data-close>Klar</button>')}
 function aiSetHTML(){const on=aiOn(),so=statsOn();
   return `${AI_EXPLAIN}
-   ${sTog('ai','AI-hjälp',on,'Förvalt av. Används av Logga med egna ord, Ditt mål och Beskriv passet du vill ha.')}
+   ${sTog('ai','AI-hjälp',on,'Förvalt av. Används av Logga med egna ord, Ditt mål, Beskriv passet du vill ha, passen i ditt schema och korta förklaringar till löppass och programpass.')}
    ${on?(SBUSER?`<p class="small muted" style="margin:0" id="aiKvot">${esc(aiKvotTxt())}</p>`:'<p class="small muted" style="margin:0">Kräver inloggning.</p>'):''}
    <div style="border-top:1px solid var(--line);padding-top:12px" class="stack">
    ${sTog('stats','Hjälp till att göra appen bättre',so,'Förvalt av. Ett eget val, skilt från AI-hjälpen.')}
@@ -5679,6 +5685,94 @@ async function aiRebuild(id){const w=WBYID[id];if(!w||!w.ai||aiBusy)return;const
   if(!res){if(b){b.disabled=false;b.textContent='Bygg om'}toast('Det gick inte att bygga om just nu – passet nedan finns kvar');return}
   track('ai_forslag','forkastat','styrka','beskrivning');aiPassPending=res.fallback?null:{id:res.w.i};showWorkout(res.w.i)}
 function aiWhyHTML(w){return w&&w.ai&&w.ai.darfor?`<div class="aitag"><strong>Därför ser det ut så här:</strong> ${esc(w.ai.darfor)}</div>`:''}
+/* ---------- 2.1 AI planerar passen i schemat (bara schemaläget, aldrig programmet) ----------
+   Nästa pass byggs i bakgrunden när föregående pass sparas eller när Idag öppnas, och sparas i settings.genCur.
+   Finns inget färdigt används generatorn direkt. Ett pass som redan visats på Idag idag byts aldrig ut (settings.genSeen).
+   Högst ett bakgrundsanrop per pass (settings.genAiTry = "plats|fokus"). */
+const aiGenMode=()=>S.settings.mode==='gen'||!WORKOUTS.length;
+let aiGenBusy=false;
+/* De viktigaste muskelgrupperna i fokuset: grupperna för mallens tre första platser (huvudövningarna). */
+function aiSlotGroup(f){const C={};EXDB.forEach(e=>{if(matches(e,f)){const g=MUSCLE_GROUP[e.m];if(g)C[g]=(C[g]||0)+1}});const b=Object.entries(C).sort((a,b)=>b[1]-a[1])[0];return b?b[0]:null}
+function aiFocusNeed(focus,U,all){const tpl=TEMPLATES[focus]||TEMPLATES['Helkropp A'],have=new Set(U.ovningar.map(o=>o.g).filter(Boolean));
+  return [...new Set((all?tpl:tpl.slice(0,3)).map(aiSlotGroup))].filter(g=>g&&g!=='Helkropp'&&have.has(g))}
+/* "Knäböj 3×8 på 60 kg" eller "Knäböj 8×60, 8×60, 6×62,5" */
+function aiExTxt(e){const s=(e&&e.sets||[]).filter(x=>x&&(x[0]||x[1]));if(!s.length)return '';const kg=x=>String(x[0]||'').replace('.',',');
+  const same=s.every(x=>x[0]===s[0][0]&&x[1]===s[0][1]);
+  const t=same?`${s.length}×${s[0][1]||'?'}${s[0][0]?' på '+kg(s[0])+' kg':''}`:s.map(x=>`${x[1]||'?'}${x[0]?'×'+kg(x):''}`).join(', ');
+  return (String(e.n||'')+' '+t).slice(0,120)}
+function aiHistorik(focus){return S.log.filter(l=>l.type==='styrka'&&l.wobj&&l.wobj.focus===focus&&/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')).slice(-4)
+  .map(l=>({datum:l.date,kandes:['latt','lagom','tungt'].includes(l.kand)?l.kand:null,ovningar:flatEx(l).map(aiExTxt).filter(Boolean).slice(0,12)}))}
+function aiOfta(U){const ok=new Set(U.ovningar.map(o=>o.n)),C={};S.log.filter(l=>l.type==='styrka').slice(-40).forEach(l=>flatEx(l).forEach(e=>{if(ok.has(e.n))C[e.n]=(C[e.n]||0)+1}));
+  return Object.entries(C).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0])}
+function aiEjValda(U,focus){const from=dkey(addDays(new Date(),-28)),done=new Set();S.log.filter(l=>l.type==='styrka'&&l.date>=from).forEach(l=>flatEx(l).forEach(e=>done.add(e.n)));
+  const G=new Set(aiFocusNeed(focus,U,true));return U.ovningar.filter(o=>G.has(o.g)&&!done.has(o.n)).map(o=>o.n).slice(0,20)}
+function aiSchemaUnderlag(focus){const U=aiPassUnderlag('',focus,S.settings.minutes||45);
+  U.historik=aiHistorik(focus);U.ofta=aiOfta(U);U.ej_valda=aiEjValda(U,focus);
+  const A=aiAnteckningar(U);if(A.length)U.anteckningar=A;
+  return U}
+/* Anteckningar (steg 3) skickas när de finns. */
+function aiAnteckningar(U){return typeof noteRecent==='function'?noteRecent(U?new Set(U.ovningar.map(o=>o.n)):null):[]}
+/* Kan bakgrundsresultatet läggas in nu? Samma plats och fokus, inget pågående pass, inget byte idag och inget pass som redan visats idag. */
+function aiGenFree(k,f){const st=S.settings,c=st.genCur;if((st.splitIdx||0)!==k||nextFocus()!==f||active)return false;
+  if(st.genOrig&&st.genOrig.date===today())return false;
+  if(c&&(c.ai||c.focus!==f||(st.genSeen&&st.genSeen.i===c.i&&st.genSeen.d===today())))return false;return true}
+function aiGenPrep(){if(!aiOn()||!aiReady()||!aiGenMode()||aiGenBusy||navigator.onLine===false)return;const st=S.settings,k=st.splitIdx||0,f=nextFocus(),key=k+'|'+f;
+  if(st.genAiTry===key||!aiGenFree(k,f))return;
+  st.genAiTry=key;markDirty('settings');aiGenBusy=true;let U=null;
+  try{U=aiSchemaUnderlag(f)}catch(e){aiGenBusy=false;return}
+  aiCall('bygg_pass',U).then(r=>{const rows=aiPassRows(r,U,aiFocusNeed(f,U));if(!rows||!aiGenFree(k,f))return;
+    const w=aiPassWorkout(r,U,rows,'schema','',f),st=S.settings;st.genCur=w;if(st.genPeek)delete st.genPeek[String(k)];markDirty('settings');regW(w)})
+  .catch(()=>{}).finally(()=>{aiGenBusy=false})}
+/* Visat på Idag eller i passvyn idag: passet byts inte ut i bakgrunden. */
+function genSeenMark(w){const st=S.settings;if(!w||!st.genCur||w.i!==st.genCur.i||(st.genSeen&&st.genSeen.i===w.i&&st.genSeen.d===today()))return;st.genSeen={i:w.i,d:today()};markDirty('settings')}
+/* Ett AI-byggt schemapass som byts mot något annat räknas som förkastat (en gång). */
+function aiGenReject(){const c=S.settings.genCur;if(c&&c.ai&&c.ai.kalla==='schema'&&S.settings.genRej!==c.i){S.settings.genRej=c.i;track('ai_forslag','forkastat','styrka','schema')}}
+function aiWhyLine(w){return w&&w.ai&&w.ai.darfor?`<div class="why1 aiwhy">${esc(w.ai.darfor)}</div>`:''}
+
+/* ---------- 2.2–2.3 Förklaringar (forklara): appen räknar, AI:n formulerar en rad. Farter, längder och programmet ändras aldrig.
+   settings.aiRad = {lopning:{key,text}, program:{key,text}}. Ett anrop per pass (nyckeln). ---------- */
+let aiRadBusy={};
+const aiHash=s=>{let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const aiMeningar=t=>(String(t).match(/[.!?](\s|$)/g)||[]).length;
+function aiRadText(kind,key){if(!aiOn())return '';const x=(S.settings.aiRad||{})[kind];return x&&x.key===key&&x.text?x.text:''}
+function aiRadHTML(kind,key,lab){const t=aiRadText(kind,key);return `<div class="why1 aiwhy" data-airad="${kind}" data-airadkey="${esc(key)}" ${t?'':'hidden'}>${lab?`<strong>${esc(lab)}</strong> `:''}<span>${esc(t)}</span></div>`}
+function aiRadPrep(kind,key,fakta){if(!aiOn()||!aiReady()||aiRadBusy[kind]||!fakta||!fakta.length||navigator.onLine===false)return;const st=S.settings;
+  const x=(st.aiRad||{})[kind];if(x&&x.key===key)return;
+  st.aiRad={...(st.aiRad||{}),[kind]:{key,text:''}};markDirty('settings');aiRadBusy[kind]=1;
+  const F=fakta.map(f=>String(f).slice(0,200)).slice(0,12);
+  aiCall('forklara',{sammanhang:kind,fakta:F}).then(r=>{const t=String(r&&r.text||'').trim();
+    if(!t||t.length>200||aiMeningar(t)>2||!aiTextOk(t,F.join(' ')))return;const R=S.settings.aiRad||{};if(!R[kind]||R[kind].key!==key)return;
+    S.settings.aiRad={...R,[kind]:{key,text:t,at:Date.now()}};markDirty('settings');
+    document.querySelectorAll(`[data-airad="${kind}"]`).forEach(el=>{if(el.dataset.airadkey===key){const sp=el.querySelector('span');if(sp)sp.textContent=t;el.hidden=false}})})
+  .catch(()=>{}).finally(()=>{aiRadBusy[kind]=0})}
+const decSv=v=>String(Math.round(v*10)/10).replace('.',',');
+/* Löpning: vad löpmodellen redan bestämt. Bara för dagens första förslag. */
+function aiRunFakta(r){const F=[],st=S.settings,ne=needEasy(),L=lastRun();
+  F.push(`Dagens pass: ${r.t}, ca ${r.min} min, ${passTypeLabel(r).toLowerCase()}. Mål för ansträngningen: ${decSv(rpeTarget(r))}/10.`);
+  if(r.track==='nyb')F.push(`Steg ${RUNS_NYB.indexOf(r)+1} av ${RUNS_NYB.length} i gå/jogg-spåret. Klarar du passet med ansträngning 7/10 eller lägre tar du nästa steg nästa gång.`);
+  if(r.cat===3)F.push('Det här är ett pass för en lättare vecka.');
+  if(st.runEase)F.push('Du har valt lättare löppass just nu.');
+  if(ne.loadHigh)F.push(`Belastningen senaste veckan är ${Math.round(ne.ratio*100)} % av ditt snitt, så appen valde ett lättare pass.`);
+  if(ne.twoHard)F.push('De två senaste löppassen var tunga, så appen valde ett lätt pass.');
+  if(comebackOn())F.push('Farterna är 5 % lägre under en comebackperiod.');
+  const mon=monday(new Date()),last=runWeekMin(addDays(mon,-7));
+  if(last>0){const used=S.log.filter(l=>l.type==='löpning'&&l.date>=dkey(mon)&&l.date<today()).reduce((x,l)=>x+(+l.min||0),0),budget=last*1.1-used,top=(rankRuns0()||[])[0];
+    if(top&&top!==r&&top.min>budget&&r.min<=budget)F.push(`Förra veckan sprang du ${Math.round(last)} min. Löptiden får öka med högst ca 10 % per vecka, så appen valde ett kortare pass.`)}
+  if(L){const k=KAND[L.kand]?KAND[L.kand].toLowerCase():'';const bits=[L.rpe?`ansträngning ${L.rpe}/10`:'',k?`kändes ${k}`:''].filter(Boolean);
+    if(bits.length)F.push(`Förra löppasset (${shortDate(L.date)}): ${bits.join(', ')}.`)}
+  return F}
+/* Programläget: förra gången samma pass och huvudövningar kördes, hur det kändes och appens viktförslag. */
+function aiProgLast(w){const b=progBase(w.i);return [...S.log].reverse().find(l=>l.type==='styrka'&&l.wid&&progBase(l.wid)===b)||null}
+function aiProgFakta(w){const F=[],L=aiProgLast(w);F.push(`Dagens pass i ditt program: ${shortProg(w)||w.t||'Styrkepass'}.`);
+  if(L){F.push(`Förra gången du körde passet: ${shortDate(L.date)}, för ${daysBetween(L.date,today())} dagar sedan${L.min?`, ${L.min} min`:''}.`);if(KAND[L.kand])F.push(`Det kändes ${KAND[L.kand].toLowerCase()}.`)}
+  else F.push('Du har inte kört passet förut.');
+  (w.x||[]).filter(e=>!String(e[0]).includes(' / ')&&e[3]!=='superset').slice(0,3).forEach(e=>{const le=lastExLog(e[0]);if(!le)return;const t=aiExTxt(le);if(t)F.push(`Senast: ${t}.`);
+    const sg=weightSuggest(e);if(sg&&sg.note)F.push(`Viktförslag för ${e[0]}: ${sg.note}${sg.kgs&&sg.kgs[0]!==''&&sg.kgs[0]!=null?` (${String(sg.kgs[0]).replace('.',',')} kg)`:''}`)});
+  return F}
+const aiProgKey=w=>{const L=aiProgLast(w);return w.i+'|'+(L?L.ts:0)};
+function aiProgRadHTML(w){if(!aiOn()||!aiReady()||!progMode()||!w||w.p!=='DP')return '';const key=aiProgKey(w);setTimeout(()=>aiRadPrep('program',key,aiProgFakta(w)),0);return aiRadHTML('program',key,'Inför passet:')}
+function aiRunRadHTML(r,first){if(!aiOn()||!aiReady()||!r||!first)return '';const F=aiRunFakta(r),L=lastRun(),key=r.id+'|'+(L?L.ts:0)+'|'+aiHash(F.join('|'));
+  setTimeout(()=>aiRadPrep('lopning',key,F),0);return aiRadHTML('lopning',key,'Därför:')}
 function bindAI(root){
   root.querySelectorAll('[data-aitxt]').forEach(t=>t.oninput=()=>aiTxtSet(t.dataset.aitxt,t.value));
   root.querySelectorAll('[data-aigo]').forEach(b=>b.onclick=()=>{const k=b.dataset.aigo;if(k==='mal')aiMalTolka(b);else if(k==='pass')aiPassGo(b)});
@@ -5793,7 +5887,8 @@ function bind(root){
   root.querySelectorAll('[data-editback]').forEach(b=>b.onclick=()=>{closeSheet();undoDayEdits()});
   root.querySelectorAll('[data-swback]').forEach(b=>b.onclick=swapBack);
   root.querySelectorAll('[data-swfocus]').forEach(b=>b.onclick=()=>{sugFocus=b.dataset.swfocus;sugIdx=0;sugCache=null;closeSheet()});
-  root.querySelectorAll('[data-swgen]').forEach(b=>b.onclick=()=>{keepOrig();S.settings.genCur=genWorkout(b.dataset.swgen);markDirty('settings');regW(S.settings.genCur);closeSheet()});
+  root.querySelectorAll('[data-swplain]').forEach(b=>b.onclick=()=>{keepOrig();aiGenReject();const f=(S.settings.genCur&&S.settings.genCur.focus)||nextFocus();S.settings.genCur=genWorkout(f);markDirty('settings');regW(S.settings.genCur);closeSheet()});
+  root.querySelectorAll('[data-swgen]').forEach(b=>b.onclick=()=>{keepOrig();aiGenReject();S.settings.genCur=genWorkout(b.dataset.swgen);markDirty('settings');regW(S.settings.genCur);closeSheet()});
   root.querySelectorAll('[data-swknee]').forEach(b=>b.onclick=()=>{const w=genWorkout('Knästarka ben');S.settings.genCur=w;markDirty('settings');regW(w);showWorkout(w.i)});
   root.querySelectorAll('[data-swnext]').forEach(b=>b.onclick=()=>{const gen=S.settings.mode==='gen'||!WORKOUTS.length;if(gen)regenerate();else sugIdx++;closeSheet()});
   root.querySelectorAll('[data-nextrun]').forEach(b=>b.onclick=()=>{runIdx++;render()});
