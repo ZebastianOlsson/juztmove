@@ -383,6 +383,13 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .rp-bars rect.sel{stroke:var(--ink);stroke-width:2px;vector-effect:non-scaling-stroke;fill-opacity:1}.rprof.live .rp-base rect.sel{fill-opacity:.6}
 .rp-selm{position:absolute;top:-6px;bottom:-6px;width:0;margin-left:-1px;border-left:2px dashed var(--ink);pointer-events:none}
 .rv-line{position:relative}
+.wakevid{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1}
+.rv-wl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rv-wake{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;text-align:left;min-height:32px}
+.rv-wake .wk-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.rv-wake.w-lock .wk-dot,.rv-wake.w-video .wk-dot{background:var(--good)}.rv-wake.w-wait .wk-dot{background:var(--muted)}
+.rv-wake.w-fail{color:var(--ink);font-weight:600}.rv-wake.w-fail .wk-dot{background:var(--warn)}
+.wakelog{flex-basis:100%;line-height:1.5}
 .rp-tip{position:absolute;bottom:calc(100% + 10px);z-index:6;width:max-content;max-width:min(280px,calc(100% - 8px));background:var(--ink);color:var(--bg);border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;transition:opacity .4s}
 .rp-tip::after{content:'';position:absolute;top:100%;left:var(--ax,50%);margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink)}
 .rp-tip strong{display:block;font-size:15px}.rp-tip .tp-v{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}.rp-tip .tp-w{font-weight:600}.rp-tip.fade{opacity:0}
@@ -513,7 +520,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='b234abd464';
+const BUILD='public', VERSION='ee99480c50';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1386,7 +1393,7 @@ function runProfileHTML(segs,o={}){
   let inc='';if(o.band){let last=-99,prev=null;const labs=[];act.forEach(x=>{const pc=X(x.from)/10;if(x.inc!==prev&&pc-last>=9){labs.push(`<span style="left:${pc.toFixed(1)}%"${pc>88?' class="r"':''}>${decStr(x.inc)} %</span>`);last=pc}prev=x.inc});
     const yi=v=>(12-Math.min(15,Math.max(0,v))/15*10).toFixed(1),pts=act.map(x=>`${X(x.from).toFixed(1)},${yi(x.inc)} ${X(x.to).toFixed(1)},${yi(x.inc)}`).join(' ');
     inc=`<div class="rp-incl" aria-hidden="true">${labs.join('')}</div><svg class="rp-incs" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
-  const step=T<=1800?300:T<=3600?600:900;let ax='';for(let t=0;t<T-step*0.4;t+=step)ax+=`<span style="left:${(X(t)/10).toFixed(1)}%"${t?'':' class="l"'}>${t/60}</span>`;ax+=`<span class="r" style="left:100%">${mmss(T)}</span>`;
+  const step=T<=1800?300:T<=3600?600:900;let ax='';for(let t=0;t<T-step*0.6;t+=step)ax+=`<span style="left:${(X(t)/10).toFixed(1)}%"${t?'':' class="l"'}>${t/60}</span>`;ax+=`<span class="r" style="left:100%">${mmss(T)}</span>`;
   const el=Math.min(T,Math.max(0,o.el||0));
   return `<div class="rprof${o.live?' live':''}" role="${o.live?'group':'img'}" aria-label="Fartprofil: ${mmss(T)} min, ${fmtK(Math.min(...ks))}–${fmtK(hi)} km/h${o.live?'. Dra över grafen för att se delarna.':''}">${inc}
    <div class="rp-bars"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${o.live?`<defs><clipPath id="rpClip"><rect id="rpClipR" x="0" y="0" height="100" width="${X(el).toFixed(1)}"/></clipPath></defs><g class="rp-base">${bars}</g><g clip-path="url(#rpClip)">${bars}</g>`:bars}</svg>${labs}${o.live?`<div class="rp-mark" id="rpMark" style="left:${(X(el)/10).toFixed(2)}%"></div>`:''}</div>
@@ -4981,15 +4988,52 @@ function celeCheck(){const arm=celeArm;celeArm=false;
       if(fresh.length){const x=fresh[0],row=MILESTONES.find(r=>r[0]===x.k),v=row[2].find(t=>row[3](t)===x.txt),txt=(MS_TXT[x.k]||(()=>x.txt))(v);shown?toast(txt):celebrate(txt,true)}}
     localStorage.setItem(MS_K,JSON.stringify([...new Set([...(Array.isArray(prev)?prev:[]),...cur])]));
   }catch(e){}}
-/* Håll skärmen tänd under pågående styrke-, löp- och rörlighetspass. */
-let wakeL=null,wakeP=false;
+/* ---------- Håll skärmen tänd under pågående styrke-, löp- och rörlighetspass ----------
+   1. Screen Wake Lock. Begärs synkront i klicket (Starta/Fortsätt), igen när systemet släpper låset och när sidan blir synlig.
+   2. Reserv: en ljudlös 1×1 px-video i loop (playsinline, muted) när API:et saknas, nekas, eller i hemskärmsappar på iOS före 18.4
+      (där request() lyckas men skärmen ändå släcks). Allt loggas till konsolen och syns i passvyn (tryck på statusraden). */
+let wakeL=null,wakeP=false,wakeVid=null,wakeVidErr='',wakeLockErr='';const wakeLogA=[];
+const WAKE_MP4='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAXYbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAml0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHhbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABjG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAUxzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAe/+EAFmdCwB7ZHsBEAAADAAQAAAMAEDxYuSABAAVoy4PEyAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAAqkAAAKpAAAABhzdHRzAAAAAAAAAAEAAAAEAAAgAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAABAAAAAQAAACRzdHN6AAAAAAAAAAAAAAAEAAACiQAAAAsAAAALAAAACgAAACBzdGNvAAAAAAAAAAQAAAYdAAAItgAACNEAAAjsAAACmXRyYWsAAABcdGtoZAAAAAMAAAAAAAAAAAAAAAIAAAAAAAAH0AAAAAAAAAAAAAAAAQEAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAACRlZHRzAAAAHGVsc3QAAAAAAAAAAQAAB9AAAAQAAAEAAAAAAhFtZGlhAAAAIG1kaGQAAAAAAAAAAAAAAAAAAB9AAABCgFXEAAAAAAAtaGRscgAAAAAAAAAAc291bgAAAAAAAAAAAAAAAFNvdW5kSGFuZGxlcgAAAAG8bWluZgAAABBzbWhkAAAAAAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAAGAc3RibAAAAH5zdHNkAAAAAAAAAAEAAABubXA0YQAAAAAAAAABAAAAAAAAAAAAAQAQAAAAAB9AAAAAAAA2ZXNkcwAAAAADgICAJQACAASAgIAXQBUAAAAAAB9AAAABPwWAgIAFFYhW5QAGgICAAQIAAAAUYnRydAAAAAAAAB9AAAABPwAAACBzdHRzAAAAAAAAAAIAAAAQAAAEAAAAAAEAAAKAAAAAKHN0c2MAAAAAAAAAAgAAAAEAAAABAAAAAQAAAAIAAAAEAAAAAQAAAFhzdHN6AAAAAAAAAAAAAAARAAAAFQAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAkc3RjbwAAAAAAAAAFAAAGCAAACKYAAAjBAAAI3AAACPYAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAAEQAAAAEAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAADBm1kYXTeAgBMYXZjNjAuMzEuMTAyAAIwQA4AAAJyBgX//27cRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6LTM6LTMgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTIuMDA6MC43MCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTQgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTIgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjIwAIAAAAAPZYiEBfOf//8PRQABV5+AARggBwEYIAcBGCAHARggBwAAAAdBmjgL5zqAARggBwEYIAcBGCAHARggBwAAAAdBmlQC+c6gARggBwEYIAcBGCAHARggBwAAAAZBmmAVznUBGCAHARggBwEYIAcBGCAH',WAKE_WEBM='data:video/webm;base64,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';
 const wantWake=()=>!!(runRunning(runState)||mobState||(active&&sheetCtx&&sheetCtx.t==='active'&&$('#sheet').classList.contains('open')));
-async function wakeSync(){try{if(!('wakeLock' in navigator))return;
-  if(wantWake()){if(!wakeL&&!wakeP&&!document.hidden){wakeP=true;try{wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}finally{wakeP=false}if(!wantWake())wakeSync()}}
-  else if(wakeL){const l=wakeL;wakeL=null;l.release()}}catch(e){}}
+function wakeLog(m){const d=new Date(),line=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${m}`;wakeLogA.push(line);if(wakeLogA.length>80)wakeLogA.shift();try{console.info('[skärm] '+m)}catch(e){}wakeUI()}
+/* iOS-version ur user agent (iPadOS visar sig som Mac med pekskärm). null = inte iOS. */
+function iosVersion(ua,touch){ua=ua||'';const m=/(?:iPhone|iPad|iPod).*? OS (\d+)_(\d+)/.exec(ua);if(m)return +m[1]+ +m[2]/100;
+  if(/Macintosh/.test(ua)&&touch>1){const v=/Version\/(\d+)\.(\d+)/.exec(ua);if(v)return +v[1]+ +v[2]/100}return null}
+const isStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+function wakeNeedsVideo(){if(!('wakeLock' in navigator))return 'saknar wake lock';const v=iosVersion(navigator.userAgent,navigator.maxTouchPoints||0);
+  if(v!=null&&v<18.04&&isStandalone())return 'hemskärmsapp på iOS '+String(v.toFixed(2)).replace(/\.0?/,'.');if(wakeLockErr)return 'wake lock nekades';return ''}
+function wakeVideoEl(){if(wakeVid)return wakeVid;const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');v.muted=true;v.loop=true;
+  v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.className='wakevid';v.innerHTML=`<source src="${WAKE_WEBM}" type="video/webm"><source src="${WAKE_MP4}" type="video/mp4">`;
+  v.addEventListener('timeupdate',()=>{if(v.currentTime>0.5)v.currentTime=Math.random()*0.2});
+  v.addEventListener('pause',()=>{if(wantWake()&&!document.hidden&&wakeNeedsVideo())wakeLog('videon pausades av systemet');wakeUI()});
+  document.body.appendChild(v);wakeVid=v;return v}
+const wakeVidOn=()=>!!(wakeVid&&!wakeVid.paused);
+function wakeVideoStart(why){const v=wakeVideoEl();if(!v.paused)return;let pr;try{pr=v.play()}catch(e){pr=Promise.reject(e)}
+  wakeVidErr='';if(pr&&pr.then)pr.then(()=>{wakeLog('video spelas ('+why+')')}).catch(e=>{wakeVidErr=(e&&e.name)||'fel';wakeLog('video kunde inte startas: '+wakeVidErr)});else wakeLog('video spelas ('+why+')')}
+function wakeVideoStop(){if(wakeVid&&!wakeVid.paused){wakeVid.pause();wakeLog('video stoppad')}}
+function wakeLockReq(){if(wakeL||wakeP||!('wakeLock' in navigator))return;wakeP=true;let pr;try{pr=navigator.wakeLock.request('screen')}catch(e){pr=Promise.reject(e)}
+  pr.then(l=>{wakeP=false;wakeLockErr='';wakeL=l;wakeLog('wake lock aktivt');
+    l.addEventListener('release',()=>{const ours=l._ours;if(wakeL===l)wakeL=null;if(ours){wakeUI();return}wakeLog('wake lock släpptes av systemet');
+      setTimeout(()=>{if(wantWake()&&!document.hidden&&!wakeL){wakeLog('begär wake lock igen');wakeSync()}},300)});
+    if(!wantWake()||document.hidden)wakeSync();else if(!wakeNeedsVideo())wakeVideoStop()})
+  .catch(e=>{wakeP=false;wakeLockErr=(e&&e.name)||'fel';wakeLog('wake lock nekades: '+wakeLockErr+' – använder video');if(wantWake()&&!document.hidden)wakeVideoStart('wake lock nekades')})}
+/* Anropas synkront i klickhanterare (Starta/Fortsätt/Paus/Avsluta) och vid synlighet, omladdning och släpp. */
+function wakeSync(){try{
+  if(!wantWake()||document.hidden){if(wakeL){const l=wakeL;wakeL=null;l._ours=1;l.release().catch(()=>{});wakeLog(document.hidden?'wake lock släppt (dold sida)':'wake lock släppt')}if(!document.hidden||wakeVidOn())wakeVideoStop();wakeUI();return}
+  wakeLockReq();const why=wakeNeedsVideo();if(why)wakeVideoStart(why);wakeUI()}catch(e){wakeLog('fel: '+(e&&e.message||e))}}
+function wakeState(){if(!runRunning(runState))return runState&&runState.startedAt!=null?'paus':'';if(document.hidden)return '';
+  if(wakeVidOn()&&wakeNeedsVideo())return 'video';if(wakeL&&!wakeNeedsVideo())return 'lock';if(wakeL&&wakeVidOn())return 'lock';if(wakeP||(wakeVid&&wakeVid.paused&&!wakeVidErr&&wakeNeedsVideo()))return 'wait';return 'fail'}
+let wakeLogOpen=false;
+function wakeStatusHTML(){const st=wakeState();if(!st)return '';
+  const txt={lock:'Skärmen hålls tänd',video:'Skärmen hålls tänd',wait:'Håller skärmen tänd …',paus:'Pausat – skärmen kan släckas',fail:'Skärmen kan släckas – ändra Automatisk låsning i Inställningar'}[st];
+  return `<button class="rv-wake w-${st}" type="button" data-wakelog aria-expanded="${wakeLogOpen}"><span class="wk-dot" aria-hidden="true"></span><span>${txt}</span></button>${st==='fail'?'<button class="btn ghost sm" type="button" data-wakeretry>Försök igen</button>':''}
+   ${wakeLogOpen?`<div class="wakelog small muted num">Metod: ${wakeL?'wake lock':''}${wakeL&&wakeVidOn()?' + ':''}${wakeVidOn()?'video':''}${!wakeL&&!wakeVidOn()?'ingen':''}${wakeNeedsVideo()?' · '+esc(wakeNeedsVideo()):''}<br>${wakeLogA.slice(-12).reverse().map(esc).join('<br>')||'Ingen logg än.'}</div>`:''}`}
+function wakeUI(){const el=$('#rvWake');if(el){el.innerHTML=wakeStatusHTML();bindWake(el)}}
+function bindWake(root){root.querySelectorAll('[data-wakelog]').forEach(b=>b.onclick=()=>{wakeLogOpen=!wakeLogOpen;wakeUI()});
+  root.querySelectorAll('[data-wakeretry]').forEach(b=>b.onclick=()=>{wakeLockErr='';wakeLog('nytt försök (tryck)');wakeSync()})}
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();if(active)saveActive();if(dirty.size&&SB&&SBUSER){clearTimeout(saveTimer);flush()}return}
+  if(document.hidden){hiddenAt=Date.now();if(wakeL||wakeVidOn())wakeLog('sidan dold');wakeVideoStop();if(active)saveActive();if(dirty.size&&SB&&SBUSER){clearTimeout(saveTimer);flush()}return}
   wakeSync();checkVersion();if(runState)runSync(true);if(mobState&&mobState.run)mobTick();if(mvState&&mvState.run)mvTick();
   if(hiddenAt&&Date.now()-hiddenAt>30000)syncNow();hiddenAt=0});
 window.addEventListener('online',()=>{netFail=false;updSync();syncNow()});
@@ -5153,7 +5197,7 @@ function renderRun(){
       :'<div class="nx-row"><strong>Sista delen</strong><span class="nx-in num" id="runNextIn">klar om '+mmss(left)+'</span></div>'}</section>
     ${s.ask?`<div class="note stack rv-ask"><strong>${mmss(left)} kvar av den här delen.</strong><div class="row"><button class="btn sm" type="button" data-skipmode="carry">Lägg resten på nästa del</button><button class="btn ghost sm" type="button" data-skipmode="drop">Hoppa över resten</button></div></div>`:''}
     <section class="card rv-line">${runProfileHTML(segs,{live:true,el:el/1000,band})}<div class="row between small muted num rv-el"><span>Gått <strong id="runEl">${mmss(Math.floor(el/1000))}</strong></span><span>Kvar <strong id="runLeftAll">${mmss(Math.max(0,segs[segs.length-1].to-Math.floor(el/1000)))}</strong></span></div></section>
-    ${'wakeLock' in navigator?'':'<p class="small muted rv-wl">Håll skärmen tänd under passet</p>'}
+    <div class="rv-wl" id="rvWake" aria-live="polite">${wakeStatusHTML()}</div>
    </div>`);
   stickyBar(`<button class="btn ghost" type="button" data-runskip>Hoppa till nästa</button><button class="btn run" type="button" data-runplay>${run?'Paus':s.startedAt==null?'Starta':'Fortsätt'}</button>`);
   runLive(s,r,pos);
@@ -5932,7 +5976,7 @@ function bindAI(root){
 
 /* ---------- Events ---------- */
 function bind(root){
-  rpFitAll(root);bindRunProfile(root);
+  rpFitAll(root);bindRunProfile(root);bindWake(root);
   root.querySelectorAll('[data-gojag]').forEach(b=>b.onclick=()=>{closeSheet();go('jag')});
   bindKrets(root);bindAI(root);
   if(root.querySelector&&root.querySelector('#ancBox'))bindAnchors(root);

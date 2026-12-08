@@ -123,36 +123,7 @@ function serve() {
   await page.evaluate(() => localStorage.setItem('rs-run', '{"v":1,"rid":"finns-inte","durs":[1]}')); await page.reload(); await page.waitForTimeout(500);
   ok(await page.evaluate(() => !runState), 'okänt pass i localStorage ignoreras');
 
-  // 3. Wake lock: begärs vid start, släpps vid paus/slut, begärs igen när appen blir synlig
-  const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await c2.addInitScript(() => { window.__wl = []; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { window.__wl.push('req'); const l = new EventTarget(); l.release = async () => { window.__wl.push('rel'); l.dispatchEvent(new Event('release')) }; return l } } }) });
-  await c2.route(/supabase\.co/, r => r.fulfill({ json: [] }));
-  const p2 = await c2.newPage(); p2.on('pageerror', e => errs.push(e.message));
-  await p2.goto(url); await p2.waitForTimeout(400);
-  const wl = () => p2.evaluate(() => window.__wl.join(','));
-  await p2.evaluate(() => startRun('r-prog')); await p2.waitForTimeout(100);
-  ok(await wl() === '', 'wake lock: inte före start');
-  ok(!/Håll skärmen tänd/.test(await p2.textContent('#sheetBody')), 'ingen fallbacktext när wake lock stöds');
-  await p2.click('[data-runplay]'); await p2.waitForTimeout(150);
-  ok(await wl() === 'req', 'wake lock begärs vid start');
-  await p2.click('[data-runplay]'); await p2.waitForTimeout(150);
-  ok(await wl() === 'req,rel', 'wake lock släpps vid paus');
-  await p2.click('[data-runplay]'); await p2.waitForTimeout(150);
-  await p2.evaluate(() => { window.__wl.push('ios'); document.dispatchEvent(new Event('visibilitychange')) }); await p2.waitForTimeout(150);
-  ok(await wl() === 'req,rel,req,ios', 'wake lock hålls medan passet går');
-  await p2.evaluate(async () => { await wakeL.release() }); await p2.waitForTimeout(50);
-  await p2.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p2.waitForTimeout(150);
-  ok(/rel,req$/.test(await wl()), 'wake lock begärs igen vid visibilitychange efter att systemet släppt den');
-  await p2.click('[data-runclose]'); await p2.waitForTimeout(200);
-  ok(/rel$/.test(await wl()), 'wake lock släpps när passet avslutas');
-  await c2.close();
-  const c3 = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await c3.addInitScript(() => { delete Navigator.prototype.wakeLock });
-  await c3.route(/supabase\.co/, r => r.fulfill({ json: [] }));
-  const p3 = await c3.newPage(); p3.on('pageerror', e => errs.push(e.message));
-  await p3.goto(url); await p3.waitForTimeout(400); await p3.evaluate(() => startRun('r-prog')); await p3.waitForTimeout(100);
-  ok(/Håll skärmen tänd under passet/.test(await p3.textContent('#sheetBody')), 'fallbacktext när wake lock saknas');
-  await c3.close();
+  // Wake lock och reservvideo testas i tests/skarm.test.js
 
   let fail = 0;
   for (const [c, m] of out) { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ }
