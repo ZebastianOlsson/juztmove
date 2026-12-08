@@ -9,7 +9,7 @@
                         Behövs bara om AI_MODELL inte kan läsa bilder.
      AI_KVOT            anrop per användare och vecka, förval 40
      AI_MAX_UNDERLAG    högsta antal tecken i underlaget, förval 4000
-     AI_TIMEOUT_MS      tidsgräns för anropet till AI-tjänsten, förval 20000
+     AI_TIMEOUT_MS      tidsgräns för anropet till AI-tjänsten, förval 20000 (bilduppgifter minst 45000)
      AI_ORIGINS         valfritt: fler tillåtna adresser, kommaseparerade
    SUPABASE_URL, SUPABASE_ANON_KEY och SUPABASE_SERVICE_ROLE_KEY finns automatiskt i Supabase.
 
@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
       system: U.system,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: U.schema } },
       messages: [{ role: 'user', content: innehall(uppgift, u.v) }],
-    });
+    }, { timeout: U.bild ? Math.max(TIMEOUT_MS, 45000) : TIMEOUT_MS });
   } catch (e) {
     await aterbetala(uid, vecka);
     if (e instanceof Anthropic.APIConnectionTimeoutError) { console.error('ai: tidsgräns'); return felSvar(504, 'tidsgrans', origin); }
