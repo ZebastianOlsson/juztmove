@@ -414,7 +414,8 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .rv-speed{display:flex;align-items:baseline;justify-content:center;gap:6px;color:var(--ink);margin-top:2px}
 .rv-big{font-family:var(--display);font-weight:800;font-size:clamp(84px,26vw,120px);line-height:.95;letter-spacing:-.04em}
 .rv-unit{font-size:20px;font-weight:600;color:var(--muted)}.rv-inc{font-size:17px;color:var(--muted)}.rv-inc strong{color:var(--ink);font-size:20px}
-.rv-time{font-family:var(--display);font-weight:800;font-size:clamp(56px,17vw,80px);line-height:1;letter-spacing:-.02em;margin-top:6px;color:var(--ink)}
+.rv-time{font-family:var(--display);font-weight:800;font-size:clamp(56px,17vw,80px);line-height:1;letter-spacing:-.02em;margin-top:6px;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rv-dbg{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:6px 8px}.rv-dbg[hidden]{display:none}
 .rv-feel{font-size:14px;color:var(--muted)}
 .rv-adj{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.rv-adj .btn{min-height:52px;font-size:19px;font-weight:700;font-family:var(--display);background:var(--surface)}
 .rv-el strong{color:var(--ink);font-weight:600}
@@ -521,7 +522,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='9e6fc37ff9';
+const BUILD='public', VERSION='4ac52149f3';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -5062,15 +5063,17 @@ function wakeLog(m){const d=new Date(),line=`${pad(d.getHours())}:${pad(d.getMin
 function iosVersion(ua,touch){ua=ua||'';const m=/(?:iPhone|iPad|iPod).*? OS (\d+)_(\d+)/.exec(ua);if(m)return +m[1]+ +m[2]/100;
   if(/Macintosh/.test(ua)&&touch>1){const v=/Version\/(\d+)\.(\d+)/.exec(ua);if(v)return +v[1]+ +v[2]/100}return null}
 const isStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+const iosVerTxt=v=>v==null?'–':Math.floor(v)+'.'+Math.round((v%1)*100);
+/* Video behövs när wake lock saknas eller nekas, och alltid i iOS-hemskärmsappen: där kan request() lyckas utan att skärmen hålls tänd. */
 function wakeNeedsVideo(){if(!('wakeLock' in navigator))return 'saknar wake lock';const v=iosVersion(navigator.userAgent,navigator.maxTouchPoints||0);
-  if(v!=null&&v<18.04&&isStandalone())return 'hemskärmsapp på iOS '+String(v.toFixed(2)).replace(/\.0?/,'.');if(wakeLockErr)return 'wake lock nekades';return ''}
+  if(v!=null&&isStandalone())return 'hemskärmsapp på iOS '+iosVerTxt(v);if(wakeLockErr)return 'wake lock nekades';return ''}
 function wakeVideoEl(){if(wakeVid)return wakeVid;const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');v.muted=true;v.loop=true;
   v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.className='wakevid';v.innerHTML=`<source src="${WAKE_WEBM}" type="video/webm"><source src="${WAKE_MP4}" type="video/mp4">`;
   v.addEventListener('timeupdate',()=>{if(v.currentTime>0.5)v.currentTime=Math.random()*0.2});
-  v.addEventListener('pause',()=>{if(wantWake()&&!document.hidden&&wakeNeedsVideo())wakeLog('videon pausades av systemet');wakeUI()});
+  v.addEventListener('pause',()=>{if(wantWake()&&!document.hidden&&wakeNeedsVideo()){wakeLog('videon pausades av systemet – startar om');setTimeout(()=>{if(wantWake()&&!document.hidden)wakeSync()},400)}wakeUI()});
   document.body.appendChild(v);wakeVid=v;return v}
 const wakeVidOn=()=>!!(wakeVid&&!wakeVid.paused);
-function wakeVideoStart(why){const v=wakeVideoEl();if(!v.paused)return;let pr;try{pr=v.play()}catch(e){pr=Promise.reject(e)}
+function wakeVideoStart(why){const v=wakeVideoEl();if(!v.paused)return;if(v._wasOn&&!document.hidden)why+=', omstart';v._wasOn=1;let pr;try{pr=v.play()}catch(e){pr=Promise.reject(e)}
   wakeVidErr='';if(pr&&pr.then)pr.then(()=>{wakeLog('video spelas ('+why+')')}).catch(e=>{wakeVidErr=(e&&e.name)||'fel';wakeLog('video kunde inte startas: '+wakeVidErr)});else wakeLog('video spelas ('+why+')')}
 function wakeVideoStop(){if(wakeVid&&!wakeVid.paused){wakeVid.pause();wakeLog('video stoppad')}}
 function wakeLockReq(){if(wakeL||wakeP||!('wakeLock' in navigator))return;wakeP=true;let pr;try{pr=navigator.wakeLock.request('screen')}catch(e){pr=Promise.reject(e)}
@@ -5085,13 +5088,22 @@ function wakeSync(){try{
   wakeLockReq();const why=wakeNeedsVideo();if(why)wakeVideoStart(why);wakeUI()}catch(e){wakeLog('fel: '+(e&&e.message||e))}}
 function wakeState(){if(!runRunning(runState))return runState&&runState.startedAt!=null?'paus':'';if(document.hidden)return '';
   if(wakeVidOn()&&wakeNeedsVideo())return 'video';if(wakeL&&!wakeNeedsVideo())return 'lock';if(wakeL&&wakeVidOn())return 'lock';if(wakeP||(wakeVid&&wakeVid.paused&&!wakeVidErr&&wakeNeedsVideo()))return 'wait';return 'fail'}
-let wakeLogOpen=false;
+let wakeLogOpen=false,wakeDbg=false;
+/* Dold debugrad (långt tryck på nedräkningen): iOS-version, hemskärmsläge, wake lock och video. */
+function wakeDbgTxt(){const v=iosVersion(navigator.userAgent,navigator.maxTouchPoints||0);
+  return `iOS: ${iosVerTxt(v)} · standalone: ${isStandalone()?'ja':'nej'} · wakeLock aktiv: ${wakeL&&!wakeL.released?'ja':'nej'} · video spelar: ${wakeVidOn()?'ja':'nej'}`}
+function wakeDbgUI(){const el=$('#rvDbg');if(!el)return;el.hidden=!wakeDbg;if(wakeDbg)el.textContent=wakeDbgTxt()}
+function bindLongPress(el,fn,ms=700){let t=null,x=0,y=0;const stop=()=>{clearTimeout(t);t=null};
+  el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;stop();t=setTimeout(()=>{t=null;fn()},ms)});
+  el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x,e.clientY-y)>12)stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,stop));el.addEventListener('contextmenu',e=>e.preventDefault())}
 function wakeStatusHTML(){const st=wakeState();if(!st)return '';
   const txt={lock:'Skärmen hålls tänd',video:'Skärmen hålls tänd',wait:'Håller skärmen tänd …',paus:'Pausat – skärmen kan släckas',fail:'Skärmen kan släckas – ändra Automatisk låsning i Inställningar'}[st];
   return `<button class="rv-wake w-${st}" type="button" data-wakelog aria-expanded="${wakeLogOpen}"><span class="wk-dot" aria-hidden="true"></span><span>${txt}</span></button>${st==='fail'?'<button class="btn ghost sm" type="button" data-wakeretry>Försök igen</button>':''}
    ${wakeLogOpen?`<div class="wakelog small muted num">Metod: ${wakeL?'wake lock':''}${wakeL&&wakeVidOn()?' + ':''}${wakeVidOn()?'video':''}${!wakeL&&!wakeVidOn()?'ingen':''}${wakeNeedsVideo()?' · '+esc(wakeNeedsVideo()):''}<br>${wakeLogA.slice(-12).reverse().map(esc).join('<br>')||'Ingen logg än.'}</div>`:''}`}
-function wakeUI(){const el=$('#rvWake');if(el){el.innerHTML=wakeStatusHTML();bindWake(el)}}
-function bindWake(root){root.querySelectorAll('[data-wakelog]').forEach(b=>b.onclick=()=>{wakeLogOpen=!wakeLogOpen;wakeUI()});
+function wakeUI(){const el=$('#rvWake');if(el){el.innerHTML=wakeStatusHTML();bindWake(el)}wakeDbgUI()}
+function bindWake(root){root.querySelectorAll('#runT').forEach(el=>{if(el._lp)return;el._lp=1;bindLongPress(el,()=>{wakeDbg=!wakeDbg;wakeLog('debugrad '+(wakeDbg?'på':'av'));try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}})});
+  root.querySelectorAll('[data-wakelog]').forEach(b=>b.onclick=()=>{wakeLogOpen=!wakeLogOpen;wakeUI()});
   root.querySelectorAll('[data-wakeretry]').forEach(b=>b.onclick=()=>{wakeLockErr='';wakeLog('nytt försök (tryck)');wakeSync()})}
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
@@ -5260,6 +5272,7 @@ function renderRun(){
     ${s.ask?`<div class="note stack rv-ask"><strong>${mmss(left)} kvar av den här delen.</strong><div class="row"><button class="btn sm" type="button" data-skipmode="carry">Lägg resten på nästa del</button><button class="btn ghost sm" type="button" data-skipmode="drop">Hoppa över resten</button></div></div>`:''}
     <section class="card rv-line">${runProfileHTML(segs,{live:true,el:el/1000,band})}<div class="row between small muted num rv-el"><span>Gått <strong id="runEl">${mmss(Math.floor(el/1000))}</strong></span><span>Kvar <strong id="runLeftAll">${mmss(Math.max(0,segs[segs.length-1].to-Math.floor(el/1000)))}</strong></span></div></section>
     <div class="rv-wl" id="rvWake" aria-live="polite">${wakeStatusHTML()}</div>
+    <div class="rv-dbg small num" id="rvDbg" ${wakeDbg?'':'hidden'}>${wakeDbg?esc(wakeDbgTxt()):''}</div>
    </div>`);
   stickyBar(`<button class="btn ghost" type="button" data-runskip>Hoppa till nästa</button><button class="btn run" type="button" data-runplay>${run?'Paus':s.startedAt==null?'Starta':'Fortsätt'}</button>`);
   runLive(s,r,pos);
@@ -5272,7 +5285,7 @@ function runLive(s,r,pos){const left=Math.ceil(pos.left/1000),run=runRunning(s),
   const ni=$('#runNextIn');if(ni)ni.textContent=hasNext?(run&&left<=5?'byt nu':'om '+mmss(left)):'klar om '+mmss(left);
   const x=Math.min(1,el/T),cr=$('#rpClipR');if(cr)cr.setAttribute('width',(x*1000).toFixed(1));const mk=$('#rpMark');if(mk)mk.style.left=(x*100).toFixed(2)+'%';
   const e=$('#runEl');if(e)e.textContent=mmss(Math.floor(el/1000));const la=$('#runLeftAll');if(la)la.textContent=mmss(Math.max(0,Math.ceil((T-el)/1000)));
-  if(rpSel)rpDraw()}
+  if(rpSel)rpDraw();if(wakeDbg)wakeDbgUI()}
 /* Räknar om läget från tidsstämplarna. back = efter bakgrund/omladdning: missade delbyten visas med en toast. */
 function runSync(back){const s=runState;if(!s){clearInterval(runT);runT=null;return}const r=runR();if(!r){runState=null;runSave();clearInterval(runT);return}
   const now=Date.now(),pos=runPos(s.durs,runElapsed(s,now));

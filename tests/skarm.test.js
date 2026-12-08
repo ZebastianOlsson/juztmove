@@ -26,7 +26,8 @@ const IOS = v => `Mozilla/5.0 (iPhone; CPU iPhone OS ${v.replace('.', '_')} like
       else Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: type => { window.__ev.push('req' + (ua() ? '*' : ''));
         if (o.wl === 'reject') return Promise.reject(new DOMException('nekad', 'NotAllowedError'));
         const l = new EventTarget(); l.released = false; l.release = async () => { if (l.released) return; l.released = true; window.__ev.push('rel'); l.dispatchEvent(new Event('release')) }; window.__lock = l; return Promise.resolve(l) } } });
-      if (o.standalone) Object.defineProperty(navigator, 'standalone', { configurable: true, value: true });
+      if (o.standalone === true) Object.defineProperty(navigator, 'standalone', { configurable: true, value: true });
+      if (o.standalone === 'mq') { const mm = window.matchMedia.bind(window); window.matchMedia = q => /display-mode: standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q) }
       Object.defineProperty(HTMLMediaElement.prototype, 'paused', { configurable: true, get() { return !this.__on } });
       HTMLMediaElement.prototype.play = function () { window.__ev.push('play' + (ua() ? '*' : '')); if (o.vid === 'fail') return Promise.reject(new DOMException('nej', 'NotAllowedError')); this.__on = true; return Promise.resolve() };
       HTMLMediaElement.prototype.pause = function () { if (!this.__on) return; this.__on = false; window.__ev.push('vpause'); this.dispatchEvent(new Event('pause')) };
@@ -107,11 +108,42 @@ const IOS = v => `Mozilla/5.0 (iPhone; CPU iPhone OS ${v.replace('.', '_')} like
     await ctx.close();
   }
   // E. iOS-hemskärmsapp före 18.4: wake lock + video
-  for (const [v, st, want] of [['17.5', true, 'båda'], ['17.5', false, 'lås'], ['18.4', true, 'lås']]) {
+  for (const [v, st, want] of [['17.5', true, 'båda'], ['18.4', true, 'båda'], ['18.6', 'mq', 'båda'], ['17.5', false, 'lås'], ['18.4', false, 'lås']]) {
     const { ctx, p, ev, evp, status } = await setup({ wl: 'ok', ua: IOS(v), standalone: st });
     await p.click('[data-runplay]'); const e = await ev();
-    if (want === 'båda') ok(/req\*/.test(e) && /play\*/.test(e) && /Skärmen hålls tänd/.test(await status()), `iOS ${v} hemskärmsapp: wake lock + video (${e})`);
+    if (want === 'båda') ok(/req\*/.test(e) && /play\*/.test(e) && /Skärmen hålls tänd/.test(await status()), `iOS ${v} hemskärmsapp${st === 'mq' ? ' (display-mode)' : ''}: wake lock + video i klicket (${e})`);
     else ok(e === 'req*', `iOS ${v} ${st ? 'hemskärmsapp' : 'i Safari'}: bara wake lock (${e})`);
+    await ctx.close();
+  }
+  // G. iOS-hemskärmsapp: videon startas om, debugrad via långt tryck
+  {
+    const { ctx, p, ev, evp, status } = await setup({ wl: 'ok', ua: IOS('18.4'), standalone: true });
+    ok(await p.isHidden('#rvDbg'), 'debugraden är dold från början');
+    await p.click('[data-runplay]');
+    await p.evaluate(() => document.querySelector('video.wakevid').pause()); await p.waitForTimeout(600);
+    ok(/vpause,play$/.test(await evp()), `systemet pausar videon medan sidan syns → startas om (${await evp()})`);
+    await p.evaluate(() => window.__hide(true)); await p.evaluate(() => window.__lock.release()); await p.waitForTimeout(450);
+    ok(/vpause/.test((await evp()).split(',').slice(-2).join()), 'appbyte: videon stoppas');
+    await p.evaluate(() => window.__hide(false)); const e2 = (await evp()).split(',').slice(-2).sort().join();
+    ok(e2 === 'play,req', `tillbaka: både wake lock och video återtas (${e2})`);
+    await p.click('[data-runplay]');
+    ok(/vpause/.test((await evp()).split(',').slice(-2).join()) && /rel/.test((await evp()).split(',').slice(-2).join()), 'Paus: båda släpps');
+    await p.click('[data-runplay]'); const e3 = (await ev()).split(',').slice(-2).sort().join();
+    ok(e3 === 'play*,req*', `Återuppta: båda startas i klicket (${e3})`);
+    const T = await (await p.$('#runT')).boundingBox(), cx = T.x + T.width / 2, cy = T.y + T.height / 2;
+    await p.mouse.move(cx, cy); await p.mouse.down(); await p.waitForTimeout(250); await p.mouse.up(); await p.waitForTimeout(100);
+    ok(await p.isHidden('#rvDbg'), 'kort tryck på timern: ingen debugrad');
+    await p.mouse.down(); await p.waitForTimeout(850); await p.mouse.up(); await p.waitForTimeout(150);
+    const d = await p.textContent('#rvDbg');
+    ok(await p.isVisible('#rvDbg') && d === 'iOS: 18.4 · standalone: ja · wakeLock aktiv: ja · video spelar: ja', `långt tryck: debugrad "${d}"`);
+    await p.evaluate(() => document.querySelector('video.wakevid').pause()); await p.waitForTimeout(100);
+    ok(/video spelar: nej/.test(await p.textContent('#rvDbg')), 'debugraden uppdateras direkt');
+    await p.waitForTimeout(600); ok(/video spelar: ja/.test(await p.textContent('#rvDbg')), 'och visar att videon startats om');
+    await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + 40, cy); await p.waitForTimeout(850); await p.mouse.up();
+    ok(await p.isVisible('#rvDbg'), 'långt tryck avbryts om fingret flyttas');
+    await p.mouse.move(cx, cy); await p.mouse.down(); await p.waitForTimeout(850); await p.mouse.up(); await p.waitForTimeout(100);
+    ok(await p.isHidden('#rvDbg'), 'nytt långt tryck döljer debugraden');
+    ok(await p.textContent('[data-runplay]') === 'Paus', 'långt tryck pausar inte passet');
     await ctx.close();
   }
   // F. Passet ändras inte av statusraden
