@@ -3413,7 +3413,7 @@ function showRunEdit(ts,draft){
      <label class="f" for="runMin">Tid (min)<input id="runMin" type="text" inputmode="decimal" autocomplete="off" value="${fv(l.min)}"${fi(l.min)}></label>
      <label class="f" for="runKm">Distans (km)<input id="runKm" type="text" inputmode="decimal" autocomplete="off" value="${fv(l.km)}"${fi(l.km)}></label>
      <label class="f" for="runAvg">Snittfart (km/h)<input id="runAvg" type="text" inputmode="decimal" autocomplete="off" value="${fv(l.avg)}"${draft?' placeholder="räknas ut"':''}></label></div>
-    ${draft?`<div class="setfield"><div class="lab">Hur jobbigt var det? (1–10, valfritt)</div><div class="chips wrap">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" type="button" data-airpe="${n}" aria-pressed="${draft.rpe===n}">${n}</button>`).join('')}</div></div>`:photoCtl()}
+    ${draft?`<div class="setfield"><div class="lab">Hur jobbigt var det? (1–10, valfritt)</div><div class="chips wrap">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip" type="button" data-airpe="${n}" aria-pressed="${draft.rpe===n}">${n}</button>`).join('')}</div></div>${aiKandHTML(draft.kand)}`:photoCtl()}
     <label class="f" for="runNote">Kommentar<textarea id="runNote" rows="2">${esc(l.note||'')}</textarea></label></section></div>`);
   stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn run" type="button" ${draft?'data-aisaverun':`data-saveedit="${l.ts}"`}>Spara</button>`);
 }
@@ -3483,7 +3483,7 @@ function renderSE(){
   openSheet(`<header class="top"><div><div class="date">${D?'Nytt pass · '+esc(shortDate(SE.date)):'Redigera loggat pass'}</div><h1 class="h1sm">${esc(isExtraStr(l)?l.title||OTHER_TITLE.styrka:svTitle(l.title)||'Styrkepass')}</h1></div></header>
    <div class="stack sledit">${D?aiTagHTML(D):''}<section class="card stack"><div class="grid2">
      <label class="f" for="seDate">Datum<input id="seDate" type="date" value="${esc(SE.date)}" max="${today()}"></label>
-     <label class="f" for="seMin">Tid (min)<input id="seMin" type="text" inputmode="decimal" autocomplete="off" value="${esc(SE.min)}"${D?aiFill(SE.min):''}></label></div></section>
+     <label class="f" for="seMin">Tid (min)<input id="seMin" type="text" inputmode="decimal" autocomplete="off" value="${esc(SE.min)}"${D?aiFill(SE.min):''}></label></div>${D?aiKandHTML(D.kand):''}</section>
     <section class="card">${exH||'<p class="muted" style="margin:0">Inga övningar.</p>'}
      ${SE.pick==='add'?sePickBox('Lägg till övning'):`<div class="acts"><button class="btn ghost" type="button" data-seaddex>+ Lägg till övning</button></div>`}</section>
     ${D?'':`<section class="card stack">${SE.del?`<p style="margin:0"><strong>Ta bort passet?</strong> Det försvinner ur din logg och går inte att ångra.</p><div class="row"><button class="btn ghost" type="button" data-sedelyes>Ja, ta bort</button><button class="btn ghost" type="button" data-sedelno>Behåll</button></div>`
@@ -5432,11 +5432,17 @@ const aiHasNum=(N,v)=>typeof v==='number'&&Number.isFinite(v)&&N.has(Math.round(
 const AI_TYP={styrka:'styrka',lopning:'löpning',rorlighet:'rörlighet',annat:'annat'};
 /* Svaret blir ett förslag i appens eget format. Siffror som inte står i texten tas bort; övningsnamn matchas mot banken och programmet,
    annars behålls användarens egna ord. */
+/* Löppass: en träffande titel när texten säger vilken sorts pass det var. */
+const AI_RUNTITLE=[[/fartlek/i,'Fartlek'],[/backintervall|intervall[a-zåäö]* i backe/i,'Backintervaller'],[/intervall/i,'Intervaller'],[/tempo/i,'Tempopass'],
+  [/långpass|långrunda|långlöp/i,'Långpass'],[/backlöp|backträning/i,'Backlöpning'],[/distans/i,'Distanspass'],[/lugn|jogg/i,'Lugnt pass'],[/löpband/i,'Löpband']];
+function aiRunTitle(text,titel){const t=String(titel||'').trim();if(t&&!/^(löppass|löpning|löptur|löprunda|springpass|pass)$/i.test(t))return t;
+  const hit=AI_RUNTITLE.find(([re])=>re.test(String(text||'')));return hit?hit[1]:(t||'Löppass')}
 function aiProposal(r,text,k){const N=aiNums(text),num=v=>aiHasNum(N,v)?v:null,words=aiWords(text);
   const pool=new Map([...EXDB.map(e=>e.n),...aiProgNames()].map(n=>[normName(n),n]));
   const p={typ:AI_TYP[r&&r.typ]||null,k,titel:String((r&&r.titel)||'').trim().replace(/\s+/g,' ').slice(0,40),min:num(r&&r.minuter),km:num(r&&r.km),rpe:num(r&&r.anstrangning),
     kand:['latt','lagom','tungt'].includes(r&&r.kandes)?r.kandes:null,ex:[],skipped:0};
   if(p.rpe!=null&&!(Number.isInteger(p.rpe)&&p.rpe>=1&&p.rpe<=10))p.rpe=null;
+  if(p.typ==='löpning')p.titel=aiRunTitle(text,p.titel);
   if(p.min!=null&&!(p.min>0&&p.min<=1440))p.min=null;if(p.km!=null&&!(p.km>0&&p.km<=300))p.km=null;
   ((r&&Array.isArray(r.ovningar))?r.ovningar:[]).slice(0,20).forEach(o=>{if(!o)return;let n=o.namn?pool.get(normName(o.namn)):null;
     if(!n){const own=String(o.egna_ord||'').trim().replace(/\s+/g,' ').slice(0,60),ws=aiWords(own);
@@ -5446,6 +5452,7 @@ function aiProposal(r,text,k){const N=aiNums(text),num=v=>aiHasNum(N,v)?v:null,w
     p.ex.push({n,sets:[...Array(ns)].map(()=>[kg!=null&&kg>=0?String(kg):'',Number.isInteger(reps)&&reps>0?String(reps):''])})});
   return p}
 const aiTagHTML=p=>`<p class="aitag">Tolkat från din text – kolla och spara.${p&&p.skipped?' En övning gick inte att tolka – lägg till den själv.':''}</p>`;
+const aiKandHTML=cur=>`<div class="setfield"><div class="lab">Hur kändes det? (valfritt)</div><div class="chips">${Object.entries(KAND).map(([k,t])=>`<button class="chip" type="button" data-aikand="${k}" aria-pressed="${cur===k}">${t}</button>`).join('')}</div></div>`;
 const aiFill=v=>v===''||v==null?' placeholder="fyll i" class="fill"':'';
 function aiBoxHTML(k,nested){if(!aiAvail()||!SBUSER)return '';const tag=nested?'div':'section',cls=nested?'stack':'card stack';
   if(!aiOn()){if(S.settings.aiOffer&&!aiOfferShown)return '';
@@ -5470,8 +5477,8 @@ function aiOpen(p){aiDraft=p;
   if(kind==='run')showRunEdit(null,p);else if(kind==='se')editStrengthDraft(p);else if(kind==='ql')showQuickLog('rörlighet',p.k,p);else showOtherDraft(p);
   aiPending={k:p.k,typ:p.typ,kind,sig:aiSnap(kind)}}
 function aiSnap(kind){const v=id=>{const e=document.getElementById(id);return e?e.value:''};
-  if(kind==='run')return JSON.stringify([v('runMin'),v('runKm'),v('runAvg'),aiDraft&&aiDraft.rpe,v('runNote')]);
-  if(kind==='se')return SE?JSON.stringify([SE.ex.map(e=>[e.n,e.sets]),SE.min,SE.date]):'';
+  if(kind==='run')return JSON.stringify([v('runMin'),v('runKm'),v('runAvg'),aiDraft&&aiDraft.rpe,aiDraft&&aiDraft.kand,v('runNote')]);
+  if(kind==='se')return SE?JSON.stringify([SE.ex.map(e=>[e.n,e.sets]),SE.min,SE.date,SE.draft&&SE.draft.kand]):'';
   if(kind==='ql')return JSON.stringify([v('qlT'),v('qlMin'),qlog&&qlog.feel]);
   if(oth){othRead();return JSON.stringify([oth.act,oth.custom,oth.title,oth.min,oth.int,oth.kmh,oth.inc,oth.grp,oth.ex])}return ''}
 const T_SV={s:'styrka',r:'löpning',m:'rörlighet'};
@@ -5551,6 +5558,8 @@ function bindAI(root){
   root.querySelectorAll('[data-evsee]').forEach(b=>b.onclick=showEvents);
   root.querySelectorAll('[data-evstop]').forEach(b=>b.onclick=()=>{evStop();markDirty('settings');showSettings();toast('Delningen är avstängd och ditt anonyma id är bytt')});
   root.querySelectorAll('[data-aisaverun]').forEach(b=>b.onclick=saveRunDraft);
+  root.querySelectorAll('[data-aikand]').forEach(b=>b.onclick=()=>{const D=SE&&SE.draft?SE.draft:aiDraft;if(!D)return;const v=b.dataset.aikand;D.kand=D.kand===v?null:v;
+    root.querySelectorAll('[data-aikand]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.aikand===D.kand)))});
   root.querySelectorAll('[data-airpe]').forEach(b=>b.onclick=()=>{if(!aiDraft)return;const n=+b.dataset.airpe;aiDraft.rpe=aiDraft.rpe===n?null:n;root.querySelectorAll('[data-airpe]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.airpe===aiDraft.rpe)))});
   if(root.querySelector&&root.querySelector('#aiKvot'))aiKvotLoad();
 }

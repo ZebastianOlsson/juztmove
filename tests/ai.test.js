@@ -133,6 +133,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     ok(call && call.auth === 'Bearer eyJ.test.token', 'anropet skickar inloggningen');
     ok(await page.$('[data-aisaverun]') && /Tolkat från din text – kolla och spara\./.test(await sheetText(page)), 'förslaget öppnas i löpvyn med raden "Tolkat från din text – kolla och spara."');
     ok(await page.inputValue('#runMin') === '28' && await page.inputValue('#runKm') === '5', 'tid och distans är ifyllda');
+    ok(await page.evaluate(() => [...document.querySelectorAll('[data-aikand]')].map(b => b.dataset.aikand + ':' + b.getAttribute('aria-pressed')).join()) === 'latt:false,lagom:false,tungt:true', '"Hur kändes det?" visas med Tungt valt');
     ok(await page.evaluate(n => S.log.length === n, before.n), 'inget sparat innan Spara');
     await shot(page, 'forslag-lopning-ljust');
     await page.click('[data-aisaverun]'); await page.waitForTimeout(300);
@@ -159,6 +160,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     const u = net.aiCalls[0] && net.aiCalls[0].body.underlag;
     ok(u && u.ovningar.includes('Bänkpress') && u.ovningar.some(n => /rodd/i.test(n)) && u.ovningar.length < 60, `bara övningsnamn som liknar texten skickas (${u && u.ovningar.length} namn)`);
     ok(await page.$('[data-sesave]') && /Tolkat från din text/.test(await sheetText(page)) && /Nytt pass/.test(await sheetText(page)), 'förslaget öppnas i redigeringsvyn för styrkepass');
+    ok(await page.$$eval('[data-aikand]', b => b.length === 3 && b.every(x => x.getAttribute('aria-pressed') === 'false')), 'styrka: "Hur kändes det?" finns, inget valt när texten inte säger det');
     const ex = await page.evaluate(() => SE.ex.map(e => [e.n, e.sets]));
     ok(ex.length === 2 && ex[0][0] === 'Bänkpress' && JSON.stringify(ex[0][1]) === JSON.stringify([['80', '8'], ['80', '8'], ['80', '8']]), `Bänkpress matchad mot banken, 3 set × 8 på 80 (${JSON.stringify(ex[0])})`);
     ok(ex[1] && ex[1][0] === 'Rodd' && ex[1][1].length === 3 && ex[1][1][0][0] === '60', 'utan träff i banken behålls användarens egna ord ("Rodd")');
@@ -218,6 +220,18 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     // Härledda tal
     const nums = await page.evaluate(() => { const N = aiNums('cyklade 1 h 15 min, 5000 m simning, en halvtimme, 7,5 km'); return [75, 5, 30, 7.5, 1, 15].map(v => N.has(v)) });
     ok(nums.every(Boolean), 'tal ur texten: 1 h 15 min = 75, 5000 m = 5 km, en halvtimme = 30, 7,5 med komma');
+    const titles = await page.evaluate(() => [aiRunTitle('sprang 6,2 km intervaller med gång i backe', 'Löppass'), aiRunTitle('tempo 5 km', ''), aiRunTitle('sprang 5 km', 'Löppass'), aiRunTitle('intervaller', 'Kvällsrunda')]);
+    ok(JSON.stringify(titles) === JSON.stringify(['Intervaller', 'Tempopass', 'Löppass', 'Kvällsrunda']), `titel för löppass ur texten (${titles.join(', ')})`);
+    // Intervaller: titel och ändrad känsla
+    net.ai = { body: { resultat: { typ: 'lopning', titel: 'Löppass', minuter: 41, km: 6.2, anstrangning: null, kandes: 'tungt', ovningar: [] } } };
+    await page.evaluate(() => { closeSheet(); showOtherLog(today()) }); await page.fill('#aiTxt', 'Sprang 6.2km intervaller med lite gång i backe som avslut på 41 min, kändes tungt');
+    await page.click('[data-aitolka]'); await page.waitForTimeout(350);
+    ok(await page.textContent('#sheetBody h1') === 'Intervaller' && await page.inputValue('#runKm') === '6,2' && await page.inputValue('#runMin') === '41', 'intervallpass: titeln blir "Intervaller", 6,2 km och 41 min');
+    await page.click('[data-aikand="lagom"]');
+    ok(await page.getAttribute('[data-aikand="lagom"]', 'aria-pressed') === 'true' && await page.getAttribute('[data-aikand="tungt"]', 'aria-pressed') === 'false', 'känslan går att ändra');
+    await page.click('[data-aisaverun]'); await page.waitForTimeout(200);
+    const LI = await page.evaluate(() => S.log[S.log.length - 1]);
+    ok(LI.title === 'Intervaller' && LI.kand === 'lagom' && LI.viaAndrad === true && LI.km === 6.2, 'sparas med titel, ändrad känsla och markeras som ändrat');
     // Annan träning: förslaget öppnas i arket för annan träning
     net.ai = { body: { resultat: { typ: 'annat', titel: 'Simning', minuter: 30, km: 1, anstrangning: null, kandes: 'lagom', ovningar: [] } } };
     await page.evaluate(() => { closeSheet(); showOtherLog(today()) }); await page.fill('#aiTxt', txt);
