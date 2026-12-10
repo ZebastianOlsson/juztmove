@@ -108,7 +108,8 @@ h3{font-size:18px}
 .kand{display:flex;gap:6px;flex-wrap:wrap}
 .why1{font-size:13px;color:var(--muted)}
 .why1.aiwhy{color:var(--ink)}
-.exnote{margin-top:8px}.exnote summary{font-size:14px;color:var(--muted);cursor:pointer}.exnote textarea{width:100%;margin-top:6px}
+/* Anteckningen ligger vänsterställd under Kg-kolumnen – aldrig under ✓ – och minst 16 px under sista set-raden. */
+.exnote{margin-top:16px}.exnote summary{display:inline-flex;align-items:center;min-height:44px;margin-left:34px;padding:0 4px;list-style:none;font-size:14px;color:var(--accent);text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent}.exnote summary::-webkit-details-marker{display:none}.exnote summary::marker{content:''}.exnote textarea{width:100%;margin-top:6px}
 .slnote{margin-top:4px}.senote{margin-top:8px}
 .aiimg{display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
 .imgrow{padding:10px 0;border-top:1px solid var(--line)}.imgrow .grow{flex:1;min-width:0}.imgrow .grow input{width:100%}.imgrow:first-of-type{border-top:0}
@@ -318,7 +319,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .ex{border-top:1px solid var(--line);padding:14px 0}
 .ex:first-child{border-top:0;padding-top:0}
 .ex .name{font-weight:600}
-.sets{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 54px;column-gap:6px;row-gap:0;align-items:center;margin-top:8px;touch-action:manipulation}
+.sets{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 54px;column-gap:6px;row-gap:0;align-items:center;margin-top:8px;padding-bottom:8px;touch-action:manipulation}
 .sets>input,.sets>.kgw{margin:3px 0}.sets .h{padding:3px 0}
 .sets .h{font-size:12px;color:var(--muted)}
 .sets .kgw{position:relative;display:block;min-width:0}
@@ -522,7 +523,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='4ac52149f3';
+const BUILD='public', VERSION='9abb28d93a';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -4766,7 +4767,7 @@ function exerciseHTML(e,i,mode,noTempo){
 /* ---------- 3.1 Anteckningar: per övning (ex[].note) och per pass (log.note), högst 200 tecken. Nya fält. ---------- */
 const NOTE_MAX=200;
 function exNoteHTML(name){const t=String((active&&active.exNote||{})[name]||'');
-  return `<details class="exnote" ${t?'open':''}><summary>Anteckning</summary><textarea rows="2" maxlength="${NOTE_MAX}" autocomplete="off" data-exnote="${esc(name)}" aria-label="Anteckning om ${esc(name)}" placeholder="t.ex. sätet på 4, smalt grepp">${esc(t)}</textarea></details>`}
+  return `<details class="exnote" ${t?'open':''}><summary>+ Anteckning</summary><textarea rows="2" maxlength="${NOTE_MAX}" autocomplete="off" data-exnote="${esc(name)}" aria-label="Anteckning om ${esc(name)}" placeholder="t.ex. sätet på 4, smalt grepp">${esc(t)}</textarea></details>`}
 /* Anteckningen från senaste gången övningen loggades (visas utan AI). */
 function lastExNote(name){for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(l.type!=='styrka')continue;const e=(l.ex||[]).find(x=>x&&x.n===name);if(e)return typeof e.note==='string'?e.note.trim():''}return ''}
 /* Senaste anteckningarna, en per övning (för AI-underlaget). */
@@ -4825,14 +4826,17 @@ function followKg(i,j,old){ensurePre();const row=active.sets[i],nw=kgNum(row[j][
 /* ✓ på ett set. Anropas från pekaren (pointerup på samma knapp) eller från klick via tangentbord. */
 function toggleSet(b){const [i,j]=b.dataset.ok.split(':').map(Number);const s=active.sets[i]&&active.sets[i][j];if(!s)return;s[2]=!s[2];
     if(s[2]&&Array.isArray(s[3])){const e=activeRow(i),ph=dropPH(e,i,j),pt=String(e[9]?.[j]||'').split('+');syncDrop(s);
-      s[3].forEach((d,k)=>{if(!d[0]&&ph[k]!==''){d[0]=String(ph[k]);if(!k)s[0]=d[0]}if(!d[1])d[1]=pt[k]||''});
+      const pD=j>0&&active.sets[i][j-1]&&Array.isArray(active.sets[i][j-1][3])?active.sets[i][j-1][3]:null;
+      s[3].forEach((d,k)=>{const pv=pD&&pD[k]?pD[k][0]:'';if(!d[0]&&(pv||ph[k]!=='')){d[0]=String(pv||ph[k]);if(!k)s[0]=d[0]}if(!d[1])d[1]=pt[k]||''});
       if(s[0]===''&&s[3][0][0])s[0]=s[3][0][0];syncDrop(s);
       s[3].forEach((d,k)=>{if(k){const a=document.querySelector(`[data-dkg="${i}:${j}:${k}"]`);if(a)a.value=String(d[0]).replace('.',',')}const r=document.querySelector(`[data-drp="${i}:${j}:${k}"]`);if(r)r.value=d[1]})}
     if(s[2]&&Array.isArray(s[4])){const e=activeRow(i),pt=String(e[9]?.[j]||'').split('/');
-      s[4].forEach((d,k)=>{const key=i+':'+j+':'+k;if(!d[0]){const ph=supPH(e,k,j);if(ph!=='')d[0]=String(ph)}if(!d[1])d[1]=pt[k]??'';
+      const pS=j>0&&active.sets[i][j-1]&&Array.isArray(active.sets[i][j-1][4])?active.sets[i][j-1][4]:null;
+      s[4].forEach((d,k)=>{const key=i+':'+j+':'+k;if(!d[0]){const pv=pS&&pS[k]?pS[k][0]:'',ph=pv||supPH(e,k,j);if(ph!=='')d[0]=String(ph)}if(!d[1])d[1]=pt[k]??'';
         const a=document.querySelector(`[data-skg="${key}"]`);if(a){a.value=String(d[0]).replace('.',',');a.parentElement.querySelector('.pdot')?.remove()}const r=document.querySelector(`[data-srp="${key}"]`);if(r)r.value=d[1];
         if(active.spreOn)delete active.spreOn[key]});syncSup(s);updPrefillBar()}
-    if(s[2]&&!s[0]&&!Array.isArray(s[4])){const sg=weightSuggest(activeRow(i));const p=lastSetsFor(activeRow(i)[0]);if(sg&&sg.kgs[j]!=='')s[0]=String(sg.kgs[j]);else if(p&&p[j]&&p[j][0])s[0]=p[j][0];else if(j>0&&active.sets[i][j-1][0])s[0]=active.sets[i][j-1][0]}
+    /* Tomt kg-fält: i första hand föregående set i samma övning idag, därefter förslag och historik. */
+    if(s[2]&&!s[0]&&!Array.isArray(s[4])){const pv=j>0&&active.sets[i][j-1]?active.sets[i][j-1][0]:'';const sg=weightSuggest(activeRow(i));const p=lastSetsFor(activeRow(i)[0]);if(pv)s[0]=pv;else if(sg&&sg.kgs[j]!=='')s[0]=String(sg.kgs[j]);else if(p&&p[j]&&p[j][0])s[0]=p[j][0]}
     if(s[2]&&!s[1]){s[1]=activeRow(i)[9]?.[j]||''}
     if(Array.isArray(s[3]))s[3][0][0]=s[0];
     if(s[2]&&active.pre&&active.pre[i]&&active.pre[i][j]){active.pre[i][j]=false;b.parentElement.querySelector(`[data-kg="${i}:${j}"]`)?.parentElement.querySelector('.pdot')?.remove();updPrefillBar()}
@@ -4848,12 +4852,36 @@ function lockSheetScroll(){const sh=$('#sheet');if(!sh)return;const y=sh.scrollT
   back();if(vv){vv.addEventListener('resize',back);vv.addEventListener('scroll',back)}requestAnimationFrame(back);
   setTimeout(()=>{if(vv){vv.removeEventListener('resize',back);vv.removeEventListener('scroll',back)}back()},400)}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.sets [data-ok]');if(!b||e.button>0)return;
-  e.preventDefault();SETTAP[e.pointerId]={b,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(x){}},{passive:false});
-document.addEventListener('pointerup',e=>{const t=SETTAP[e.pointerId];if(!t)return;delete SETTAP[e.pointerId];t.b._ptrAt=Date.now();
-  if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>=10||!t.b.isConnected)return;
+  e.preventDefault();tapGuard();SETTAP[e.pointerId]={b,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(x){}},{passive:false});
+document.addEventListener('pointerup',e=>{const t=SETTAP[e.pointerId];if(!t)return;delete SETTAP[e.pointerId];t.b._ptrAt=Date.now();tapGuard();
+  if(!t.b.isConnected)return;
+  /* Rörelse ≥10 px räknas ändå som tryck om fingret slutar inom knappen (+8 px). */
+  if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>=10){const r=t.b.getBoundingClientRect(),M=8;if(e.clientX<r.left-M||e.clientX>r.right+M||e.clientY<r.top-M||e.clientY>r.bottom+M)return}
   const sh=$('#sheet'),y=sh?sh.scrollTop:0;toggleSet(t.b);if(sh)sh.scrollTop=y;
   const a=document.activeElement;if(a&&a!==t.b&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){lockSheetScroll();a.blur()}});
 document.addEventListener('pointercancel',e=>{delete SETTAP[e.pointerId]});
+/* Skydd: i 600 ms efter ett ✓-tryck och efter att tangentbordet (visualViewport) ändrat storlek ignoreras klick på
+   övrigt klickbart i övningskortet – annars kan iOS lägga klicket på "Anteckning" eller en länk när sidan flyttar sig. */
+let tapGuardUntil=0;
+const tapGuard=()=>{tapGuardUntil=Date.now()+600};
+const inActiveSheet=()=>!!(active&&sheetCtx&&sheetCtx.t==='active'&&$('#sheet').classList.contains('open'));
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(inActiveSheet())tapGuard()});
+document.addEventListener('click',e=>{if(Date.now()>=tapGuardUntil||!e.target.closest)return;const ex=e.target.closest('#sheetBody .ex');if(!ex)return;
+  const c=e.target.closest('summary,button,a,label,[role="button"]');if(!c||!ex.contains(c)||c.matches('[data-ok]'))return;
+  e.preventDefault();e.stopPropagation();tapLog('blockerat',e)},true);
+/* Felsökningslogg (dold): de senaste 50 tryckhändelserna i aktivt pass, i minnet och i localStorage 'rs-tapdbg'. */
+const TAPK='rs-tapdbg';let TAPDBG=(()=>{try{const a=JSON.parse(localStorage.getItem(TAPK)||'[]');return Array.isArray(a)?a.slice(-50):[]}catch(e){return []}})();
+function tapTarget(t){if(!t||!t.closest)return '';const ok=t.closest('[data-ok]');if(ok)return 'ok '+ok.dataset.ok;
+  const cls=typeof t.className==='string'?t.className.trim().split(/\s+/).filter(Boolean).slice(0,2).join('.'):'';return t.tagName.toLowerCase()+(cls?'.'+cls:'')}
+function tapLog(ev,e){if(!inActiveSheet())return;const vv=window.visualViewport,sh=$('#sheet');
+  TAPDBG.push({t:Date.now(),ev,mal:tapTarget(e.target),x:Math.round(e.clientX||0),y:Math.round(e.clientY||0),vh:vv?Math.round(vv.height):null,st:sh?Math.round(sh.scrollTop):0});
+  if(TAPDBG.length>50)TAPDBG=TAPDBG.slice(-50);try{localStorage.setItem(TAPK,JSON.stringify(TAPDBG))}catch(x){}}
+['pointerdown','pointerup','click'].forEach(ev=>document.addEventListener(ev,e=>tapLog(ev,e),true));
+const tapLogText=()=>TAPDBG.map(d=>[new Date(d.t).toISOString().slice(11,23),d.ev,d.mal,d.x+','+d.y,'vh '+d.vh,'scroll '+d.st].join(' ')).join('\n');
+async function tapCopy(){const txt=tapLogText()||'(tom logg)';let okc=false;try{await navigator.clipboard.writeText(txt);okc=true}catch(e){}
+  if(!okc){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();try{okc=document.execCommand('copy')}catch(e){}ta.remove()}
+  toast(okc?'Loggen är kopierad':'Kunde inte kopiera loggen')}
+function tapDbgHTML(){return `<p class="small muted" style="margin:0">De senaste trycken i ett aktivt pass (högst 50) sparas här på telefonen. Kopiera och skicka loggen om ✓ inte fungerar som det ska.</p><button class="btn ghost" type="button" data-tapcopy>Kopiera</button>`}
 /* Förhindra att fokus flyttas (och tangentbordet stängs) redan vid touchstart/mousedown på ✓. */
 ['touchstart','mousedown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.sets [data-ok]'))e.preventDefault()},{passive:false}));
 /* Enter i kg-fältet hoppar till reps i samma rad, Enter i reps stänger tangentbordet. */
@@ -5468,6 +5496,7 @@ function viewJag(){
    ${setSec('u','Utseende',({auto:'Följer telefonen',light:'Ljust',dark:'Mörkt'})[S.settings.theme||'auto']||'Följer telefonen',`<div class="setfield"><div class="lab">Tema</div><div class="seg" role="radiogroup" aria-label="Tema">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Auto följer telefonens inställning för ljust och mörkt läge.</p></div>`)}
    ${aiAvail()?setSec('ai','AI-hjälp',aiSetSum(),aiSetHTML()):''}
    ${setSec('a','Appen',aSum,app)}
+   ${setSec('dbg','Felsökning',TAPDBG.length?TAPDBG.length+' tryck i loggen':'Tom logg',tapDbgHTML())}
    ${seqHistHTML()}
    <p class="small muted num" style="text-align:center;margin:8px 0 0">Version 1.2${VERSION.indexOf('VERSION')<0?' · '+esc(VERSION):''}</p>
   </div>`;
@@ -6212,6 +6241,7 @@ function bind(root){
   root.querySelectorAll('[data-drp]').forEach(inp=>inp.oninput=()=>{const [i,j,k]=inp.dataset.drp.split(':').map(Number);const s=active.sets[i][j];if(!s[3]||!s[3][k])return;s[3][k][1]=repClean(inp.value);syncDrop(s)});
   root.querySelectorAll('[data-rp]').forEach(inp=>inp.oninput=()=>{const [i,j]=inp.dataset.rp.split(':');active.sets[i][j][1]=repClean(inp.value)});
   /* Klick kommer bara från tangentbord/skärmläsare – tryck med finger/mus hanteras på pekaren (setTap). */
+  root.querySelectorAll('[data-tapcopy]').forEach(b=>b.onclick=tapCopy);
   root.querySelectorAll('[data-ok]').forEach(b=>b.onclick=e=>{if(e&&e.detail>0&&b._ptrAt&&Date.now()-b._ptrAt<1500){b._ptrAt=0;return}toggleSet(b)});
   root.querySelectorAll('[data-addopen]').forEach(b=>b.onclick=openAddPanel);
   root.querySelectorAll('[data-kgon]').forEach(b=>b.onclick=()=>{active.kgOn={...(active.kgOn||{}),[+b.dataset.kgon]:true};rerenderActiveKeep()});
