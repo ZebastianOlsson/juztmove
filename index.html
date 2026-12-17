@@ -525,7 +525,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='1332086b97';
+const BUILD='public', VERSION='f2921bc5e9';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -4662,6 +4662,16 @@ function confirmBar(msg,yes,onYes,no){const old=document.querySelector('.sticky'
   const s=document.querySelector('.sticky'),back=()=>{if(prev!=null)stickyBar(prev);else s.remove()};
   s.querySelector('[data-cno]').onclick=back;
   s.querySelector('[data-cyes]').onclick=()=>{back();onYes()}}
+/* Avbryt passet (samma som Avbryt pass). */
+function dropActive(){active=null;clearActive();closeSheet();toast('Passet avbröts')}
+/* Avsluta och spara utan ett enda ifyllt set: inget sparas – fråga om passet ska avbrytas, eller vila idag så att passet väntar. */
+function emptyFinishBar(){const old=document.querySelector('.sticky'),prev=old?old.querySelector('.in').innerHTML:null,canRest=seqInit().res!==today();
+  stickyBar(`<div class="confirm"><div class="cmsg" role="alert">Inget set är klart. Vill du avbryta passet i stället?</div>
+   <div class="stack" style="gap:8px"><button class="btn" type="button" data-efdrop>Avbryt passet</button>${canRest?'<button class="btn ghost" type="button" data-efrest>Vila idag – passet väntar</button>':''}<button class="btn ghost" type="button" data-efgo>Fortsätt träna</button></div></div>`);
+  const s=document.querySelector('.sticky'),back=()=>{if(prev!=null)stickyBar(prev);else s.remove()};
+  s.querySelector('[data-efgo]').onclick=back;
+  s.querySelector('[data-efdrop]').onclick=()=>{back();dropActive()};
+  const r=s.querySelector('[data-efrest]');if(r)r.onclick=()=>{back();active=null;clearActive();closeSheet();swap=null;track('pass','flyttat',evTyp(T_SV[plannedFor(new Date())]));setDay(today(),{plan:'v'});toast('Passet väntar till imorgon')}}
 /* Viktförslag: klarade du alla reps förra gången → öka. Missade du mycket → sänk. Annars samma vikt. */
 function lastExLog(name){for(let i=S.log.length-1;i>=0;i--){const e=flatEx(S.log[i]).find(x=>x.n===name);if(e&&e.sets&&e.sets.some(s=>+s[0]))return e}return null}
 const firstNum=v=>{const m=String(v??'').match(/\d+/);return m?+m[0]:NaN};
@@ -6302,12 +6312,12 @@ function bind(root){
   root.querySelectorAll('[data-draftdrop]').forEach(b=>b.onclick=()=>draftDrop());
   root.querySelectorAll('[data-draftresume]').forEach(b=>b.onclick=()=>{if(!draftResume())render()});
   root.querySelectorAll('[data-draftask]').forEach(b=>b.onclick=()=>{document.querySelector('.sticky')?.remove();if(b.dataset.draftask==='1'){if(!draftResume())render()}else{draftClear();render();toast('Det osparade är slängt')}});
-  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{const n=filledSets(),drop=()=>{active=null;clearActive();closeSheet();toast('Passet avbröts')};
-    if(n)confirmBar(`Kasta passet? ${n} set är ${n===1?'ifyllt':'ifyllda'}`,'Kasta passet',drop,'Fortsätt passet');else drop()});
+  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{const n=filledSets();
+    if(n)confirmBar(`Kasta passet? ${n} set är ${n===1?'ifyllt':'ifyllda'}`,'Kasta passet',dropActive,'Fortsätt passet');else dropActive()});
   root.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>{if(active)renderActive()});
   root.querySelectorAll('[data-progfix]').forEach(b=>b.onclick=progFix);
   root.querySelectorAll('[data-resumelog]').forEach(b=>b.onclick=()=>resumeLog(b.dataset.resumelog));
-  root.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>{const a=active.sets.flat(),d=a.filter(s=>s[2]||(s[0]&&s[1])).length;
+  root.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>{if(!filledSets())return emptyFinishBar();const a=active.sets.flat(),d=a.filter(s=>s[2]||(s[0]&&s[1])).length;
     if(d<a.length/2)confirmBar(`${d} av ${a.length} set klara – avsluta ändå?`,'Avsluta och spara',finishWorkout,'Fortsätt passet');else finishWorkout()});
   root.querySelectorAll('[data-kg]').forEach(inp=>{
     inp.onfocus=()=>{const [i,j]=inp.dataset.kg.split(':').map(Number);inp._old=active.sets[i][j][0]};
