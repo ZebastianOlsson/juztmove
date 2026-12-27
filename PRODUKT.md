@@ -55,6 +55,12 @@ Gäller allt som byggs med AI framöver.
 - Ett foto av ett träningsprogram blir pass först efter granskning. Bilden skalas ner i telefonen, skickas en gång och sparas aldrig. Titeln föreslås av appen, aldrig från bilden. Passen sparas i det privata biblioteket.
 - I programläget ändrar AI aldrig programmet. I löpningen väljer AI aldrig pass, fart eller längd – den formulerar bara en kort därför-rad.
 
+### Appen lär sig hur man tränar
+- Appen räknar själv fram mönster ur loggen, utan AI: byten, ogjorda övningar, känsla, antal pass, överhoppade pass, tid och vanliga dagar. De visas under Jag → Det här har appen märkt, med vad raden bygger på.
+- Ett förslag i taget visas i avstämningen, högst ett om dagen. Inget ändras utan ett ja, och ett ja går att ångra. Ett nej gäller i åtta veckor.
+- Ett godkänt byte ("byt alltid") gäller när passet visas. Programmet i biblioteket skrivs aldrig om.
+- Texterna säger vad som brukar bli, aldrig vad som missats. Lugna perioder räknas inte med.
+
 ### Min hälsa
 - Användaren skriver egen text eller matar själv in en export från en hälsoundersökning (zip, PDF, bild, text) och väljer vilka delar som läses in. Alla undersökningar går samma väg, ingen leverantör är särskilt inbyggd eller namngiven.
 - Eget samtycke, skilt från AI-hjälpen. Personnummer, kontaktuppgifter och kända namn tas bort ur text i telefonen före sändning. PDF och bild skickas som de är, och det står i appen.
