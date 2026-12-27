@@ -25,6 +25,7 @@ Användaren väljer själv vad appen ska handla om: styrka, löpning, vardagsrö
 - Byt övningar inom samma rörelsemönster (knäböj, höftfällning, press, drag, bål) och behåll progressionen (reps, vikt, tid) under ytan.
 - Användaren väljer själv: **Varierat** (förval; eget program, blandat från biblioteket eller pass som appen bygger, där övningar, vikter, set och tempo växlar) eller **Samma pass varje vecka** (`settings.upplagg`, Kom igång och Jag → Styrka).
 - Samma pass varje vecka: ett fast pass per styrkedag, raka set. Stora övningar ökar i vikt när alla reps är klara, små övningar och kroppsvikt ökar i reps först. Inget byts utan att användaren väljer det: ett byte kan göras varaktigt, efter tre pass utan ökning erbjuds sänkt vikt eller byte, och efter åtta veckor frågar appen en gång.
+- Hantlar: vikten skrivs och sparas alltid **per hantel** (fältet visar 2 × 10). Appen gissar 2 hantlar, 1 hantel eller annat på namnet, användaren kan ändra per övning (`settings.hantlar`), och loggen bär antalet (`ex[].h`). `log.vol` räknar en hantel som förut; visa alltid totalvikt med `logVol()`, som räknar båda.
 - Byte av upplägg ändrar aldrig loggen eller platsen i det egna programmet.
 - Undvik formuleringar som "kroppen hinner inte vänja sig" – anpassning är målet.
 

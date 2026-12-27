@@ -323,6 +323,8 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .sets>input,.sets>.kgw{margin:3px 0}.sets .h{padding:3px 0}
 .sets .h{font-size:12px;color:var(--muted)}
 .sets .kgw{position:relative;display:block;min-width:0}
+.sets .kgw.tva::before{content:'2 ×';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}.sets .kgw.tva input{padding-left:38px;padding-right:4px}@media (max-width:359px){.sets .kgw.tva::before{left:7px;font-size:13px}.sets .kgw.tva input{padding-left:28px}}
+.hantval{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hantval label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}.hantval select{width:auto;min-height:44px;border-radius:999px;background:transparent;padding:6px 12px;font-weight:600;color:var(--ink)}
 .sets .kgw .pdot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--spot);pointer-events:none}
 .prefill{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;min-height:48px;margin-bottom:12px}.prefill>.btn{flex:1}
 .prefill .linkbtn{min-height:44px;align-self:flex-start}
@@ -566,7 +568,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='e4609f65bf';
+const BUILD='public', VERSION='d81f071bee';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -2532,7 +2534,7 @@ function fastSteg(e){
   if(ez)return ut(mal,kgVid(k=>Math.max(0,r2(Math.round(k*ez.f/step)*step))),-1,ez.why);
   if(!alla||min<mal)return ut(mal,kgVid(k=>k),0,`Samma vikt som förra gången. Sikta på ${T(mal)} reps i alla set.`);
   if(min<top)return ut(min+1,kgVid(k=>k),1,`Samma vikt, men sikta på ${min+1} reps. Vid ${top} reps höjer du vikten.`);
-  return ut(R,kgVid(k=>r2(k+step)),step,`Öka ${decStr(step)} kg. Du klarade alla reps förra gången.`)}
+  return ut(R,kgVid(k=>r2(k+step)),step,`Öka ${decStr(step)} kg${perH(hantlar(name))}. Du klarade alla reps förra gången.`)}
 /* Står övningen still? Samma vikt och mål tre pass i rad i de fasta passen, utan att alla reps klarats och utan fler reps totalt. */
 function fastStopp(name){const A=fastLogg(name,FAST_STOPP);if(A.length<FAST_STOPP||!A.every(o=>o.l.wobj&&o.l.wobj.fast))return null;
   const sk=(S.settings.fastSank||{})[name];if(sk&&sk.at>(A[0].l.ts||0))return null;
@@ -3248,7 +3250,7 @@ const decStr=x=>String(x).replace('.',',');
 const isExtraStr=l=>!!(l&&l.type==='annat'&&l.activity==='styrka'&&Array.isArray(l.ex));
 const isStrLog=l=>!!l&&(l.type==='styrka'||isExtraStr(l));
 const exCountTxt=n=>n+(n===1?' övning':' övningar');
-function otherExtra(l){return [isExtraStr(l)&&+l.vol?Math.round(+l.vol).toLocaleString('sv-SE')+' kg totalt':'',l.min?decStr(l.min)+' min':'',+l.kmh?fmtK(+l.kmh)+' km/h':'',l.incline!=null&&l.incline!==''?decStr(l.incline)+' %':'',+l.intensity?l.intensity+'/10':''].filter(Boolean).join(' · ')}
+function otherExtra(l){return [isExtraStr(l)&&logVol(l)?Math.round(logVol(l)).toLocaleString('sv-SE')+' kg totalt':'',l.min?decStr(l.min)+' min':'',+l.kmh?fmtK(+l.kmh)+' km/h':'',l.incline!=null&&l.incline!==''?decStr(l.incline)+' %':'',+l.intensity?l.intensity+'/10':''].filter(Boolean).join(' · ')}
 function customOther(){const a=S.settings.customOther;return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[]}
 const normName=x=>String(x||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('sv-SE');
 function fixedOtherKey(name){const n=normName(name);if(!n)return null;
@@ -3276,12 +3278,12 @@ function othAddEx(name){name=String(name||'').trim().replace(/\s+/g,' ').slice(0
 function othExHTML(){return oth.ex.map((e,i)=>{const prev=lastSetsFor(e.n),last=lastExLog(e.n);
   const rows=e.sets.map((st,j)=>{const pk=prev&&prev[j]?prev[j][0]:'',pr=last&&last.sets&&last.sets[j]?(last.sets[j][1]||''):'';
     return `<span class="num muted">${j+1}</span>
-     <input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(st[0]).replace('.',','))}" placeholder="${esc(pk?String(pk).replace('.',','):'kg')}" data-othkg="${i}:${j}" aria-label="Vikt set ${j+1}, ${esc(e.n)}">
+     ${kgBox(hantlar(e.n),`<input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(st[0]).replace('.',','))}" placeholder="${esc(pk?String(pk).replace('.',','):'kg')}" data-othkg="${i}:${j}" aria-label="Vikt${perH(hantlar(e.n))} set ${j+1}, ${esc(e.n)}">`)}
      <input type="text" inputmode="numeric" autocomplete="off" value="${esc(st[1])}" placeholder="${esc(pr||'reps')}" data-othrp="${i}:${j}" aria-label="Reps set ${j+1}, ${esc(e.n)}">
      <button class="rm" type="button" data-othrmset="${i}:${j}" aria-label="Ta bort set ${j+1}">×</button>`}).join('');
   const pt=prev?prev.filter(x=>x[0]||x[1]).map(x=>`${String(x[0]||'–').replace('.',',')}×${x[1]||'?'}`).join(', '):'';
   return `<div class="ex othex"><div class="name">${i+1}. ${esc(e.n)}</div>${pt?`<div class="small muted">Förra gången: ${esc(pt)}</div>`:''}
-   ${e.sets.length?`<div class="sets"><span class="h">Set</span><span class="h">Kg</span><span class="h">Reps</span><span></span>${rows}</div>`:''}
+   ${e.sets.length?`${hantValHTML([e.n])}<div class="sets"><span class="h">Set</span><span class="h">${kgRub(hantlar(e.n))}</span><span class="h">Reps</span><span></span>${rows}</div>`:''}
    <div class="addacts"><button class="btn ghost sm" type="button" data-othaddset="${i}">+ Set</button><button class="btn ghost sm" type="button" data-othrmex="${i}">Ta bort</button></div></div>`}).join('')}
 function othRead(){if(!oth)return;const g=id=>{const e=document.getElementById(id);return e?e.value:null};
   const m=g('othMin'),t=g('othT'),v=g('othKmh'),i=g('othInc'),gr=g('othG'),ow=g('othOwn');if(m!=null)oth.min=m;if(t!=null)oth.title=t;if(v!=null)oth.kmh=v;if(i!=null)oth.inc=i;if(gr!=null)oth.grp=gr;if(ow!=null&&oth.own!=null)oth.own=ow}
@@ -3324,7 +3326,7 @@ function saveOtherLog(){othRead();const {k}=oth;let act=oth.act;const num=x=>{co
   else if(act==='egen')title=oth.custom;
   else title=OTHER_TITLE[act]||OTHER_TITLE.annat;
   const min=num(oth.min);let ex=null;
-  if(act==='styrka'){ex=oth.ex.map(e=>({n:e.n,sets:e.sets.map(st=>[String(st[0]).replace(',','.').replace(/[^0-9.]/g,''),String(st[1]).trim()]).filter(st=>st[0]!==''||st[1]!=='')})).filter(e=>e.sets.length);
+  if(act==='styrka'){ex=oth.ex.map(e=>hSpar({n:e.n,sets:e.sets.map(st=>[String(st[0]).replace(',','.').replace(/[^0-9.]/g,''),String(st[1]).trim()]).filter(st=>st[0]!==''||st[1]!=='')})).filter(e=>e.sets.length);
     if(!ex.length){toast(oth.ex.length?'Fyll i reps för minst ett set':'Lägg till minst en övning');return}}
   else if(!(min>0)){toast('Skriv hur många minuter');return}
   if(act==='grupp'){const g=String(oth.grp||'').trim().replace(/\s+/g,' ').slice(0,CUSTOM_LEN);if(g)title=OTHER_TITLE.grupp+' · '+addCustomGroup(g)}
@@ -3339,7 +3341,7 @@ function saveOtherLog(){othRead();const {k}=oth;let act=oth.act;const num=x=>{co
 /* Kort sammanfattning av passet: tid, antal set, totalvikt och nya rekord (tyngre än något tidigare pass). */
 function passSummary(L){const sets=(L.ex||[]).reduce((a,e)=>a+(e.sets||[]).length,0),recs=[];
   flatEx(L).forEach(e=>{const top=exTop(e);if(!top)return;let best=0;S.log.forEach(o=>{if(o===L||!isStrLog(o))return;flatEx(o).forEach(x=>{if(x.n===e.n)best=Math.max(best,exTop(x))})});if(best>0&&top>best)recs.push({n:e.n,kg:top,d:top-best})});
-  return {min:L.min,sets,vol:+L.vol||0,recs}}
+  return {min:L.min,sets,vol:logVol(L),recs}}
 /* "Hur kändes det?" efter styrkepass och rörlighetsrutin. Sparas som log.kand ('latt'|'lagom'|'tungt'). */
 const KAND={latt:'Lätt',lagom:'Lagom',tungt:'Tungt'};
 function kandHTML(ts){const l=S.log.find(x=>x.ts===+ts);if(!l)return '';
@@ -3471,7 +3473,7 @@ function viewToday(){
     const gk=!doneW&&w0&&painLeg()&&legFocus(w0)?painLeg():null,gOn=!!gk&&gentleSel('s');
     const w=gOn?gentleW(w0,gk):!doneW&&(d.low||pauseBackOn())?lighten(w0):w0, aw=w?AW(w):w;
     hero=doneW&&w?doneCard('pass:'+doneW.ts,{id:'h-pass',label:'Dagens pass · styrka',title:w.t?wTitle(w):'Styrkepass',
-       result:[doneW.min?decStr(doneW.min)+' min':'',+doneW.vol?Math.round(+doneW.vol).toLocaleString('sv-SE')+' kg':'',KAND[doneW.kand]?KAND[doneW.kand].toLowerCase():''].filter(Boolean).join(' · '),
+       result:[doneW.min?decStr(doneW.min)+' min':'',logVol(doneW)?Math.round(logVol(doneW)).toLocaleString('sv-SE')+' kg':'',KAND[doneW.kand]?KAND[doneW.kand].toLowerCase():''].filter(Boolean).join(' · '),
        body:`${workoutSummary(w)}<div class="small muted">${aw.x.slice(0,5).map(e=>esc(e[0])+(exTempo(e)?` <span class="tempotag num">tempo ${esc(exTempo(e))}</span>`:'')).join(' · ')}${aw.x.length>5?' …':''}</div>
        <div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">Öppna passet</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">Fortsätt passet</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">Visa passmallen</button></div>`})
     :`<section class="card hero pass t-s stack" aria-labelledby="h-pass">${art('s')}${lowNote()}
@@ -3479,7 +3481,7 @@ function viewToday(){
       ${!w&&swapped(gen)?swapBackHTML(gen):''}
       ${w?`<h2 id="h-pass">${esc(w.t?wTitle(w):'Styrkepass')}</h2>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${esc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
       <div class="small muted">${aw.x.slice(0,5).map(e=>esc(e[0])+(exTempo(e)?` <span class="tempotag num">tempo ${esc(exTempo(e))}</span>`:'')).join(' · ')}${aw.x.length>5?' …':''}</div>
-      ${doneW?`<div class="donebox">✓ Klart för idag${doneW.min?` · ${doneW.min} min`:''}${doneW.vol?` · ${Math.round(doneW.vol).toLocaleString('sv-SE')} kg totalt`:''}</div><div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">Visa passet</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">Fortsätt passet</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">Visa passmallen</button></div>`
+      ${doneW?`<div class="donebox">✓ Klart för idag${doneW.min?` · ${doneW.min} min`:''}${logVol(doneW)?` · ${Math.round(logVol(doneW)).toLocaleString('sv-SE')} kg totalt`:''}</div><div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">Visa passet</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">Fortsätt passet</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">Visa passmallen</button></div>`
       :`${progSkipToday()?`<div class="small muted">Du hoppade över ${esc(progSkipToday().mode==='g'?progSkipToday().label:shortProg(WBYID[progSkipToday().wid]))} idag. <button class="linkbtn small tall" type="button" data-progskipundo>Ångra</button></div>`:''}
       <div class="row">${active?resumeBtn():`<button class="btn big" type="button" data-start="${w.i}">Starta passet</button>`}<button class="btn ghost" type="button" data-dayedit>Ändra</button></div><div class="row between"><button class="linkbtn small tall" type="button" data-open="${w.i}">Visa övningar</button></div>`}`
       :`<p class="muted">Inga pass matchar valet. Tryck ”Byt pass” och välj ett annat fokus, eller fler program i inställningarna.</p><div class="row"><button class="btn ghost" type="button" data-swappass>Byt pass</button><button class="btn ghost" type="button" data-dayedit>Ändra</button></div>`}
@@ -3824,25 +3826,27 @@ function prevExBefore(l,name){let best=null;S.log.forEach(o=>{if(o===l||!isStrLo
   const e=flatEx(o).find(x=>x.n===name);if(e&&exTop(e)>0&&(!best||o.date>best.o.date||(o.date===best.o.date&&(o.ts||0)>(best.o.ts||0))))best={o,e}});return best}
 function showStrengthLog(ts){
   const l=S.log.find(x=>x.ts===+ts);if(!l)return;SE=null;sheetCtx={t:'slog',ts:l.ts};
-  const nSets=(l.ex||[]).reduce((a,e)=>a+(e.sets||[]).length,0),vol=+l.vol||logVol(l),tpl=l.wobj||wById(l.wid);
+  const nSets=(l.ex||[]).reduce((a,e)=>a+(e.sets||[]).length,0),vol=logVol(l),tpl=l.wobj||wById(l.wid);
   const cmp=(name,top)=>{const pv=prevExBefore(l,name),pt=pv?exTop(pv.e):0;const mk=pt&&top?(top>pt?'▲':top<pt?'▼':'='):'';
     return {pv,pt,mk,lab:mk==='▲'?'Tyngre än förra gången':mk==='▼'?'Lättare än förra gången':'Samma vikt som förra gången'}};
   const mkSpan=c=>` <span class="small" title="${c.lab}" aria-label="${c.lab}">${c.mk}</span>`;
   const exs=(l.ex||[]).map(e=>{
     if(Array.isArray(e.parts)&&e.parts.length){const P=e.parts,n=Math.max(...P.map(p=>(p.sets||[]).length),0);
       const C=P.map(p=>{const top=exTop(p),c=cmp(p.n,top);let hi=-1;(p.sets||[]).forEach((x,j)=>{if(top&&kgNum(x[0])===top&&hi<0)hi=j});return {...c,hi,top}});
-      const rows=[...Array(n)].map((_,j)=>`<div class="slsets">${P.map((p,k)=>p.sets&&p.sets[j]?esc(p.n)+' '+esc(fmtLogSet(p.sets[j]))+(C[k].hi===j&&C[k].mk?mkSpan(C[k]):''):'').filter(Boolean).join(' · ')}</div>`).join('');
+      const rows=[...Array(n)].map((_,j)=>`<div class="slsets">${P.map((p,k)=>p.sets&&p.sets[j]?esc(p.n)+' '+esc(fmtLogSet(p.sets[j]))+(hOf(p)===2&&kgNum(p.sets[j][0])?' (per hantel)':'')+(C[k].hi===j&&C[k].mk?mkSpan(C[k]):''):'').filter(Boolean).join(' · ')}</div>`).join('');
       const prevL=P.map((p,k)=>C[k].pv?`${esc(p.n)} ${esc(kgTxt(C[k].pt))} kg`:'').filter(Boolean);
       return `<div class="slex"><div class="nm">${esc(e.n)}</div>${rows||'<span class="muted">Inga set</span>'}${prevL.length?`<div class="small muted">Förra gången, tyngst: ${prevL.join(' · ')}</div>`:''}${slNote(e)}</div>`}
     const top=exTop(e),pv=prevExBefore(l,e.n),pt=pv?exTop(pv.e):0;let hi=-1;(e.sets||[]).forEach((s,j)=>{if(top&&kgNum(s[0])===top&&hi<0)hi=j});
     const mk=pt&&top?(top>pt?'▲':top<pt?'▼':'='):'',lab=mk==='▲'?'Tyngre än förra gången':mk==='▼'?'Lättare än förra gången':'Samma vikt som förra gången';
-    return `<div class="slex"><div class="nm">${esc(e.n)}</div><div class="slsets">${(e.sets||[]).map((s,j)=>esc(fmtLogSet(s))+(j===hi&&mk?` <span class="small" title="${lab}" aria-label="${lab}">${mk}</span>`:'')).join(' · ')||'<span class="muted">Inga set</span>'}</div>
+    return `<div class="slex"><div class="nm">${esc(e.n)}</div>${top&&hOf(e)===2?'<div class="small muted">Kg per hantel</div>':''}<div class="slsets">${(e.sets||[]).map((s,j)=>esc(fmtLogSet(s))+(j===hi&&mk?` <span class="small" title="${lab}" aria-label="${lab}">${mk}</span>`:'')).join(' · ')||'<span class="muted">Inga set</span>'}</div>
      ${pv?`<div class="small muted">Förra gången (${esc(shortDate(pv.o.date))}): tyngst ${esc(kgTxt(pt))} kg</div>`:''}${slNote(e)}</div>`}).join('');
   openSheet(`<header class="top"><div><div class="date cap">${esc(fmtDate(new Date(l.date+'T12:00:00')))}${l.min?' · '+esc(kgTxt(l.min))+' min':''}${logSource(l)?' · '+esc(logSource(l)):''}</div><h1 class="h1sm">${esc(isExtraStr(l)?l.title||OTHER_TITLE.styrka:svTitle(l.title)||'Styrkepass')}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack"><div class="card stack"><div class="small muted num">${isExtraStr(l)?'Annan träning · '+exCountTxt((l.ex||[]).length)+' · ':''}${vol?Math.round(vol).toLocaleString('sv-SE')+' kg totalt · ':''}${nSets} set${l.edited?' · redigerat':''}</div>${typeof l.note==='string'&&l.note.trim()?`<div class="small"><strong>Anteckning:</strong> ${esc(l.note)}</div>`:''}${canResume(l)&&!active?`<button class="btn ghost" type="button" data-resumelog="${l.ts}">Fortsätt passet</button><p class="small muted" style="margin:0">Råkade du avsluta? Passet öppnas igen med det du har fyllt i.</p>`:''}${tpl?`<button class="linkbtn small tall" type="button" data-again="${l.ts}">Visa passmallen</button>`:''}</div>
    <div class="card">${exs||'<p class="muted" style="margin:0">Inga övningar loggade.</p>'}</div></div>`);
   stickyBar(`<button class="btn ghost" type="button" data-close>Stäng</button><button class="btn" type="button" data-sledit="${l.ts}">Redigera</button>`);
 }
+/* Antal hantlar för en rad i redigeringen: loggens eget värde så länge övningen är densamma. */
+function seH(e,k){const l=SE.draft?null:S.log.find(x=>x.ts===SE.ts),b=l&&e.k!=null?(l.ex||[])[e.k]:null,n=k==null?e.n:e.pn[k],o=b&&(k==null?b:(b.parts||[])[k]);return o&&o.n===n?hOf(o):hantlar(n)}
 let SE=null; // redigering av loggat styrkepass
 const slNote=e=>typeof e.note==='string'&&e.note.trim()?`<div class="small slnote"><strong>Anteckning:</strong> ${esc(e.note)}</div>`:'';
 function editStrengthLog(ts){const l=S.log.find(x=>x.ts===+ts);if(!l)return;const c=JSON.parse(JSON.stringify(l));
@@ -3865,19 +3869,19 @@ function renderSE(){
   const D=SE.draft,l=D?{title:D.title}:S.log.find(x=>x.ts===SE.ts);if(!l){SE=null;return closeSheet()}sheetCtx=D?null:{t:'slog',ts:SE.ts};
   const exH=SE.ex.map((e,i)=>{const rows=e.sets.map((s,j)=>{const D=Array.isArray(s[2])?s[2]:null;
       if(e.pn&&Array.isArray(s[3]))return s[3].map((d,k)=>`<span class="num muted" title="${esc(e.pn[k])}">${k?'':j+1}${LET[k]}</span>
-        <input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(d[0]))}" placeholder="kg" data-seskg="${i}:${j}:${k}" aria-label="Vikt set ${j+1}, ${esc(e.pn[k])}">
+        ${kgBox(seH(e,k),`<input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(d[0]))}" placeholder="kg" data-seskg="${i}:${j}:${k}" aria-label="Vikt${perH(seH(e,k))} set ${j+1}, ${esc(e.pn[k])}">`)}
         <input type="text" inputmode="numeric" autocomplete="off" value="${esc(d[1])}" placeholder="reps" data-sesrp="${i}:${j}:${k}" aria-label="Reps set ${j+1}, ${esc(e.pn[k])}">
         ${k===s[3].length-1?`<button class="rm" type="button" data-serm="${i}:${j}" aria-label="Ta bort set ${j+1}">×</button>`:'<span></span>'}`).join('');
       if(D)return D.map((d,k)=>`${k?'<span class="dar" aria-hidden="true">↳</span>':`<span class="num muted">${j+1}</span>`}
-        <input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(d[0]))}" placeholder="kg" data-sedkg="${i}:${j}:${k}" aria-label="Vikt set ${j+1}, drop ${k+1}">
+        ${kgBox(seH(e),`<input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(d[0]))}" placeholder="kg" data-sedkg="${i}:${j}:${k}" aria-label="Vikt${perH(seH(e))} set ${j+1}, drop ${k+1}">`)}
         <input type="text" inputmode="numeric" autocomplete="off" value="${esc(d[1])}" placeholder="reps" data-sedrp="${i}:${j}:${k}" aria-label="Reps set ${j+1}, drop ${k+1}">
         ${k===D.length-1?`<button class="rm" type="button" data-serm="${i}:${j}" aria-label="Ta bort set ${j+1}">×</button>`:'<span></span>'}`).join('');
       return `<span class="num muted">${j+1}</span>
-        <input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(s[0]))}" placeholder="${SE.draft&&s[0]===''?'fyll i':'kg'}"${SE.draft&&s[0]===''?' class="fill"':''} data-sekg="${i}:${j}" aria-label="Vikt set ${j+1}">
+        ${kgBox(seH(e),`<input type="text" inputmode="decimal" autocomplete="off" value="${esc(kgTxt(s[0]))}" placeholder="${SE.draft&&s[0]===''?'fyll i':'kg'}"${SE.draft&&s[0]===''?' class="fill"':''} data-sekg="${i}:${j}" aria-label="Vikt${perH(seH(e))} set ${j+1}">`)}
         <input type="text" inputmode="numeric" autocomplete="off" value="${esc(s[1])}" placeholder="${SE.draft&&s[1]===''?'fyll i':'reps'}"${SE.draft&&s[1]===''?' class="fill"':''} data-serp="${i}:${j}" aria-label="Reps set ${j+1}">
         <button class="rm" type="button" data-serm="${i}:${j}" aria-label="Ta bort set ${j+1}">×</button>`}).join('');
     return `<div class="ex"><div class="name">${i+1}. ${esc(e.n)}</div>${e.pn?`<div class="small muted">${e.pn.map((pn,k)=>`${LET[k]}: ${esc(pn)}`).join(' · ')}</div>`:''}
-      ${e.sets.length?`<div class="sets"><span class="h">Set</span><span class="h">Kg</span><span class="h">Reps</span><span></span>${rows}</div>`:'<p class="small muted" style="margin:6px 0 0">Inga set – övningen tas bort när du sparar.</p>'}
+      ${e.sets.length?`<div class="sets"><span class="h">Set</span><span class="h">${kgRub(e.pn?(e.pn.every((_,k)=>seH(e,k)===2)?2:0):seH(e))}</span><span class="h">Reps</span><span></span>${rows}</div>`:'<p class="small muted" style="margin:6px 0 0">Inga set – övningen tas bort när du sparar.</p>'}
       <div class="acts"><button class="btn ghost sm" type="button" data-seaddset="${i}">+ Set</button>${e.pn?e.pn.map((pn,k)=>`<button class="btn ghost sm" type="button" data-serename="${i}:${k}" aria-label="Byt namn på ${esc(pn)}">Byt namn ${LET[k]}</button>`).join(''):`<button class="btn ghost sm" type="button" data-serename="${i}">Byt namn</button>`}<button class="btn ghost sm" type="button" data-sermex="${i}">Ta bort övningen</button></div>
       ${SE.pick===i?sePickBox(SE.pickK!=null&&e.pn?'Nytt namn för '+e.pn[SE.pickK]:'Nytt namn'):''}
       <label class="f senote">Anteckning (valfritt)<textarea rows="2" maxlength="${NOTE_MAX}" autocomplete="off" data-senote="${i}">${esc(e.note||'')}</textarea></label></div>`}).join('');
@@ -3911,11 +3915,11 @@ function seSave(){
   const ex=SE.ex.map(e=>{const base=e.k!=null&&oldEx[e.k]?oldEx[e.k]:{};
     if(e.pn){const kept=e.sets.filter(s=>Array.isArray(s[3])&&s[3].some(d=>d[0]!==''||d[1]!==''));if(!kept.length)return null;
       const sets=kept.map(s=>[s[3][0][0],s[3].some(d=>d[1]!=='')?s[3].map(d=>d[1]).join('/'):'']);
-      const parts=e.pn.map((n,k)=>({...((base.parts||[])[k]||{}),n,sets:kept.map(s=>[s[3][k][0],s[3][k][1]]).filter(d=>d[0]!==''||d[1]!=='')}));
+      const parts=e.pn.map((n,k)=>hSpar({...((base.parts||[])[k]||{}),n,sets:kept.map(s=>[s[3][k][0],s[3][k][1]]).filter(d=>d[0]!==''||d[1]!=='')},(base.parts||[])[k]));
       return seNoteSet({...base,n:e.n,sets,parts},e)}
     const sets=e.sets.map(s=>{if(Array.isArray(s[2])){const D=s[2].filter(d=>d[0]!==''||d[1]!=='').map(d=>[d[0],d[1]]);if(!D.length)return null;const n=[D[0][0],D.some(d=>d[1]!=='')?D.map(d=>d[1]).join('+'):''];return [...n,D]}
       return s[0]!==''||s[1]!==''?[s[0],s[1]]:null}).filter(Boolean);
-    if(!sets.length)return null;const o={...base,n:e.n,sets};if(o.parts&&!String(e.n).includes(' / '))delete o.parts;return seNoteSet(o,e)}).filter(Boolean);
+    if(!sets.length)return null;const o=hSpar({...base,n:e.n,sets},base);if(o.parts&&!String(e.n).includes(' / '))delete o.parts;return seNoteSet(o,e)}).filter(Boolean);
   c.ex=ex;c.vol=ex.reduce((a,e)=>a+exVol(e),0);if(!isNaN(min)&&min>0)c.min=Math.round(min*10)/10;c.date=date;c.edited=Date.now();
   {const pn=String(SE.note||'').trim().slice(0,NOTE_MAX);if(pn)c.note=pn;else if(typeof c.note==='string')delete c.note}
   S.log[idx]=c;draftClear();markDirty('log',monthOf(orig.date));if(monthOf(date)!==monthOf(orig.date))markDirty('log',monthOf(date));
@@ -3955,7 +3959,7 @@ function bindSE(root){
 function logsDesc(){return S.log.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0))}
 function logRow(l){
   const icon=l.type==='styrka'?'s':l.type==='löpning'?'r':l.type==='annat'?'o':'m';
-  const extra=l.type==='annat'?otherExtra(l):l.type==='löpning'?[l.km?String(l.km).replace('.',',')+' km':'',l.min?String(l.min).replace('.',',')+' min':'',l.avg?fmtK(+l.avg)+' km/h snitt':l.hard?fmtK(+l.hard)+' km/h':'',l.rpe?l.rpe+'/10':''].filter(Boolean).join(' · '):l.type==='styrka'?`${l.vol?Math.round(l.vol).toLocaleString('sv-SE')+' kg totalt · ':''}${l.min||'?'} min`:`${l.min||''} min`;
+  const extra=l.type==='annat'?otherExtra(l):l.type==='löpning'?[l.km?String(l.km).replace('.',',')+' km':'',l.min?String(l.min).replace('.',',')+' min':'',l.avg?fmtK(+l.avg)+' km/h snitt':l.hard?fmtK(+l.hard)+' km/h':'',l.rpe?l.rpe+'/10':''].filter(Boolean).join(' · '):l.type==='styrka'?`${logVol(l)?Math.round(logVol(l)).toLocaleString('sv-SE')+' kg totalt · ':''}${l.min||'?'} min`:`${l.min||''} min`;
   return `<div class="li" style="cursor:default"><span class="dot ${icon}" style="margin-top:6px"></span><div class="grow"><strong>${esc(l.type==='styrka'?svTitle(l.title):isExtraStr(l)?(l.title||OTHER_TITLE.styrka)+' · '+exCountTxt(l.ex.length):l.title)}</strong>${logSource(l)?`<div class="small muted num">${esc(logSource(l))}</div>`:''}<div class="small muted num">${esc(shortDate(l.date))}${extra?' · '+esc(extra):''}</div></div>${isStrLog(l)&&l.ts?`<button class="btn ghost sm" type="button" data-slog="${l.ts}" aria-label="Visa passet">Visa</button>`:''}${l.type==='löpning'&&l.ts?`<button class="btn ghost sm" type="button" data-editrun="${l.ts}" aria-label="Komplettera passet">${CLAUDE_SAMPLE?'📷 ':''}Komplettera</button>`:''}</div>`;
 }
 let weekOff=0;
@@ -4210,7 +4214,7 @@ function openSwapSheet(shown){if(!sheetCtx||(sheetCtx.t!=='active'&&sheetCtx.t!=
   swapS={shown,back:sheetCtx,y:$('#sheet').scrollTop,q:'',grp:null,m1:false,m2:false,show:12};sheetCtx={t:'swap'};document.querySelector('.sticky')?.remove();renderSwapSheet(true)}
 function swapSheetBack(){const S0=swapS;swapS=null;sheetCtx=S0.back;renderSheetCtx();$('#sheet').scrollTop=S0.y}
 function swapLast(n){const s=lastSetsFor(n);if(!s)return '';const b=s.filter(x=>x[0]).reduce((a,x)=>kgNum(x[0])>kgNum(a[0])?x:a,s.find(x=>x[0]));
-  return b?`senast ${String(b[0]).replace('.',',')} kg × ${b[1]||'–'}`:''}
+  return b?`senast ${String(b[0]).replace('.',',')} kg${perH(hantlar(n))} × ${b[1]||'–'}`:''}
 function swHit(n,pm){const fm=exMuscle(n,'',pm),g=fm?FINE_SV[fm]:muscleOf(n,'',pm),l=swapLast(n);
   return `<button class="addhit" type="button" data-swpick="${esc(n)}"><span class="grow">${esc(n)}${l?`<span class="small muted num">${esc(l)}</span>`:''}</span>${g?`<span class="pill">${esc(g)}</span>`:''}</button>`}
 function swapData(){return withBase(()=>{const I=swapInfo(swapS.shown);if(!I)return null;const used=exUsed(I.w);used.add(swapS.shown);used.add(I.orig);
@@ -4382,7 +4386,7 @@ function programBrowser(DD){
   </section>`}
 function recentStrength(){const L=S.log.filter(l=>l.type==='styrka').slice(-5).reverse();if(!L.length)return '';
   return `<section class="card stack"><h3>Senaste styrkepassen</h3><div class="list">${L.map(l=>{const w=l.wobj||wById(l.wid);
-    return `<div class="li" style="cursor:default;align-items:center"><div class="grow"><strong>${esc(svTitle(l.title))}</strong><div class="small muted num">${esc(shortDate(l.date))}${l.min?' · '+l.min+' min':''}${l.vol?' · '+Math.round(l.vol).toLocaleString('sv-SE')+' kg':''}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" type="button" data-slog="${l.ts}">Visa</button>${w?`<button class="btn ghost sm" type="button" data-again="${l.ts}">Kör igen</button>`:''}</div></div>`}).join('')}</div></section>`}
+    return `<div class="li" style="cursor:default;align-items:center"><div class="grow"><strong>${esc(svTitle(l.title))}</strong><div class="small muted num">${esc(shortDate(l.date))}${l.min?' · '+l.min+' min':''}${logVol(l)?' · '+Math.round(logVol(l)).toLocaleString('sv-SE')+' kg':''}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" type="button" data-slog="${l.ts}">Visa</button>${w?`<button class="btn ghost sm" type="button" data-again="${l.ts}">Kör igen</button>`:''}</div></div>`}).join('')}</div></section>`}
 function planGen(){
   const st=S.settings,p=kneeSwap(splitPlan()),idx=genIdxAt(0)%p.length,w=genCurrent();
   const awx=AW(w).x;
@@ -4435,7 +4439,7 @@ function showExercise(name){
     ${h?`<section class="card stack"><h3>Så gör du</h3><p style="margin:0">${esc(h)}</p></section>`:''}
     ${facts.length?`<section class="card"><dl class="facts">${facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>`:''}
     <div>${isAvoided(name)?`<button class="btn ghost" type="button" data-unavoid="${esc(name)}">Ta med övningen igen</button><p class="small muted">Du undviker den här övningen. Den byts ut i pass och väljs inte när appen bygger pass.</p>`:`<button class="btn ghost" type="button" data-avoid="${esc(name)}">Undvik den här övningen</button>`}</div>
-    ${s.n?`<section class="card stack"><h3>Din historik</h3><p class="small" style="margin:0">Loggad ${s.n} ${s.n===1?'gång':'gånger'}${s.pts.length?` · tyngst ${Math.max(...s.pts.map(p=>p.y)).toLocaleString('sv-SE')} kg`:''}${s.last?` · senast ${esc(shortDate(s.last.d))}: ${esc((s.last.sets||[]).filter(x=>x[0]||x[1]).map(x=>setTxt(x,1)).join(', '))}`:''}</p>${s.pts.length>1?lineChart([{pts:s.pts,c:'var(--c-s)',area:1}],'kg'):''}</section>`:''}
+    ${s.n?`<section class="card stack"><h3>Din historik</h3><p class="small" style="margin:0">Loggad ${s.n} ${s.n===1?'gång':'gånger'}${s.pts.length?` · tyngst ${Math.max(...s.pts.map(p=>p.y)).toLocaleString('sv-SE')} kg${perH(hantlar(name))}`:''}${s.last?` · senast ${esc(shortDate(s.last.d))}: ${esc((s.last.sets||[]).filter(x=>x[0]||x[1]).map(x=>setTxt(x,1)).join(', '))}`:''}</p>${s.pts.length>1?lineChart([{pts:s.pts,c:'var(--c-s)',area:1}],'kg'):''}</section>`:''}
    </div>`);
 }
 
@@ -4489,7 +4493,10 @@ function oldSupParts(e){const P=splitSup(e&&e.n||'').filter(Boolean);if(P.length
   if(!sets.some(s=>fits(s[1]))&&!t.some(fits))return null;
   return P.map((n,k)=>({n,sets:sets.map(s=>[s[0],fits(s[1])?rp(s[1])[k]:s[1]]),t:t.map(x=>fits(x)?rp(x)[k]:x),of:e.n}))}
 const exVol=e=>Array.isArray(e.parts)&&e.parts.length?e.parts.reduce((a,p)=>a+(p.sets||[]).reduce((b,s)=>b+setVol(s),0),0):(e.sets||[]).reduce((a,s)=>a+setVol(s),0);
-function logVol(l){if(+l.vol)return +l.vol;let v=0;(l.ex||[]).forEach(e=>{v+=exVol(e)});return v}
+/* log.vol sparas som förut (en hantel räknad), så att gamla och nya pass kan jämföras. Den andra hanteln läggs till när totalen visas. */
+function exVolH(e){if(Array.isArray(e.parts)&&e.parts.length)return e.parts.reduce((a,p)=>a+(hOf(p)===2?(p.sets||[]).reduce((b,s)=>b+setVol(s),0):0),0);
+  const P=splitSup(String(e.n||'')).filter(Boolean);return hOf(P.length>1?{n:P[0]}:e)===2?exVol(e):0}
+function logVol(l){let v=0,x=0;(l.ex||[]).forEach(e=>{v+=exVol(e);x+=exVolH(e)});return (+l.vol||v)+x}
 function activeDay(k){const d=S.days[k];return S.log.some(l=>l.date===k)||(d&&((+d.steps||0)>=S.settings.stepGoal||d.mob||d.walk||(d.moves||[]).length>=3))}
 function streaks(){let cur=0,d=new Date();if(!activeDay(dkey(d)))d=addDays(d,-1);while(activeDay(dkey(d))){cur++;d=addDays(d,-1)}
   const keys=new Set([...S.log.map(l=>l.date),...Object.keys(S.days)]);const sorted=[...keys].filter(activeDay).sort();let best=0,run=0,prev=null;
@@ -4676,7 +4683,7 @@ function runSpeedBlock(){const R=S.log.filter(l=>l.type==='löpning'&&(+l.avg||+
 function weightBlock(h){const names=Object.keys(h).sort((a,b)=>h[b].length-h[a].length||a.localeCompare(b));if(!names.length)return '';
   if(!h[progEx])progEx=names[0];const pts=h[progEx].map(p=>({d:p.d,y:p.kg})),first=pts[0].y,best=Math.max(...pts.map(p=>p.y));
   return `<h4>Viktutveckling</h4><label class="f" for="progEx">Övning<select id="progEx">${names.map(n=>`<option ${n===progEx?'selected':''} value="${esc(n)}">${esc(n)} (${h[n].length})</option>`).join('')}</select></label>
-   ${lineChart([{pts,c:'var(--c-s)',area:1}],'kg')}<p class="small muted" style="margin:0">Tyngsta set per pass. ${pts.length>1&&best>first?`Från ${fmtNum(first,1)} till ${fmtNum(best,1)} kg – <strong>+${fmtNum((best-first)/first*100)} %</strong>.`:'Övningarna du gjort flest gånger visas först.'}</p>`}
+   ${lineChart([{pts,c:'var(--c-s)',area:1}],'kg')}<p class="small muted" style="margin:0">Tyngsta set per pass${hantlar(progEx)===2?', kg per hantel':''}. ${pts.length>1&&best>first?`Från ${fmtNum(first,1)} till ${fmtNum(best,1)} kg – <strong>+${fmtNum((best-first)/first*100)} %</strong>.`:'Övningarna du gjort flest gånger visas först.'}</p>`}
 
 /* ---------- Appen lär sig hur man tränar ----------
    Appen räknar mönster ur loggen (ingen AI). Inget ändras förrän användaren godkänt förslaget. Nya fält i settings:
@@ -5097,6 +5104,32 @@ function emptyFinishBar(){const old=document.querySelector('.sticky'),prev=old?o
 function lastExLog(name){for(let i=S.log.length-1;i>=0;i--){const e=flatEx(S.log[i]).find(x=>x.n===name);if(e&&e.sets&&e.sets.some(s=>+s[0]))return e}return null}
 const firstNum=v=>{const m=String(v??'').match(/\d+/);return m?+m[0]:NaN};
 /* Minsta rimliga viktsteg: 5 kg i de tyngsta övningarna, 2 kg för hantlar, annars 2,5. Under 10 kg är stegen mindre (1 respektive 1,25). */
+/* Hantlar: vikten skrivs och sparas alltid per hantel. hantlar(namn) = 2 eller 1 hantel, 0 = stång, maskin eller annat.
+   Appen gissar på namnet, användarens val per övning sparas i settings.hantlar = {övning: 0|1|2}. */
+const HANT_EJ=/skivstang|barbell|smith|maskin|machine|kabel|cable|kroppsvikt|bodyweight|body weight|landmine|pec deck|ez bar|\bez\b|\brep\b|\brope\b|\bband\b|\bplate\b/;
+const HANT_JA=/hantel|hantlar|dumbbell|\bdb\b/;
+const HANT_EN=/goblet|enarms|one arm|single arm|1 arm|pullover|hip thrust|hoftlyft|glute bridge|koncentrationscurl|concentration curl|tricepspress over huvudet|overhead tricep|overhead extension|french press|swing|kettlebellsving|suitcase|enbens tahavning|(single|one) leg calf|sumo squat|plie|sidboj|side bend|woodchop|sit up|crunch|twist|leg curl|larcurl/;
+const HANT_TVA=/arnold|hammercurl|hammer curl|farmer|gaende utfall|bakatutfall|\butfall|lunge|bulgarisk|bulgarian|split squat|step up|framlyft|front raise|sidolyft|lateral raise|side lateral|flyes|\bfly\b|kickback|rear delt raise/;
+const hantCache=new Map();
+function hantGiss(name){let v=hantCache.get(name);if(v!=null)return v;const n=fold(name);
+  if(HANT_JA.test(n))v=HANT_EN.test(n)?1:2;else if(HANT_EJ.test(n))v=0;
+  else v=/goblet|suitcase|koncentrationscurl|concentration curl/.test(n)?1:HANT_TVA.test(n)?2:0;
+  hantCache.set(name,v);return v}
+function hantlar(name){const v=(S.settings.hantlar||{})[name];return v===0||v===1||v===2?v:hantGiss(String(name||''))}
+/* Loggade övningar bär sitt eget antal (ex[].h). Äldre loggar saknar fältet och följer valet eller gissningen. */
+const hOf=e=>e&&(e.h===0||e.h===1||e.h===2)?e.h:hantlar(e&&e.n);
+function hSpar(o,base){if(!base||base.n!==o.n)o.h=hantlar(o.n);return o}
+const perH=h=>h===2?' per hantel':'';
+const kgRub=h=>'Kg'+perH(h);
+const kgBox=(h,inp)=>h===2?`<span class="kgw tva">${inp}</span>`:inp;
+/* Valet visas för hantelövningar och för övningar som kan göras med hantlar. Okända namn får en fråga i stället. */
+function hantValHTML(names){const H=names.map((n,k)=>{const h=hantlar(n),own=(S.settings.hantlar||{})[n]!=null,ed=EXDB.find(x=>x.n===n);
+    if(!h&&!own&&!(ed&&ed.eq.includes('h')&&ed.p!=='core')){if(ed||HANT_EJ.test(fold(n))||/knaboj|squat|marklyft|deadlift|bankpress|bench press|benpress|leg press|benspark|leg extension|leg curl|latsdrag|pull ?down|pull ?up|chin|dips|push ?up|armhav|plank|crunch|sit up|leg raise/.test(fold(n)))return '';
+      return `<button class="linkbtn small muted tall" type="button" data-hantja="${esc(n)}">${names.length>1?LET[k]+': ':''}Kör du med hantlar?</button>`}
+    return `<label>${names.length>1?LET[k]+':':''}<select data-hant="${esc(n)}" aria-label="Utrustning, ${esc(n)}">${[[2,'2 hantlar'],[1,'1 hantel'],[0,'Stång eller annat']].map(([v,t])=>`<option value="${v}"${v===h?' selected':''}>${t}</option>`).join('')}</select></label>`}).join('');
+  return H?`<div class="hantval">${H}</div>`:''}
+function setHantlar(name,v){const st=S.settings;st.hantlar={...(st.hantlar||{}),[name]:v};markDirty('settings');
+  if(sheetCtx&&sheetCtx.t==='active')rerenderActiveKeep();else if(oth){othRead();othKeep()}}
 const arHantel=n=>/hant(el|lar)|dumbbell|goblet|arnoldpress|hammercurl|koncentrationscurl/i.test(n);
 function viktSteg(name,kg){const liten=kg>0&&kg<10;if(arHantel(name))return liten?1:2;
   if(/knäböj|squat|marklyft|deadlift|benpress|leg press|hip thrust|rumänsk|romanian|rdl|hack/i.test(name))return 5;return liten?1.25:2.5}
@@ -5120,7 +5153,7 @@ function weightSuggest(e){
   const inc=allHit?dumb:miss>cnt/2?-dumb:0;
   const kgs=[...Array(n)].map((_,j)=>{const p=L[Math.min(j,L.length-1)];const k=+p[0]||0;return k?Math.max(0,Math.round((k+inc)*4)/4):''});
   const lastS=[...S.log].reverse().find(l=>l.type==='styrka');
-  let note=inc>0?`Öka ${String(inc).replace('.',',')} kg – du klarade alla reps i alla set förra gången.`:inc<0?`Sänk ${String(-inc).replace('.',',')} kg – förra gången blev det många reps kvar.`:'Samma vikt som förra gången – sikta på alla reps.';
+  let note=inc>0?`Öka ${String(inc).replace('.',',')} kg${perH(hantlar(name))} – du klarade alla reps i alla set förra gången.`:inc<0?`Sänk ${String(-inc).replace('.',',')} kg${perH(hantlar(name))} – förra gången blev det många reps kvar.`:'Samma vikt som förra gången – sikta på alla reps.';
   if(inc===0&&!allHit&&lastS&&lastS.kand==='tungt')note='Ingen ökning – förra passet kändes tungt.';
   const ez=kgEase();if(ez)return {kgs:kgs.map(k=>k===''?'':Math.max(0,Math.round(k*ez.f/dumb)*dumb)),inc:-1,note:ez.why};
   return {kgs,inc,note};
@@ -5229,24 +5262,25 @@ function exerciseHTML(e,i,mode,noTempo){
   let rows='';
   const noKg=mode==='run'&&!isSup&&isBodyEx(e)&&!prev&&!(active.kgOn&&active.kgOn[i])&&!active.sets[i].some(s=>s[0]!=='')&&!(reps||[]).some(r=>String(r).includes('+'));
   if(mode==='run'){
-    rows=`<div class="sets"><span class="h">Set</span>${noKg?`<span class="h wide">${/\d\s*(s|sek|min)\b/i.test(String(reps?.[0]??''))?'Tid':'Reps'}</span>`:'<span class="h">Kg</span><span class="h">Reps</span>'}<span></span>`+
+    const hN=hantlar(name);
+    rows=(noKg?'':hantValHTML(PN))+`<div class="sets"><span class="h">Set</span>${noKg?`<span class="h wide">${/\d\s*(s|sek|min)\b/i.test(String(reps?.[0]??''))?'Tid':'Reps'}</span>`:'<span class="h">'+kgRub(isSup?(PN.every(n=>hantlar(n)===2)?2:0):hN)+'</span><span class="h">Reps</span>'}<span></span>`+
     [...Array(sets||3)].map((_,j)=>{const v=active.sets[i][j]||['','',false];
       const tg=String(reps?.[j]??'');
       if(isSup&&active.sets[i][j]){const S4=ensureParts(i,j,PN),pt=tg.split('/');
         return S4.map((d,k)=>{const ph=supPH(e,k,j),key=i+':'+j+':'+k,dot=active.spreOn&&active.spreOn[key];return `<span class="num muted" title="${esc(PN[k])}">${k?'':j+1}${LET[k]}</span>
-      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(d[0]).replace('.',','))}" placeholder="${ph!==''?esc(String(ph).replace('.',',')):'kg'}" data-skg="${key}" enterkeyhint="next" aria-label="Vikt set ${j+1}, ${esc(PN[k])}">${dot?'<span class="pdot" aria-hidden="true"></span>':''}</span>
+      <span class="kgw${hantlar(PN[k])===2?' tva':''}"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(d[0]).replace('.',','))}" placeholder="${ph!==''?esc(String(ph).replace('.',',')):'kg'}" data-skg="${key}" enterkeyhint="next" aria-label="Vikt${perH(hantlar(PN[k]))} set ${j+1}, ${esc(PN[k])}">${dot?'<span class="pdot" aria-hidden="true"></span>':''}</span>
       <input type="text" inputmode="numeric" value="${esc(d[1])}" placeholder="${esc(pt[k]??pt[0]??'')}" data-srp="${key}" enterkeyhint="done" aria-label="Reps set ${j+1}, ${esc(PN[k])}">
       ${k===S4.length-1?`<button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Varv ${j+1} klart">${v[2]?'✓':''}</button>`:'<span></span>'}`}).join('')}
       if(tg.includes('+')&&active.sets[i][j]){const D=ensureDrops(i,j,tg),ph=dropPH(e,i,j),pt=tg.split('+'),pre=active.pre&&active.pre[i]&&active.pre[i][j];
         return D.map((d,k)=>`${k?'<span class="dar" aria-hidden="true">↳</span>':`<span class="num muted">${j+1}</span>`}
-      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(k?d[0]:v[0]).replace('.',','))}" placeholder="${ph[k]!==''?esc(String(ph[k]).replace('.',',')):'kg'}" ${k?`data-dkg="${i}:${j}:${k}"`:`data-kg="${i}:${j}"`} enterkeyhint="next" aria-label="Vikt set ${j+1}${D.length>1?', drop '+(k+1):''}">${!k&&pre?'<span class="pdot" aria-hidden="true"></span>':''}</span>
+      <span class="kgw${hN===2?' tva':''}"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(k?d[0]:v[0]).replace('.',','))}" placeholder="${ph[k]!==''?esc(String(ph[k]).replace('.',',')):'kg'}" ${k?`data-dkg="${i}:${j}:${k}"`:`data-kg="${i}:${j}"`} enterkeyhint="next" aria-label="Vikt${perH(hN)} set ${j+1}${D.length>1?', drop '+(k+1):''}">${!k&&pre?'<span class="pdot" aria-hidden="true"></span>':''}</span>
       <input type="text" inputmode="numeric" value="${esc(d[1])}" placeholder="${esc(pt[k]||'')}" data-drp="${i}:${j}:${k}" enterkeyhint="done" aria-label="Reps set ${j+1}, drop ${k+1}">
       ${k===D.length-1?`<button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`:'<span></span>'}`).join('')}
       if(noKg)return `<span class="num muted">${j+1}</span>
       <input class="wide" type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${esc(reps?.[j]||'')}" data-rp="${i}:${j}" enterkeyhint="done" enterkeyhint="done" aria-label="${/\d\s*(s|sek|min)\b/i.test(String(reps?.[j]??''))?'Tid':'Reps'} set ${j+1}">
       <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`;
       return `<span class="num muted">${j+1}</span>
-      <span class="kgw"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v[0]).replace('.',','))}" placeholder="${sug&&sug.kgs[j]!==''?esc(String(sug.kgs[j]).replace('.',',')):prev&&prev[j]?esc(prev[j][0]):'kg'}" data-kg="${i}:${j}" enterkeyhint="next" aria-label="Vikt set ${j+1}${active.pre&&active.pre[i]&&active.pre[i][j]?', förifylld':''}">${active.pre&&active.pre[i]&&active.pre[i][j]?'<span class="pdot" aria-hidden="true"></span>':''}</span>
+      <span class="kgw${hN===2?' tva':''}"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v[0]).replace('.',','))}" placeholder="${sug&&sug.kgs[j]!==''?esc(String(sug.kgs[j]).replace('.',',')):prev&&prev[j]?esc(prev[j][0]):'kg'}" data-kg="${i}:${j}" enterkeyhint="next" aria-label="Vikt${perH(hN)} set ${j+1}${active.pre&&active.pre[i]&&active.pre[i][j]?', förifylld':''}">${active.pre&&active.pre[i]&&active.pre[i][j]?'<span class="pdot" aria-hidden="true"></span>':''}</span>
       <input type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${esc(reps?.[j]||'')}" data-rp="${i}:${j}" enterkeyhint="done" aria-label="Reps set ${j+1}">
       <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`}).join('')+`</div>`+(noKg?`<button class="linkbtn small muted tall" type="button" data-kgon="${i}">+ Lägg till vikt</button>`:'');
   }
@@ -5260,7 +5294,7 @@ function exerciseHTML(e,i,mode,noTempo){
    ${(()=>{const dl=dropLabels(e);return dl?`<div class="small" style="margin-top:6px"><strong>Dropset i varje set:</strong> ${dl.reps.map((r,k)=>`${r} reps${dl.lab[k]?' ('+esc(dl.lab[k])+')':''}`).join(' → ')}. Byt vikt och grepp mellan dropsen utan vila.</div>`:''})()}
    ${notes?`<div class="note" style="margin-top:6px">${esc(notes)}</div>`:''}
    ${(()=>{const h=String(name).split(' / ').map(x=>[x,howTo(x)]).filter(x=>x[1]);return h.length?`<details class="howto"><summary>Så gör du</summary>${h.map(([x,t])=>`<p class="small" style="margin:4px 0 0">${h.length>1?`<strong>${esc(x)}:</strong> `:''}${esc(t)}</p>`).join('')}</details>`:''})()}
-   ${prevTxt&&mode==='run'?`<div class="small muted" style="margin-top:4px">Förra gången: ${esc(prevTxt)}</div>`:''}
+   ${prevTxt&&mode==='run'?`<div class="small muted" style="margin-top:4px">Förra gången: ${esc(prevTxt)}${!isSup&&hantlar(name)===2?' (kg per hantel)':''}</div>`:''}
    ${(()=>{const pn=mode==='run'||mode==='view'?lastExNote(name):'';return pn?`<div class="note exprevnote" style="margin-top:6px">Förra gången: ”${esc(pn)}”</div>`:''})()}
    ${sug?`<div class="sugg ${sug.inc>0?'up':sug.inc<0?'down':''}">${sug.inc>0?'▲':sug.inc<0?'▼':'='} ${esc(sug.note)}</div>`:''}
    ${fastBas(e)&&(mode==='run'||mode==='view')?fastStoppHTML(String(name)):''}
@@ -5513,11 +5547,11 @@ function finishWorkout(){
     if(Array.isArray(s[4])){const pt=tg.split('/');if(s[2]||s[4].some(d=>d[0]!==''||d[1]!==''))s[4].forEach((d,k)=>{if(d[1]==='')d[1]=String(pt[k]??pt[0]??'')});return}
     if(Array.isArray(s[3])){const pt=tg.split('+');s[3].forEach((d,k)=>{if(d[1]===''&&((k?d[0]:s[0])!==''||(s[2]&&!k)))d[1]=String(pt[k]??pt[0]??'')});return}
     if(s[0]&&!s[1])s[1]=tg}));
-  const ex=w.x.map((e,i)=>{active.sets[i].forEach(syncDrop);active.sets[i].forEach(syncSup);const sets=active.sets[i].filter(s=>s[0]||s[1]||s[2]).map(s=>{const D=Array.isArray(s[3])?s[3].filter(d=>d[0]||d[1]).map(d=>[d[0],d[1]]):[];return D.length?[s[0],s[1],D]:[s[0],s[1]]});const o={n:e[0],sets,t:(e[9]||[]).slice(0,sets.length)};if(isAdded(e))o.add=true;{const nt=String((active.exNote||{})[e[0]]||'').trim().slice(0,NOTE_MAX);if(nt)o.note=nt}
+  const ex=w.x.map((e,i)=>{active.sets[i].forEach(syncDrop);active.sets[i].forEach(syncSup);const sets=active.sets[i].filter(s=>s[0]||s[1]||s[2]).map(s=>{const D=Array.isArray(s[3])?s[3].filter(d=>d[0]||d[1]).map(d=>[d[0],d[1]]):[];return D.length?[s[0],s[1],D]:[s[0],s[1]]});const o={n:e[0],sets,t:(e[9]||[]).slice(0,sets.length)};if(supParts(e).length<2)hSpar(o);if(isAdded(e))o.add=true;{const nt=String((active.exNote||{})[e[0]]||'').trim().slice(0,NOTE_MAX);if(nt)o.note=nt}
     {const pr=e[10]&&(e[10].sw||[]).find(q=>q[1]===e[0]);if(pr){o.swapOf=pr[0];if(!(e[10].once||[]).includes(pr[0]))o.swapAuto=1}}
     const PN=supParts(e);if(PN.length>1&&active.sets[i].some(s=>Array.isArray(s[4]))){
       o.parts=PN.map((pn,k)=>{const idx=active.sets[i].map((s,j)=>j).filter(j=>{const d=active.sets[i][j][4];return d&&d[k]&&(d[k][0]!==''||d[k][1]!=='')});
-        const p={n:pn,sets:idx.map(j=>[active.sets[i][j][4][k][0],active.sets[i][j][4][k][1]]),t:idx.map(j=>{const a=String((e[9]||[])[j]??'').split('/');return a[k]??''})};
+        const p={n:pn,sets:idx.map(j=>[active.sets[i][j][4][k][0],active.sets[i][j][4][k][1]]),t:idx.map(j=>{const a=String((e[9]||[])[j]??'').split('/');return a[k]??''})};hSpar(p);
         {const pr=e[10]&&(e[10].sw||[]).find(q=>q[1]===pn);if(pr){p.swapOf=pr[0];if(!(e[10].once||[]).includes(pr[0]))p.swapAuto=1}}
         const pre=idx.filter(j=>active.spreKg&&active.spreKg[i+':'+j+':'+k]!=null).map(j=>({p:kgNum(active.spreKg[i+':'+j+':'+k]),f:kgNum(active.sets[i][j][4][k][0])}));if(pre.length)p.pre=pre;return p});
       if(!o.parts.some(p=>p.sets.length))delete o.parts}
@@ -6216,7 +6250,7 @@ function editStrengthDraft(p){SE={ts:null,draft:{k:p.k,title:p.titel||'Styrkepas
   min:p.min!=null?kgTxt(p.min):'',date:p.k,pick:null,q:'',del:false};renderSE()}
 function seSaveDraft(){const D=SE.draft,date=String(SE.date||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){toast('Välj ett datum som inte ligger i framtiden');return}
   const min=parseDecimal(SE.min);
-  const ex=SE.ex.map(e=>seNoteSet({n:e.n,sets:e.sets.filter(s=>s[0]!==''||s[1]!=='').map(s=>[s[0],s[1]])},e)).filter(e=>e.sets.length);
+  const ex=SE.ex.map(e=>seNoteSet(hSpar({n:e.n,sets:e.sets.filter(s=>s[0]!==''||s[1]!=='').map(s=>[s[0],s[1]])}),e)).filter(e=>e.sets.length);
   if(!ex.length&&!(min>0)){toast('Fyll i minst ett set eller hur många minuter passet tog');return}
   const e={type:'styrka',date,title:D.title||'Styrkepass',ex,vol:ex.reduce((a,x)=>a+exVol(x),0)};{const pn=String(SE.note||'').trim().slice(0,NOTE_MAX);if(pn)e.note=pn}if(min>0&&min<=1440)e.min=Math.round(min*10)/10;if(D.rpe)e.rpe=D.rpe;if(D.kand)e.kand=D.kand;if(date<today())e.retro=1;
   aiSaved(e);addLog(e);draftClear();SE=null;sugCache=null;showStrengthLog(e.ts);toast('Styrkepasset är sparat')}
@@ -6413,7 +6447,7 @@ function aiFocusNeed(focus,U,all){const tpl=TEMPLATES[focus]||TEMPLATES['Helkrop
 /* "Knäböj 3×8 på 60 kg" eller "Knäböj 8×60, 8×60, 6×62,5" */
 function aiExTxt(e){const s=(e&&e.sets||[]).filter(x=>x&&(x[0]||x[1]));if(!s.length)return '';const kg=x=>String(x[0]||'').replace('.',',');
   const same=s.every(x=>x[0]===s[0][0]&&x[1]===s[0][1]);
-  const t=same?`${s.length}×${s[0][1]||'?'}${s[0][0]?' på '+kg(s[0])+' kg':''}`:s.map(x=>`${x[1]||'?'}${x[0]?'×'+kg(x):''}`).join(', ');
+  const t=same?`${s.length}×${s[0][1]||'?'}${s[0][0]?' på '+kg(s[0])+' kg'+perH(hOf(e)):''}`:s.map(x=>`${x[1]||'?'}${x[0]?'×'+kg(x):''}`).join(', ');
   return (String(e.n||'')+' '+t).slice(0,120)}
 function aiHistorik(focus){return S.log.filter(l=>l.type==='styrka'&&l.wobj&&l.wobj.focus===focus&&/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')).slice(-4)
   .map(l=>({datum:l.date,kandes:['latt','lagom','tungt'].includes(l.kand)?l.kand:null,ovningar:flatEx(l).map(aiExTxt).filter(Boolean).slice(0,12)}))}
@@ -7185,6 +7219,8 @@ function bind(root){
   root.querySelectorAll('[data-tapcopy]').forEach(b=>b.onclick=tapCopy);
   root.querySelectorAll('[data-ok]').forEach(b=>b.onclick=e=>{if(e&&e.detail>0&&b._ptrAt&&Date.now()-b._ptrAt<1500){b._ptrAt=0;return}toggleSet(b)});
   root.querySelectorAll('[data-addopen]').forEach(b=>b.onclick=openAddPanel);
+  root.querySelectorAll('[data-hant]').forEach(x=>x.onchange=()=>setHantlar(x.dataset.hant,+x.value));
+  root.querySelectorAll('[data-hantja]').forEach(b=>b.onclick=()=>setHantlar(b.dataset.hantja,2));
   root.querySelectorAll('[data-kgon]').forEach(b=>b.onclick=()=>{active.kgOn={...(active.kgOn||{}),[+b.dataset.kgon]:true};rerenderActiveKeep()});
   root.querySelectorAll('[data-addclose]').forEach(b=>b.onclick=()=>{const o=addPanel&&addPanel.ctx==='oth';addPanel=null;if(o){othRead();othKeep()}else rerenderActiveKeep()});
   root.querySelectorAll('[data-addgrp]').forEach(b=>b.onclick=()=>{const g=b.dataset.addgrp,G=addPanel.all?[]:addPanel.groups;addPanel.all=false;addPanel.groups=G.includes(g)?G.filter(x=>x!==g):G.concat([g]);addPanel.show=12;
