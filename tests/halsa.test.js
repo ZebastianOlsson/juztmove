@@ -123,6 +123,25 @@ const AI = (u, U) => {
     await page.click('[data-hlas]'); await W(page, 600); const c = JSON.stringify(net.userCalls.map(x => x.body)); ok(/4\.25/.test(c) && !/Hemligt/.test(c + await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(S))), `låst zip (${typ}): innehållet läses, lösenordet skickas och sparas aldrig`);
     allErrs.push(...errs); await ctx.close();
   }
+  for (const scheme of ['light', 'dark']) { // Stor export med strukturerade mätvärden och rådata
+    const iv = (a, b, l) => ({ Start: { Value: a }, End: { Value: b }, RiskLevel: l }), mt = (MetricName, ts, dims, extra = {}) => ({ MetricName, TimestampStart: ts + 'T08:00:00.000Z', Dimensions: Object.entries(dims).map(([Name, [Value, Unit]]) => ({ Name, Value, DisplayValue: null, Unit })), RiskRanges: [], Annotations: {}, ...extra });
+    const M = [mt('bloodwork.ldl', '2025-03-04', { 'source.unverified': [9.9, 'mmol/L'], value: [4.2512, 'mmol/L'] }, { RiskRanges: [{ DimensionName: 'value', Country: 'US', RiskIntervals: [iv(0, 1, 'Normal')] }, { DimensionName: 'value', Country: 'SE', RiskIntervals: [iv(null, 2, 'Optimal'), iv(2, 3, 'Normal'), iv(3, null, 'Risk')] }] }),
+      mt('unverified.bloodwork.ldl', '2025-03-04', { value: [8.8, 'mmol/L'] }), mt('bloodwork.crp', '2025-03-04', { value: [7.7, 'mg/L'] }, { Annotations: { suppressedFor: 'x' } }), mt('bloodwork.ldl', '2024-03-04', { value: [3.5, 'mmol/L'] }),
+      mt('cardio.brachial_pressure.right', '2025-03-04', { systolic: [111, 'mm Hg'], diastolic: [71, 'mm Hg'] }), ...['iron', 'magnesium', 'calcium', 'albumin', 'alt', 'ast', 'glucose', 'mcv'].map((k, i) => mt('bloodwork.' + k, '2025-03-04', { value: [10 + i, 'umol/L'] })),
+      { QuestionnaireType: 'x', ResponseCreatedAt: '2025-03-01', QuestionsAndAnswers: [{ QuestionId: 'sleepQuality', Label: 'Hur sover du?', Answer: { SelectedItems: [{ OptionId: 'quiteBad' }] } }, { QuestionId: 'medications', Label: 'Mediciner', Answer: { Value: 'Hemligpiller' } }] }];
+    const samtal = JSON.stringify({ PatientId: 'pid-1', Data: { Transcription: { Text: 'RÅSAMTAL' }, Sections: { Recommendations: ['Gå gärna efter lunch.'] } } });
+    const stor = zip([['exp/journal.json', JSON.stringify(M)], ['exp/scan-1/results/memberSummary/a/b.json', samtal], ['exp/billing.json', '{"a":1}'], ['exp/tom.json', '[]'], ...Array.from({ length: 320 }, (_, i) => [`exp/recording-1/tracks/frame-${i}.jpg`, 'x'.repeat(9)]), ['exp/scan-1/results/signal/a.json', '{"s":[1,2]}']]);
+    const { ctx, page, net, errs } = await open({ settings: PA, scheme, ai: AI }); await oppnaJag(page); await page.click('[data-hstart]'); await page.setInputFiles('[data-hfil]', { name: 'stor.zip', mimeType: 'application/zip', buffer: stor }); await W(page, 500);
+    const t = await sheet(page); ok(/321 filer med rådata/.test(t) && !/Bilder/.test(t.split('Visa filerna')[0]), 'stor export: rådata hoppas över'); ok(await page.evaluate(() => H.filer.length === 3 && H.filer.find(f => /journal\.json/.test(f.namn)).del === 'matvarden'), 'stor export: mätvärdena känns igen på innehållet');
+    ok(/läser appen själv/.test(t) && !(await page.$eval('[data-hlas]', b => b.disabled)), 'strukturerade mätvärden kräver inget AI-samtycke'); await shot(page, 'stor-valj-' + scheme);
+    if (scheme === 'dark') { await page.check('[data-hdel="journal"]'); await W(page); ok(await page.$eval('[data-hlas]', b => b.disabled), 'med journal krävs samtycke'); await page.check('#sheet [data-hsam]'); await W(page) }
+    await page.click('[data-hlas]'); await W(page, 700); const g = await sheet(page), v = await page.evaluate(() => H.varden), ldl = v.find(x => x.n === 'LDL-kolesterol' && x.d === '2025-03-04'); await shot(page, 'stor-granska-' + scheme);
+    ok(ldl.v === 4.251 && ldl.lo === null && ldl.hi === 3 && v.filter(x => x.n === 'LDL-kolesterol').length === 2 && !v.some(x => [8.8, 7.7, 9.9].includes(x.v)), 'rätt värde, svensk referens, ogiltiga värden bort');
+    ok(v.some(x => x.n === 'Blodtryck höger arm, övre' && x.v === 111 && x.e === 'mmHg') && v.some(x => x.n.endsWith('undre') && x.v === 71), 'blodtryck blir två värden'); ok(/Hur sover du\? quite bad/.test(g) && !/Hemligpiller/.test(g), 'egna svar om vanor med, läkemedel inte');
+    if (scheme === 'light') ok(!net.userCalls.length && /utan AI/.test(g), 'inga AI-anrop för mätvärdena');
+    else { const c = JSON.stringify(net.userCalls.map(x => x.body)); ok(net.userCalls.length === 1 && /efter lunch/.test(c) && !/RÅSAMTAL|pid-1|4\.25/.test(c), 'bara sammanfattningen skickas, inte samtalet, id eller mätvärden') }
+    allErrs.push(...errs); await ctx.close();
+  }
   { // Omladdning, gammal server, PDF, stängt ark, trasig zip
     const U1 = { id: 'u1', titel: 'Test', datum: '2025-03-04', ts: 1, varden: [{ n: 'Testvärde A', v: 4, t: null, e: '', lo: null, hi: null, g: 'blod' }], rad: [] };
     let mode = 'gammal'; const { ctx, page, net, errs } = await open({ settings: SAM, halsa: { v: 1, us: [U1], plan: null, framtida: 1 }, ai: (u, U) => mode === 'gammal' ? { status: 400, body: { fel: 'okand_uppgift' } } : AI(u, U) });

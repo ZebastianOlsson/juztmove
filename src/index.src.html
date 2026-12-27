@@ -6675,10 +6675,12 @@ const H_EGEN_MAX=8000,H_EGEN_KORT=1500;
 const hExt=n=>(String(n).toLowerCase().match(/\.([a-z0-9]{1,5})$/)||[])[1]||'';
 const H_TXT=['json','ndjson','csv','tsv','txt','md','xml','html','htm'],H_BILD=['jpg','jpeg','png','webp','heic','gif'];
 const hTyp=(n,mime)=>{const e=hExt(n);return e==='zip'||/zip/.test(mime||'')?'zip':e==='pdf'||mime==='application/pdf'?'pdf':H_BILD.includes(e)||/^image\//.test(mime||'')?'bild':H_TXT.includes(e)||/^text\/|json/.test(mime||'')?'text':null};
+/* Stora exporter: rådata från mätutrustningen (bildrutor, kalibrering, signaler) hoppas över, sammanfattningar och samtal behålls. */
+const H_RA=/(^|\/)(recording|scan)-[^/]*\//i,H_RA_BRA=/\/(member|visit|consultation)?-?(summary|summaries|transcription)\//i;
 function hDelFor(n,typ){const s=String(n).toLowerCase();
   if(/transkri|transcri/.test(s))return 'transkription';
   if(typ==='bild')return 'bild';
-  if(/bokning|booking|appointment|samtyck|consent|inbjud|invit|betal|payment|notif|besök|besok|visits?\b/.test(s))return 'ovrigt';
+  if(/billing|audit\/|access-log|patient\.json|readme|experiment|(^|\/)sar-|chat|zendesk|waitlist|bokning|booking|appointment|samtyck|consent|inbjud|invit|betal|payment|notif|besök|besok|visits?\b/.test(s))return 'ovrigt';
   if(/journal|anteckn|medical.?record|clinical|epikris|notes?\b|sammanfattn|summary/.test(s))return 'journal';
   return 'matvarden'}
 /* Lösenordsskyddade zip-filer (AES och den äldre zip-krypteringen) låses upp i telefonen. Lösenordet sparas aldrig.
@@ -6708,6 +6710,37 @@ async function hLasUpp(raw,e,pw,bara){const P=new TextEncoder().encode(pw);
   let a=0x12345678,b=0x23456789,c=0x34567890;const upd=x=>{a=hCrc(a,x);b=(Math.imul((b+(a&255))>>>0,134775813)+1)>>>0;c=hCrc(c,b>>>24)};P.forEach(upd);
   const d=new Uint8Array(await (bara?raw.slice(0,12):raw).arrayBuffer());for(let i=0;i<d.length;i++){const t=(c|2)&0xffff;d[i]^=Math.imul(t,t^1)>>>8&255;upd(d[i])}
   if(d[11]!==e.koll)throw new Error('losen');return bara?null:new Blob([d.subarray(12)])}
+/* ---------- Strukturerade mätvärden: läses direkt ur datafilen, utan AI ----------
+   En mätning har MetricName, TimestampStart och Dimensions (Name, Value, Unit), ibland RiskRanges med gränser per land. */
+const H_MAT={'bloodwork.ferritin':['Ferritin','blod'],'bloodwork.iron':['Järn','blod'],'bloodwork.total_iron_binding_capacity':['Järnbindande kapacitet','blod'],'bloodwork.uibc':['Fri järnbindande kapacitet','blod'],'bloodwork.transferrin':['Transferrin','blod'],'bloodwork.transferrin_saturation':['Transferrinmättnad','blod'],
+ 'bloodwork.triglycerides':['Triglycerider','blodfetter'],'bloodwork.lp_a':['Lipoprotein(a)','blodfetter'],'bloodwork.ldl':['LDL-kolesterol','blodfetter'],'bloodwork.hdl':['HDL-kolesterol','blodfetter'],'bloodwork.non_hdl':['Icke-HDL-kolesterol','blodfetter'],'bloodwork.cholesterol':['Totalkolesterol','blodfetter'],'bloodwork.cholesterol_hdl':['Kvot kolesterol/HDL','blodfetter'],'bloodwork.apo_b':['Apolipoprotein B','blodfetter'],'bloodwork.apo_a1':['Apolipoprotein A1','blodfetter'],
+ 'bloodwork.hba1c':['HbA1c','blodsocker'],'bloodwork.glucose':['Glukos','blodsocker'],'bloodwork.crp':['CRP','inflammation'],
+ 'bloodwork.uric_acid':['Urat','blod'],'bloodwork.ggt':['GGT','blod'],'bloodwork.ast':['ASAT','blod'],'bloodwork.alt':['ALAT','blod'],'bloodwork.alp':['ALP','blod'],'bloodwork.albumin':['Albumin','blod'],'bloodwork.total_bilirubin':['Bilirubin','blod'],'bloodwork.conjugated_bilirubin':['Konjugerat bilirubin','blod'],'bloodwork.creatinine':['Kreatinin','blod'],'bloodwork.cystatin_c':['Cystatin C','blod'],'bloodwork.egfr_creatinine':['eGFR (kreatinin)','blod'],'bloodwork.egfr_creatinine_cystatin_c':['eGFR (kreatinin och cystatin C)','blod'],'bloodwork.urea_nitrogen':['Urea','blod'],
+ 'bloodwork.magnesium':['Magnesium','blod'],'bloodwork.phosphate':['Fosfat','blod'],'bloodwork.calcium':['Kalcium','blod'],'bloodwork.haemoglobin':['Hemoglobin','blod'],'bloodwork.hematocrit':['Hematokrit','blod'],'bloodwork.red_blood_cell_count':['Röda blodkroppar','blod'],'bloodwork.white_blood_cells.total':['Vita blodkroppar','blod'],'bloodwork.white_blood_cells.neutrophils':['Neutrofiler','blod'],'bloodwork.white_blood_cells.lymphocytes':['Lymfocyter','blod'],'bloodwork.white_blood_cells.monocytes':['Monocyter','blod'],'bloodwork.white_blood_cells.eosinophils':['Eosinofiler','blod'],'bloodwork.white_blood_cells.basophils':['Basofiler','blod'],'bloodwork.platelet_count':['Trombocyter','blod'],
+ 'bloodwork.mcv':['MCV','blod'],'bloodwork.mch':['MCH','blod'],'bloodwork.mchc':['MCHC','blod'],'bloodwork.mpv':['MPV','blod'],'bloodwork.pdw':['PDW','blod'],'bloodwork.rdw_cv':['RDW-CV','blod'],'bloodwork.rdw_sd':['RDW-SD','blod'],'bloodwork.ret_he':['Ret-He','blod'],'bloodwork.plateletcrit':['Trombokrit','blod'],'bloodwork.large_platelet_ratio':['Andel stora trombocyter','blod'],
+ 'body.weight':['Vikt','kropp'],'body.height':['Längd','kropp'],'body.bmi':['BMI','kropp'],'body.visceral_fat':['Bukfett','kropp'],'body.body_fat_percentage':['Kroppsfett','kropp'],'body.grip_strength.right':['Greppstyrka höger','styrka'],'body.grip_strength.left':['Greppstyrka vänster','styrka'],
+ 'cardio.heart_age':['Hjärtålder','hjarta'],'cardio.lveti':['Vänsterkammarens tömningstid (LVETI)','hjarta'],'cardio.oxygen_saturation':['Syremättnad','hjarta'],'cardio.ecg.heart_rate':['Vilopuls','hjarta'],'cardio.ecg.segments.qtc':['EKG QTc','hjarta'],'cardio.ecg.segments.qt':['EKG QT','hjarta'],'cardio.ecg.segments.pr':['EKG PR','hjarta'],'cardio.ecg.segments.p':['EKG P','hjarta'],'cardio.ecg.segments.rr':['EKG RR','hjarta'],'cardio.ecg.segments.qrs':['EKG QRS','hjarta'],'cardio.ecg.frontal_vectors.qrs':['EKG QRS-axel','hjarta'],
+ 'cardio.abi.right':['Ankel-arm-index höger','blodtryck'],'cardio.abi.left':['Ankel-arm-index vänster','blodtryck'],'cardio.brachial_pressure.right':['Blodtryck höger arm','blodtryck',1],'cardio.brachial_pressure.left':['Blodtryck vänster arm','blodtryck',1],
+ 'risk_assessment.eye_pressure.left':['Ögontryck vänster','ovrigt'],'risk_assessment.eye_pressure.right':['Ögontryck höger','ovrigt']};
+const H_ENHET={'mm Hg':'mmHg','ug/L':'µg/L','umol/L':'µmol/L','kg/m^2':'kg/m²','mL/min/1.73m^2':'mL/min/1,73 m²',years:'år',bpm:'slag/min',degrees:'°',fraction:'',ratio:'',index:'','-':''};
+const hEnhet=e=>e==null?'':H_ENHET[e]!=null?H_ENHET[e]:String(e).replace(/^x10/,'10').slice(0,20);
+function hMatdata(rot){const M=new Map(),F=[],r2=v=>{const a=Math.abs(v);return +v.toFixed(a>=100?1:a>=10?2:3)};
+  const grans=(x,dim)=>{const L=(x.RiskRanges||[]).filter(r=>r&&r.DimensionName===dim&&Array.isArray(r.RiskIntervals)),R=L.find(r=>r.Country==='SE')||L[0];if(!R)return [null,null];
+    const I=R.RiskIntervals.filter(i=>/^(Normal|Optimal)$/.test(i.RiskLevel||''));if(!I.length)return [null,null];const v=(i,k)=>i[k]&&typeof i[k].Value==='number'?i[k].Value:null,lo=I.map(i=>v(i,'Start')),hi=I.map(i=>v(i,'End'));
+    return [lo.includes(null)||!Math.min(...lo)?null:r2(Math.min(...lo)),hi.includes(null)?null:r2(Math.max(...hi))]};
+  const matt=x=>{const m=x.MetricName,d=String(x.TimestampStart||'').slice(0,10),k=H_MAT[m];if(!k||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today()||(x.Annotations&&x.Annotations.suppressedFor))return;
+    (k[2]?[['systolic',', övre'],['diastolic',', undre']]:[['value','']]).forEach(([dim,till])=>{const y=x.Dimensions.find(z=>z&&z.Name===dim);if(!y||typeof y.Value!=='number'||!isFinite(y.Value))return;
+      const visa=String(y.DisplayValue==null?'':y.DisplayValue),[lo,hi]=grans(x,dim),n=k[0]+till,id=n+'|'+d,ts=String(x.TimestampStart),f=M.get(id);if(f&&f.ts>ts)return;
+      M.set(id,{ts,x:{n,v:/^-?\d+(\.\d+)?$/.test(visa)?+visa:r2(y.Value),t:null,e:hEnhet(y.Unit),lo,hi,g:k[1],d}})})};
+  const ga=(v,djup)=>{if(!v||typeof v!=='object'||djup>8)return;if(Array.isArray(v)){v.forEach(x=>ga(x,djup+1));return}
+    if(typeof v.MetricName==='string'&&Array.isArray(v.Dimensions)){matt(v);return}if(Array.isArray(v.QuestionsAndAnswers)){F.push(v);return}Object.values(v).forEach(x=>ga(x,djup+1))};
+  ga(rot,0);return {varden:[...M.values()].map(y=>y.x),rad:hFragor(F)}}
+/* Egna svar om vanor ur det senaste frågeformuläret. Sjukdomar och läkemedel tas inte med. */
+const H_FRAGA=/^(diet|weekly(strength|cardio)exercise(hours)?|sleep\w*|smoking\.style|nicotine\.style|snus\.style|alcohol(\.weeklyDrinks)?|healthGoals)$/i;
+function hFragor(F){const L=F.map(f=>({ts:String(f.ResponseCompletedAt||f.ResponseCreatedAt||''),q:f.QuestionsAndAnswers.filter(a=>a&&H_FRAGA.test(a.QuestionId||''))})).filter(f=>f.q.length).sort((a,b)=>a.ts<b.ts?1:-1)[0];if(!L)return [];
+  const kod=v=>String(v).replace(/([a-zåäö])([A-ZÅÄÖ])/g,'$1 $2').replace(/[_-]+/g,' ').trim().replace(/^[^ ]+ .*$/,m=>/[A-ZÅÄÖ]/.test(String(v).slice(1))&&!/\s/.test(String(v))?m.toLowerCase():m),sv=a=>{const x=a.Answer||{};if(typeof x.Value==='boolean')return x.Value?'ja':'nej';if(x.Label)return x.Label;
+    if(Array.isArray(x.SelectedItems))return x.SelectedItems.map(i=>[kod(i.OptionId||''),...(i.Fields||[]).map(f=>f&&f.Value)].filter(Boolean).join(' ')).join(', ');return Array.isArray(x.Value)?x.Value.map(kod).join(', '):x.Value==null?'':kod(x.Value)};
+  return L.q.map(a=>{const s=sv(a);return s?`${String(a.Label||kod(a.QuestionId)).trim().replace(/[:?]$/,m=>m==='?'?'?':'')}${/\?$/.test(a.Label||'')?' ':': '}${s}`.slice(0,200):''}).filter(Boolean).map(t=>({t,o:'vardag',on:true}))}
 async function hZip(file,pw){const size=file.size,tail=await file.slice(Math.max(0,size-65557)).arrayBuffer(),T=new DataView(tail);let p=-1;
   for(let i=T.byteLength-22;i>=0;i--)if(T.getUint32(i,true)===0x06054b50){p=i;break}
   if(p<0)throw new Error('zip');
@@ -6732,22 +6765,25 @@ async function hPacka(file,e,max,pw){let raw=await hRa(file,e);if(e.las){if(raw.
   const r=raw.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),P=[];let n=0;
   for(;;){const {done,value}=await r.read();if(done)break;n+=value.length;if(max&&n>max){r.cancel().catch(()=>{});throw new Error('stor')}P.push(value)}
   return new Blob(P)}
-async function hFiler(list,pw){const out=[],last=[];let fellos=false;let fel=0,okand=0;
-  const add=async(namn,size,get,mime,djup)=>{const typ=hTyp(namn,mime);if(!typ){okand++;return}
-    if(typ==='zip'){if(djup>1){okand++;return}try{for(const e of await hZip(await get(400e6),pw))await add(namn.replace(/\.zip$/i,'')+'/'+e.namn,e.size,e.get,'',djup+1)}catch(e){if(!djup&&/^(last|losen)$/.test(e.message)){last.push(f0);if(e.message==='losen')fellos=true}else fel++}return}
+async function hFiler(list,pw){const out=[],last=[];let fellos=false,ra=0;let fel=0,okand=0;
+  const add=async(namn,size,get,mime,djup,stor)=>{if(stor&&H_RA.test(namn)&&!H_RA_BRA.test(namn)){ra++;return}const typ=hTyp(namn,mime);if(!typ){okand++;return}if(djup&&size<3)return;
+    if(typ==='zip'){if(djup>1){okand++;return}try{const Z=await hZip(await get(400e6),pw);for(const e of Z)await add(namn.replace(/\.zip$/i,'')+'/'+e.namn,e.size,e.get,'',djup+1,stor||Z.length>300)}catch(e){if(!djup&&/^(last|losen)$/.test(e.message)){last.push(f0);if(e.message==='losen')fellos=true}else fel++}return}
     out.push({namn,size,get,typ,mime,del:hDelFor(namn,typ)})};
   let f0=null;for(const f of list){f0=f;await add(f.name||'fil',f.size,async()=>f,f.type,0)}
-  return {filer:out,fel,okand,last,fellos}}
+  /* Datafiler med strukturerade mätvärden känns igen på innehållet, inte på namnet. */
+  for(const f of out.filter(f=>hExt(f.namn)==='json'&&f.size>500&&f.size<=H_TXT_MAX).slice(0,60)){try{const t=await (await f.get(H_TXT_MAX)).text();if(!t.includes('"MetricName"'))continue;const m=hMatdata(JSON.parse(t));if(m.varden.length>=10){f.data=m;f.del='matvarden'}}catch(e){}}
+  return {filer:out,fel,okand,last,fellos,ra}}
 
 /* ---------- Text: ta bort sådant som pekar ut personen och sådant AI:n inte behöver ---------- */
 const H_PII=/^(first|last|middle|full|given|family|patient|display|user|sur)[_ -]?names?$|^(given|family|förnamn|efternamn|surname)$|person(al)?[_ -]?(nummer|number|id)|^(ssn|national[_ -]?id|social[_ -]?security.*)$|e-?mail|phone|telefon|mobil|address|adress|street|postal|zip[_ -]?code|birth|födelse|signature|token|url$|^(id|uuid|guid|hash|checksum)$/i;
+const H_BRUS=/(Uris?|ETag|TraceId|GroupIds|PatientId|ScanId|VisitId|ItemId|SiteId|RoomId|Version)$|^(Audit|AssessedBy|ScanningDoctor|CurrentViewers|RegionsOfInterest|RiskRanges|\$type)$/;
 const H_NAMN=/name|given|family|namn|surname/i;
 function hSlim(v,N,depth=0){if(depth>40||v==null||v==='')return undefined;
   if(typeof v==='string')return v.length>1500&&!/\s/.test(v)?undefined:v;
   if(typeof v!=='object')return v;
   if(Array.isArray(v)){if(v.length>30&&v.every(x=>typeof x==='number'||(Array.isArray(x)&&x.every(y=>typeof y==='number'))))return undefined;
     const a=v.map(x=>hSlim(x,N,depth+1)).filter(x=>x!==undefined);return a.length?a:undefined}
-  const o={};let n=0;for(const [k,x] of Object.entries(v)){if(H_PII.test(k)){if(H_NAMN.test(k))[x].flat(3).forEach(y=>{if(typeof y==='string')y.split(/\s+/).forEach(w=>{if(w.length>=3)N.add(w)})});continue}
+  const o={},har=k=>typeof v[k]==='string'&&v[k];let n=0;for(const [k,x] of Object.entries(v)){if(H_BRUS.test(k)||(k==='Text'&&har('Anonymized'))||(k==='Transcription'&&(v.Summary||v.Sections)))continue;if(H_PII.test(k)){if(H_NAMN.test(k))[x].flat(3).forEach(y=>{if(typeof y==='string')y.split(/\s+/).forEach(w=>{if(w.length>=3)N.add(w)})});continue}
     const y=hSlim(x,N,depth+1);if(y!==undefined){o[k]=y;n++}}
   return n?o:undefined}
 /* Inga lookbehind-uttryck: äldre Safari kan inte ens läsa in en fil som innehåller dem. */
@@ -6772,22 +6808,23 @@ const hMB=n=>n>=1e6?`${hTal(Math.round(n/1e5)/10)} MB`:`${Math.max(1,Math.round(
 function showHalsaLas(){if(H&&(H.steg==='las'||H.steg==='granska'))return H.steg==='las'?renderHalsaLaser():renderHalsaGranska();
   H={steg:'valj',filer:[],on:new Set(['matvarden']),msg:'',text:''};aiKvotLoad();renderHalsaValj()}
 function renderHalsaValj(){const D=H;if(!D)return;const har=H_DELAR.map(d=>[d,D.filer.filter(f=>f.del===d[0])]).filter(x=>x[1].length);
-  const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke(),nagot=!!(har.length||D.text.trim());
+  const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke(),nagot=!!(har.length||D.text.trim()),lokalt=valda.some(f=>f.data),ai=hBehovAI(D);
   openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Läs in en undersökning</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack" data-hsheet><section class="card stack"><h3>Skriv själv</h3><label class="f"><span class="small">Till exempel provsvar du har på papper, råd du fått eller hur du mår i vardagen</span><textarea class="hegen" rows="4" maxlength="${H_EGEN_MAX}" data-hegen placeholder="t.ex. LDL 3,4 i mars. Jag sover dåligt och är trött på eftermiddagen." ${D.busy?'disabled':''}>${esc(D.text)}</textarea></label></section>
-   <section class="card stack"><h3>Välj filer</h3><p class="small muted" style="margin:0">En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas i telefonen och inget skickas än.</p>
+   <section class="card stack"><h3>Välj filer</h3><p class="small muted" style="margin:0">En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas på enheten och inget skickas än.</p>
      <label class="btn ghost sm filebtn${D.busy?' disabled':''}">${D.busy?'Öppnar filerna…':D.filer.length?'Lägg till fler filer':'Välj filer'}<input type="file" multiple data-hfil ${D.busy?'disabled':''}></label>
      ${(D.last||[]).length&&!D.busy?`<label class="f">Filen är låst med lösenord<input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100" data-hlosen></label><p class="small muted" style="margin:0">Lösenordet står oftast där du hämtade filen. Det används bara här på enheten och sparas inte.</p><div><button class="btn sm" type="button" data-hupp>Lås upp</button></div>`:''}
      <p class="small muted" role="status" aria-live="polite" ${D.msg?'':'hidden'}>${esc(D.msg)}</p></section>
    ${har.length?`<section class="card stack"><h3>Välj vad som ska läsas in</h3>${har.map(([d,L])=>`<label class="setrow tog"><span>${d[1]}<span class="small muted d">${d[2]}. ${pl(L.length,'fil','filer')}, ${hMB(L.reduce((a,f)=>a+f.size,0))}</span></span><input type="checkbox" class="sw" data-hdel="${d[0]}" ${D.on.has(d[0])?'checked':''}></label>`).join('')}
      <details><summary class="small">Visa filerna</summary><div class="small muted hfiler">${D.filer.slice(0,200).map((f,i)=>`<label class="f">${esc(f.namn)}<select data-hflytt="${i}">${H_DELAR.map(d=>`<option value="${d[0]}" ${f.del===d[0]?'selected':''}>${d[1]}</option>`).join('')}</select></label>`).join('')}${D.filer.length>200?`<div>och ${D.filer.length-200} till</div>`:''}</div></details></section>`:''}
-   <section class="card stack" data-hgodk ${nagot?'':'hidden'}><h3>Godkänn att AI läser</h3><p class="small muted" style="margin:0">Din text och de delar du valt skickas till en AI-tjänst för att läsas av. Personnummer, e-post och telefonnummer tas bort ur text först, och namn när de går att känna igen. Appen sparar inga filer, bara det du själv godkänner i nästa steg.</p>
+   <section class="card stack" data-hgodk ${nagot?'':'hidden'}><h3>Godkänn att AI läser</h3>${lokalt?`<p class="small" style="margin:0"><strong>Mätvärdena i datafilen läser appen själv.</strong> ${ai?'Resten av det du valt läses av AI.':'Godkännandet behövs bara för att få förslag efteråt.'}</p>`:''}<p class="small muted" style="margin:0">Din text och de delar du valt skickas till en AI-tjänst för att läsas av. Personnummer, e-post och telefonnummer tas bort ur text först, och namn när de går att känna igen. Appen sparar inga filer, bara det du själv godkänner i nästa steg.</p>
      ${ej?'<p class="small" style="margin:0"><strong>PDF-filer och bilder skickas som de är.</strong> Står ditt namn eller personnummer i dem följer det med.</p>':''}
      <label class="setrow tog"><span>Mina hälsovärden får skickas till AI-tjänsten<span class="small muted d">Ett eget samtycke. Du kan ta tillbaka det under Jag.</span></span><input type="checkbox" class="sw" data-hsam ${sam?'checked':''}></label></section></div>`);
-  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-hlas ${sam&&(valda.length||D.text.trim())&&!D.busy?'':'disabled'}>Läs in</button>`)}
+  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-hlas ${(sam||!ai)&&(valda.length||D.text.trim())&&!D.busy?'':'disabled'}>Läs in</button>`)}
+const hBehovAI=D=>!!D.text.trim()||D.filer.some(f=>D.on.has(f.del)&&!f.data);
 /* Rutan ritas inte om medan man skriver, då tappar den fokus. */
 function hEgenSkriv(v){const D=H;if(!D||D.steg!=='valj')return;D.text=v;const nagot=!!v.trim(),b=document.querySelector('[data-hlas]'),g=document.querySelector('[data-hgodk]');
-  if(g)g.hidden=!nagot&&!D.filer.length;if(b)b.disabled=!(halsaSamtycke()&&!D.busy&&(nagot||D.filer.some(f=>D.on.has(f.del))))}
+  if(g)g.hidden=!nagot&&!D.filer.length;if(b)b.disabled=!((halsaSamtycke()||!hBehovAI(D))&&!D.busy&&(nagot||D.filer.some(f=>D.on.has(f.del))))}
 /* Korta egna texter behålls ordagrant, mening för mening. Meningar som bara anger ett avläst värde hoppas över. */
 function hEgnaRad(t,varden){const tal=new Set(varden.filter(x=>x.varde!=null).map(x=>Math.abs(x.varde)));
   return t.split(/\n+|[.!?]+(?=\s|$)/).map(x=>x.replace(/^[\s•*–-]+/,'').trim()).filter(x=>x.length>2&&(x.length>60||!(x.replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g)||[]).some(n=>tal.has(+n)))).map(x=>x.length>200?x.slice(0,199)+'…':x).slice(0,20)}
@@ -6796,21 +6833,21 @@ const hOppen=()=>!!document.querySelector('#sheet.open [data-hsheet]');
 async function halsaFiler(list,pw){const D=H;if(!D||D.busy)return;D.busy=true;D.msg='';hKeep(renderHalsaValj);let r;
   try{r=await hFiler(list,pw)}catch(e){r={filer:[],fel:1,okand:0,last:[]}}
   D.busy=false;D.last=(pw?[]:(D.last||[]).filter(f=>!list.includes(f))).concat(r.last);D.filer.push(...r.filer.filter(f=>!D.filer.some(x=>x.namn===f.namn&&x.size===f.size)));
-  D.msg=[r.fellos?'Lösenordet stämmer inte.':'',r.fel?'En fil gick inte att öppna.':'',!r.filer.length&&!r.fel&&!r.last.length?'Filen är av en typ som appen inte kan läsa.':r.okand?`${pl(r.okand,'fil','filer')} av okänd typ hoppades över.`:''].filter(Boolean).join(' ');
+  D.msg=[r.fellos?'Lösenordet stämmer inte.':'',r.fel?'En fil gick inte att öppna.':'',!r.filer.length&&!r.fel&&!r.last.length?'Filen är av en typ som appen inte kan läsa.':r.okand?`${pl(r.okand,'fil','filer')} av okänd typ hoppades över.`:'',r.ra?`${r.ra.toLocaleString('sv-SE')} filer med rådata från mätutrustningen hoppades över.`:''].filter(Boolean).join(' ');
   if(D.filer.length&&!D.filer.some(f=>D.on.has(f.del)))D.on.add(D.filer[0].del);
   if(H===D&&hOppen())hKeep(renderHalsaValj)}
 
 /* ---------- Avläsning ---------- */
-async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj'||!halsaSamtycke())return;
-  if(!aiReady()){toast(AI_FEL_H.ej_inloggad);return}
+async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj')return;const ai=hBehovAI(D);if(ai&&!halsaSamtycke())return;
+  if(ai&&!aiReady()){toast(AI_FEL_H.ej_inloggad);return}
   D.steg='las';D.klart=0;D.antal=0;D.avbryt=false;renderHalsaLaser();
-  const N=new Set(),J=[];let hopp=0;const egen=D.text.trim();if(egen)J.push({del:'journal',text:egen,egen:egen.length<=H_EGEN_KORT});
+  const N=new Set(),J=[],V=[],R=[];let hopp=0,datum=null;const egen=D.text.trim();if(egen)J.push({del:'journal',text:egen,egen:egen.length<=H_EGEN_KORT});
   for(const [del] of H_DELAR)for(const f of D.filer.filter(x=>x.del===del&&D.on.has(del))){if(D.avbryt)return;
-    try{if(f.typ==='text'){const t=hRen(await (await f.get(H_TXT_MAX)).text(),hExt(f.namn),N);hDela(t).forEach(x=>J.push({del,text:x}))}
+    try{if(f.data){f.data.varden.forEach(x=>{V.push({...x,fyll:0});if(!datum||x.d>datum)datum=x.d});f.data.rad.forEach(x=>R.push({...x}))}else if(f.typ==='text'){const t=hRen(await (await f.get(H_TXT_MAX)).text(),hExt(f.namn),N);hDela(t).forEach(x=>J.push({del,text:x}))}
       else if(f.typ==='pdf'){if(f.size>H_PDF_MAX)throw new Error('stor');J.push({del,f})}
       else J.push({del,f})}catch(e){hopp++}}
   const kvar=hAnropKvar(),max=Math.min(H_ANROP,kvar==null?H_ANROP:Math.floor(kvar/H_KOST)),over=Math.max(0,J.length-max);
-  const Q=J.slice(0,max);D.antal=Q.length;const V=[],R=[];let fel=0,sist=null,datum=null;
+  const Q=J.slice(0,max);D.antal=Q.length;let fel=0,sist=null;
   for(const j of Q){if(D.avbryt||H!==D)return;if(hOppen())renderHalsaLaser();
     const U={del:j.del==='ovrigt'?'matvarden':j.del,datum:today(),text:null,fil:null};
     try{if(j.text)U.text=hMask(j.text,N);
@@ -6828,7 +6865,7 @@ async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj'||!halsaSamtycke())r
   if(D.avbryt||H!==D)return;
   const seen=new Set(),W=V.filter(x=>{const k=[normName(x.n),x.d||'',normName(x.e),x.v,x.t].join('|');if(seen.has(k))return false;seen.add(k);return true});
   if(!W.length&&!R.length){D.steg='valj';D.msg=sist?AI_FEL_H[sist]||AI_FEL_H.serverfel:!Q.length&&kvar!=null&&J.length?AI_FEL_H.kvot_slut:hopp&&!Q.length?'Filen är för stor eller gick inte att öppna.':'Det gick inte att hitta några mätvärden eller råd att läsa in.';if(hOppen())renderHalsaValj();return}
-  D.steg='granska';D.datum=datum||today();D.titel='';D.varden=W;D.rad=R.slice(0,30);D.filer=[];
+  D.steg='granska';D.lokalt=!ai;D.datum=datum||today();D.titel='';D.varden=W;D.rad=R.slice(0,30);D.filer=[];
   D.not=[over?`${pl(over,'del','delar')} fick inte plats den här gången. Läs in dem för sig.`:'',fel?`${pl(fel,'del','delar')} gick inte att läsa av. ${sist==='kvot_slut'?AI_FEL_H.kvot_slut:''}`.trim():'',hopp?`${pl(hopp,'fil','filer')} var för ${hopp>1?'stora':'stor'} eller gick inte att öppna.`:''].filter(Boolean).join(' ');
   if(hOppen())renderHalsaGranska();else{toast('Undersökningen är avläst – granska den under Jag');if(tab==='jag')showSettings()}}
 function renderHalsaLaser(){const D=H;if(!D)return;document.querySelector('.sticky')?.remove();
@@ -6839,7 +6876,7 @@ function renderHalsaLaser(){const D=H;if(!D)return;document.querySelector('.stic
 /* ---------- Granska och spara ---------- */
 function renderHalsaGranska(){const D=H;if(!D)return;const G=Object.keys(H_GRUPP).map(g=>[g,D.varden.map((x,i)=>[x,i]).filter(([x])=>x.g===g)]).filter(x=>x[1].length),fyll=D.varden.filter(x=>x.fyll&&x.v==null).length;
   openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Kolla värdena innan du sparar</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack" data-hsheet><p class="aitag">Avläst av AI. Jämför med originalet och rätta det som blev fel.${fyll?` ${pl(fyll,'värde','värden')} gick inte att bekräfta mot det du läste in och är markerade ”fyll i”.`:''}</p>
+   <div class="stack" data-hsheet><p class="aitag">${D.lokalt?'Avläst direkt ur datafilen, utan AI. Ta bort det du inte vill spara.':'Avläst av AI. Jämför med originalet och rätta det som blev fel.'}${fyll?` ${pl(fyll,'värde','värden')} gick inte att bekräfta mot det du läste in och är markerade ”fyll i”.`:''}</p>
    ${D.not?`<p class="small" style="margin:0">${esc(D.not)}</p>`:''}
    <section class="card stack"><label class="f">Namn<input type="text" maxlength="40" autocomplete="off" data-htitel value="${esc(D.titel)}" placeholder="t.ex. Årlig hälsokontroll"></label>
     <label class="f">Datum<input type="date" data-hdatum value="${esc(D.datum)}" max="${today()}"></label><p class="small muted" style="margin:0">Gäller värden som saknar eget datum. Värden från olika år sparas som olika undersökningar.</p></section>

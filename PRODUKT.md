@@ -74,6 +74,7 @@ Gäller allt som byggs med AI framöver.
 ### Min hälsa
 - Användaren skriver egen text eller matar själv in en export från en hälsoundersökning (zip, PDF, bild, text) och väljer vilka delar som läses in. Alla undersökningar går samma väg, ingen leverantör är särskilt inbyggd eller namngiven.
 - Eget samtycke, skilt från AI-hjälpen. Personnummer, kontaktuppgifter och kända namn tas bort ur text i telefonen före sändning. PDF och bild skickas som de är, och det står i appen.
+- Datafiler med strukturerade mätvärden läser appen själv, utan AI. Rådata från mätutrustning hoppas över. Lösenord till låsta zip-filer används bara på enheten och sparas aldrig.
 - Varje avläst siffra kontrolleras mot filens text. Det som inte går att bekräfta visas som tomt fält. Inget sparas innan användaren har granskat.
 - Korta egna texter sparas ordagrant, inte omskrivna av AI. Förslagen bygger på senaste värdet av varje mätning, även ur äldre undersökningar (högst 550 dagar).
 - AI väljer bara bland ändringar som appen själv har räknat fram. Varje ändring godkänns för sig och går att ångra.
