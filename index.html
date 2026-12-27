@@ -566,7 +566,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='48f1c67ecb';
+const BUILD='public', VERSION='e4609f65bf';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -6975,12 +6975,13 @@ async function halsaSvar(id,vad){if(halsaBusy)return;const a=HALSA&&HALSA.plan&&
 const hSum=()=>{const u=hUs()[0];return u?`Senast ${hDatum(u.datum)}${vanorNu().length?' · '+pl(vanorNu().length,'kostvana','kostvanor'):''}`:'Anpassa efter en undersökning'};
 function halsaHTML(){if(!SBUSER)return '<p class="small muted" style="margin:0">Kräver inloggning.</p>';if(!HALSA)return '<p class="small muted" style="margin:0">Dina hälsovärden hämtas när du är ansluten.</p>';
   const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'):[],ja=P?P.andr.filter(a=>a.st==='ja'):[],har=vanorNu().map(x=>x.id);
-  const kort=a=>`<div class="hand"><strong>${esc(a.text)}</strong>${a.d?`<div class="small muted">${esc(a.d)}</div>`:''}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">Godkänn</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">Hoppa över</button>`:`<span class="small">✓ Godkänd</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">Ångra</button>`}</div></div>`;
+  const sen=halsaSenaste(),visa=d=>d&&!(sen&&hFelPastar(d,sen.varden))?`<div class="small muted">${esc(d)}</div>`:'';
+  const kort=a=>`<div class="hand"><strong>${esc(a.text)}</strong>${visa(a.d)}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">Godkänn</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">Hoppa över</button>`:`<span class="small">✓ Godkänd</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">Ångra</button>`}</div></div>`;
   return `${L.length?'':'<p class="small" style="margin:0">Lägg in en undersökning så läser AI:n av värdena. Du kontrollerar dem och får sedan förslag på träning, kostvanor och vardagsrutiner. Inget ändras förrän du godkänner det.</p>'}
    ${!aiOn()?'<p class="small muted" style="margin:0">AI-hjälpen behöver vara på för att läsa in en undersökning.</p><div><button class="btn ghost sm" type="button" data-haion>Slå på AI-hjälpen</button></div>'
      :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?'Fortsätt granska':H&&H.steg==='las'?'Läser av…':L.length?'Läs in en till undersökning':'Läs in en undersökning'}</button></div>`}
    ${L.length?`<div class="setfield"><div class="lab">Mina undersökningar</div><div class="list">${L.map(u=>`<button class="li" type="button" data-hvisa="${esc(u.id)}"><div class="grow"><strong>${esc(u.titel)}</strong><div class="small muted">${esc(hDatum(u.datum))} · ${pl(u.varden.length,'värde','värden')}</div></div></button>`).join('')}</div></div>
-   ${P&&P.fokus.length?`<div class="setfield"><div class="lab">Dina fokusområden</div>${P.fokus.map(f=>`<div class="hand"><strong>${esc(H_FOKUS[f.o]||'')}</strong>${f.d?`<div class="small muted">${esc(f.d)}</div>`:''}</div>`).join('')}</div>`:''}
+   ${P&&P.fokus.length?`<div class="setfield"><div class="lab">Dina fokusområden</div>${P.fokus.map(f=>`<div class="hand"><strong>${esc(H_FOKUS[f.o]||'')}</strong>${visa(f.d)}</div>`).join('')}</div>`:''}
    ${nya.length?`<div class="setfield"><div class="lab">Förslag att ta ställning till</div>${nya.map(kort).join('')}</div>`:''}
    ${ja.length?`<div class="setfield"><div class="lab">Ändringar du har godkänt</div>${ja.map(kort).join('')}</div>`:''}
    <div class="setfield"><label class="f">Något särskilt du vill förbättra?<input type="text" data-honsk maxlength="300" value="${esc(halsaOnsk)}" autocomplete="off" placeholder="t.ex. jämnare energi på eftermiddagen"></label>

@@ -149,7 +149,8 @@ const AI = (u, U) => {
     const { ctx, page, net, errs } = await open({ settings: SAM, halsa: { v: 1, us, plan: null }, ai: u => u === 'foresla_halsa' ? svar({ fokus: [{ omrade: 'fetter', darfor: 'Triglycerider (1,5 mmol/L) ligger över referens.' }, { omrade: 'kondition', darfor: 'LDL-kolesterol 4,2 mmol/L ligger över referens.' }], andringar: [] }) : null });
     await oppnaJag(page); await page.click('[data-hforslag]'); await W(page, 500); const t = await jag(page), v = net.userCalls[0].body.underlag.varden;
     ok(/inom/.test(v.find(y => y.namn === 'Triglycerider').ref) && /över referensen/.test(v.find(y => y.namn === 'LDL-kolesterol').ref), 'läget mot referensen räknas ut av appen');
-    ok(!/Triglycerider \(1,5/.test(t) && /LDL-kolesterol 4,2 mmol\/L ligger över/.test(t), 'fel påstående om referens visas inte, rätt påstående visas'); allErrs.push(...errs); await ctx.close();
+    ok(!/Triglycerider \(1,5/.test(t) && /LDL-kolesterol 4,2 mmol\/L ligger över/.test(t), 'fel påstående om referens visas inte, rätt påstående visas');
+    await page.evaluate(() => { HALSA = JSON.parse(JSON.stringify(HALSA)); HALSA.plan.fokus[0].d = 'Triglycerider ligger över referens (gammal text).'; render() }); ok(!/gammal text/.test(await jag(page)), 'gäller även förslag som redan är sparade'); allErrs.push(...errs); await ctx.close();
   }
   { // Omladdning, gammal server, PDF, stängt ark, trasig zip
     const U1 = { id: 'u1', titel: 'Test', datum: '2025-03-04', ts: 1, varden: [{ n: 'Testvärde A', v: 4, t: null, e: '', lo: null, hi: null, g: 'blod' }], rad: [] };
