@@ -57,7 +57,7 @@ const AI = (u, U) => {
   for (const scheme of ['light', 'dark']) { // Hela flödet
     const { ctx, page, net, errs } = await open({ scheme, settings: PA, ai: AI }); await oppnaJag(page); await W(page); await shot(page, `jag-tom-${scheme}`);
     await page.click('[data-hstart]'); await page.setInputFiles('[data-hfil]', { name: 'export.zip', mimeType: 'application/zip', buffer: EXPORT }); await W(page, 500);
-    const t = await sheet(page); ok(/Mätvärden/.test(t) && /Journal/.test(t) && /Transkriptioner/.test(t) && /Övriga filer/.test(t) && !/2\. Välj.*Bilder/.test(t.split('Visa filerna')[0]), 'zip (även i zip) delas upp i delar');
+    const t = await sheet(page); ok(/Mätvärden/.test(t) && /Journal/.test(t) && /Transkriptioner/.test(t) && /Övriga filer/.test(t) && !/Välj vad som.*Bilder/.test(t.split('Visa filerna')[0]), 'zip (även i zip) delas upp i delar');
     ok(/1 fil av okänd typ/.test(t), 'okänd filtyp sägs till om'); ok(!net.userCalls.length, 'inget skickas när filen väljs');
     ok(await page.$eval('[data-hdel="matvarden"]', x => x.checked) && !(await page.$eval('[data-hdel="journal"]', x => x.checked)), 'bara mätvärden är förvalt');
     ok(await page.$eval('[data-hlas]', b => b.disabled), 'utan samtycke går det inte att läsa in');
@@ -94,6 +94,22 @@ const AI = (u, U) => {
     ok(!/Testvärde/.test(JSON.stringify(net.ev)) && !net.writes.some(w => /Testvärde/.test(w) && !/"doc":"halsa"/.test(w)), 'och inte i statistik eller andra dokument');
     await oppnaJag(page); await page.click('[data-hvisa]'); await W(page); ok(/3,5 mmol\/L 2024/.test(await sheet(page)), 'undersökningen visar förra värdet'); await shot(page, `visa-${scheme}`, true); await page.click('[data-close]');
     await W(page); await page.click('[data-hrensa]'); ok(net.halsa, 'ett tryck tar inte bort'); await page.click('[data-hrensa]'); await W(page); ok(!net.halsa && await page.evaluate(() => !HALSA.us.length), 'andra trycket tar bort allt');
+    allErrs.push(...errs); await ctx.close();
+  }
+  { // Egen text i stället för fil
+    const ART = { id: 'gammal', titel: 'Kontroll', datum: '2025-12-01', ts: 1, varden: [{ n: 'Testvärde B', v: 7, t: null, e: 'x', lo: null, hi: null, g: 'blod' }], rad: [] };
+    const svarar = (u, U) => u === 'tolka_undersokning' ? svar({ lasbart: true, datum: null, varden: [V('Testvärde A', 4.4, { datum: null, ref_min: null, ref_max: null })], rad: [{ text: 'AI:ns omskrivning.', omrade: 'vardag' }] }) : AI(u, U);
+    const { ctx, page, net, errs } = await open({ settings: PA, halsa: { v: 1, us: [ART], plan: null }, ai: svarar }); await oppnaJag(page); await page.click('[data-hstart]'); await W(page); await shot(page, 'egen-tom');
+    ok(!(await page.isVisible('[data-hgodk]')) && await page.$eval('[data-hlas]', b => b.disabled), 'tomt: inget att godkänna och Läs in är avstängd');
+    await page.click('[data-hegen]'); await page.keyboard.type('Testvärde A 4,4. Jag heter Test, tel 070-123 45 67.\nJag sover dåligt sedan 2 veckor.');
+    ok(await page.evaluate(() => document.activeElement.matches('[data-hegen]')) && await page.isVisible('[data-hgodk]'), 'fältet behåller fokus och samtycket visas');
+    ok(await page.$eval('[data-hlas]', b => b.disabled) && !net.userCalls.length, 'egen text kräver också samtycke'); await page.check('#sheet [data-hsam]'); await W(page);
+    ok(/2 veckor/.test(await page.inputValue('[data-hegen]')) && !(await page.$eval('[data-hlas]', b => b.disabled)), 'texten finns kvar efter samtycket'); await shot(page, 'egen-ljust');
+    await page.fill('[data-hegen]', ''); ok(await page.$eval('[data-hlas]', b => b.disabled), 'tömd text stänger av Läs in'); await page.fill('[data-hegen]', 'Testvärde A 4,4. Ring 070-123 45 67.\nJag sover dåligt sedan 2 veckor.');
+    await page.click('[data-hlas]'); await W(page, 600); const u = net.userCalls[0].body.underlag; ok(net.userCalls.length === 1 && u.fil === null && /sover dåligt/.test(u.text) && !/123 45/.test(u.text), 'bara texten skickas, utan telefonnummer');
+    const g = await sheet(page); ok(/Jag sover dåligt sedan 2 veckor/.test(g) && !/omskrivning/.test(g), 'egna ord behålls ordagrant'); ok(await page.inputValue('.hrow input') === '4,4', 'värdet i texten läses av'); await shot(page, 'egen-granska');
+    await page.click('[data-hspara]'); await W(page, 700); ok(net.halsa.us.length === 2 && net.halsa.us.some(x => x.rad.some(r => /sover dåligt/.test(r.t))), 'egen text sparas');
+    const fu = net.userCalls[1].body.underlag; ok(fu.varden.length === 2 && fu.varden.some(x => /7 x \(mätt 2025\)/.test(x.varde)) && fu.rad.some(r => /sover/.test(r)), 'förslagen väger ihop egen text med tidigare undersökning');
     allErrs.push(...errs); await ctx.close();
   }
   { // Omladdning, gammal server, PDF, stängt ark, trasig zip

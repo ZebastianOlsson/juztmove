@@ -299,7 +299,7 @@ button.day{font:inherit;color:inherit;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type].fill,textarea.fill{border-style:dashed;border-color:var(--muted)}
 .aitag{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px}
-.aibox textarea{min-height:76px;resize:vertical}
+.aibox textarea,textarea.hegen{min-height:76px;resize:vertical}.f textarea.hegen{min-height:112px}[data-hgodk][hidden]{display:none}
 input[type=number],input[type=text],input[type=search],input[type=date],select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
 .steps{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
 .ring{width:120px;height:120px}
@@ -349,7 +349,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .sheet .app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:11;display:flex;justify-content:center}
 .sticky .in{display:flex;gap:8px;width:100%;max-width:608px}
-.sticky .in .btn{flex:1}
+.sticky .in .btn{flex:1}.sticky .btn:disabled{opacity:.4}
 .timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;z-index:12;display:none;gap:12px;align-items:center;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .timer.on{display:flex}
 .timer button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;white-space:nowrap;min-height:44px;min-width:44px;padding:0 4px;font:inherit}
@@ -6241,6 +6241,7 @@ const hNyckel=x=>normName(x.n)+'|'+normName(x.e||'');
 function hForra(u,x){const k=hNyckel(x);for(const o of hUs()){if(o.id===u.id||o.datum>=u.datum)continue;const y=o.varden.find(z=>hNyckel(z)===k);if(y)return {x:y,datum:o.datum}}return null}
 
 /* ---------- Filer: zip packas upp i telefonen, ingenting skickas förrän användaren valt delar ---------- */
+const H_EGEN_MAX=8000,H_EGEN_KORT=1500;
 const hExt=n=>(String(n).toLowerCase().match(/\.([a-z0-9]{1,5})$/)||[])[1]||'';
 const H_TXT=['json','ndjson','csv','tsv','txt','md','xml','html','htm'],H_BILD=['jpg','jpeg','png','webp','heic','gif'];
 const hTyp=(n,mime)=>{const e=hExt(n);return e==='zip'||/zip/.test(mime||'')?'zip':e==='pdf'||mime==='application/pdf'?'pdf':H_BILD.includes(e)||/^image\//.test(mime||'')?'bild':H_TXT.includes(e)||/^text\/|json/.test(mime||'')?'text':null};
@@ -6310,19 +6311,26 @@ function hSiffror(t){const L=(t.replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+
 const hAnropKvar=()=>aiKvot&&aiKvot.v===dkey(monday(new Date()))?Math.max(0,aiKvot.max-aiKvot.anvant):null;
 const hMB=n=>n>=1e6?`${hTal(Math.round(n/1e5)/10)} MB`:`${Math.max(1,Math.round(n/1e3))} kB`;
 function showHalsaLas(){if(H&&(H.steg==='las'||H.steg==='granska'))return H.steg==='las'?renderHalsaLaser():renderHalsaGranska();
-  H={steg:'valj',filer:[],on:new Set(['matvarden']),msg:''};aiKvotLoad();renderHalsaValj()}
+  H={steg:'valj',filer:[],on:new Set(['matvarden']),msg:'',text:''};aiKvotLoad();renderHalsaValj()}
 function renderHalsaValj(){const D=H;if(!D)return;const har=H_DELAR.map(d=>[d,D.filer.filter(f=>f.del===d[0])]).filter(x=>x[1].length);
-  const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke();
+  const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke(),nagot=!!(har.length||D.text.trim());
   openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Läs in en undersökning</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack" data-hsheet><section class="card stack"><h3>1. Välj filer</h3><p class="small muted" style="margin:0">En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas i telefonen och inget skickas än.</p>
+   <div class="stack" data-hsheet><section class="card stack"><h3>Skriv själv</h3><label class="f"><span class="small">Till exempel provsvar du har på papper, råd du fått eller hur du mår i vardagen</span><textarea class="hegen" rows="4" maxlength="${H_EGEN_MAX}" data-hegen placeholder="t.ex. LDL 3,4 i mars. Jag sover dåligt och är trött på eftermiddagen." ${D.busy?'disabled':''}>${esc(D.text)}</textarea></label></section>
+   <section class="card stack"><h3>Välj filer</h3><p class="small muted" style="margin:0">En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas i telefonen och inget skickas än.</p>
      <label class="btn ghost sm filebtn${D.busy?' disabled':''}">${D.busy?'Öppnar filerna…':D.filer.length?'Lägg till fler filer':'Välj filer'}<input type="file" multiple data-hfil ${D.busy?'disabled':''}></label>
      <p class="small muted" role="status" aria-live="polite" ${D.msg?'':'hidden'}>${esc(D.msg)}</p></section>
-   ${har.length?`<section class="card stack"><h3>2. Välj vad som ska läsas in</h3>${har.map(([d,L])=>`<label class="setrow tog"><span>${d[1]}<span class="small muted d">${d[2]}. ${pl(L.length,'fil','filer')}, ${hMB(L.reduce((a,f)=>a+f.size,0))}</span></span><input type="checkbox" class="sw" data-hdel="${d[0]}" ${D.on.has(d[0])?'checked':''}></label>`).join('')}
-     <details><summary class="small">Visa filerna</summary><div class="small muted hfiler">${D.filer.slice(0,200).map((f,i)=>`<label class="f">${esc(f.namn)}<select data-hflytt="${i}">${H_DELAR.map(d=>`<option value="${d[0]}" ${f.del===d[0]?'selected':''}>${d[1]}</option>`).join('')}</select></label>`).join('')}${D.filer.length>200?`<div>och ${D.filer.length-200} till</div>`:''}</div></details></section>
-   <section class="card stack"><h3>3. Godkänn att AI läser</h3><p class="small muted" style="margin:0">De delar du valt skickas till en AI-tjänst för att läsas av. Personnummer, e-post och telefonnummer tas bort ur text först, och namn när de går att känna igen. Appen sparar inte filen, bara det du själv godkänner i nästa steg.</p>
+   ${har.length?`<section class="card stack"><h3>Välj vad som ska läsas in</h3>${har.map(([d,L])=>`<label class="setrow tog"><span>${d[1]}<span class="small muted d">${d[2]}. ${pl(L.length,'fil','filer')}, ${hMB(L.reduce((a,f)=>a+f.size,0))}</span></span><input type="checkbox" class="sw" data-hdel="${d[0]}" ${D.on.has(d[0])?'checked':''}></label>`).join('')}
+     <details><summary class="small">Visa filerna</summary><div class="small muted hfiler">${D.filer.slice(0,200).map((f,i)=>`<label class="f">${esc(f.namn)}<select data-hflytt="${i}">${H_DELAR.map(d=>`<option value="${d[0]}" ${f.del===d[0]?'selected':''}>${d[1]}</option>`).join('')}</select></label>`).join('')}${D.filer.length>200?`<div>och ${D.filer.length-200} till</div>`:''}</div></details></section>`:''}
+   <section class="card stack" data-hgodk ${nagot?'':'hidden'}><h3>Godkänn att AI läser</h3><p class="small muted" style="margin:0">Din text och de delar du valt skickas till en AI-tjänst för att läsas av. Personnummer, e-post och telefonnummer tas bort ur text först, och namn när de går att känna igen. Appen sparar inga filer, bara det du själv godkänner i nästa steg.</p>
      ${ej?'<p class="small" style="margin:0"><strong>PDF-filer och bilder skickas som de är.</strong> Står ditt namn eller personnummer i dem följer det med.</p>':''}
-     <label class="setrow tog"><span>Mina hälsovärden får skickas till AI-tjänsten<span class="small muted d">Ett eget samtycke. Du kan ta tillbaka det under Jag.</span></span><input type="checkbox" class="sw" data-hsam ${sam?'checked':''}></label></section>`:''}</div>`);
-  if(har.length)stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-hlas ${sam&&valda.length&&!D.busy?'':'disabled'}>Läs in</button>`)}
+     <label class="setrow tog"><span>Mina hälsovärden får skickas till AI-tjänsten<span class="small muted d">Ett eget samtycke. Du kan ta tillbaka det under Jag.</span></span><input type="checkbox" class="sw" data-hsam ${sam?'checked':''}></label></section></div>`);
+  stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-hlas ${sam&&(valda.length||D.text.trim())&&!D.busy?'':'disabled'}>Läs in</button>`)}
+/* Rutan ritas inte om medan man skriver, då tappar den fokus. */
+function hEgenSkriv(v){const D=H;if(!D||D.steg!=='valj')return;D.text=v;const nagot=!!v.trim(),b=document.querySelector('[data-hlas]'),g=document.querySelector('[data-hgodk]');
+  if(g)g.hidden=!nagot&&!D.filer.length;if(b)b.disabled=!(halsaSamtycke()&&!D.busy&&(nagot||D.filer.some(f=>D.on.has(f.del))))}
+/* Korta egna texter behålls ordagrant, mening för mening. Meningar som bara anger ett avläst värde hoppas över. */
+function hEgnaRad(t,varden){const tal=new Set(varden.filter(x=>x.varde!=null).map(x=>Math.abs(x.varde)));
+  return t.split(/\n+|[.!?]+(?=\s|$)/).map(x=>x.replace(/^[\s•*–-]+/,'').trim()).filter(x=>x.length>2&&(x.length>60||!(x.replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g)||[]).some(n=>tal.has(+n)))).map(x=>x.length>200?x.slice(0,199)+'…':x).slice(0,20)}
 const hKeep=fn=>{const y=$('#sheet').scrollTop;fn();$('#sheet').scrollTop=y};
 const hOppen=()=>!!document.querySelector('#sheet.open [data-hsheet]');
 async function halsaFiler(list){const D=H;if(!D||D.busy)return;D.busy=true;D.msg='';hKeep(renderHalsaValj);let r;
@@ -6336,7 +6344,7 @@ async function halsaFiler(list){const D=H;if(!D||D.busy)return;D.busy=true;D.msg
 async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj'||!halsaSamtycke())return;
   if(!aiReady()){toast(AI_FEL_H.ej_inloggad);return}
   D.steg='las';D.klart=0;D.antal=0;D.avbryt=false;renderHalsaLaser();
-  const N=new Set(),J=[];let hopp=0;
+  const N=new Set(),J=[];let hopp=0;const egen=D.text.trim();if(egen)J.push({del:'journal',text:egen,egen:egen.length<=H_EGEN_KORT});
   for(const [del] of H_DELAR)for(const f of D.filer.filter(x=>x.del===del&&D.on.has(del))){if(D.avbryt)return;
     try{if(f.typ==='text'){const t=hRen(await (await f.get(H_TXT_MAX)).text(),hExt(f.namn),N);hDela(t).forEach(x=>J.push({del,text:x}))}
       else if(f.typ==='pdf'){if(f.size>H_PDF_MAX)throw new Error('stor');J.push({del,f})}
@@ -6354,31 +6362,31 @@ async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj'||!halsaSamtycke())r
       const ok=U.text?hSiffror(U.text):()=>true;
       (r.varden||[]).forEach(x=>{const saknas=x.varde!=null&&!ok(x.varde),ref=v=>v!=null&&ok(v)?v:null;
         V.push({n:x.namn,v:saknas||x.varde==null?null:x.varde,t:x.varde==null?x.text:null,e:x.enhet||'',lo:ref(x.ref_min),hi:ref(x.ref_max),g:H_GRUPP[x.grupp]?x.grupp:'ovrigt',d:rimlig(x.datum)||rd,fyll:saknas?1:0})});
-      (r.rad||[]).forEach(x=>{const t=String(x.text||'').trim();if(t&&!AI_VARD.test(t)&&!R.some(y=>normName(y.t)===normName(t)))R.push({t,o:x.omrade,on:true})})}
+      (j.egen?hEgnaRad(U.text,r.varden||[]).map(t=>({text:t,omrade:'vardag',egen:1})):r.rad||[]).forEach(x=>{const t=String(x.text||'').trim();if(t&&(x.egen||!AI_VARD.test(t))&&!R.some(y=>normName(y.t)===normName(t)))R.push({t,o:x.omrade,on:true})})}
     catch(e){sist=(e&&e.fel)||'serverfel';fel++;if(['kvot_slut','ej_inloggad','natverk','gammal','saknas'].includes(sist))break}
     D.klart++}
   if(D.avbryt||H!==D)return;
   const seen=new Set(),W=V.filter(x=>{const k=[normName(x.n),x.d||'',normName(x.e),x.v,x.t].join('|');if(seen.has(k))return false;seen.add(k);return true});
-  if(!W.length&&!R.length){D.steg='valj';D.msg=sist?AI_FEL_H[sist]||AI_FEL_H.serverfel:!Q.length&&kvar!=null&&J.length?AI_FEL_H.kvot_slut:hopp&&!Q.length?'Filen är för stor eller gick inte att öppna.':'Det gick inte att hitta några mätvärden eller råd i filerna.';if(hOppen())renderHalsaValj();return}
+  if(!W.length&&!R.length){D.steg='valj';D.msg=sist?AI_FEL_H[sist]||AI_FEL_H.serverfel:!Q.length&&kvar!=null&&J.length?AI_FEL_H.kvot_slut:hopp&&!Q.length?'Filen är för stor eller gick inte att öppna.':'Det gick inte att hitta några mätvärden eller råd att läsa in.';if(hOppen())renderHalsaValj();return}
   D.steg='granska';D.datum=datum||today();D.titel='';D.varden=W;D.rad=R.slice(0,30);D.filer=[];
-  D.not=[over?`${pl(over,'del','delar')} fick inte plats den här gången. Läs in de filerna för sig.`:'',fel?`${pl(fel,'del','delar')} gick inte att läsa av. ${sist==='kvot_slut'?AI_FEL_H.kvot_slut:''}`.trim():'',hopp?`${pl(hopp,'fil','filer')} var för ${hopp>1?'stora':'stor'} eller gick inte att öppna.`:''].filter(Boolean).join(' ');
+  D.not=[over?`${pl(over,'del','delar')} fick inte plats den här gången. Läs in dem för sig.`:'',fel?`${pl(fel,'del','delar')} gick inte att läsa av. ${sist==='kvot_slut'?AI_FEL_H.kvot_slut:''}`.trim():'',hopp?`${pl(hopp,'fil','filer')} var för ${hopp>1?'stora':'stor'} eller gick inte att öppna.`:''].filter(Boolean).join(' ');
   if(hOppen())renderHalsaGranska();else{toast('Undersökningen är avläst – granska den under Jag');if(tab==='jag')showSettings()}}
 function renderHalsaLaser(){const D=H;if(!D)return;document.querySelector('.sticky')?.remove();
-  openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Läser av filerna…</h1></div><button class="btn ghost sm" type="button" data-hstopp>Avbryt</button></header>
-   <div class="stack" data-hsheet><section class="card stack"><p style="margin:0" role="status" aria-live="polite">${D.antal?`Del ${Math.min(D.klart+1,D.antal)} av ${D.antal}`:'Förbereder filerna'}</p>
+  openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Läser av…</h1></div><button class="btn ghost sm" type="button" data-hstopp>Avbryt</button></header>
+   <div class="stack" data-hsheet><section class="card stack"><p style="margin:0" role="status" aria-live="polite">${D.antal?`Del ${Math.min(D.klart+1,D.antal)} av ${D.antal}`:'Förbereder'}</p>
     <div class="hbar"><i style="width:${D.antal?Math.round(D.klart/D.antal*100):0}%"></i></div><p class="small muted" style="margin:0">Det kan ta upp till någon minut per del. Håll appen öppen så länge.</p></section></div>`)}
 
 /* ---------- Granska och spara ---------- */
 function renderHalsaGranska(){const D=H;if(!D)return;const G=Object.keys(H_GRUPP).map(g=>[g,D.varden.map((x,i)=>[x,i]).filter(([x])=>x.g===g)]).filter(x=>x[1].length),fyll=D.varden.filter(x=>x.fyll&&x.v==null).length;
   openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Kolla värdena innan du sparar</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack" data-hsheet><p class="aitag">Avläst av AI. Jämför med originalet och rätta det som blev fel.${fyll?` ${pl(fyll,'värde','värden')} gick inte att bekräfta mot filen och är markerade ”fyll i”.`:''}</p>
+   <div class="stack" data-hsheet><p class="aitag">Avläst av AI. Jämför med originalet och rätta det som blev fel.${fyll?` ${pl(fyll,'värde','värden')} gick inte att bekräfta mot det du läste in och är markerade ”fyll i”.`:''}</p>
    ${D.not?`<p class="small" style="margin:0">${esc(D.not)}</p>`:''}
    <section class="card stack"><label class="f">Namn<input type="text" maxlength="40" autocomplete="off" data-htitel value="${esc(D.titel)}" placeholder="t.ex. Årlig hälsokontroll"></label>
     <label class="f">Datum<input type="date" data-hdatum value="${esc(D.datum)}" max="${today()}"></label><p class="small muted" style="margin:0">Gäller värden som saknar eget datum. Värden från olika år sparas som olika undersökningar.</p></section>
    ${G.map(([g,L])=>`<section class="card"><h3>${H_GRUPP[g]}</h3>${L.map(([x,i])=>`<div class="hrow"><div class="grow"><strong>${esc(x.n)}</strong><div class="small muted">${[hRef(x)?'Referens '+esc(hRef(x)):'',x.d?esc(hDatum(x.d)):''].filter(Boolean).join(' · ')}</div></div>
       <input type="text" ${x.t==null?'inputmode="decimal"':''} maxlength="80" autocomplete="off" data-hv="${i}" aria-label="${esc(x.n)}" value="${esc(x.t!=null?x.t:hTal(x.v))}" class="${x.t!=null?'ord':''}${x.fyll&&x.v==null?' fill':''}"${x.fyll&&x.v==null?' placeholder="fyll i"':''}>
       <span class="small muted enh">${esc(x.e)}</span><button class="rm" type="button" data-hrm="${i}" aria-label="Ta bort ${esc(x.n)}">×</button></div>`).join('')}</section>`).join('')}
-   ${D.rad.length?`<section class="card stack"><h3>Råd ur undersökningen</h3><p class="small muted" style="margin:0">Bara råd om träning, kost och vardag tas med. Allt annat står kvar i originalet.</p>${D.rad.map((r,i)=>`<label class="setrow tog"><span>${esc(r.t)}</span><input type="checkbox" class="sw" data-hrad="${i}" ${r.on?'checked':''}></label>`).join('')}</section>`:''}
+   ${D.rad.length?`<section class="card stack"><h3>Råd och egna ord</h3><p class="small muted" style="margin:0">Används när appen tar fram förslag. Ur filer tas bara råd om träning, kost och vardag med.</p>${D.rad.map((r,i)=>`<label class="setrow tog"><span>${esc(r.t)}</span><input type="checkbox" class="sw" data-hrad="${i}" ${r.on?'checked':''}></label>`).join('')}</section>`:''}
    <div><button class="linkbtn small tall" type="button" data-hkasta>Släng avläsningen</button></div></div>`);
   stickyBar(`<button class="btn ghost" type="button" data-close>Senare</button><button class="btn" type="button" data-hspara>Spara</button>`)}
 /* Värden inom 30 dagar hör till samma undersökning. */
@@ -6395,7 +6403,7 @@ async function halsaSparaGranskad(){const D=H;if(!D||D.busy)return;const U=hUnde
 function showUndersokning(id){const u=hUs().find(x=>x.id===id);if(!u)return;const G=Object.keys(H_GRUPP).map(g=>[g,u.varden.filter(x=>x.g===g)]).filter(x=>x[1].length);
   openSheet(`<header class="top"><div><div class="date">${esc(hDatum(u.datum))}</div><h1 class="h1sm">${esc(u.titel)}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack">${G.map(([g,L])=>`<section class="card"><h3>${H_GRUPP[g]}</h3>${L.map(x=>{const f=hForra(u,x);return `<div class="hrow"><div class="grow"><strong>${esc(x.n)}</strong><div class="small muted">${[hRef(x)?'Referens '+esc(hRef(x)):'',f?`${esc(hVarde(f.x))} ${esc(f.datum.slice(0,4))}`:''].filter(Boolean).join(' · ')}</div></div><strong class="num hval">${esc(hVarde(x))}</strong></div>`}).join('')}</section>`).join('')}
-   ${(u.rad||[]).length?`<section class="card stack"><h3>Råd ur undersökningen</h3><ul class="small" style="margin:0;padding-left:18px">${u.rad.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ul></section>`:''}
+   ${(u.rad||[]).length?`<section class="card stack"><h3>Råd och egna ord</h3><ul class="small" style="margin:0;padding-left:18px">${u.rad.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ul></section>`:''}
    <div class="row"><button class="btn ghost sm" type="button" data-hkopia="${esc(u.id)}">Kopiera värdena</button><button class="linkbtn small tall" type="button" data-hbort="${esc(u.id)}">Ta bort undersökningen</button></div></div>`)}
 
 /* ---------- Förslag: AI:n väljer bara bland ändringar som appen själv räknat fram ---------- */
@@ -6412,11 +6420,15 @@ function halsaAndringar(){const st=S.settings,s=+st.strength||0,c=+st.cardio||0,
   st1('stund_kvall','h-kvall','på kvällen','20:30','lugn','Lugn rörelsepaus på kvällen');
   const har=vanorNu().map(x=>x.id);VANOR.filter(v=>!har.includes(v.id)).forEach(v=>add('vana_'+v.id,`Kostvana: ${v.t}. ${v.w}`,'vana',v.id));
   return L}
-function halsaUnderlag(onskemal){const u=hUs()[0],st=S.settings;if(!u)return null;const lista=halsaAndringar();
+/* Senaste värdet av varje mätning och alla råd från de senaste ett och ett halvt åren, så att en kort egen text inte tränger undan en hel undersökning. */
+function halsaSenaste(){const L=hUs(),ny=L[0],K=new Set(),R=new Set(),varden=[],rad=[];if(!ny)return null;
+  L.filter(u=>daysBetween(u.datum,ny.datum)<=550).forEach(u=>{u.varden.forEach(x=>{const k=hNyckel(x);if(!K.has(k)){K.add(k);varden.push({x,u,gammal:u!==ny})}});(u.rad||[]).forEach(r=>{const k=normName(r.t);if(!R.has(k)){R.add(k);rad.push(r)}})});
+  return {varden,rad}}
+function halsaUnderlag(onskemal){const A=halsaSenaste(),st=S.settings;if(!A)return null;const lista=halsaAndringar();
   const nu=[`${+st.strength||0} styrkepass och ${+st.cardio||0} löppass i veckan`,progMode()?'Styrkan följer ett eget program. Övningarna i det ändras inte.':'Appen bygger styrkepassen',`Mål: ${goalsOf().map(g=>GOAL_SV[g]).join(', ')}`,`Stegmål ${+st.stepGoal||0}${st.adaptSteps?', anpassas automatiskt':''}`,`${+st.moveGoal||8} rörelsepauser per dag`,
     ...anchors().map(x=>`Stund: ${x.label} (${ANCHOR_KIND[x.kind||'']||'rörelsepaus'})`.slice(0,160)),...vanorNu().map(x=>'Kostvana: '+VANA(x.id).t),...effIssues().filter(i=>ISSUE_SV[i]).map(i=>'Känsligt område: '+ISSUE_SV[i])].slice(0,20);
-  return {lista,U:{varden:u.varden.slice(0,120).map(x=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:hVarde(x).slice(0,110),ref:hRef(x).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
-    rad:(u.rad||[]).map(r=>r.t.slice(0,200)).slice(0,40),nu,andringar:lista.map(a=>({id:a.id,text:a.text.slice(0,200)})),onskemal:String(onskemal||'').trim().slice(0,300)}}}
+  return {lista,U:{varden:A.varden.slice(0,120).map(({x,u,gammal})=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:(hVarde(x)+(gammal?` (mätt ${u.datum.slice(0,4)})`:'')).slice(0,110),ref:hRef(x).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
+    rad:A.rad.map(r=>r.t.slice(0,200)).slice(0,40),nu,andringar:lista.map(a=>({id:a.id,text:a.text.slice(0,200)})),onskemal:String(onskemal||'').trim().slice(0,300)}}}
 async function halsaForslag(){if(halsaBusy||!HALSA||!HALSA.us.length)return;halsaMsg='';
   if(!halsaSamtycke()||!aiReady()){halsaMsg=!aiReady()?'Slå på AI-hjälpen för att få förslag.':'Godkänn att hälsovärdena får skickas till AI-tjänsten för att få förslag.';return showSettings()}
   const X=halsaUnderlag(halsaOnsk);halsaBusy=true;if(tab==='jag')showSettings();let r=null,fel=null;
@@ -6450,7 +6462,7 @@ function halsaHTML(){if(!SBUSER)return '<p class="small muted" style="margin:0">
   const kort=a=>`<div class="hand"><strong>${esc(a.text)}</strong>${a.d?`<div class="small muted">${esc(a.d)}</div>`:''}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">Godkänn</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">Hoppa över</button>`:`<span class="small">✓ Godkänd</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">Ångra</button>`}</div></div>`;
   return `${L.length?'':'<p class="small" style="margin:0">Lägg in en undersökning så läser AI:n av värdena. Du kontrollerar dem och får sedan förslag på träning, kostvanor och vardagsrutiner. Inget ändras förrän du godkänner det.</p>'}
    ${!aiOn()?'<p class="small muted" style="margin:0">AI-hjälpen behöver vara på för att läsa in en undersökning.</p><div><button class="btn ghost sm" type="button" data-haion>Slå på AI-hjälpen</button></div>'
-     :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?'Fortsätt granska':H&&H.steg==='las'?'Läser av filerna…':L.length?'Läs in en till undersökning':'Läs in en undersökning'}</button></div>`}
+     :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?'Fortsätt granska':H&&H.steg==='las'?'Läser av…':L.length?'Läs in en till undersökning':'Läs in en undersökning'}</button></div>`}
    ${L.length?`<div class="setfield"><div class="lab">Mina undersökningar</div><div class="list">${L.map(u=>`<button class="li" type="button" data-hvisa="${esc(u.id)}"><div class="grow"><strong>${esc(u.titel)}</strong><div class="small muted">${esc(hDatum(u.datum))} · ${pl(u.varden.length,'värde','värden')}</div></div></button>`).join('')}</div></div>
    ${P&&P.fokus.length?`<div class="setfield"><div class="lab">Dina fokusområden</div>${P.fokus.map(f=>`<div class="hand"><strong>${esc(H_FOKUS[f.o]||'')}</strong>${f.d?`<div class="small muted">${esc(f.d)}</div>`:''}</div>`).join('')}</div>`:''}
    ${nya.length?`<div class="setfield"><div class="lab">Förslag att ta ställning till</div>${nya.map(kort).join('')}</div>`:''}
@@ -6470,6 +6482,7 @@ function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(s
   on('[data-hja]',b=>halsaSvar(b.dataset.hja,'ja'));on('[data-hnej]',b=>halsaSvar(b.dataset.hnej,'nej'));on('[data-hangra]',b=>halsaSvar(b.dataset.hangra,'angra'));
   on('[data-hrensa]',()=>{if(halsaDel)return halsaTaBort();halsaDel=true;showSettings();setTimeout(()=>{if(halsaDel){halsaDel=false;if(tab==='jag'&&!document.querySelector('#sheet.open'))showSettings()}},6000)});
   root.querySelectorAll('[data-hfil]').forEach(i=>i.onchange=()=>{const L=[...(i.files||[])];i.value='';if(L.length)halsaFiler(L)});
+  on('[data-hegen]',x=>hEgenSkriv(x.value),'oninput');
   on('[data-hdel]',c=>{if(!H)return;c.checked?H.on.add(c.dataset.hdel):H.on.delete(c.dataset.hdel);hKeep(renderHalsaValj)},'onchange');
   on('[data-hflytt]',c=>{const f=H&&H.filer[+c.dataset.hflytt];if(f){f.del=c.value;hKeep(renderHalsaValj)}},'onchange');
   on('[data-hsam]',c=>{S.settings.halsaAi={on:c.checked,consentAt:c.checked?Date.now():null};markDirty('settings');if(hOppen())hKeep(renderHalsaValj);else showSettings()},'onchange');
