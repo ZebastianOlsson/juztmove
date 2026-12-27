@@ -568,7 +568,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='2fdb4b7eb7';
+const BUILD='public', VERSION='d9fda8753f';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -4280,6 +4280,11 @@ function subList(name,used,ctx){ctx=ctx||{};const fine=exMuscle(name,ctx.variati
   c=gymFirst(c);
   const same=key?c.filter(e=>animKeyRaw(e.n)===key):[],near=key?c.filter(e=>!same.includes(e)&&ANIM_GROUP[animKeyRaw(e.n)]===ANIM_GROUP[key]):[];
   return [...same,...near,...c.filter(e=>!same.includes(e)&&!near.includes(e))].map(e=>e.n)}
+/* Valt förstaval när man byter övning i ett pass: {övning: liknande övning ur övningsbanken}.
+   Visas överst i förslagen om den inte redan är i passet, är bortvald eller kräver utrustning man saknar. */
+const SWAP_FIRST={};
+function swapFirst(name,used){const n=Object.prototype.hasOwnProperty.call(SWAP_FIRST,name)?SWAP_FIRST[name]:null,e=n&&EXDB.find(x=>x.n===n);
+  return e&&!used.has(n)&&!isAvoided(n)&&!groupAvoided(n)&&equipOk(e)?n:null}
 function subFor(name,used,skip,ctx){const L=subList(name,used,ctx);if(!L.length)return null;
   const key=animKeyRaw(name),top=key?L.filter(n=>animKeyRaw(n)===key):[],pool=top.length?top:L;return pool[(strHash(name)+(skip||0))%pool.length]}
 /* Byt bara idag: i ett pågående pass skrivs bytet in i passet (active.w); annars hålls det i minnet tills passet startas. */
@@ -4350,7 +4355,8 @@ function swHit(n,pm){const fm=exMuscle(n,'',pm),g=fm?FINE_SV[fm]:muscleOf(n,'',p
   return `<button class="addhit" type="button" data-swpick="${esc(n)}"><span class="grow">${esc(n)}${l?`<span class="small muted num">${esc(l)}</span>`:''}</span>${g?`<span class="pill">${esc(g)}</span>`:''}</button>`}
 function swapData(){return withBase(()=>{const I=swapInfo(swapS.shown);if(!I)return null;const used=exUsed(I.w);used.add(swapS.shown);used.add(I.orig);
   const St=swapSteps(I,used),cnt=exNamePool().cnt,lg=a=>a.map((n,k)=>[n,k]).sort((x,y)=>(cnt[y[0]]||0)-(cnt[x[0]]||0)||x[1]-y[1]).map(x=>x[0]);
-  return {I,used,pm:passMuscles(curW()),L1:lg(St.L.slice(0,St.n1)),L2:St.L.slice(St.n1,St.n2)}})}
+  const f=swapFirst(I.orig,used),utan=L=>f?L.filter(n=>n!==f):L;
+  return {I,used,pm:passMuscles(curW()),L1:[...(f?[f]:[]),...utan(lg(St.L.slice(0,St.n1)))],L2:utan(St.L.slice(St.n1,St.n2))}})}
 const swSkip=D=>(n,k)=>D.used.has(n)||[...D.used].some(u=>fold(u)===k)||isAvoided(n)||groupAvoided(n,'',D.pm);
 function swapListHTML(){const D=swapData();if(!D)return '';const {I,pm}=D,q=swapS.q.trim();
   if(q){const R=rankEx(q,{pm,fine:I.fine,grp:I.grp,skip:swSkip(D)}),list=R.slice(0,swapS.show),own=!R.some(x=>fold(x.n)===fold(q));
