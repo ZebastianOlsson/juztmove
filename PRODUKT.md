@@ -1,7 +1,7 @@
 # JuztMove – produktvision och designprinciper
 
 ## Positionering
-Vardagsrörelse som grund, träning som tillval. Hybridappar (Edge, Runna) riktar sig till folk som redan tränar mycket; pausappar (Wakeout, MoveDose) ger korta pauser men ingen helhetsplan. JuztMove bygger hela dagen kring vardagsrörelse och rörlighet, med styrka och löpning ovanpå när man vill.
+Användaren väljer själv vad appen ska handla om: styrka, löpning, vardagsrörelse eller en blandning. Hybridappar (Edge, Runna) riktar sig till folk som redan tränar mycket; pausappar (Wakeout, MoveDose) ger korta pauser men ingen helhetsplan. JuztMove samlar träning och vardagsrörelse i en plan och låter var och en bestämma hur stor plats delarna tar.
 
 ## Designprinciper
 
@@ -11,6 +11,9 @@ Vardagsrörelse som grund, träning som tillval. Hybridappar (Edge, Runna) rikta
 - Veckomål i stället för streaks som nollställs.
 - Inga skuldbeläggande texter, röda varningar eller "du missade"-notiser.
 - Låg friktion: dagens minimum ska gå att starta med ett tryck.
+
+- Vardagsrörelsen har tre lägen (`settings.vardag`, Jag → Vardagsmotion): stor del, liten påminnelse eller av. I de två senare ligger dagens pass först, veckan räknas i pass och en lugn dag blir hel av en promenad, stegmålet, lite rörlighet eller två pauser.
+- Ett byte av läge räknar aldrig om dagar som redan varit (`settings.vardagHist`).
 
 2. Rörelsesnacks med ett "varför"
 - Korta pass (1–2 min, gärna pulshöjande) utspridda över dagen.
