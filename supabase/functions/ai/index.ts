@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
       system: U.system,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: U.schema } },
       messages: [{ role: 'user', content: innehall(uppgift, u.v) }],
-    }, { timeout: U.bild ? Math.max(TIMEOUT_MS, 45000) : TIMEOUT_MS });
+    }, { timeout: Math.max(TIMEOUT_MS, U.tid ?? (U.bild ? 45000 : 0)), maxRetries: U.tid ? 0 : 1 });
   } catch (e) {
     await aterbetala(uid, vecka);
     if (e instanceof Anthropic.APIConnectionTimeoutError) { console.error('ai: tidsgräns'); return felSvar(504, 'tidsgrans', origin); }

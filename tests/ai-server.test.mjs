@@ -138,6 +138,26 @@ ok(!valideraProgram({ lasbart: true, pass: [{ ovningar: [{ ...ps1().pass[0].ovni
 ok(valideraProgram({ lasbart: false, pass: [] }, bu).ok && !valideraProgram({ lasbart: true, pass: [] }, bu).ok, 'program: oläsbar bild godkänns som svar, läsbar måste ha pass');
 ok(PROGRAM_SCHEMA.additionalProperties === false, 'program: schemat tillåter inga extra fält');
 
+// tolka_undersokning och foresla_halsa: påhittade värden
+const H1 = UPPGIFTER.tolka_undersokning, H2 = UPPGIFTER.foresla_halsa;
+const hu = { del: 'matvarden', datum: '2026-12-27', text: 'Testvärde A 4,25', fil: null }, pdf = { media_type: 'application/pdf', data: 'A'.repeat(400) };
+ok(arUppgift('tolka_undersokning') && arUppgift('foresla_halsa') && H1.kostnad === 2 && H2.kostnad === 2 && H1.tid < 150000, 'hälsa: uppgifterna finns, räknas som 2 anrop och ryms i tidsgränsen');
+ok(H1.underlag(hu, H1.maxTecken).ok && H1.underlag({ ...hu, text: null, fil: pdf }, H1.maxTecken).ok, 'undersökning: text eller fil');
+ok(!H1.underlag({ ...hu, fil: pdf }, H1.maxTecken).ok && !H1.underlag({ ...hu, text: null }, H1.maxTecken).ok, 'undersökning: aldrig båda eller ingen');
+ok(!H1.underlag({ ...hu, del: 'annat' }, H1.maxTecken).ok && !H1.underlag({ ...hu, namn: 'x' }, H1.maxTecken).ok, 'undersökning: okänd del och extra fält nekas');
+ok(H1.underlag({ ...hu, text: 'x'.repeat(40001) }, H1.maxTecken).fel === 'for_stort' && H1.underlag({ ...hu, text: null, fil: { ...pdf, data: 'A'.repeat(6000004) } }, H1.maxTecken).fel === 'for_stort', 'undersökning: storleksgränser');
+const hb = innehall('tolka_undersokning', { ...hu, text: null, fil: pdf });
+ok(hb[0].type === 'document' && hb[0].source.media_type === 'application/pdf' && !JSON.stringify(hb.slice(1)).includes('AAAA'), 'undersökning: PDF skickas som dokumentblock');
+ok(innehall('tolka_undersokning', { ...hu, del: 'bild', text: null, fil: { ...pdf, media_type: 'image/png' } })[0].type === 'image', 'undersökning: bild skickas som bildblock');
+const mv = { namn: 'Testvärde A', varde: 4.25, text: null, enhet: 'x', ref_min: null, ref_max: 5, datum: '2025-03-04', grupp: 'blod' };
+const hs = H1.svar({ lasbart: true, datum: null, varden: [mv, { ...mv, grupp: 'okand' }, { ...mv, varde: null }, { ...mv, datum: 'i våras' }], rad: [{ text: 'Rör dig mer.', omrade: 'vardag' }, { text: 'x', omrade: 'annat' }] });
+ok(hs.ok && hs.v.varden.length === 2 && hs.v.varden[1].datum === null && hs.v.rad.length === 1, 'undersökning: trasiga rader tas bort, resten behålls');
+ok(!H1.svar({ lasbart: true }).ok, 'undersökning: fel form nekas');
+const fo = { varden: [{ namn: 'Testvärde A', varde: '4,25 x', ref: '', grupp: 'blod', forra: null }], rad: [], nu: [], andringar: [{ id: 'vana_fisk', text: 'Fisk' }], onskemal: '' };
+ok(H2.underlag(fo, H2.maxTecken).ok && !H2.underlag({ ...fo, varden: [] }, H2.maxTecken).ok && !H2.underlag({ ...fo, andringar: [] }, H2.maxTecken).ok, 'förslag: kräver värden eller råd, och ändringar att välja bland');
+const fsv = H2.svar({ fokus: [{ omrade: 'fetter', darfor: 'a' }, { omrade: 'hittepa', darfor: 'b' }], andringar: [{ id: 'vana_fisk', fokus: 'fetter', darfor: 'c' }, { id: 'vana_fisk', fokus: 'fetter', darfor: 'c' }, { id: 'egen', fokus: 'fetter', darfor: 'd' }] }, fo);
+ok(fsv.ok && fsv.v.fokus.length === 1 && fsv.v.andringar.length === 1, 'förslag: bara kända fokusområden och ändringar ur listan');
+
 let fail = 0; out.forEach(([c, m]) => { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ });
 console.log(fail ? `${fail} FEL av ${out.length}` : `ALLA OK (${out.length} kontroller)`);
 process.exit(fail ? 1 : 0);

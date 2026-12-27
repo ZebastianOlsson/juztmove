@@ -1,0 +1,115 @@
+// Min hälsa: läsa in en undersökning, granska, förslag, kostvanor. Mockad Supabase och mockad serverfunktion, 390 px.
+// Alla värden och personuppgifter här är påhittade. Kör: python src/build.py && node tests/halsa.test.js
+const path = require('path'), zlib = require('zlib');
+const { chromium } = require('playwright');
+const { serve, makeOpen } = require('./ai-harness');
+const SHOTS = process.env.AI_SHOTS || '';
+const BASE = { onb: { preset: true }, strength: 3, cardio: 1, stepGoal: 8000, moveGoal: 6, theme: 'auto', sound: false, mode: 'gen', level: 2, equip: 'gym', minutes: 45, aiOffer: 'nej', ai: { on: true, consentAt: 1 } };
+const PA = { ...BASE, halsaPa: true }, SAM = { ...PA, halsaAi: { on: true, consentAt: 1 } };
+
+/* Minimal zip-skrivare (deflate och lagrad). */
+function zip(files) {
+  const L = [], C = []; let off = 0;
+  for (const [n, data, store] of files) {
+    const name = Buffer.from(n), raw = Buffer.from(data), z = store ? raw : zlib.deflateRawSync(raw), h = Buffer.alloc(30), c = Buffer.alloc(46), crc = zlib.crc32 ? zlib.crc32(raw) : 0;
+    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(store ? 0 : 8, 8); h.writeUInt32LE(crc, 14); h.writeUInt32LE(z.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(name.length, 26);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 6); c.writeUInt16LE(store ? 0 : 8, 10); c.writeUInt32LE(crc, 16); c.writeUInt32LE(z.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(name.length, 28); c.writeUInt32LE(off, 42);
+    L.push(h, name, z); C.push(c, name); off += 30 + name.length + z.length;
+  }
+  const cd = Buffer.concat(C), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+  return Buffer.concat([...L, cd, e]);
+}
+const LABB = JSON.stringify({ patient: { firstName: 'Testina', lastName: 'Provsson', personnummer: '19800229-1234', email: 'testina@example.com' }, id: 'abc-123',
+  results: [{ name: 'Testvärde A', value: 4.25, unit: 'mmol/L', low: 2, high: 3, date: '2025-03-04' }, { name: 'Testvärde A', value: 3.5, unit: 'mmol/L', low: 2, high: 3, date: '2024-03-01' }], ecg: Array.from({ length: 500 }, (_, i) => i) });
+const JOURNAL = 'Patient: Testina Provsson\nPnr 800229-1234, tel 070-123 45 67\nTestina rör sig lite på jobbet. Gå gärna efter lunch.';
+const EXPORT = zip([['export/labb.json', LABB], ['export/journal.txt', JOURNAL], ['export/bokningar.json', '{"bokning":1}'], ['export/inre.zip', zip([['transkription.txt', 'Samtal om vardagen.']]), true], ['export/okand.bin', 'x']]);
+const V = (namn, varde, extra = {}) => ({ namn, varde, text: null, enhet: 'mmol/L', ref_min: 2, ref_max: 3, datum: '2025-03-04', grupp: 'blodfetter', ...extra });
+const svar = resultat => ({ body: { resultat, kvot: { anvant: 4, max: 40 } } });
+const AI = (u, U) => {
+  if (u === 'tolka_undersokning') return U.del === 'matvarden'
+    ? svar({ lasbart: true, datum: '2025-03-04', varden: [V('Testvärde A', 4.25), V('Testvärde A', 3.5, { datum: '2024-03-01' }), V('Påhittat', 77.7, { ref_min: null, ref_max: 88 }), V('Testfynd', null, { text: 'normalt', enhet: '', grupp: 'hud', ref_min: null, ref_max: null })], rad: [] })
+    : svar({ lasbart: true, datum: '2025-03-04', varden: [], rad: [{ text: 'Gå gärna efter lunch.', omrade: 'vardag' }, { text: 'Kontakta läkare.', omrade: 'vardag' }] });
+  if (u === 'foresla_halsa') return svar({ fokus: [{ omrade: 'fetter', darfor: 'Testvärde A är 4,25.' }, { omrade: 'vardagsrorelse', darfor: 'Du blir 99 % piggare.' }],
+    andringar: [{ id: 'lopning_upp', fokus: 'fetter', darfor: 'Mer löpning.' }, { id: 'stund_lunch', fokus: 'vardagsrorelse', darfor: 'Rådet att gå efter lunch.' }, { id: 'vana_fisk', fokus: 'fetter', darfor: 'Bra fetter.' }, { id: 'vana_notter', fokus: 'fetter', darfor: 'Bra fetter.' }, { id: 'vana_salt', fokus: 'fetter', darfor: 'x' }, { id: 'hittepa', fokus: 'fetter', darfor: 'x' }] });
+  return null;
+};
+(async () => {
+  const srv = await serve(), browser = await chromium.launch(), out = [], ok = (c, m) => out.push([!!c, m]), allErrs = [];
+  const open0 = makeOpen(browser, `http://localhost:${srv.address().port}/`), open = async o => { const x = await open0(o); x.page.setDefaultTimeout(4000); return x };
+  const shot = async (p, n, full) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png'), fullPage: !!full }) };
+  const sheet = p => p.evaluate(() => document.getElementById('sheetBody').textContent.replace(/\s+/g, ' '));
+  const jag = p => p.evaluate(() => (document.querySelector('details[data-sec="h"]') || { textContent: '' }).textContent.replace(/\s+/g, ' '));
+  const W = (p, ms = 250) => p.waitForTimeout(ms);
+  const oppnaJag = p => p.evaluate(() => { setOpen.add('h'); go('jag'); render() });
+
+  { // Avstängt som förval: inget syns
+    const { ctx, page, net, errs } = await open({ settings: BASE });
+    await oppnaJag(page); ok(!(await page.$('[data-sec="h"]')), 'av som förval: Min hälsa syns inte');
+    await page.evaluate(() => go('idag')); ok(!(await page.$('[data-vanor]')), 'av som förval: inga kostvanor på Idag');
+    ok(await page.evaluate(() => !('halsaPa' in S.settings) && !('vanor' in S.settings)), 'av som förval: inga nya fält'); ok(!net.userCalls.length, 'inga anrop');
+    allErrs.push(...errs); await ctx.close();
+  }
+  { // Länken slår på delen
+    const { ctx, page, errs } = await open({ settings: BASE, hash: '#min-halsa' }); await W(page, 500);
+    ok(await page.evaluate(() => S.settings.halsaPa === true && location.hash === '' && tab === 'jag'), 'länken #min-halsa slår på delen'); ok(/Läs in en undersökning/.test(await jag(page)), 'och öppnar Jag → Min hälsa');
+    allErrs.push(...errs); await ctx.close();
+  }
+  for (const scheme of ['light', 'dark']) { // Hela flödet
+    const { ctx, page, net, errs } = await open({ scheme, settings: PA, ai: AI }); await oppnaJag(page); await W(page); await shot(page, `jag-tom-${scheme}`);
+    await page.click('[data-hstart]'); await page.setInputFiles('[data-hfil]', { name: 'export.zip', mimeType: 'application/zip', buffer: EXPORT }); await W(page, 500);
+    const t = await sheet(page); ok(/Mätvärden/.test(t) && /Journal/.test(t) && /Transkriptioner/.test(t) && /Övriga filer/.test(t) && !/2\. Välj.*Bilder/.test(t.split('Visa filerna')[0]), 'zip (även i zip) delas upp i delar');
+    ok(/1 fil av okänd typ/.test(t), 'okänd filtyp sägs till om'); ok(!net.userCalls.length, 'inget skickas när filen väljs');
+    ok(await page.$eval('[data-hdel="matvarden"]', x => x.checked) && !(await page.$eval('[data-hdel="journal"]', x => x.checked)), 'bara mätvärden är förvalt');
+    ok(await page.$eval('[data-hlas]', b => b.disabled), 'utan samtycke går det inte att läsa in');
+    await page.check('[data-hdel="journal"]'); await page.check('#sheet [data-hsam]'); await W(page); await shot(page, `valj-${scheme}`, true);
+    ok(await page.evaluate(() => S.settings.halsaAi.on), 'eget samtycke sparas');
+    await page.click('[data-hlas]'); await W(page, 900);
+    ok(net.userCalls.length === 2 && net.userCalls.map(c => c.body.underlag.del).join() === 'matvarden,journal', 'bara valda delar skickas');
+    const skickat = JSON.stringify(net.userCalls.map(c => c.body)); ok(!/Testina|Provsson|0229|example\.com|123 45 67|abc-123/i.test(skickat), 'namn, personnummer, e-post och telefon är borttagna'); ok(!/ecg/.test(skickat) && /4\.25/.test(skickat), 'råa mätserier skickas inte, värdena gör det');
+    const g = await sheet(page); await shot(page, `granska-${scheme}`, true);
+    ok(/Testvärde A/.test(g) && /Referens 2–3/.test(g) && /Testfynd/.test(await page.evaluate(() => document.getElementById('sheetBody').textContent)), 'granskning visar värden och referens');
+    const f = await page.$$eval('.hrow input', L => L.map(x => [x.value, x.placeholder])); ok(f.some(x => x[0] === '4,25') && f.some(x => x[0] === '' && x[1] === 'fyll i') && !/88/.test(g), 'siffra som inte finns i filen lämnas tom');
+    ok(/Gå gärna efter lunch/.test(g) && !/läkare/i.test(g), 'råd visas, vårdhänvisning sållas bort'); ok(!net.halsaWrites.length, 'inget sparat före Spara');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.getElementById('sheet').scrollWidth <= 390), 'ryms på 390 px');
+    ok(await page.$$eval('.hrow .grow', L => L.every(x => x.offsetWidth >= 90)), 'mätvärdets namn får plats bredvid fältet');
+    if (SHOTS) { await page.setViewportSize({ width: 390, height: 1500 }); await shot(page, `granska-hel-${scheme}`); await page.setViewportSize({ width: 390, height: 844 }) }
+    ok(await page.$$eval('#sheetBody input[type=text],#sheetBody input[type=date]', L => L.every(x => parseFloat(getComputedStyle(x).fontSize) >= 16 || x.offsetParent === null)), 'fält minst 16 px');
+    await page.fill('[data-hv="2"]', '5,5'); await page.click('[data-hspara]'); await W(page, 900);
+    ok(net.halsa.us.length === 2 && net.halsa.us.map(u => u.datum).sort().join() === '2024-03-01,2025-03-04', 'två år blir två undersökningar');
+    ok(net.halsa.us.find(u => u.datum === '2025-03-04').varden.some(x => x.v === 5.5), 'komma i egen rättning fungerar');
+    const P = net.halsa.plan; ok(P && P.fokus.length === 2 && P.fokus[0].d && P.fokus[1].d === '', 'motivering med påhittad siffra visas inte');
+    ok(P.andr.map(a => a.id).join() === 'lopning_upp,stund_lunch,vana_fisk,vana_notter', 'bara appens egna ändringar och högst två kostvanor');
+    const fu = net.userCalls[2].body.underlag; ok(fu.varden.find(x => x.namn === 'Testvärde A').forra === '3,5 mmol/L (2024)', 'förra mätningen följer med'); 
+    ok(await page.evaluate(() => S.settings.cardio === 1 && !S.settings.vanor && !(S.settings.anchors || []).length), 'inget ändras innan man godkänt'); if (SHOTS) { await page.setViewportSize({ width: 390, height: 2300 }); await W(page); await shot(page, `forslag-${scheme}`, true); await page.setViewportSize({ width: 390, height: 844 }) }
+    await page.click('[data-hja="lopning_upp"]'); await W(page); ok(await page.evaluate(() => S.settings.cardio === 2 && weekTemplate().filter(x => x === 'r').length === 2), 'godkänt löppass ändrar veckan');
+    await page.click('[data-hja="stund_lunch"]'); await W(page); ok(await page.evaluate(() => S.settings.anchors[0].id === 'efterlunch' && S.settings.anchors[0].kind === 'gang'), 'godkänd stund läggs till');
+    await page.click('[data-hja="vana_fisk"]'); await W(page); await page.click('[data-hnej="vana_notter"]'); await W(page); ok(!/nötter/i.test((await jag(page)).split('Kostvanor')[0]), 'överhoppat förslag försvinner');
+    await page.click('[data-hangra="lopning_upp"]'); await W(page); ok(await page.evaluate(() => S.settings.cardio === 1), 'Ångra återställer');
+    await page.evaluate(() => { S.settings.anchors = [{ ...S.settings.anchors[0], time: '13:15' }] }); await page.click('[data-hangra="stund_lunch"]'); await W(page); ok(await page.evaluate(() => S.settings.anchors[0].time === '13:15'), 'Ångra rör inte det man själv ändrat');
+    await page.evaluate(() => go('idag')); await W(page); await page.click('[data-vana="fisk"]'); await W(page); await page.evaluate(() => document.querySelector('[data-vanor]').scrollIntoView({ block: 'center' })); await shot(page, `idag-${scheme}`);
+    ok(await page.evaluate(() => S.days[today()].vanor.fisk === 1) && /1 av 2 dagar/.test(await page.textContent('[data-vanor]')), 'kostvana bockas av med ett tryck');
+    ok(await page.evaluate(() => { const a = dayFloor(today()).ok; const s = JSON.parse(JSON.stringify(S.days[today()])); delete S.days[today()].vanor; const b = dayFloor(today()).ok; S.days[today()] = s; return a === b }), 'kostvanor påverkar inte dagens golv');
+    await page.click('[data-vana="fisk"]'); await W(page); ok(await page.evaluate(() => !S.days[today()].vanor.fisk), 'och går att ångra');
+    const lokalt = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(S)); ok(!/Testvärde|4\.25|efter lunch\./.test(lokalt), 'hälsovärden ligger inte på telefonen eller i säkerhetskopian');
+    ok(!/Testvärde/.test(JSON.stringify(net.ev)) && !net.writes.some(w => /Testvärde/.test(w) && !/"doc":"halsa"/.test(w)), 'och inte i statistik eller andra dokument');
+    await oppnaJag(page); await page.click('[data-hvisa]'); await W(page); ok(/3,5 mmol\/L 2024/.test(await sheet(page)), 'undersökningen visar förra värdet'); await shot(page, `visa-${scheme}`, true); await page.click('[data-close]');
+    await W(page); await page.click('[data-hrensa]'); ok(net.halsa, 'ett tryck tar inte bort'); await page.click('[data-hrensa]'); await W(page); ok(!net.halsa && await page.evaluate(() => !HALSA.us.length), 'andra trycket tar bort allt');
+    allErrs.push(...errs); await ctx.close();
+  }
+  { // Omladdning, gammal server, PDF, stängt ark, trasig zip
+    const U1 = { id: 'u1', titel: 'Test', datum: '2025-03-04', ts: 1, varden: [{ n: 'Testvärde A', v: 4, t: null, e: '', lo: null, hi: null, g: 'blod' }], rad: [] };
+    let mode = 'gammal'; const { ctx, page, net, errs } = await open({ settings: SAM, halsa: { v: 1, us: [U1], plan: null, framtida: 1 }, ai: (u, U) => mode === 'gammal' ? { status: 400, body: { fel: 'okand_uppgift' } } : AI(u, U) });
+    await oppnaJag(page); ok(/Test/.test(await jag(page)) && /1 värde/.test(await jag(page)), 'sparade undersökningar läses in');
+    await page.click('[data-hforslag]'); await W(page, 500); ok(/serverdel behöver uppdateras/.test(await jag(page)), 'gammal serverfunktion ger begriplig text');
+    await page.click('[data-hstart]'); await page.setInputFiles('[data-hfil]', { name: 'trasig.zip', mimeType: 'application/zip', buffer: Buffer.from('inte en zip') }); await W(page, 300); ok(/gick inte att öppna/.test(await sheet(page)), 'trasig zip hanteras');
+    mode = 'ny'; await page.setInputFiles('[data-hfil]', { name: 'svar.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 ' + 'x'.repeat(300)) }); await W(page, 300); ok(/skickas som de är/.test(await sheet(page)), 'PDF: sägs att den skickas som den är');
+    await page.click('[data-hlas]'); await page.evaluate(() => closeSheet()); await W(page, 700); const c = net.userCalls[net.userCalls.length - 1].body.underlag; ok(c.fil && c.fil.media_type === 'application/pdf' && c.text === null, 'PDF skickas som fil');
+    ok(/Fortsätt granska/.test(await jag(page)), 'stängt ark: avläsningen finns kvar'); await page.click('[data-hstart]'); await W(page); await page.click('[data-hspara]'); await W(page, 700);
+    ok(net.halsa.framtida === 1 && net.halsa.us.length === 2 && net.halsa.us.find(u => u.id === 'u1').varden.length >= 3, 'samma datum slås ihop och okända fält behålls');
+    await page.evaluate(() => { S.settings.halsaAi = { on: false }; }); const n = net.userCalls.length; await page.evaluate(() => halsaForslag()); await W(page, 300); ok(net.userCalls.length === n, 'återtaget samtycke stoppar anrop');
+    allErrs.push(...errs); await ctx.close();
+  }
+  ok(!allErrs.length, 'inga JS-fel ' + allErrs.slice(0, 3).join(' | '));
+  out.forEach(([c, m]) => { if (!c) console.log('FEL ', m) }); const f = out.filter(x => !x[0]).length; console.log(f ? `${f} FEL av ${out.length}` : `ALLA OK (${out.length} kontroller)`);
+  await browser.close(); srv.close(); process.exit(f ? 1 : 0);
+})();

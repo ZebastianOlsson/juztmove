@@ -115,6 +115,15 @@ h3{font-size:18px}
 .imgrow{padding:10px 0;border-top:1px solid var(--line)}.imgrow .grow{flex:1;min-width:0}.imgrow .grow input{width:100%}.imgrow:first-of-type{border-top:0}
 .imggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.imggrid input{width:100%;min-width:0}
 .filebtn{position:relative;overflow:hidden;align-self:flex-start}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+/* Min hälsa */
+.vana{display:flex;gap:12px;align-items:flex-start}.vana .grow{flex:1;min-width:0}
+.vanabtn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer}
+.vanabtn[aria-pressed="true"]{background:var(--spot);border-color:var(--spot);color:var(--on-spot)}
+.hrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.hrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}.hrow input[type]{width:84px;min-width:0;text-align:right}.hrow input[type].ord{width:120px;text-align:left}.hrow .enh{width:56px;overflow-wrap:anywhere}.hrow .hval{text-align:right;max-width:45%;overflow-wrap:anywhere}.hrow input.ord+.enh:empty{display:none}
+.hrow .rm{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.hand{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.hbar{height:8px;border-radius:999px;background:var(--h0);overflow:hidden}.hbar i{display:block;height:100%;background:var(--spot)}
+.hfiler{display:flex;flex-direction:column;gap:10px;margin-top:8px;overflow-wrap:anywhere}
 .filebtn.disabled{opacity:.6;pointer-events:none}
 .krow{display:flex;gap:6px 14px;flex-wrap:wrap;margin:-6px 0 14px}
 .kp{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;min-height:36px;cursor:pointer;color:var(--ink);font:inherit}
@@ -525,7 +534,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='f2921bc5e9';
+const BUILD='public', VERSION='717ba45eee';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -898,7 +907,7 @@ async function loadSB(quiet){
   catch(e){saving=false;if(!cloudReady){cloud='lokal';clearTimeout(loadSB._r);loadSB._r=setTimeout(()=>{if(!cloudReady&&SBUSER&&!needLogin)loadSB(true)},30000)}updSync();if(!quiet)render();return false}
   try{
     const uid=SBUSER&&SBUSER.id,mine=!S.uid||S.uid===uid,same=!!S.uid&&S.uid===uid;
-    const libRow=(data||[]).find(r=>r.doc==='library');data=(data||[]).filter(r=>r.doc!=='library');
+    const libRow=(data||[]).find(r=>r.doc==='library');const hRow=(data||[]).find(r=>r.doc==='halsa');halsaLas(hRow&&hRow.body);data=(data||[]).filter(r=>r.doc!=='library'&&r.doc!=='halsa');
     if(libRow&&libRow.body&&setLibrary(libRow.body.lib)){try{localStorage.setItem(LIBK,JSON.stringify({uid,lib:libRow.body.lib}))}catch(e){}}
     else{try{localStorage.removeItem(LIBK)}catch(e){}}
     if(!mine){dirty.clear();noMerge.clear();dayBase={};S={settings:{...DEFAULT_SETTINGS},days:{},log:[]}}
@@ -917,7 +926,7 @@ async function loadSB(quiet){
     cloudReady=true;cloud='moln';lsSave();dirtySave();regLogs();sugCache=null;
   }finally{saving=false}
   if(dirty.size){clearTimeout(saveTimer);saveTimer=setTimeout(flush,50)}
-  updSync();quiet?softRender():render();if(!quiet)afterLogin();return true;
+  updSync();quiet?softRender():render();if(!quiet)afterLogin();halsaLankKolla();return true;
 }
 /* Hämta om från molnet: när appen varit dold en stund och inget pass pågår, och när nätet kommer tillbaka. */
 function syncNow(){if(BUILD!=='public'||!SB||!SBUSER||needLogin)return;
@@ -3275,6 +3284,7 @@ function viewToday(){
    ${backupDue()?backupCard():syncStaleNote()}
    ${movesCard()}
    ${floorCard(k,d,goal,mobToday)}
+   ${vanorCard()}
    ${!done.some(isPass)?ciCard():''}
    ${active&&!(plan==='s'&&!did('styrka'))?`<section class="card stack"><span class="eyebrow">Pågående pass</span><strong>${esc(wTitle(active.w||WBYID[active.wid]))}</strong><div class="row">${resumeBtn()}</div></section>`:''}
    ${pauseNow()&&(plan==='s'||plan==='r')&&!done.some(isPass)?`<details class="pausepass"><summary>Dagens ${plan==='s'?'styrkepass':'löppass'} finns kvar om du vill – det väntar inte</summary>${hero}</details>`:hero}
@@ -5584,6 +5594,7 @@ function viewJag(){
    ${setSec('m','Rörlighet',mSum,mob)}
    ${setSec('v','Vardagsmotion',vSum,daily)}
    ${setSec('k','Om dig & kroppen',kSum,body)}
+   ${halsaPa()?setSec('h','Min hälsa',esc(hSum()),halsaHTML()):''}
    ${BUILD==='public'&&SB&&sbCfg()?setSec('c','Min krets',!SBUSER?'Kräver inloggning':K.rows&&K.rows.length?kMine().map(k=>k.namn).join(' · '):'Dela om dagen är hel med några få',kretsHTML()):''}
    ${setSec('u','Utseende',({auto:'Följer telefonen',light:'Ljust',dark:'Mörkt'})[S.settings.theme||'auto']||'Följer telefonen',`<div class="setfield"><div class="lab">Tema</div><div class="seg" role="radiogroup" aria-label="Tema">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Auto följer telefonens inställning för ljust och mörkt läge.</p></div>`)}
    ${aiAvail()?setSec('ai','AI-hjälp',aiSetSum(),aiSetHTML()):''}
@@ -5691,7 +5702,7 @@ async function aiCall(uppgift,underlag,ms){
   catch(e){throw {fel:ctl.signal.aborted?'tidsgrans':'natverk'}}finally{clearTimeout(t)}
   let j=null;try{j=await r.json()}catch(e){}
   if(j&&j.kvot)aiKvotSet(j.kvot);
-  if(!r.ok)throw {fel:r.status===404?'saknas':r.status===401?'ej_inloggad':(j&&AI_FEL[j.fel])?j.fel:r.status===504?'tidsgrans':'serverfel'};
+  if(!r.ok)throw {fel:j&&j.fel==='okand_uppgift'?'gammal':r.status===404?'saknas':r.status===401?'ej_inloggad':(j&&AI_FEL[j.fel])?j.fel:r.status===504?'tidsgrans':'serverfel'};
   if(!j||!j.resultat||typeof j.resultat!=='object')throw {fel:'serverfel'};
   return j.resultat}
 /* Övningsnamn ur banken och programmet (bara namn) som liknar ord i texten – så att underlaget hålls litet. */
@@ -6171,10 +6182,316 @@ function bindAI(root){
 }
 
 /* ---------- Events ---------- */
+/* ======================================================================
+   Min hälsa: läs in en undersökning, få fokusområden och kostvanor.
+   Hälsovärdena ligger i ett eget privat dokument (user_docs doc='halsa') och hålls bara i minnet här: de hamnar aldrig i settings,
+   på telefonen, i säkerhetskopian, i statistiken eller i kretsen. Dokumentet: {v:1, us:[undersökning], plan:{ts,fokus,andr}}.
+   undersökning = {id,titel,datum,ts,varden:[{n,v,t,e,lo,hi,g}],rad:[{t,o}]}.
+   settings.halsaPa = delen är påslagen för kontot (länken #min-halsa). settings.halsaAi = {on,consentAt}: eget samtycke för hälsovärden.
+   settings.vanor = [{id,fran}] (högst två). days[k].vanor = {id:1} (avbockade kostvanor).
+   ====================================================================== */
+let HALSA=null,H=null,halsaLank=/^#min-halsa$/.test(location.hash),halsaBusy=false,halsaMsg='',halsaDel=false,halsaOnsk='';
+const halsaPa=()=>!!S.settings.halsaPa&&aiAvail();
+const halsaSamtycke=()=>!!(S.settings.halsaAi&&S.settings.halsaAi.on);
+const H_DELAR=[['matvarden','Mätvärden','Provsvar och mätningar'],['journal','Journal','Bedömningar och råd i text'],['transkription','Transkriptioner','Samtal från undersökningen som text'],['bild','Bilder','Bara värden som står som text i bilden läses av'],['ovrigt','Övriga filer','Till exempel bokningar och samtycken']];
+const H_GRUPP={hjarta:'Hjärta och kärl',blodtryck:'Blodtryck',blodfetter:'Blodfetter',blodsocker:'Blodsocker',blod:'Blodprov',inflammation:'Inflammation',kropp:'Kropp',styrka:'Styrka',hud:'Hud',ovrigt:'Övrigt'};
+const H_FOKUS={kondition:'Kondition och cirkulation',jamn_energi:'Jämnare energi efter maten',fetter:'Bättre fetter',styrka:'Muskler och greppstyrka',rorlighet:'Rörlighet och återhämtning',vardagsrorelse:'Mer rörelse i vardagen'};
+const AI_FEL_H={...AI_FEL_B,gammal:'Appens serverdel behöver uppdateras innan undersökningar kan läsas in.'};
+const H_CHUNK=36000,H_PDF_MAX=4.4e6,H_TXT_MAX=25e6,H_ANROP=15,H_KOST=2;
+/* Kostvanor: mal = dagar i veckan. Mängderna följer de svenska kostråden. */
+const VANOR=[
+ {id:'gront',mal:5,t:'Grönt till varje måltid',h:'Grönsaker, frukt eller bär. Ungefär 500 gram på en dag.',w:'Ger fibrer och mättar bra.'},
+ {id:'baljvaxter',mal:4,t:'Baljväxter i dag',h:'Bönor, linser, kikärter eller ärter i någon måltid.',w:'Fibrer och protein som ger jämnare energi.'},
+ {id:'fullkorn',mal:5,t:'Fullkorn i stället för vitt',h:'Bröd, pasta, gryn eller flingor med fullkorn.',w:'Mättar längre och ger jämnare energi.'},
+ {id:'fisk',mal:2,t:'Fisk eller skaldjur i dag',h:'Två till tre gånger i veckan räcker, gärna fet fisk ibland.',w:'Ger bra fetter.'},
+ {id:'notter',mal:5,t:'En liten näve nötter',h:'Två till tre matskedar osaltade nötter eller frön.',w:'Ger bra fetter och mättar.'},
+ {id:'rapsolja',mal:5,t:'Olja i stället för smör',h:'Rapsolja eller annat flytande fett i matlagningen.',w:'Byter mättat fett mot bättre fetter.'},
+ {id:'salt',mal:5,t:'Mindre salt i dag',h:'Smaka av med örter, citron eller peppar. Högst 6 gram salt på en dag.',w:'Det mesta saltet finns i färdigmat, bröd och pålägg.'},
+ {id:'protein',mal:5,t:'Protein i varje måltid',h:'Till exempel ägg, bönor, fisk, kyckling eller yoghurt.',w:'Hjälper musklerna att byggas upp efter träningen.'},
+ {id:'dryck',mal:5,t:'Vatten till maten',h:'I stället för läsk, juice eller annan söt dryck.',w:'Ett enkelt sätt att få mindre socker.'},
+ {id:'charkfritt',mal:5,t:'En dag utan chark',h:'Byt korv, skinka och bacon mot något annat.',w:'Ger mindre salt och mättat fett.'}];
+const VANA=id=>VANOR.find(v=>v.id===id);
+const vanorNu=()=>(Array.isArray(S.settings.vanor)?S.settings.vanor:[]).filter(x=>x&&VANA(x.id)).slice(0,2);
+function vanaSet(id,on){const L=vanorNu().filter(x=>x.id!==id);if(on){if(L.length>=2)return false;L.push({id,fran:today()})}S.settings.vanor=L;markDirty('settings');return true}
+const vanaGjord=(id,k)=>!!(((S.days[k]||{}).vanor||{})[id]);
+function vanaVecka(id){const mon=monday(new Date()),t=today();let n=0;for(let i=0;i<7;i++){const k=dkey(addDays(mon,i));if(k<=t&&vanaGjord(id,k))n++}return n}
+function vanaToggle(id){const k=today(),v={...(day(k).vanor||{})};if(v[id])delete v[id];else v[id]=1;setDay(k,{vanor:v})}
+function vanorCard(){const L=vanorNu();if(!halsaPa()||!L.length)return '';
+  return `<section class="card stack" aria-labelledby="h-vanor" data-vanor><h3 id="h-vanor">${L.length>1?'Dagens kostvanor':'Dagens kostvana'}</h3>
+   ${L.map(x=>{const v=VANA(x.id),on=vanaGjord(v.id,today()),n=vanaVecka(v.id);
+    return `<div class="vana"><button class="vanabtn" type="button" data-vana="${v.id}" aria-pressed="${on}" aria-label="${esc(v.t)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+     <div class="grow"><strong>${esc(v.t)}</strong><div class="small muted">${esc(v.h)}</div><div class="small muted num">${n>=v.mal?`${n} dagar den här veckan – veckans mål är nått.`:`${n} av ${v.mal} dagar den här veckan`}</div></div></div>`}).join('')}</section>`}
+
+/* ---------- Dokumentet ---------- */
+const halsaTom=()=>({v:1,us:[],plan:null});
+function halsaLas(body){const b=body?JSON.parse(JSON.stringify(body)):null;HALSA=b&&Array.isArray(b.us)?{...b,plan:b.plan||null}:halsaTom()}
+/* Läser alltid den senaste versionen från molnet innan den ändras, så att två enheter inte skriver över varandra. */
+async function halsaSpara(fn){const rows=await sbFetch('/rest/v1/user_docs?select=body&doc=eq.halsa'),b=Array.isArray(rows)&&rows[0]&&rows[0].body;
+  const h=b&&Array.isArray(b.us)?JSON.parse(JSON.stringify(b)):halsaTom();fn(h);
+  await sbFetch('/rest/v1/user_docs',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{user_id:SBUSER.id,doc:'halsa',body:h,updated_at:new Date().toISOString()}])});
+  HALSA=h}
+async function halsaTaBort(){try{await sbFetch('/rest/v1/user_docs?doc=eq.halsa',{method:'DELETE'})}catch(e){toast('Kunde inte ta bort – försök igen');return}
+  HALSA=halsaTom();H=null;halsaDel=false;toast('Hälsovärdena är borttagna');showSettings()}
+/* Länken #min-halsa slår på delen för det inloggade kontot. Körs när kontots inställningar har lästs in. */
+function halsaLankKolla(){if(!halsaLank||!SBUSER||!aiAvail())return;halsaLank=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!S.settings.halsaPa){S.settings.halsaPa=true;markDirty('settings')}
+  if(S.settings.onb&&!active&&!runState){setOpen.add('h');go('jag');setTimeout(()=>{const d=document.querySelector('details[data-sec="h"]');if(d)d.scrollIntoView({block:'start'})},80);toast('Min hälsa finns nu under Jag')}}
+const hUs=()=>(HALSA?HALSA.us:[]).slice().sort((a,b)=>a.datum<b.datum?1:a.datum>b.datum?-1:b.ts-a.ts);
+const hDatum=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?new Date(d+'T12:00:00').toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'}):'';
+const hTal=v=>v==null?'':String(v).replace('.',',');
+const hVarde=x=>(x.v!=null?hTal(x.v):x.t||'')+(x.v!=null&&x.e?' '+x.e:'');
+const hRef=x=>x.lo!=null&&x.hi!=null?`${hTal(x.lo)}–${hTal(x.hi)}`:x.hi!=null?`högst ${hTal(x.hi)}`:x.lo!=null?`minst ${hTal(x.lo)}`:'';
+const hNyckel=x=>normName(x.n)+'|'+normName(x.e||'');
+/* Samma mätning i den närmast tidigare undersökningen. */
+function hForra(u,x){const k=hNyckel(x);for(const o of hUs()){if(o.id===u.id||o.datum>=u.datum)continue;const y=o.varden.find(z=>hNyckel(z)===k);if(y)return {x:y,datum:o.datum}}return null}
+
+/* ---------- Filer: zip packas upp i telefonen, ingenting skickas förrän användaren valt delar ---------- */
+const hExt=n=>(String(n).toLowerCase().match(/\.([a-z0-9]{1,5})$/)||[])[1]||'';
+const H_TXT=['json','ndjson','csv','tsv','txt','md','xml','html','htm'],H_BILD=['jpg','jpeg','png','webp','heic','gif'];
+const hTyp=(n,mime)=>{const e=hExt(n);return e==='zip'||/zip/.test(mime||'')?'zip':e==='pdf'||mime==='application/pdf'?'pdf':H_BILD.includes(e)||/^image\//.test(mime||'')?'bild':H_TXT.includes(e)||/^text\/|json/.test(mime||'')?'text':null};
+function hDelFor(n,typ){const s=String(n).toLowerCase();
+  if(/transkri|transcri/.test(s))return 'transkription';
+  if(typ==='bild')return 'bild';
+  if(/bokning|booking|appointment|samtyck|consent|inbjud|invit|betal|payment|notif|besök|besok|visits?\b/.test(s))return 'ovrigt';
+  if(/journal|anteckn|medical.?record|clinical|epikris|notes?\b|sammanfattn|summary/.test(s))return 'journal';
+  return 'matvarden'}
+async function hZip(file){const size=file.size,tail=await file.slice(Math.max(0,size-65557)).arrayBuffer(),T=new DataView(tail);let p=-1;
+  for(let i=T.byteLength-22;i>=0;i--)if(T.getUint32(i,true)===0x06054b50){p=i;break}
+  if(p<0)throw new Error('zip');
+  let n=T.getUint16(p+10,true),len=T.getUint32(p+12,true),off=T.getUint32(p+16,true);
+  if((n===0xffff||off===0xffffffff||len===0xffffffff)&&p>=20&&T.getUint32(p-20,true)===0x07064b50){
+    const at=Number(T.getBigUint64(p-12,true)),z=new DataView(await file.slice(at,at+56).arrayBuffer());
+    if(z.getUint32(0,true)!==0x06064b50)throw new Error('zip');n=Number(z.getBigUint64(32,true));len=Number(z.getBigUint64(40,true));off=Number(z.getBigUint64(48,true))}
+  if(len>20e6)throw new Error('zip');
+  const D=new DataView(await file.slice(off,off+len).arrayBuffer()),out=[],dec=new TextDecoder();let i=0;
+  for(let k=0;k<n&&i+46<=D.byteLength&&D.getUint32(i,true)===0x02014b50;k++){
+    const flag=D.getUint16(i+8,true),m=D.getUint16(i+10,true),nl=D.getUint16(i+28,true),xl=D.getUint16(i+30,true),cl=D.getUint16(i+32,true);
+    let cs=D.getUint32(i+20,true),us=D.getUint32(i+24,true),lo=D.getUint32(i+42,true);const namn=dec.decode(new Uint8Array(D.buffer,i+46,nl));
+    for(let x=i+46+nl,e=x+xl;x+4<=e;){const id=D.getUint16(x,true),l=D.getUint16(x+2,true);if(id===1){let y=x+4;if(us===0xffffffff){us=Number(D.getBigUint64(y,true));y+=8}if(cs===0xffffffff){cs=Number(D.getBigUint64(y,true));y+=8}if(lo===0xffffffff)lo=Number(D.getBigUint64(y,true))}x+=4+l}
+    if(!/\/$/.test(namn)&&!/(^|\/)(__MACOSX|\.)/.test(namn)&&!(flag&1)&&(m===0||m===8))out.push({namn,size:us,get:max=>hPacka(file,{lo,cs,m},max)});
+    i+=46+nl+xl+cl}
+  return out}
+async function hPacka(file,e,max){const h=new DataView(await file.slice(e.lo,e.lo+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)throw new Error('zip');
+  const a=e.lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=file.slice(a,a+e.cs);if(e.m===0){if(max&&raw.size>max)throw new Error('stor');return raw}
+  if(typeof DecompressionStream==='undefined')throw new Error('zip');
+  const r=raw.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),P=[];let n=0;
+  for(;;){const {done,value}=await r.read();if(done)break;n+=value.length;if(max&&n>max){r.cancel().catch(()=>{});throw new Error('stor')}P.push(value)}
+  return new Blob(P)}
+async function hFiler(list){const out=[];let fel=0,okand=0;
+  const add=async(namn,size,get,mime,djup)=>{const typ=hTyp(namn,mime);if(!typ){okand++;return}
+    if(typ==='zip'){if(djup>1){okand++;return}try{for(const e of await hZip(await get(400e6)))await add(namn.replace(/\.zip$/i,'')+'/'+e.namn,e.size,e.get,'',djup+1)}catch(e){fel++}return}
+    out.push({namn,size,get,typ,mime,del:hDelFor(namn,typ)})};
+  for(const f of list)await add(f.name||'fil',f.size,async()=>f,f.type,0);
+  return {filer:out,fel,okand}}
+
+/* ---------- Text: ta bort sådant som pekar ut personen och sådant AI:n inte behöver ---------- */
+const H_PII=/^(first|last|middle|full|given|family|patient|display|user|sur)[_ -]?names?$|^(given|family|förnamn|efternamn|surname)$|person(al)?[_ -]?(nummer|number|id)|^(ssn|national[_ -]?id|social[_ -]?security.*)$|e-?mail|phone|telefon|mobil|address|adress|street|postal|zip[_ -]?code|birth|födelse|signature|token|url$|^(id|uuid|guid|hash|checksum)$/i;
+const H_NAMN=/name|given|family|namn|surname/i;
+function hSlim(v,N,depth=0){if(depth>40||v==null||v==='')return undefined;
+  if(typeof v==='string')return v.length>1500&&!/\s/.test(v)?undefined:v;
+  if(typeof v!=='object')return v;
+  if(Array.isArray(v)){if(v.length>30&&v.every(x=>typeof x==='number'||(Array.isArray(x)&&x.every(y=>typeof y==='number'))))return undefined;
+    const a=v.map(x=>hSlim(x,N,depth+1)).filter(x=>x!==undefined);return a.length?a:undefined}
+  const o={};let n=0;for(const [k,x] of Object.entries(v)){if(H_PII.test(k)){if(H_NAMN.test(k))[x].flat(3).forEach(y=>{if(typeof y==='string')y.split(/\s+/).forEach(w=>{if(w.length>=3)N.add(w)})});continue}
+    const y=hSlim(x,N,depth+1);if(y!==undefined){o[k]=y;n++}}
+  return n?o:undefined}
+/* Inga lookbehind-uttryck: äldre Safari kan inte ens läsa in en fil som innehåller dem. */
+const H_PNR=/(^|\D)(?:19|20)?\d{2}(?:0[1-9]|1[0-2])(?:[0-3]\d|[6-9]\d)[-+ ]?\d{4}(?!\d)/g;
+function hMask(t,N){t=t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[borttaget]').replace(H_PNR,'$1[borttaget]').replace(/(?:\+46|0046)[\d\s-]{7,13}\d/g,'[borttaget]').replace(/(^|\D)07\d[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)/g,'$1[borttaget]')
+   .replace(/((?:^|\n)\s*(?:patient|namn|patientnamn|name|för- och efternamn)\s*[:;,]\s*)[^\n;,]+/gi,'$1[borttaget]');
+  for(const w of N)t=t.replace(new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','giu'),'$1[borttaget]');return t}
+function hRen(raw,ext,N){let t=String(raw).replace(/^\uFEFF/,'');
+  if(ext==='json'||/^\s*[\[{]/.test(t)){try{const o=hSlim(JSON.parse(t),N);return o===undefined?'':JSON.stringify(o)}catch(e){}}
+  if(ext==='ndjson')t=t.split('\n').map(l=>{try{const o=hSlim(JSON.parse(l),N);return o===undefined?'':JSON.stringify(o)}catch(e){return ''}}).filter(Boolean).join('\n');
+  if(ext==='html'||ext==='htm'){const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,style').forEach(x=>x.remove());d.querySelectorAll('td,th').forEach(x=>x.append(' ; '));d.querySelectorAll('tr,p,div,li,h1,h2,h3,h4,br').forEach(x=>x.append('\n'));t=d.body?d.body.textContent:''}
+  return t.replace(/[^\S\n]+/g,' ').replace(/\n\s*\n+/g,'\n').trim()}
+function hDela(t){const out=[];while(t.length>H_CHUNK){const s=t.slice(0,H_CHUNK),i=Math.max(s.lastIndexOf('\n'),s.lastIndexOf('},')+1),c=i>H_CHUNK-6000?i+1:H_CHUNK;out.push(t.slice(0,c));t=t.slice(c)}if(t.trim())out.push(t);return out}
+const hB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('fil'));r.readAsDataURL(b)});
+/* Siffran måste gå att hitta i texten (eventuellt avrundad), annars lämnas fältet tomt. */
+function hSiffror(t){const L=(t.replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g)||[]).map(Number),E=new Set(L);
+  return v=>{const a=Math.abs(v);if(E.has(a))return true;const d=(String(a).split('.')[1]||'').length;return d>0&&L.some(n=>+n.toFixed(d)===a)}}
+
+/* ---------- Läs in: välj filer och delar ---------- */
+const hAnropKvar=()=>aiKvot&&aiKvot.v===dkey(monday(new Date()))?Math.max(0,aiKvot.max-aiKvot.anvant):null;
+const hMB=n=>n>=1e6?`${hTal(Math.round(n/1e5)/10)} MB`:`${Math.max(1,Math.round(n/1e3))} kB`;
+function showHalsaLas(){if(H&&(H.steg==='las'||H.steg==='granska'))return H.steg==='las'?renderHalsaLaser():renderHalsaGranska();
+  H={steg:'valj',filer:[],on:new Set(['matvarden']),msg:''};aiKvotLoad();renderHalsaValj()}
+function renderHalsaValj(){const D=H;if(!D)return;const har=H_DELAR.map(d=>[d,D.filer.filter(f=>f.del===d[0])]).filter(x=>x[1].length);
+  const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke();
+  openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Läs in en undersökning</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack" data-hsheet><section class="card stack"><h3>1. Välj filer</h3><p class="small muted" style="margin:0">En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas i telefonen och inget skickas än.</p>
+     <label class="btn ghost sm filebtn${D.busy?' disabled':''}">${D.busy?'Öppnar filerna…':D.filer.length?'Lägg till fler filer':'Välj filer'}<input type="file" multiple data-hfil ${D.busy?'disabled':''}></label>
+     <p class="small muted" role="status" aria-live="polite" ${D.msg?'':'hidden'}>${esc(D.msg)}</p></section>
+   ${har.length?`<section class="card stack"><h3>2. Välj vad som ska läsas in</h3>${har.map(([d,L])=>`<label class="setrow tog"><span>${d[1]}<span class="small muted d">${d[2]}. ${pl(L.length,'fil','filer')}, ${hMB(L.reduce((a,f)=>a+f.size,0))}</span></span><input type="checkbox" class="sw" data-hdel="${d[0]}" ${D.on.has(d[0])?'checked':''}></label>`).join('')}
+     <details><summary class="small">Visa filerna</summary><div class="small muted hfiler">${D.filer.slice(0,200).map((f,i)=>`<label class="f">${esc(f.namn)}<select data-hflytt="${i}">${H_DELAR.map(d=>`<option value="${d[0]}" ${f.del===d[0]?'selected':''}>${d[1]}</option>`).join('')}</select></label>`).join('')}${D.filer.length>200?`<div>och ${D.filer.length-200} till</div>`:''}</div></details></section>
+   <section class="card stack"><h3>3. Godkänn att AI läser</h3><p class="small muted" style="margin:0">De delar du valt skickas till en AI-tjänst för att läsas av. Personnummer, e-post och telefonnummer tas bort ur text först, och namn när de går att känna igen. Appen sparar inte filen, bara det du själv godkänner i nästa steg.</p>
+     ${ej?'<p class="small" style="margin:0"><strong>PDF-filer och bilder skickas som de är.</strong> Står ditt namn eller personnummer i dem följer det med.</p>':''}
+     <label class="setrow tog"><span>Mina hälsovärden får skickas till AI-tjänsten<span class="small muted d">Ett eget samtycke. Du kan ta tillbaka det under Jag.</span></span><input type="checkbox" class="sw" data-hsam ${sam?'checked':''}></label></section>`:''}</div>`);
+  if(har.length)stickyBar(`<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-hlas ${sam&&valda.length&&!D.busy?'':'disabled'}>Läs in</button>`)}
+const hKeep=fn=>{const y=$('#sheet').scrollTop;fn();$('#sheet').scrollTop=y};
+const hOppen=()=>!!document.querySelector('#sheet.open [data-hsheet]');
+async function halsaFiler(list){const D=H;if(!D||D.busy)return;D.busy=true;D.msg='';hKeep(renderHalsaValj);let r;
+  try{r=await hFiler(list)}catch(e){r={filer:[],fel:1,okand:0}}
+  D.busy=false;D.filer.push(...r.filer.filter(f=>!D.filer.some(x=>x.namn===f.namn&&x.size===f.size)));
+  D.msg=[r.fel?'En fil gick inte att öppna.':'',!r.filer.length&&!r.fel?'Filen är av en typ som appen inte kan läsa.':r.okand?`${pl(r.okand,'fil','filer')} av okänd typ hoppades över.`:''].filter(Boolean).join(' ');
+  if(D.filer.length&&!D.filer.some(f=>D.on.has(f.del)))D.on.add(D.filer[0].del);
+  if(H===D&&hOppen())hKeep(renderHalsaValj)}
+
+/* ---------- Avläsning ---------- */
+async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj'||!halsaSamtycke())return;
+  if(!aiReady()){toast(AI_FEL_H.ej_inloggad);return}
+  D.steg='las';D.klart=0;D.antal=0;D.avbryt=false;renderHalsaLaser();
+  const N=new Set(),J=[];let hopp=0;
+  for(const [del] of H_DELAR)for(const f of D.filer.filter(x=>x.del===del&&D.on.has(del))){if(D.avbryt)return;
+    try{if(f.typ==='text'){const t=hRen(await (await f.get(H_TXT_MAX)).text(),hExt(f.namn),N);hDela(t).forEach(x=>J.push({del,text:x}))}
+      else if(f.typ==='pdf'){if(f.size>H_PDF_MAX)throw new Error('stor');J.push({del,f})}
+      else J.push({del,f})}catch(e){hopp++}}
+  const kvar=hAnropKvar(),max=Math.min(H_ANROP,kvar==null?H_ANROP:Math.floor(kvar/H_KOST)),over=Math.max(0,J.length-max);
+  const Q=J.slice(0,max);D.antal=Q.length;const V=[],R=[];let fel=0,sist=null,datum=null;
+  for(const j of Q){if(D.avbryt||H!==D)return;if(hOppen())renderHalsaLaser();
+    const U={del:j.del==='ovrigt'?'matvarden':j.del,datum:today(),text:null,fil:null};
+    try{if(j.text)U.text=hMask(j.text,N);
+      else{const b=await j.f.get(j.f.typ==='pdf'?H_PDF_MAX:60e6);
+        U.fil=j.f.typ==='pdf'?{media_type:'application/pdf',data:await hB64(b)}:{media_type:'image/jpeg',data:(await aiImgScale(b)).split(',')[1]}}}
+    catch(e){hopp++;D.klart++;continue}
+    try{const r=await aiCall('tolka_undersokning',U,140000);
+      const rimlig=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&d<=today()&&d>'1950'?d:null,rd=rimlig(r.datum);if(rd&&(!datum||rd>datum))datum=rd;
+      const ok=U.text?hSiffror(U.text):()=>true;
+      (r.varden||[]).forEach(x=>{const saknas=x.varde!=null&&!ok(x.varde),ref=v=>v!=null&&ok(v)?v:null;
+        V.push({n:x.namn,v:saknas||x.varde==null?null:x.varde,t:x.varde==null?x.text:null,e:x.enhet||'',lo:ref(x.ref_min),hi:ref(x.ref_max),g:H_GRUPP[x.grupp]?x.grupp:'ovrigt',d:rimlig(x.datum)||rd,fyll:saknas?1:0})});
+      (r.rad||[]).forEach(x=>{const t=String(x.text||'').trim();if(t&&!AI_VARD.test(t)&&!R.some(y=>normName(y.t)===normName(t)))R.push({t,o:x.omrade,on:true})})}
+    catch(e){sist=(e&&e.fel)||'serverfel';fel++;if(['kvot_slut','ej_inloggad','natverk','gammal','saknas'].includes(sist))break}
+    D.klart++}
+  if(D.avbryt||H!==D)return;
+  const seen=new Set(),W=V.filter(x=>{const k=[normName(x.n),x.d||'',normName(x.e),x.v,x.t].join('|');if(seen.has(k))return false;seen.add(k);return true});
+  if(!W.length&&!R.length){D.steg='valj';D.msg=sist?AI_FEL_H[sist]||AI_FEL_H.serverfel:!Q.length&&kvar!=null&&J.length?AI_FEL_H.kvot_slut:hopp&&!Q.length?'Filen är för stor eller gick inte att öppna.':'Det gick inte att hitta några mätvärden eller råd i filerna.';if(hOppen())renderHalsaValj();return}
+  D.steg='granska';D.datum=datum||today();D.titel='';D.varden=W;D.rad=R.slice(0,30);D.filer=[];
+  D.not=[over?`${pl(over,'del','delar')} fick inte plats den här gången. Läs in de filerna för sig.`:'',fel?`${pl(fel,'del','delar')} gick inte att läsa av. ${sist==='kvot_slut'?AI_FEL_H.kvot_slut:''}`.trim():'',hopp?`${pl(hopp,'fil','filer')} var för ${hopp>1?'stora':'stor'} eller gick inte att öppna.`:''].filter(Boolean).join(' ');
+  if(hOppen())renderHalsaGranska();else{toast('Undersökningen är avläst – granska den under Jag');if(tab==='jag')showSettings()}}
+function renderHalsaLaser(){const D=H;if(!D)return;document.querySelector('.sticky')?.remove();
+  openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Läser av filerna…</h1></div><button class="btn ghost sm" type="button" data-hstopp>Avbryt</button></header>
+   <div class="stack" data-hsheet><section class="card stack"><p style="margin:0" role="status" aria-live="polite">${D.antal?`Del ${Math.min(D.klart+1,D.antal)} av ${D.antal}`:'Förbereder filerna'}</p>
+    <div class="hbar"><i style="width:${D.antal?Math.round(D.klart/D.antal*100):0}%"></i></div><p class="small muted" style="margin:0">Det kan ta upp till någon minut per del. Håll appen öppen så länge.</p></section></div>`)}
+
+/* ---------- Granska och spara ---------- */
+function renderHalsaGranska(){const D=H;if(!D)return;const G=Object.keys(H_GRUPP).map(g=>[g,D.varden.map((x,i)=>[x,i]).filter(([x])=>x.g===g)]).filter(x=>x[1].length),fyll=D.varden.filter(x=>x.fyll&&x.v==null).length;
+  openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Kolla värdena innan du sparar</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack" data-hsheet><p class="aitag">Avläst av AI. Jämför med originalet och rätta det som blev fel.${fyll?` ${pl(fyll,'värde','värden')} gick inte att bekräfta mot filen och är markerade ”fyll i”.`:''}</p>
+   ${D.not?`<p class="small" style="margin:0">${esc(D.not)}</p>`:''}
+   <section class="card stack"><label class="f">Namn<input type="text" maxlength="40" autocomplete="off" data-htitel value="${esc(D.titel)}" placeholder="t.ex. Årlig hälsokontroll"></label>
+    <label class="f">Datum<input type="date" data-hdatum value="${esc(D.datum)}" max="${today()}"></label><p class="small muted" style="margin:0">Gäller värden som saknar eget datum. Värden från olika år sparas som olika undersökningar.</p></section>
+   ${G.map(([g,L])=>`<section class="card"><h3>${H_GRUPP[g]}</h3>${L.map(([x,i])=>`<div class="hrow"><div class="grow"><strong>${esc(x.n)}</strong><div class="small muted">${[hRef(x)?'Referens '+esc(hRef(x)):'',x.d?esc(hDatum(x.d)):''].filter(Boolean).join(' · ')}</div></div>
+      <input type="text" ${x.t==null?'inputmode="decimal"':''} maxlength="80" autocomplete="off" data-hv="${i}" aria-label="${esc(x.n)}" value="${esc(x.t!=null?x.t:hTal(x.v))}" class="${x.t!=null?'ord':''}${x.fyll&&x.v==null?' fill':''}"${x.fyll&&x.v==null?' placeholder="fyll i"':''}>
+      <span class="small muted enh">${esc(x.e)}</span><button class="rm" type="button" data-hrm="${i}" aria-label="Ta bort ${esc(x.n)}">×</button></div>`).join('')}</section>`).join('')}
+   ${D.rad.length?`<section class="card stack"><h3>Råd ur undersökningen</h3><p class="small muted" style="margin:0">Bara råd om träning, kost och vardag tas med. Allt annat står kvar i originalet.</p>${D.rad.map((r,i)=>`<label class="setrow tog"><span>${esc(r.t)}</span><input type="checkbox" class="sw" data-hrad="${i}" ${r.on?'checked':''}></label>`).join('')}</section>`:''}
+   <div><button class="linkbtn small tall" type="button" data-hkasta>Släng avläsningen</button></div></div>`);
+  stickyBar(`<button class="btn ghost" type="button" data-close>Senare</button><button class="btn" type="button" data-hspara>Spara</button>`)}
+/* Värden inom 30 dagar hör till samma undersökning. */
+function hUndersokningar(D){const base=D.datum,rows=D.varden.filter(x=>x.v!=null||x.t).map(x=>({...x,d:x.d||base})),dat=[...new Set([...rows.map(x=>x.d),...(D.rad.some(r=>r.on)?[base]:[])])].sort().reverse(),G=[];
+  dat.forEach(d=>{const g=G[G.length-1];if(g&&daysBetween(d,g.datum)<=30)g.dat.add(d);else G.push({datum:d,dat:new Set([d])})});
+  const stamp=Date.now();return G.map((g,i)=>({id:'u'+(stamp+i).toString(36),titel:D.titel.trim().slice(0,40)||'Undersökning',datum:g.datum,ts:stamp+i,
+    varden:rows.filter(x=>g.dat.has(x.d)).map(({n,v,t,e,lo,hi,g})=>({n,v,t,e,lo,hi,g})),rad:g.dat.has(base)?D.rad.filter(r=>r.on).map(r=>({t:r.t,o:r.o})):[]}))}
+async function halsaSparaGranskad(){const D=H;if(!D||D.busy)return;const U=hUndersokningar(D);if(!U.length||!U.some(u=>u.varden.length||u.rad.length)){toast('Det finns inget att spara');return}
+  D.busy=true;const b=document.querySelector('[data-hspara]');if(b){b.disabled=true;b.textContent='Sparar…'}
+  try{await halsaSpara(h=>U.forEach(u=>{const o=h.us.find(x=>x.datum===u.datum);if(!o){h.us.push(u);return}
+    const ny=new Set(u.varden.map(hNyckel));o.varden=o.varden.filter(x=>!ny.has(hNyckel(x))).concat(u.varden);if(u.rad.length)o.rad=u.rad.concat((o.rad||[]).filter(r=>!u.rad.some(y=>normName(y.t)===normName(r.t))));if(D.titel.trim())o.titel=u.titel;o.ts=u.ts}))}
+  catch(e){D.busy=false;if(b){b.disabled=false;b.textContent='Spara'}toast('Det gick inte att spara just nu – försök igen');return}
+  H=null;setOpen.add('h');closeSheet();go('jag');toast('Undersökningen är sparad');halsaForslag()}
+function showUndersokning(id){const u=hUs().find(x=>x.id===id);if(!u)return;const G=Object.keys(H_GRUPP).map(g=>[g,u.varden.filter(x=>x.g===g)]).filter(x=>x[1].length);
+  openSheet(`<header class="top"><div><div class="date">${esc(hDatum(u.datum))}</div><h1 class="h1sm">${esc(u.titel)}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack">${G.map(([g,L])=>`<section class="card"><h3>${H_GRUPP[g]}</h3>${L.map(x=>{const f=hForra(u,x);return `<div class="hrow"><div class="grow"><strong>${esc(x.n)}</strong><div class="small muted">${[hRef(x)?'Referens '+esc(hRef(x)):'',f?`${esc(hVarde(f.x))} ${esc(f.datum.slice(0,4))}`:''].filter(Boolean).join(' · ')}</div></div><strong class="num hval">${esc(hVarde(x))}</strong></div>`}).join('')}</section>`).join('')}
+   ${(u.rad||[]).length?`<section class="card stack"><h3>Råd ur undersökningen</h3><ul class="small" style="margin:0;padding-left:18px">${u.rad.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ul></section>`:''}
+   <div class="row"><button class="btn ghost sm" type="button" data-hkopia="${esc(u.id)}">Kopiera värdena</button><button class="linkbtn small tall" type="button" data-hbort="${esc(u.id)}">Ta bort undersökningen</button></div></div>`)}
+
+/* ---------- Förslag: AI:n väljer bara bland ändringar som appen själv räknat fram ---------- */
+function halsaAndringar(){const st=S.settings,s=+st.strength||0,c=+st.cardio||0,L=[],add=(id,text,k,v)=>L.push({id,text,k,v}),A=anchors(),tid=(id,t)=>A.some(x=>x.id===id)||A.length<5;
+  if(s+c<6){if(s<5)add('styrka_upp',`Styrkepass per vecka: ${s} blir ${s+1}`,'strength',s+1);if(c<4)add('lopning_upp',`Löppass per vecka: ${c} blir ${c+1}`,'cardio',c+1)}
+  if(s>2)add('styrka_ner',`Styrkepass per vecka: ${s} blir ${s-1}, för mer återhämtning`,'strength',s-1);
+  if(c>0&&st.runLevel!=='nyb')(st.runStyle||'intervaller')==='lugnt'?add('lopning_intervall','Löpningen börjar veckan med intervaller','runStyle','intervaller'):add('lopning_lugn','Löpningen börjar veckan med ett lugnt, längre pass','runStyle','lugnt');
+  if(!st.adaptSteps&&(+st.stepGoal||0)<=11000){const n=(+st.stepGoal||7500)+1000;add('steg_upp',`Stegmål per dag: ${(+st.stepGoal||7500).toLocaleString('sv-SE')} blir ${n.toLocaleString('sv-SE')}`,'stepGoal',n)}
+  if((+st.moveGoal||8)<=10)add('pauser_upp',`Rörelsepauser per dag: ${+st.moveGoal||8} blir ${(+st.moveGoal||8)+2}`,'moveGoal',(+st.moveGoal||8)+2);
+  if(st.mobPref!=='lång')add('rorlighet_lang','Längre rörlighetsrutiner, 10–15 minuter','mobPref','lång');
+  const st1=(id,aid,label,time,kind,text)=>{const x=A.find(y=>y.id===aid);if(tid(aid)&&!(x&&x.kind===kind))add(id,text,'stund',{id:aid,label:x?x.label:label,time:x?x.time:time,kind})};
+  st1('stund_lunch','efterlunch','efter lunch','12:45','gang','Gångpaus varje dag efter lunch');
+  st1('stund_middag','h-middag','efter middagen','18:30','gang','Gångpaus varje dag efter middagen');
+  st1('stund_kvall','h-kvall','på kvällen','20:30','lugn','Lugn rörelsepaus på kvällen');
+  const har=vanorNu().map(x=>x.id);VANOR.filter(v=>!har.includes(v.id)).forEach(v=>add('vana_'+v.id,`Kostvana: ${v.t}. ${v.w}`,'vana',v.id));
+  return L}
+function halsaUnderlag(onskemal){const u=hUs()[0],st=S.settings;if(!u)return null;const lista=halsaAndringar();
+  const nu=[`${+st.strength||0} styrkepass och ${+st.cardio||0} löppass i veckan`,progMode()?'Styrkan följer ett eget program. Övningarna i det ändras inte.':'Appen bygger styrkepassen',`Mål: ${goalsOf().map(g=>GOAL_SV[g]).join(', ')}`,`Stegmål ${+st.stepGoal||0}${st.adaptSteps?', anpassas automatiskt':''}`,`${+st.moveGoal||8} rörelsepauser per dag`,
+    ...anchors().map(x=>`Stund: ${x.label} (${ANCHOR_KIND[x.kind||'']||'rörelsepaus'})`.slice(0,160)),...vanorNu().map(x=>'Kostvana: '+VANA(x.id).t),...effIssues().filter(i=>ISSUE_SV[i]).map(i=>'Känsligt område: '+ISSUE_SV[i])].slice(0,20);
+  return {lista,U:{varden:u.varden.slice(0,120).map(x=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:hVarde(x).slice(0,110),ref:hRef(x).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
+    rad:(u.rad||[]).map(r=>r.t.slice(0,200)).slice(0,40),nu,andringar:lista.map(a=>({id:a.id,text:a.text.slice(0,200)})),onskemal:String(onskemal||'').trim().slice(0,300)}}}
+async function halsaForslag(){if(halsaBusy||!HALSA||!HALSA.us.length)return;halsaMsg='';
+  if(!halsaSamtycke()||!aiReady()){halsaMsg=!aiReady()?'Slå på AI-hjälpen för att få förslag.':'Godkänn att hälsovärdena får skickas till AI-tjänsten för att få förslag.';return showSettings()}
+  const X=halsaUnderlag(halsaOnsk);halsaBusy=true;if(tab==='jag')showSettings();let r=null,fel=null;
+  try{r=await aiCall('foresla_halsa',X.U,80000)}catch(e){fel=(e&&e.fel)||'serverfel'}
+  const src=JSON.stringify(X.U),txt=(t,alt)=>aiTextOk(t,src)?String(t).trim():alt;
+  const fokus=((r&&r.fokus)||[]).filter(f=>H_FOKUS[f.omrade]).slice(0,3).map(f=>({o:f.omrade,d:txt(f.darfor,'')}));let vanor=0;
+  const andr=((r&&r.andringar)||[]).map(a=>{const c=X.lista.find(y=>y.id===a.id);return c&&fokus.some(f=>f.o===a.fokus)?{id:c.id,text:c.text,k:c.k,v:c.v,f:a.fokus,d:txt(a.darfor,''),st:'ny'}:null}).filter(a=>a&&(a.k!=='vana'||++vanor<=2)).slice(0,8);
+  if(!fel&&!fokus.length)fel='serverfel';
+  if(!fel)try{await halsaSpara(h=>{h.plan={ts:Date.now(),fokus,andr:andr.concat(((h.plan||{}).andr||[]).filter(a=>a.st==='ja'&&!andr.some(b=>b.id===a.id)))}})}catch(e){fel='natverk'}
+  halsaBusy=false;halsaMsg=fel?AI_FEL_H[fel]||AI_FEL_H.serverfel:'';if(tab==='jag'&&!document.querySelector('#sheet.open'))showSettings()}
+/* Godkänn: värdet före sparas i planen så att ändringen går att ångra. Ångra rör inget som användaren själv ändrat efteråt. */
+const hNuv=a=>a.k==='stund'?anchors().find(x=>x.id===a.v.id)||null:a.k==='vana'?vanorNu().some(x=>x.id===a.v):S.settings[a.k]??null;
+async function halsaSvar(id,vad){if(halsaBusy)return;const a=HALSA&&HALSA.plan&&HALSA.plan.andr.find(x=>x.id===id);if(!a)return;let fore=a.fore,st=a.st;
+  if(vad==='ja'){fore=JSON.parse(JSON.stringify(hNuv(a)));
+    if(a.k==='vana'){if(!vanaSet(a.v,true)){toast('Högst två kostvanor – ta bort en först');return}}
+    else if(a.k==='stund'){const A=anchors().filter(x=>x.id!==a.v.id);if(A.length>=5){toast('Högst fem stunder – ta bort en först');return}S.settings.anchors=[...A,a.v];markDirty('settings')}
+    else{if((a.k==='strength'||a.k==='cardio')&&a.v+(+S.settings[a.k==='strength'?'cardio':'strength']||0)>7){toast('Högst 7 pass i veckan');return}applySetting(a.k,a.v,true)}
+    st='ja'}
+  else if(vad==='nej')st='nej';
+  else if(vad==='angra'){const nu=hNuv(a),kvar=a.k==='vana'?nu:jeq(nu,a.v);
+    if(kvar){if(a.k==='vana'){if(!fore)vanaSet(a.v,false)}else if(a.k==='stund'){S.settings.anchors=[...anchors().filter(x=>x.id!==a.v.id),...(fore?[fore]:[])];markDirty('settings')}else if(fore==null){delete S.settings[a.k];markDirty('settings')}else applySetting(a.k,fore,true)}
+    else toast('Inställningen har ändrats sedan dess och får vara som den är');
+    st='ny'}
+  a.st=st;a.fore=fore;showSettings();
+  try{await halsaSpara(h=>{const b=h.plan&&h.plan.andr.find(x=>x.id===id);if(b){b.st=st;b.fore=fore}})}catch(e){toast('Valet gäller, men kunde inte sparas i Min hälsa just nu')}}
+
+/* ---------- Jag → Min hälsa ---------- */
+const hSum=()=>{const u=hUs()[0];return u?`Senast ${hDatum(u.datum)}${vanorNu().length?' · '+pl(vanorNu().length,'kostvana','kostvanor'):''}`:'Anpassa efter en undersökning'};
+function halsaHTML(){if(!SBUSER)return '<p class="small muted" style="margin:0">Kräver inloggning.</p>';if(!HALSA)return '<p class="small muted" style="margin:0">Dina hälsovärden hämtas när du är ansluten.</p>';
+  const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'):[],ja=P?P.andr.filter(a=>a.st==='ja'):[],har=vanorNu().map(x=>x.id);
+  const kort=a=>`<div class="hand"><strong>${esc(a.text)}</strong>${a.d?`<div class="small muted">${esc(a.d)}</div>`:''}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">Godkänn</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">Hoppa över</button>`:`<span class="small">✓ Godkänd</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">Ångra</button>`}</div></div>`;
+  return `${L.length?'':'<p class="small" style="margin:0">Lägg in en undersökning så läser AI:n av värdena. Du kontrollerar dem och får sedan förslag på träning, kostvanor och vardagsrutiner. Inget ändras förrän du godkänner det.</p>'}
+   ${!aiOn()?'<p class="small muted" style="margin:0">AI-hjälpen behöver vara på för att läsa in en undersökning.</p><div><button class="btn ghost sm" type="button" data-haion>Slå på AI-hjälpen</button></div>'
+     :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?'Fortsätt granska':H&&H.steg==='las'?'Läser av filerna…':L.length?'Läs in en till undersökning':'Läs in en undersökning'}</button></div>`}
+   ${L.length?`<div class="setfield"><div class="lab">Mina undersökningar</div><div class="list">${L.map(u=>`<button class="li" type="button" data-hvisa="${esc(u.id)}"><div class="grow"><strong>${esc(u.titel)}</strong><div class="small muted">${esc(hDatum(u.datum))} · ${pl(u.varden.length,'värde','värden')}</div></div></button>`).join('')}</div></div>
+   ${P&&P.fokus.length?`<div class="setfield"><div class="lab">Dina fokusområden</div>${P.fokus.map(f=>`<div class="hand"><strong>${esc(H_FOKUS[f.o]||'')}</strong>${f.d?`<div class="small muted">${esc(f.d)}</div>`:''}</div>`).join('')}</div>`:''}
+   ${nya.length?`<div class="setfield"><div class="lab">Förslag att ta ställning till</div>${nya.map(kort).join('')}</div>`:''}
+   ${ja.length?`<div class="setfield"><div class="lab">Ändringar du har godkänt</div>${ja.map(kort).join('')}</div>`:''}
+   <div class="setfield"><label class="f">Något särskilt du vill förbättra?<input type="text" data-honsk maxlength="300" value="${esc(halsaOnsk)}" autocomplete="off" placeholder="t.ex. jämnare energi på eftermiddagen"></label>
+    <div><button class="btn ghost sm" type="button" data-hforslag ${halsaBusy?'disabled':''}>${halsaBusy?'Tar fram förslag…':P?'Ta fram nya förslag':'Ta fram förslag'}</button></div>
+    <p class="small muted" role="status" aria-live="polite" style="margin:0" ${halsaMsg?'':'hidden'}>${esc(halsaMsg)}</p></div>`:''}
+   <div class="setfield"><div class="lab">Kostvanor – välj en eller två</div><div class="chips wrap">${VANOR.map(v=>`<button class="chip" type="button" data-hvana="${v.id}" aria-pressed="${har.includes(v.id)}">${esc(v.t)}</button>`).join('')}</div><p class="small muted" style="margin:0">De visas på Idag och bockas av med ett tryck. De påverkar inte om dagen räknas som hel.</p></div>
+   <label class="setrow tog"><span>Hälsovärden får skickas till AI-tjänsten<span class="small muted d">Behövs för att läsa in undersökningar och ta fram förslag. Skilt från den vanliga AI-hjälpen.</span></span><input type="checkbox" class="sw" data-hsam ${halsaSamtycke()?'checked':''}></label>
+   <p class="small muted" style="margin:0">Värdena ligger privat i ditt konto. De följer inte med i säkerhetskopian, statistiken eller kretsen. Appen ställer inga diagnoser, och förslagen ersätter inte det du fått veta vid undersökningen.</p>
+   ${L.length?`<div><button class="linkbtn small tall" type="button" data-hrensa>${halsaDel?'Tryck igen för att ta bort allt':'Ta bort alla hälsovärden'}</button></div>`:''}`}
+function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b));
+  on('[data-vana]',b=>vanaToggle(b.dataset.vana));
+  on('[data-hvana]',b=>{const id=b.dataset.hvana,har=vanorNu().some(x=>x.id===id);if(!vanaSet(id,!har)){toast('Högst två kostvanor åt gången');return}showSettings()});
+  on('[data-haion]',()=>applySetting('ai',true));on('[data-hstart]',()=>showHalsaLas());on('[data-hforslag]',()=>halsaForslag());
+  on('[data-honsk]',x=>{halsaOnsk=x.value},'oninput');on('[data-hvisa]',b=>showUndersokning(b.dataset.hvisa));
+  on('[data-hja]',b=>halsaSvar(b.dataset.hja,'ja'));on('[data-hnej]',b=>halsaSvar(b.dataset.hnej,'nej'));on('[data-hangra]',b=>halsaSvar(b.dataset.hangra,'angra'));
+  on('[data-hrensa]',()=>{if(halsaDel)return halsaTaBort();halsaDel=true;showSettings();setTimeout(()=>{if(halsaDel){halsaDel=false;if(tab==='jag'&&!document.querySelector('#sheet.open'))showSettings()}},6000)});
+  root.querySelectorAll('[data-hfil]').forEach(i=>i.onchange=()=>{const L=[...(i.files||[])];i.value='';if(L.length)halsaFiler(L)});
+  on('[data-hdel]',c=>{if(!H)return;c.checked?H.on.add(c.dataset.hdel):H.on.delete(c.dataset.hdel);hKeep(renderHalsaValj)},'onchange');
+  on('[data-hflytt]',c=>{const f=H&&H.filer[+c.dataset.hflytt];if(f){f.del=c.value;hKeep(renderHalsaValj)}},'onchange');
+  on('[data-hsam]',c=>{S.settings.halsaAi={on:c.checked,consentAt:c.checked?Date.now():null};markDirty('settings');if(hOppen())hKeep(renderHalsaValj);else showSettings()},'onchange');
+  on('[data-hlas]',()=>halsaLasIn());on('[data-hstopp]',()=>{if(H)H.avbryt=true;H=null;closeSheet()});
+  on('[data-htitel]',x=>{if(H)H.titel=x.value},'oninput');on('[data-hdatum]',x=>{if(H&&x.value&&x.value<=today())H.datum=x.value},'onchange');
+  on('[data-hv]',x=>{const r=H&&H.varden[+x.dataset.hv];if(!r)return;const s=x.value.trim();if(r.t!=null){r.t=s}else{const n=s.replace(/\s/g,'').replace(',','.');r.v=/^-?\d+(\.\d+)?$/.test(n)?+n:null}x.classList.toggle('fill',r.t==null&&r.v==null)},'oninput');
+  on('[data-hrm]',b=>{if(H){H.varden.splice(+b.dataset.hrm,1);hKeep(renderHalsaGranska)}});
+  on('[data-hrad]',c=>{const r=H&&H.rad[+c.dataset.hrad];if(r)r.on=c.checked},'onchange');
+  on('[data-hkasta]',()=>{H=null;closeSheet()});on('[data-hspara]',()=>halsaSparaGranskad());
+  on('[data-hkopia]',async b=>{const u=hUs().find(x=>x.id===b.dataset.hkopia);if(!u)return;try{await navigator.clipboard.writeText([u.titel+', '+hDatum(u.datum),...u.varden.map(x=>`${x.n}: ${hVarde(x)}${hRef(x)?' (referens '+hRef(x)+')':''}`),...(u.rad||[]).map(r=>'Råd: '+r.t)].join('\n'));toast('Kopierat')}catch(e){toast('Kunde inte kopiera')}});
+  on('[data-hbort]',async b=>{if(!b.dataset.ja){b.dataset.ja='1';b.textContent='Tryck igen för att ta bort';return}
+    try{await halsaSpara(h=>{h.us=h.us.filter(u=>u.id!==b.dataset.hbort);if(!h.us.length)h.plan=null})}catch(e){toast('Kunde inte ta bort – försök igen');return}closeSheet();toast('Undersökningen är borttagen')})}
+
 function bind(root){
   rpFitAll(root);bindRunProfile(root);bindWake(root);
   root.querySelectorAll('[data-gojag]').forEach(b=>b.onclick=()=>{closeSheet();go('jag')});
-  bindKrets(root);bindAI(root);
+  bindKrets(root);bindAI(root);bindHalsa(root);
   if(root.querySelector&&root.querySelector('#ancBox'))bindAnchors(root);
   root.querySelectorAll('[data-addsteps]').forEach(b=>b.onclick=()=>{const k=today();setDay(k,{steps:Math.min(100000,Math.max(0,(+day(k).steps||0)+ +b.dataset.addsteps))})});
   root.querySelectorAll('[data-stepq]').forEach(b=>b.onclick=()=>{const v=stepEstimate(b.dataset.stepq);saveSteps(today(),v,true);toast(`Ungefär ${v.toLocaleString('sv-SE')} steg sparade`)});
@@ -6217,7 +6534,7 @@ function bind(root){
   {const pw=root.querySelector('#lgPw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')lgGo()}}
   root.querySelectorAll('[data-lgskip]').forEach(b=>b.onclick=()=>{S.settings.skipLogin=true;lsSave();closeSheet();if(!S.settings.onb)showOnboarding()});
   root.querySelectorAll('[data-login]').forEach(b=>b.onclick=()=>{loginState={mode:'login',email:(SBUSER&&SBUSER.email)||loginState.email||''};showLogin()});
-  root.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async()=>{try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(e){}sbSaveSess(null);SBUSER=null;cloud='lokal';cloudReady=false;K={rows:null,err:false,at:0,busy:false,pause:false,pepp:[],sel:null,shown:new Set()};const hadLib=WORKOUTS.length>0&&BUILD==='public';try{localStorage.removeItem(LIBK)}catch(e){}closeSheet();toast('Utloggad – data finns kvar på telefonen');if(hadLib)setTimeout(()=>location.reload(),800)});
+  root.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async()=>{try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(e){}sbSaveSess(null);SBUSER=null;HALSA=null;H=null;cloud='lokal';cloudReady=false;K={rows:null,err:false,at:0,busy:false,pause:false,pepp:[],sel:null,shown:new Set()};const hadLib=WORKOUTS.length>0&&BUILD==='public';try{localStorage.removeItem(LIBK)}catch(e){}closeSheet();toast('Utloggad – data finns kvar på telefonen');if(hadLib)setTimeout(()=>location.reload(),800)});
   root.querySelectorAll('[data-painok]').forEach(b=>b.onclick=()=>{S.settings.painAlert=null;gentleOn={date:'',s:false,r:false};markDirty('settings');render()});
   root.querySelectorAll('[data-gentle]').forEach(b=>b.onclick=()=>{const [t,v]=b.dataset.gentle.split(':');if(gentleOn.date!==today())gentleOn={date:today(),s:false,r:false};gentleOn[t]=v==='1';
     if(document.querySelector('#sheet.open')&&sheetCtx)rerenderSheet();else render()});

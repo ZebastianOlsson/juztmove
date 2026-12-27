@@ -52,6 +52,15 @@ Gäller allt som byggs med AI framöver.
 - Ett foto av ett träningsprogram blir pass först efter granskning. Bilden skalas ner i telefonen, skickas en gång och sparas aldrig. Titeln föreslås av appen, aldrig från bilden. Passen sparas i det privata biblioteket.
 - I programläget ändrar AI aldrig programmet. I löpningen väljer AI aldrig pass, fart eller längd – den formulerar bara en kort därför-rad.
 
+### Min hälsa
+- Användaren matar själv in en export från en hälsoundersökning (zip, PDF, bild, text) och väljer vilka delar som läses in. Alla undersökningar går samma väg, ingen leverantör är särskilt inbyggd eller namngiven.
+- Eget samtycke, skilt från AI-hjälpen. Personnummer, kontaktuppgifter och kända namn tas bort ur text i telefonen före sändning. PDF och bild skickas som de är, och det står i appen.
+- Varje avläst siffra kontrolleras mot filens text. Det som inte går att bekräfta visas som tomt fält. Inget sparas innan användaren har granskat.
+- AI väljer bara bland ändringar som appen själv har räknat fram. Varje ändring godkänns för sig och går att ångra.
+- Hälsovärden ligger i en egen rad (`doc='halsa'`), aldrig i inställningar, lokal lagring, säkerhetskopia, statistik eller krets.
+- Kosten är en eller två vanor som bockas av på Idag. Ingen matdagbok, inga kalorier, och vanorna påverkar inte om dagen räknas som hel.
+- Delen är avstängd som förval (`settings.halsaPa`) och ska inte öppnas för andra innan det är prövat om den räknas som medicinteknisk produkt.
+
 ## Tekniska begränsningar
 - Appen är en PWA och kan inte läsa steg från Apple Hälsa eller Health Connect (kräver native). Möjlig brygga: en iOS-genväg som skickar dagens steg till Supabase.
 - Push-notiser på iPhone fungerar bara när appen är tillagd på hemskärmen.
