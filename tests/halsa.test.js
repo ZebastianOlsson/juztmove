@@ -19,6 +19,8 @@ function zip(files) {
   const cd = Buffer.concat(C), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
   return Buffer.concat([...L, cd, e]);
 }
+/* Samma zip-filer som i verkligheten: gjorda av ett fristående zip-program, AES-256 respektive den äldre krypteringen. Lösenord: Hemligt-1 */
+const LAST = { aes: Buffer.from('UEsDBBQAAQBjAIimm10AAAAATwAAADIAAAAQAAsAZXhwb3J0L2xhYmIuanNvbgGZBwACAEFFAwgA9yhx7raZ9E9PFGTkGcr8a6vA4eqE5+RaKuBJvABf5SwkytxlFkRM/k4icIKrCKPkFO3sKdjdbrOSOf1DhmU1PUF4OMlqrsyzSK228Cc7sVBLAQIUAxQAAQBjAIimm10AAAAATwAAADIAAAAQAAsAAAAAAAAAAACAAQAAAABleHBvcnQvbGFiYi5qc29uAZkHAAIAQUUDCABQSwUGAAAAAAEAAQBJAAAAiAAAAAAA', 'base64'), gammal: Buffer.from('UEsDBAoACQAAAImmm12W8NmLPQAAADEAAAAJABwAbGFiYi5qc29uVVQJAAOBejFrY3oxa3V4CwABBAAAAAAEAAAAAOBLzotJossw7mI0rGNMrgxqbDYyDs/RmpLjjorPYQ8pxlfKavLKP6TlwcMqJtdfq5wd4J8PshFdwnwndoBQSwcIlvDZiz0AAAAxAAAAUEsBAh4DCgAJAAAAiaabXZbw2Ys9AAAAMQAAAAkAGAAAAAAAAQAAAKSBAAAAAGxhYmIuanNvblVUBQADgXoxa3V4CwABBAAAAAAEAAAAAFBLBQYAAAAAAQABAE8AAACQAAAAAAA=', 'base64') };
 const LABB = JSON.stringify({ patient: { firstName: 'Testina', lastName: 'Provsson', personnummer: '19800229-1234', email: 'testina@example.com' }, id: 'abc-123',
   results: [{ name: 'Testvärde A', value: 4.25, unit: 'mmol/L', low: 2, high: 3, date: '2025-03-04' }, { name: 'Testvärde A', value: 3.5, unit: 'mmol/L', low: 2, high: 3, date: '2024-03-01' }], ecg: Array.from({ length: 500 }, (_, i) => i) });
 const JOURNAL = 'Patient: Testina Provsson\nPnr 800229-1234, tel 070-123 45 67\nTestina rör sig lite på jobbet. Gå gärna efter lunch.';
@@ -110,6 +112,15 @@ const AI = (u, U) => {
     const g = await sheet(page); ok(/Jag sover dåligt sedan 2 veckor/.test(g) && !/omskrivning/.test(g), 'egna ord behålls ordagrant'); ok(await page.inputValue('.hrow input') === '4,4', 'värdet i texten läses av'); await shot(page, 'egen-granska');
     await page.click('[data-hspara]'); await W(page, 700); ok(net.halsa.us.length === 2 && net.halsa.us.some(x => x.rad.some(r => /sover dåligt/.test(r.t))), 'egen text sparas');
     const fu = net.userCalls[1].body.underlag; ok(fu.varden.length === 2 && fu.varden.some(x => /7 x \(mätt 2025\)/.test(x.varde)) && fu.rad.some(r => /sover/.test(r)), 'förslagen väger ihop egen text med tidigare undersökning');
+    allErrs.push(...errs); await ctx.close();
+  }
+  for (const typ of ['aes', 'gammal']) { // Lösenordsskyddad zip
+    const { ctx, page, net, errs } = await open({ settings: SAM, scheme: typ === 'aes' ? 'light' : 'dark', ai: AI }); await oppnaJag(page); await page.click('[data-hstart]');
+    await page.setInputFiles('[data-hfil]', { name: 'export.zip', mimeType: 'application/zip', buffer: LAST[typ] }); await W(page, 300); await shot(page, 'last-' + typ);
+    ok(await page.isVisible('[data-hlosen]') && !(await page.$('[data-hdel]')), `låst zip (${typ}): appen frågar efter lösenordet`);
+    await page.fill('[data-hlosen]', 'fel'); await page.click('[data-hupp]'); await W(page, 300); ok(/Lösenordet stämmer inte/.test(await sheet(page)) && await page.isVisible('[data-hlosen]'), `låst zip (${typ}): fel lösenord går att rätta`);
+    await page.fill('[data-hlosen]', 'Hemligt-1'); await page.press('[data-hlosen]', 'Enter'); await W(page, 400); ok(!(await page.$('[data-hlosen]')) && await page.$('[data-hdel="matvarden"]'), `låst zip (${typ}): öppnas med rätt lösenord`);
+    await page.click('[data-hlas]'); await W(page, 600); const c = JSON.stringify(net.userCalls.map(x => x.body)); ok(/4\.25/.test(c) && !/Hemligt/.test(c + await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(S))), `låst zip (${typ}): innehållet läses, lösenordet skickas och sparas aldrig`);
     allErrs.push(...errs); await ctx.close();
   }
   { // Omladdning, gammal server, PDF, stängt ark, trasig zip

@@ -6681,7 +6681,34 @@ function hDelFor(n,typ){const s=String(n).toLowerCase();
   if(/bokning|booking|appointment|samtyck|consent|inbjud|invit|betal|payment|notif|besök|besok|visits?\b/.test(s))return 'ovrigt';
   if(/journal|anteckn|medical.?record|clinical|epikris|notes?\b|sammanfattn|summary/.test(s))return 'journal';
   return 'matvarden'}
-async function hZip(file){const size=file.size,tail=await file.slice(Math.max(0,size-65557)).arrayBuffer(),T=new DataView(tail);let p=-1;
+/* Lösenordsskyddade zip-filer (AES och den äldre zip-krypteringen) låses upp i telefonen. Lösenordet sparas aldrig.
+   Zip räknar AES-räknaren baklänges mot webbläsarens inbyggda AES-CTR, därför ett eget blockchiffer här. */
+let hAesT=null;
+function hAesTab(){if(hAesT)return hAesT;const S=new Uint8Array(256),T=[0,1,2,3].map(()=>new Uint32Array(256));let p=1,q=1;
+  do{p=(p^(p<<1)^(p&128?0x11b:0))&255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;const x=q^(q<<1|q>>7)^(q<<2|q>>6)^(q<<3|q>>5)^(q<<4|q>>4);S[p]=(x^0x63)&255}while(p!==1);S[0]=0x63;
+  for(let i=0;i<256;i++){const s=S[i],d=(s<<1^(s&128?0x11b:0))&255,w=(d<<24|s<<16|s<<8|d^s)>>>0;for(let k=0;k<4;k++)T[k][i]=k?(w>>>8*k|w<<32-8*k)>>>0:w}
+  return hAesT={S,T}}
+/* Krypterar räknarblocken 1, 2, 3 … (minsta byten först) och lägger dem på data. Ändrar data på plats. */
+function hAesCtr(key,data){const {S,T:[A,B,C,D]}=hAesTab(),n=key.length/4,R=n+6,W=new Uint32Array(4*(R+1)),kv=new DataView(key.buffer,key.byteOffset,key.length),sub=w=>(S[w>>>24]<<24|S[w>>>16&255]<<16|S[w>>>8&255]<<8|S[w&255])>>>0;let rc=1;
+  for(let i=0;i<W.length;i++){if(i<n){W[i]=kv.getUint32(4*i);continue}let t=W[i-1];if(i%n===0){t=(sub((t<<8|t>>>24)>>>0)^rc<<24)>>>0;rc=(rc<<1^(rc&128?0x11b:0))&255}else if(n>6&&i%n===4)t=sub(t);W[i]=W[i-n]^t}
+  const bsw=v=>(v<<24|(v&0xff00)<<8|v>>>8&0xff00|v>>>24)>>>0,ks=new Uint8Array(16),kd=new DataView(ks.buffer);
+  for(let o=0,c=1;o<data.length;o+=16,c++){let a=bsw(c)^W[0],b=W[1],x=W[2],y=W[3],k=4;
+    for(let i=1;i<R;i++){const a2=A[a>>>24]^B[b>>>16&255]^C[x>>>8&255]^D[y&255]^W[k++],b2=A[b>>>24]^B[x>>>16&255]^C[y>>>8&255]^D[a&255]^W[k++],x2=A[x>>>24]^B[y>>>16&255]^C[a>>>8&255]^D[b&255]^W[k++],y2=A[y>>>24]^B[a>>>16&255]^C[b>>>8&255]^D[x&255]^W[k++];a=a2;b=b2;x=x2;y=y2}
+    const e=(p,q,r,s,w)=>(S[p>>>24]<<24|S[q>>>16&255]<<16|S[r>>>8&255]<<8|S[s&255])^w;
+    kd.setUint32(0,e(a,b,x,y,W[k]));kd.setUint32(4,e(b,x,y,a,W[k+1]));kd.setUint32(8,e(x,y,a,b,W[k+2]));kd.setUint32(12,e(y,a,b,x,W[k+3]));
+    for(let i=0,m=Math.min(16,data.length-o);i<m;i++)data[o+i]^=ks[i]}
+  return data}
+let hCrcT=null;const hCrc=(c,b)=>{if(!hCrcT)hCrcT=Uint32Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=i&1?i>>>1^0xedb88320:i>>>1;return i});return (c>>>8^hCrcT[(c^b)&255])>>>0};
+async function hLasUpp(raw,e,pw,bara){const P=new TextEncoder().encode(pw);
+  if(e.aes){const kl=8+8*e.aes,sl=kl/2,H=new Uint8Array(await raw.slice(0,sl+2).arrayBuffer()),K=await crypto.subtle.importKey('raw',P,'PBKDF2',false,['deriveBits']),
+      k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-1',salt:H.slice(0,sl),iterations:1000},K,8*(2*kl+2)));
+    if(H[sl]!==k[2*kl]||H[sl+1]!==k[2*kl+1])throw new Error('losen');if(bara)return null;
+    const d=new Uint8Array(await raw.slice(sl+2,raw.size-10).arrayBuffer()),mac=new Uint8Array(await raw.slice(raw.size-10).arrayBuffer()),hk=await crypto.subtle.importKey('raw',k.slice(kl,2*kl),{name:'HMAC',hash:'SHA-1'},false,['sign']),m=new Uint8Array(await crypto.subtle.sign('HMAC',hk,d));
+    if(mac.some((x,i)=>x!==m[i]))throw new Error('zip');return new Blob([hAesCtr(k.slice(0,kl),d)])}
+  let a=0x12345678,b=0x23456789,c=0x34567890;const upd=x=>{a=hCrc(a,x);b=(Math.imul((b+(a&255))>>>0,134775813)+1)>>>0;c=hCrc(c,b>>>24)};P.forEach(upd);
+  const d=new Uint8Array(await (bara?raw.slice(0,12):raw).arrayBuffer());for(let i=0;i<d.length;i++){const t=(c|2)&0xffff;d[i]^=Math.imul(t,t^1)>>>8&255;upd(d[i])}
+  if(d[11]!==e.koll)throw new Error('losen');return bara?null:new Blob([d.subarray(12)])}
+async function hZip(file,pw){const size=file.size,tail=await file.slice(Math.max(0,size-65557)).arrayBuffer(),T=new DataView(tail);let p=-1;
   for(let i=T.byteLength-22;i>=0;i--)if(T.getUint32(i,true)===0x06054b50){p=i;break}
   if(p<0)throw new Error('zip');
   let n=T.getUint16(p+10,true),len=T.getUint32(p+12,true),off=T.getUint32(p+16,true);
@@ -6689,26 +6716,28 @@ async function hZip(file){const size=file.size,tail=await file.slice(Math.max(0,
     const at=Number(T.getBigUint64(p-12,true)),z=new DataView(await file.slice(at,at+56).arrayBuffer());
     if(z.getUint32(0,true)!==0x06064b50)throw new Error('zip');n=Number(z.getBigUint64(32,true));len=Number(z.getBigUint64(40,true));off=Number(z.getBigUint64(48,true))}
   if(len>20e6)throw new Error('zip');
-  const D=new DataView(await file.slice(off,off+len).arrayBuffer()),out=[],dec=new TextDecoder();let i=0;
+  const D=new DataView(await file.slice(off,off+len).arrayBuffer()),out=[],dec=new TextDecoder();let i=0,last=null;
   for(let k=0;k<n&&i+46<=D.byteLength&&D.getUint32(i,true)===0x02014b50;k++){
-    const flag=D.getUint16(i+8,true),m=D.getUint16(i+10,true),nl=D.getUint16(i+28,true),xl=D.getUint16(i+30,true),cl=D.getUint16(i+32,true);
+    const flag=D.getUint16(i+8,true);let m=D.getUint16(i+10,true),aes=0;const nl=D.getUint16(i+28,true),xl=D.getUint16(i+30,true),cl=D.getUint16(i+32,true);
     let cs=D.getUint32(i+20,true),us=D.getUint32(i+24,true),lo=D.getUint32(i+42,true);const namn=dec.decode(new Uint8Array(D.buffer,i+46,nl));
-    for(let x=i+46+nl,e=x+xl;x+4<=e;){const id=D.getUint16(x,true),l=D.getUint16(x+2,true);if(id===1){let y=x+4;if(us===0xffffffff){us=Number(D.getBigUint64(y,true));y+=8}if(cs===0xffffffff){cs=Number(D.getBigUint64(y,true));y+=8}if(lo===0xffffffff)lo=Number(D.getBigUint64(y,true))}x+=4+l}
-    if(!/\/$/.test(namn)&&!/(^|\/)(__MACOSX|\.)/.test(namn)&&!(flag&1)&&(m===0||m===8))out.push({namn,size:us,get:max=>hPacka(file,{lo,cs,m},max)});
+    for(let x=i+46+nl,e=x+xl;x+4<=e;){const id=D.getUint16(x,true),l=D.getUint16(x+2,true);if(id===1){let y=x+4;if(us===0xffffffff){us=Number(D.getBigUint64(y,true));y+=8}if(cs===0xffffffff){cs=Number(D.getBigUint64(y,true));y+=8}if(lo===0xffffffff)lo=Number(D.getBigUint64(y,true))}else if(id===0x9901&&m===99){aes=D.getUint8(x+8);m=D.getUint16(x+9,true)}x+=4+l}
+    if(!/\/$/.test(namn)&&!/(^|\/)(__MACOSX|\.)/.test(namn)&&!(flag&64)&&(m===0||m===8)&&aes<4){const e={lo,cs,m,aes,las:flag&1,koll:flag&8?D.getUint8(i+13):D.getUint8(i+19)};if(e.las&&(!last||cs<last.cs))last=e;out.push({namn,size:us,get:max=>hPacka(file,e,max,pw)})}
     i+=46+nl+xl+cl}
+  if(last){if(!pw)throw new Error('last');await hLasUpp(await hRa(file,last),last,pw,true)}
   return out}
-async function hPacka(file,e,max){const h=new DataView(await file.slice(e.lo,e.lo+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)throw new Error('zip');
-  const a=e.lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=file.slice(a,a+e.cs);if(e.m===0){if(max&&raw.size>max)throw new Error('stor');return raw}
+async function hRa(file,e){const h=new DataView(await file.slice(e.lo,e.lo+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)throw new Error('zip');
+  const a=e.lo+30+h.getUint16(26,true)+h.getUint16(28,true);return file.slice(a,a+e.cs)}
+async function hPacka(file,e,max,pw){let raw=await hRa(file,e);if(e.las){if(raw.size>(max||4e8))throw new Error('stor');raw=await hLasUpp(raw,e,pw)}if(e.m===0){if(max&&raw.size>max)throw new Error('stor');return raw}
   if(typeof DecompressionStream==='undefined')throw new Error('zip');
   const r=raw.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),P=[];let n=0;
   for(;;){const {done,value}=await r.read();if(done)break;n+=value.length;if(max&&n>max){r.cancel().catch(()=>{});throw new Error('stor')}P.push(value)}
   return new Blob(P)}
-async function hFiler(list){const out=[];let fel=0,okand=0;
+async function hFiler(list,pw){const out=[],last=[];let fellos=false;let fel=0,okand=0;
   const add=async(namn,size,get,mime,djup)=>{const typ=hTyp(namn,mime);if(!typ){okand++;return}
-    if(typ==='zip'){if(djup>1){okand++;return}try{for(const e of await hZip(await get(400e6)))await add(namn.replace(/\.zip$/i,'')+'/'+e.namn,e.size,e.get,'',djup+1)}catch(e){fel++}return}
+    if(typ==='zip'){if(djup>1){okand++;return}try{for(const e of await hZip(await get(400e6),pw))await add(namn.replace(/\.zip$/i,'')+'/'+e.namn,e.size,e.get,'',djup+1)}catch(e){if(!djup&&/^(last|losen)$/.test(e.message)){last.push(f0);if(e.message==='losen')fellos=true}else fel++}return}
     out.push({namn,size,get,typ,mime,del:hDelFor(namn,typ)})};
-  for(const f of list)await add(f.name||'fil',f.size,async()=>f,f.type,0);
-  return {filer:out,fel,okand}}
+  let f0=null;for(const f of list){f0=f;await add(f.name||'fil',f.size,async()=>f,f.type,0)}
+  return {filer:out,fel,okand,last,fellos}}
 
 /* ---------- Text: ta bort sådant som pekar ut personen och sådant AI:n inte behöver ---------- */
 const H_PII=/^(first|last|middle|full|given|family|patient|display|user|sur)[_ -]?names?$|^(given|family|förnamn|efternamn|surname)$|person(al)?[_ -]?(nummer|number|id)|^(ssn|national[_ -]?id|social[_ -]?security.*)$|e-?mail|phone|telefon|mobil|address|adress|street|postal|zip[_ -]?code|birth|födelse|signature|token|url$|^(id|uuid|guid|hash|checksum)$/i;
@@ -6748,6 +6777,7 @@ function renderHalsaValj(){const D=H;if(!D)return;const har=H_DELAR.map(d=>[d,D.
    <div class="stack" data-hsheet><section class="card stack"><h3>Skriv själv</h3><label class="f"><span class="small">Till exempel provsvar du har på papper, råd du fått eller hur du mår i vardagen</span><textarea class="hegen" rows="4" maxlength="${H_EGEN_MAX}" data-hegen placeholder="t.ex. LDL 3,4 i mars. Jag sover dåligt och är trött på eftermiddagen." ${D.busy?'disabled':''}>${esc(D.text)}</textarea></label></section>
    <section class="card stack"><h3>Välj filer</h3><p class="small muted" style="margin:0">En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas i telefonen och inget skickas än.</p>
      <label class="btn ghost sm filebtn${D.busy?' disabled':''}">${D.busy?'Öppnar filerna…':D.filer.length?'Lägg till fler filer':'Välj filer'}<input type="file" multiple data-hfil ${D.busy?'disabled':''}></label>
+     ${(D.last||[]).length&&!D.busy?`<label class="f">Filen är låst med lösenord<input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100" data-hlosen></label><p class="small muted" style="margin:0">Lösenordet står oftast där du hämtade filen. Det används bara här på enheten och sparas inte.</p><div><button class="btn sm" type="button" data-hupp>Lås upp</button></div>`:''}
      <p class="small muted" role="status" aria-live="polite" ${D.msg?'':'hidden'}>${esc(D.msg)}</p></section>
    ${har.length?`<section class="card stack"><h3>Välj vad som ska läsas in</h3>${har.map(([d,L])=>`<label class="setrow tog"><span>${d[1]}<span class="small muted d">${d[2]}. ${pl(L.length,'fil','filer')}, ${hMB(L.reduce((a,f)=>a+f.size,0))}</span></span><input type="checkbox" class="sw" data-hdel="${d[0]}" ${D.on.has(d[0])?'checked':''}></label>`).join('')}
      <details><summary class="small">Visa filerna</summary><div class="small muted hfiler">${D.filer.slice(0,200).map((f,i)=>`<label class="f">${esc(f.namn)}<select data-hflytt="${i}">${H_DELAR.map(d=>`<option value="${d[0]}" ${f.del===d[0]?'selected':''}>${d[1]}</option>`).join('')}</select></label>`).join('')}${D.filer.length>200?`<div>och ${D.filer.length-200} till</div>`:''}</div></details></section>`:''}
@@ -6763,10 +6793,10 @@ function hEgnaRad(t,varden){const tal=new Set(varden.filter(x=>x.varde!=null).ma
   return t.split(/\n+|[.!?]+(?=\s|$)/).map(x=>x.replace(/^[\s•*–-]+/,'').trim()).filter(x=>x.length>2&&(x.length>60||!(x.replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g)||[]).some(n=>tal.has(+n)))).map(x=>x.length>200?x.slice(0,199)+'…':x).slice(0,20)}
 const hKeep=fn=>{const y=$('#sheet').scrollTop;fn();$('#sheet').scrollTop=y};
 const hOppen=()=>!!document.querySelector('#sheet.open [data-hsheet]');
-async function halsaFiler(list){const D=H;if(!D||D.busy)return;D.busy=true;D.msg='';hKeep(renderHalsaValj);let r;
-  try{r=await hFiler(list)}catch(e){r={filer:[],fel:1,okand:0}}
-  D.busy=false;D.filer.push(...r.filer.filter(f=>!D.filer.some(x=>x.namn===f.namn&&x.size===f.size)));
-  D.msg=[r.fel?'En fil gick inte att öppna.':'',!r.filer.length&&!r.fel?'Filen är av en typ som appen inte kan läsa.':r.okand?`${pl(r.okand,'fil','filer')} av okänd typ hoppades över.`:''].filter(Boolean).join(' ');
+async function halsaFiler(list,pw){const D=H;if(!D||D.busy)return;D.busy=true;D.msg='';hKeep(renderHalsaValj);let r;
+  try{r=await hFiler(list,pw)}catch(e){r={filer:[],fel:1,okand:0,last:[]}}
+  D.busy=false;D.last=(pw?[]:(D.last||[]).filter(f=>!list.includes(f))).concat(r.last);D.filer.push(...r.filer.filter(f=>!D.filer.some(x=>x.namn===f.namn&&x.size===f.size)));
+  D.msg=[r.fellos?'Lösenordet stämmer inte.':'',r.fel?'En fil gick inte att öppna.':'',!r.filer.length&&!r.fel&&!r.last.length?'Filen är av en typ som appen inte kan läsa.':r.okand?`${pl(r.okand,'fil','filer')} av okänd typ hoppades över.`:''].filter(Boolean).join(' ');
   if(D.filer.length&&!D.filer.some(f=>D.on.has(f.del)))D.on.add(D.filer[0].del);
   if(H===D&&hOppen())hKeep(renderHalsaValj)}
 
@@ -6912,6 +6942,7 @@ function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(s
   on('[data-hja]',b=>halsaSvar(b.dataset.hja,'ja'));on('[data-hnej]',b=>halsaSvar(b.dataset.hnej,'nej'));on('[data-hangra]',b=>halsaSvar(b.dataset.hangra,'angra'));
   on('[data-hrensa]',()=>{if(halsaDel)return halsaTaBort();halsaDel=true;showSettings();setTimeout(()=>{if(halsaDel){halsaDel=false;if(tab==='jag'&&!document.querySelector('#sheet.open'))showSettings()}},6000)});
   root.querySelectorAll('[data-hfil]').forEach(i=>i.onchange=()=>{const L=[...(i.files||[])];i.value='';if(L.length)halsaFiler(L)});
+  {const upp=()=>{const v=document.querySelector('[data-hlosen]').value.trim();if(v&&H&&(H.last||[]).length)halsaFiler(H.last,v)};on('[data-hupp]',upp);root.querySelectorAll('[data-hlosen]').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();upp()}})}
   on('[data-hegen]',x=>hEgenSkriv(x.value),'oninput');
   on('[data-hdel]',c=>{if(!H)return;c.checked?H.on.add(c.dataset.hdel):H.on.delete(c.dataset.hdel);hKeep(renderHalsaValj)},'onchange');
   on('[data-hflytt]',c=>{const f=H&&H.filer[+c.dataset.hflytt];if(f){f.del=c.value;hKeep(renderHalsaValj)}},'onchange');
