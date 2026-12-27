@@ -568,7 +568,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='d81f071bee';
+const BUILD='public', VERSION='2fdb4b7eb7';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -649,8 +649,8 @@ const MOVES = [
  {id:'gå2',o:1,k:'lugn',gang:1,t:'Res dig och gå 2 min',h:'Runt kontoret, hämta vatten, gå till fönstret.',w:'Ett kort avbrott från stolen ger lite ny energi. De flesta känner sig piggare när de sätter sig igen.'},
  {id:'trappa',o:1,k:'puls',t:'Ta trappan, 1 min',h:'Upp och ner – en våning räknas.',w:'Trappor höjer pulsen snabbt. Några vändor om dagen märks efter några veckor: trapporna känns lättare.'},
  {id:'kb10',o:1,k:'puls',t:'Knäböj i lugn takt, 1 min',h:'Ungefär 10–15 st, gärna vid skrivbordet.',w:'Benen är kroppens största muskler. En minut knäböj höjer pulsen lite och gör att kroppen känns vaken igen efter sittandet.'},
- {id:'vad20',o:1,k:'puls',t:'Tåhävningar i tempo, 1 min',h:'Medan kaffet bryggs eller tandborsten går.',w:'Tåhävningar i lite högre tempo höjer pulsen en aning. Benen brukar kännas lättare efter långt sittande.'},
- {id:'axel',o:1,k:'lugn',mob:1,t:'Axelrullningar och nacke, 1 min',h:'Rulla bakåt, luta huvudet sida till sida.',w:'Nacke och axlar blir stela framför skärmen. En minut mjuk rörelse känns skönt direkt.'},
+ {id:'vad20',o:1,a:'calffloor',k:'puls',t:'Tåhävningar i tempo, 1 min',h:'Medan kaffet bryggs eller tandborsten går.',w:'Tåhävningar i lite högre tempo höjer pulsen en aning. Benen brukar kännas lättare efter långt sittande.'},
+ {id:'axel',o:1,a:'shoulderneck',k:'lugn',mob:1,t:'Axelrullningar och nacke, 1 min',h:'Rulla bakåt, luta huvudet sida till sida.',w:'Nacke och axlar blir stela framför skärmen. En minut mjuk rörelse känns skönt direkt.'},
  {id:'höft',k:'lugn',mob:1,t:'Höftöppnare i utfall, 1 min',h:'30 s per sida.',w:'Höfterna blir stela av att sitta. Att öppna dem gör att de känns mjukare nu, och gradvis lite friare över veckor.'},
  {id:'telefon',o:1,k:'lugn',t:'Gå under ett samtal',h:'Ta mötet eller samtalet stående eller gående.',w:'Steg du får utan att det tar någon extra tid. Ett samtal räcker för att bryta av sittandet.'},
  {id:'lunch',o:1,k:'lugn',gang:1,t:'Promenad efter lunch, 10 min',h:'Ger jämnare energi under eftermiddagen.',w:'En promenad efter maten dämpar blodsockertoppen som kommer efter en måltid. Eftermiddagen brukar kännas piggare och mindre trög.'},
@@ -665,16 +665,16 @@ const MOVES = [
  {id:'gå5',o:1,k:'lugn',gang:1,t:'Gå runt kvarteret, 5 min',h:'Ut genom dörren, en runda och tillbaka.',w:'Dagens mest effektiva paus. Några minuters gång ger ny energi, fler steg och en paus från stolen på samma gång.'},
  {id:'gå3',o:1,k:'lugn',gang:1,t:'Gå en runda inomhus, 3 min',h:'Trapphuset, till en annan våning eller en sväng i korridoren.',w:'Dagens mest effektiva paus. Några minuters gång ger ny energi, fler steg och en paus från stolen på samma gång.'},
  // Mikrostyrka: två minuter för nacke och axlar (k:'styrka'). Bandvarianterna föreslås bara om man har ett gummiband.
- {id:'band-lyft',k:'styrka',o:1,band:1,a:'lateral',t:'Axellyft med gummiband, 2 min',h:'Stå på bandet och lyft armarna ut åt sidan till axelhöjd.',w:'Två minuter om dagen för nacke och axlar. I en studie på kontorsanställda gav det mindre besvär efter några veckor.'},
- {id:'band-rodd',k:'styrka',o:1,band:1,a:'row',t:'Rodd med gummiband, 2 min',h:'Fäst bandet i ett dörrhandtag eller runt fötterna och dra armbågarna bakåt.',w:'Två minuter om dagen för nacke och axlar. I en studie på kontorsanställda gav det mindre besvär efter några veckor.'},
- {id:'vinkel',k:'styrka',o:1,a:'pushup',t:'Armhävningar mot vägg, 2 min',h:'Händerna mot väggen eller bordskanten, lugn takt. Inget band behövs.',w:'Två minuter om dagen för nacke och axlar. I en studie på kontorsanställda gav det mindre besvär efter några veckor.'},
+ {id:'band-lyft',k:'styrka',o:1,band:1,a:'bandlateral',t:'Axellyft med gummiband, 2 min',h:'Stå på bandet och lyft armarna ut åt sidan till axelhöjd.',w:'Två minuter om dagen för nacke och axlar. I en studie på kontorsanställda gav det mindre besvär efter några veckor.'},
+ {id:'band-rodd',k:'styrka',o:1,band:1,a:'bandrow',t:'Rodd med gummiband, 2 min',h:'Fäst bandet i ett dörrhandtag eller runt fötterna och dra armbågarna bakåt.',w:'Två minuter om dagen för nacke och axlar. I en studie på kontorsanställda gav det mindre besvär efter några veckor.'},
+ {id:'vinkel',k:'styrka',o:1,a:'wallpushup',t:'Armhävningar mot vägg, 2 min',h:'Händerna mot väggen eller bordskanten, lugn takt. Inget band behövs.',w:'Två minuter om dagen för nacke och axlar. I en studie på kontorsanställda gav det mindre besvär efter några veckor.'},
  // Fler pauser mot enformighet (etapp 2a)
  {id:'fäll',k:'lugn',mob:1,o:1,a:'fold',t:'Framåtfällning stående, 1 min',h:'Mjuka knän, låt överkroppen hänga och rulla långsamt upp.',w:'Baksida lår och rygg blir stela av att sitta. En minut här känns mjukare direkt, och gradvis lite rörligare över veckor.'},
  {id:'armcirk',k:'lugn',mob:1,o:1,a:'armcircle',t:'Armcirklar, 1 min',h:'Stora, lugna cirklar framåt och bakåt.',w:'Axlarna blir stela framför skärmen. Lugna cirklar gör att de känns mjukare direkt.'},
- {id:'vrid',k:'lugn',mob:1,o:1,a:'twist',t:'Bålvridning på stolen, 1 min',h:'Sitt rakt, vrid överkroppen åt ena hållet och sedan det andra.',w:'Ryggen blir stel av att sitta still. Mjuka vridningar känns skönt nu, och ryggen blir gradvis lite rörligare över veckor.'},
- {id:'bröst',k:'lugn',mob:1,o:1,a:'reach',t:'Bröstöppnare i dörrkarmen, 1 min',h:'Underarmen mot karmen, kliv lätt framåt. 30 s per sida.',w:'Bröstet och axlarna dras framåt vid skärmen. Att öppna upp känns mjukare direkt.'},
- {id:'sittstå',k:'puls',o:1,a:'squat',t:'Sitt och stå från stolen, 1 min',h:'Res dig och sätt dig igen i lugn takt, utan att ta hjälp av händerna.',w:'Ett enkelt sätt att höja pulsen utan att lämna skrivbordet. Benen och kroppen känns vakna efteråt.'},
- {id:'uppkliv',k:'puls',o:1,a:'stepup',t:'Uppkliv på trappsteg, 1 min',h:'Kliv upp och ner på ett trappsteg, växla ben.',w:'Uppkliv höjer pulsen snabbt. Några gånger i veckan märks det efter några veckor: trapporna känns lättare.'},
+ {id:'vrid',k:'lugn',mob:1,o:1,a:'chairtwist',t:'Bålvridning på stolen, 1 min',h:'Sitt rakt, vrid överkroppen åt ena hållet och sedan det andra.',w:'Ryggen blir stel av att sitta still. Mjuka vridningar känns skönt nu, och ryggen blir gradvis lite rörligare över veckor.'},
+ {id:'bröst',k:'lugn',mob:1,o:1,a:'doorstretch',t:'Bröstöppnare i dörrkarmen, 1 min',h:'Underarmen mot karmen, kliv lätt framåt. 30 s per sida.',w:'Bröstet och axlarna dras framåt vid skärmen. Att öppna upp känns mjukare direkt.'},
+ {id:'sittstå',k:'puls',o:1,a:'sitstand',t:'Sitt och stå från stolen, 1 min',h:'Res dig och sätt dig igen i lugn takt, utan att ta hjälp av händerna.',w:'Ett enkelt sätt att höja pulsen utan att lämna skrivbordet. Benen och kroppen känns vakna efteråt.'},
+ {id:'uppkliv',k:'puls',o:1,a:'stepstair',t:'Uppkliv på trappsteg, 1 min',h:'Kliv upp och ner på ett trappsteg, växla ben.',w:'Uppkliv höjer pulsen snabbt. Några gånger i veckan märks det efter några veckor: trapporna känns lättare.'},
  {id:'utfall',k:'puls',a:'lunge',t:'Utfallssteg växelvis, 1 min',h:'Kliv fram i ett utfall och tillbaka, växla ben i lugn takt.',w:'Utfallssteg höjer pulsen och väcker benen efter sittandet. Det märks samma dag.'},
  {id:'gå-vatten',k:'lugn',o:1,gang:1,a:'walk',t:'Hämta vatten den långa vägen, 2 min',h:'Gå till en kran eller ett kök lite längre bort.',w:'Dagens mest effektiva paus. Några minuters gång ger ny energi och fler steg, och du får något att dricka på köpet.'},
  {id:'gå-dagsljus',k:'lugn',o:1,gang:1,a:'walk',t:'En runda i dagsljus, 10 min',h:'Ut en stund, gärna mitt på dagen.',w:'Dagens mest effektiva paus. En promenad ute ger ny energi och bättre humör samma dag.'}
@@ -1778,7 +1778,7 @@ function ikPt(a,c,l1,l2,s){const dx=c[0]-a[0],dy=c[1]-a[1];let d=Math.hypot(dx,d
   const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x));return [a[0]+u[0]*x-s*u[1]*h,a[1]+u[1]*x+s*u[0]*h]}
 function SF(def){
   const S0=Object.assign({k1:-1,k2:-1,e1:1,e2:1},def.s||{});
-  def.fr=def.fr.map(f=>{f=Object.assign({},f);
+  def.fr=def.fr.map(f=>{f=Object.assign({},f);if(f.e1&&!f.e2&&!f.w2)f.e2=f.e1;
     ['a','t','w'].forEach(p=>{if(f[p+'2']==null&&f[p+'1']!=null)f[p+'2']=f[p+'1']});
     if(!f.t1&&f.a1)f.t1=[f.a1[0]+9,f.a1[1]+2];if(!f.t2&&f.a2)f.t2=f.t1;
     if(f.hip&&f.sh){if(!f.mid)f.mid=[(f.hip[0]+f.sh[0])/2,(f.hip[1]+f.sh[1])/2];
@@ -1787,7 +1787,9 @@ function SF(def){
   def.ik=[['k1','hip','a1',27,27,S0.k1],['k2','hip','a2',27,27,S0.k2],['e1','sh','w1',19,17,S0.e1],['e2','sh','w2',19,17,S0.e2]];
   def.bones=def.bones||[['hip','k2',6,'f'],['k2','a2',6,'f'],['a2','t2',4,'f'],['sh','e2',5,'f'],['e2','w2',5,'f'],
     ['hip','mid',8,'n'],['mid','sh',8,'n'],['hip','k1',6,'n'],['k1','a1',6,'n'],['a1','t1',4,'n'],['sh','e1',5,'n'],['e1','w1',5,'n']];
-  def.post=p=>{if(!p.mid)p.mid=[(p.hip[0]+p.sh[0])/2,(p.hip[1]+p.sh[1])/2];
+  def.post=p=>{/* str: raka ben, knät ligger mitt på linjen höft–fot */
+    if(def.str){const m=a=>[(p.hip[0]+a[0])/2,(p.hip[1]+a[1])/2];p.k1=m(p.a1);if(p.a2[0]===p.a1[0]&&p.a2[1]===p.a1[1])p.k2=p.k1}
+    if(!p.mid)p.mid=[(p.hip[0]+p.sh[0])/2,(p.hip[1]+p.sh[1])/2];
     if(!p.hd){const v=[p.sh[0]-p.mid[0],p.sh[1]-p.mid[1]],l=Math.hypot(...v)||1;p.hd=[p.sh[0]+v[0]/l*10,p.sh[1]+v[1]/l*10]}};
   def.heads=def.heads||[['hd',6]];
   return def;
@@ -1799,7 +1801,7 @@ function drawFree(svg,d,t){
   const p=frameAt(d.fr,t);
   (d.ik||[]).forEach(([n,a,c,l1,l2,s])=>{if(!p[n]&&p[a]&&p[c])p[n]=ikPt(p[a],p[c],l1,l2,s)});
   d.post&&d.post(p);
-  let h=`<line x1="4" y1="119" x2="156" y2="119" stroke="${mute}" stroke-width="2"/>`+(d.props||'')+(d.dynBack?d.dynBack(p,mute,eq):'');
+  let h=(d.nofloor?'':`<line x1="4" y1="119" x2="156" y2="119" stroke="${mute}" stroke-width="2"/>`)+(d.props||'')+(d.dynBack?d.dynBack(p,mute,eq):'');
   const ln=(a,b,w,st)=>a&&b?`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${st==='e'?eq:st==='m'?mute:col}" stroke-opacity="${st==='f'?.4:1}" stroke-width="${w}" stroke-linecap="round"/>`:'';
   d.bones.filter(b=>b[3]==='f').forEach(b=>h+=ln(p[b[0]],p[b[1]],b[2],'f'));
   d.bones.filter(b=>b[3]!=='f').forEach(b=>h+=ln(p[b[0]],p[b[1]],b[2],b[3]));
@@ -1839,14 +1841,14 @@ const ANIMS2={
  revnordic:SF({s:{k1:-1,k2:-1},fr:[
    {hip:[82,88],sh:[82,56],a1:[55,116],t1:[46,116],w1:[116,58]},
    {hip:[64.6,94.3],sh:[44,70],a1:[55,116],t1:[46,116],w1:[78,72]}]}),
- jefferson:SF({s:{k1:-1,k2:-1,e1:1,e2:1},props:`<rect x="34" y="86" width="42" height="33" fill="var(--line)" rx="2"/>`,fr:[
+ jefferson:SF({s:{k1:-1,k2:-1,e1:1,e2:1},props:'',fr:[
    {hip:[66,31],mid:[66,15],sh:[66,-1],hd:[66,-11],a1:[66,85],t1:[75,85],w1:[68,36]},
    {hip:[60,34],mid:[73,46],sh:[84,62],hd:[88,72],a1:[66,84],t1:[75,85],w1:[87,98]}],
   dyn:(p,m,eq)=>dbAt(p.w1,eq)}),
  pushupknee:SF({s:{k1:-1,k2:-1,e1:1,e2:1},fr:[
    {hip:[78,100],sh:[104,83],a1:[31,104],t1:[26,98],w1:[104,117]},
    {hip:[82,110],sh:[112,103],a1:[31,104],t1:[26,98],w1:[104,117]}]}),
- pushup:SF({s:{k1:-1,k2:-1,e1:1,e2:1},fr:[
+ pushup:SF({str:1,s:{k1:-1,k2:-1,e1:1,e2:1},fr:[
    {hip:[72,93],sh:[104,82],a1:[19,110],t1:[25,118],w1:[104,117]},
    {hip:[72,105],sh:[106,102],a1:[19,110],t1:[25,118],w1:[104,117]}]}),
  fly:{bones:[['sl','el',5,'n'],['el','wl',5,'n'],['sr','er',5,'n'],['er','wr',5,'n'],['sl','sr',7,'n'],['hl','fl',6,'n'],['hr','fr',6,'n']],heads:[['hd',7]],
@@ -1896,6 +1898,135 @@ const ANIMS2={
    {hip:[80,62],sh:[82,30],a1:[80,115],t1:[89,117],a2:[64,70],t2:[56,66],w1:[66,72],w2:[96,54]}]})
 };
 Object.assign(ANIMS,ANIMS2);
+/* ---------- Streckgubbar v3: rätt redskap och rätt utgångsläge per övning ----------
+   Egna bilder för varianter som tidigare lånade en annan övnings animation. Valet görs i ANIM_VAR nedan. */
+const mLn=(x1,y1,x2,y2,w,c)=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${c||'var(--line)'}" stroke-width="${w||4}" stroke-linecap="round"/>`;
+const mBox=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--line)" rx="2"/>`;
+/* Smal bänk: tunn dyna och två tunna ben. y = dynans ovansida. */
+const mBench=(x,y,w)=>mBox(x,y,w,5)+mLn(x+7,y+6,x+7,118,2.5)+mLn(x+w-7,y+6,x+w-7,118,2.5);
+/* Maskinsits: dyna, stolpe och ryggstöd */
+const mSeat=(x,y,back)=>mBox(x-12,y,28,5)+mLn(x+2,y+6,x+2,118,3)+(back?mLn(x-10,y-2,x-12,y-back,4):'');
+const mCable=(x,y,w,eq)=>`<line x1="${x}" y1="${y}" x2="${w[0].toFixed(1)}" y2="${w[1].toFixed(1)}" stroke="${eq}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+/* Lutande bänk under en rygg från axel till höft */
+const mIncl=(sh,hip)=>mLn(sh[0]-9,sh[1]+1,hip[0]-6,hip[1]+8,5)+mLn(hip[0]-2,hip[1]+9,hip[0]+16,hip[1]+9,5)+mLn((sh[0]+hip[0])/2-6,(sh[1]+hip[1])/2+6,(sh[0]+hip[0])/2-6,118,2.5)+mLn(hip[0]+8,hip[1]+12,hip[0]+8,118,2.5);
+/* Framifrån: stående (std) eller sittande (sit). Frames anger händer (wl, wr) och det som avviker. */
+function FF(def){
+  const std={hd:[80,31],sl:[66,48],sr:[94,48],tp:[80,48],hp:[80,78],hl:[72,79],hr:[88,79],kl:[71,98],kr:[89,98],fl:[70,117],fr:[90,117]};
+  const sit={hd:[80,43],sl:[66,60],sr:[94,60],tp:[80,60],hp:[80,90],hl:[72,91],hr:[88,91],kl:[62,95],kr:[98,95],fl:[62,117],fr:[98,117]};
+  const S0=Object.assign({l:1,r:-1},def.s||{}),base=def.sit?sit:std;
+  def.fr=def.fr.map(f=>Object.assign({},base,f));
+  def.ik=[['el','sl','wl',26,24,S0.l],['er','sr','wr',26,24,S0.r]];
+  def.bones=[['tp','hp',7,'n'],['sl','sr',6,'n'],['hl','hr',6,'n'],['hl','kl',6,'n'],['kl','fl',6,'n'],['hr','kr',6,'n'],['kr','fr',6,'n'],['sl','el',5,'n'],['el','wl',5,'n'],['sr','er',5,'n'],['er','wr',5,'n']];
+  def.heads=[['hd',8]];return def}
+const LIE={hip:[92,86],sh:[60,86],hd:[49,84],a1:[112,114],t1:[121,117]};
+const FLAT=mBench(44,91,56);
+const L_=o=>Object.assign({},LIE,o);
+const INC={hip:[90,91],sh:[67,69],a1:[112,114],t1:[121,117]},I_=o=>Object.assign({},INC,o),INCB=mIncl([67,69],[90,91]);
+const SITM={hip:[62,87],sh:[60,55],a1:[88,114],t1:[97,117]},M_=o=>Object.assign({},SITM,o);
+const HB=(p,m,eq)=>barAt(p.w1,eq),HD=(p,m,eq)=>dbAt(p.w1,eq);
+const PRESSW=[[60,51],[70,77]];
+/* Tåhävning: tårna står still, hälen rör sig. top/low = hälens höjd */
+function calfDef(step,one){const ty=step?100:117,f=(ax,ay)=>{const o={t1:[92,ty],a1:[ax,ay],hip:[ax,ay-53],sh:[ax+1,ay-85],w1:[ax+4,ay-50],w2:one?[ax+27,ay-72]:[ax+4,ay-50]};
+    if(one){o.a2=[ax-17,ay-14];o.t2=[ax-20,ay-6]}return o};
+  return SF({str:1,props:step?mBox(87,102,34,17):'',fr:step?[f(83,104),f(85,92)]:[f(83,114),f(86,106)],dyn:one?HD:null})}
+const ANIMS3={
+ bench:SF({props:FLAT,fr:PRESSW.map(w=>L_({w1:w})),dyn:HB}),
+ dbbench:SF({props:FLAT,fr:PRESSW.map(w=>L_({w1:w})),dyn:HD}),
+ inclbench:SF({props:INCB,fr:[[70,34],[82,64]].map(w=>I_({w1:w})),dyn:HB}),
+ incldb:SF({props:INCB,fr:[[70,34],[82,64]].map(w=>I_({w1:w})),dyn:HD}),
+ floorpress:SF({fr:[{w1:[60,77],e1:[60,94]},{w1:[73,97],e1:[72,114]}].map(o=>Object.assign({hip:[92,113],sh:[60,112],hd:[49,111],a1:[118,114],t1:[127,117]},o)),dyn:HD}),
+ chestpress:SF({props:mSeat(62,93,44),fr:[M_({w1:[71,63]}),M_({w1:[94,60]})],dyn:(p,m,eq)=>mLn(p.w1[0],p.w1[1]-6,p.w1[0],p.w1[1]+6,4,eq)+mLn(p.w1[0],p.w1[1]+6,112,104,2,eq)}),
+ skull:SF({props:FLAT,fr:[L_({e1:[58,67],w1:[58,50]}),L_({e1:[57,67],w1:[42,59]}),L_({e1:[56,67],w1:[47,79]})].map(f=>Object.assign(f,{e2:f.e1})),dyn:HB}),
+ pullover:SF({props:FLAT,fr:[[62,52],[39,58],[28,76]].map(w=>L_({w1:w})),dyn:HD}),
+ fly:Object.assign({},ANIMS2.fly,{props:mBox(64,92,32,5)+mLn(80,98,80,118,3)}),
+ pecdeck:FF({sit:1,props:mBox(70,46,20,42)+mBox(62,96,36,5)+mLn(80,102,80,118,4),fr:[{el:[42,62],er:[118,62],wl:[36,40],wr:[124,40]},{el:[60,72],er:[100,72],wl:[73,52],wr:[87,52]}],
+   dyn:(p,m,eq)=>mLn(p.wl[0],p.wl[1]-4,p.wl[0],p.wl[1]+12,4,eq)+mLn(p.wr[0],p.wr[1]-4,p.wr[0],p.wr[1]+12,4,eq)}),
+ revpec:FF({sit:1,props:mBox(62,96,36,5)+mLn(80,102,80,118,4),fr:[{el:[70,68],er:[90,68],wl:[76,64],wr:[84,64]},{el:[52,63],er:[108,63],wl:[36,62],wr:[124,62]},{el:[41,60],er:[119,60],wl:[18,58],wr:[142,58]}],
+   dyn:(p,m,eq)=>mBox(69,56,22,30)+mLn(p.wl[0],p.wl[1]-6,p.wl[0],p.wl[1]+6,4,eq)+mLn(p.wr[0],p.wr[1]-6,p.wr[0],p.wr[1]+6,4,eq)}),
+ cablefly:FF({props:mLn(6,0,6,118,4)+mLn(154,0,154,118,4),fr:[{el:[43,52],er:[117,52],wl:[23,40],wr:[137,40]},{el:[46,64],er:[114,64],wl:[36,85],wr:[124,85]},{el:[58,72],er:[102,72],wl:[75,87],wr:[85,87]}],
+   dyn:(p,m,eq)=>mCable(6,4,p.wl,eq)+mCable(154,4,p.wr,eq)}),
+ revfly:FF({fr:[{wl:[62,107],wr:[98,107]},{wl:[34,96],wr:[126,96]},{wl:[17,66],wr:[143,66]}].map(f=>Object.assign({hd:[80,74],sl:[66,61],sr:[94,61],tp:[80,59],hp:[80,56],hl:[73,57],hr:[87,57],kl:[72,87],kr:[88,87]},f)),dyn:(p,m,eq)=>dbAt(p.wl,eq)+dbAt(p.wr,eq)}),
+ ytw:Object.assign(FF({props:`<rect x="52" y="-14" width="56" height="140" rx="6" fill="var(--line)" opacity=".5"/>`,fr:[{el:[52,10],er:[108,10],wl:[40,-11],wr:[120,-11]},{el:[40,31],er:[120,31],wl:[16,31],wr:[144,31]},{el:[50,49],er:[110,49],wl:[34,31],wr:[126,31]}].map(f=>Object.assign({hd:[80,14],sl:[66,31],sr:[94,31],tp:[80,31],hp:[80,64],hl:[73,65],hr:[87,65],kl:[72,90],kr:[88,90],fl:[71,115],fr:[89,115]},f))}),{nofloor:1,per:4200}),
+ hacksquat:SF({props:mLn(50,14,86,96,3)+mLn(90,113,116,106,5)+mLn(104,111,104,118,3),fr:[{hip:[80,58],sh:[67,29],a1:[100,107],t1:[109,105],w1:[78,33]},{hip:[90,81],sh:[77,52],a1:[100,107],t1:[109,105],w1:[88,56]}],
+   dynBack:(p,m,eq)=>mLn(p.sh[0]-8,p.sh[1]-1,p.hip[0]-7,p.hip[1]+2,5,eq)}),
+ pistol:SF({props:mBench(26,97,38),fr:[{hip:[74,61],sh:[76,29],a1:[76,114],a2:[100,107],t2:[106,100],w1:[108,42]},{hip:[53,91],sh:[70,64],a1:[76,114],a2:[106,95],t2:[110,87],w1:[104,66]}]}),
+ wallsit:SF({props:mBox(46,10,6,109),fr:[{hip:[58,88],sh:[58,56],a1:[85,114],t1:[94,117],w1:[76,84]},{hip:[58,88],sh:[58,55],a1:[85,114],t1:[94,117],w1:[76,84]}]}),
+ bulgarian:SF({props:mBench(20,97,34),fr:[{hip:[78,66],sh:[80,34],a1:[98,114],a2:[44,93],t2:[35,95],w1:[82,69]},{hip:[79,91],sh:[85,60],a1:[98,114],a2:[44,93],t2:[35,95],w1:[87,95]}],dyn:HD}),
+ walklunge:Object.assign(SF({fr:[{hip:[56,89],sh:[57,57],a1:[78,114],a2:[24,108],t2:[29,117],w1:[58,92]},{hip:[78,61],sh:[79,29],a1:[78,114],a2:[72,103],t2:[79,109],w1:[80,64]},{hip:[104,89],sh:[105,57],a2:[126,114],t2:[135,116],a1:[72,108],t1:[77,117],w1:[106,92]}],dyn:HD}),{loop:1}),
+ rdlbar:Object.assign({},ANIMS.hinge,{db:0,bar:'hands'}),
+ curlbar:Object.assign({},ANIMS.curl,{db:0,bar:'hands'}),
+ frontsquat:SF({fr:[{hip:[78,61],sh:[80,29],a1:[79,114],w1:[89,28],e1:[97,36]},{hip:[57,92],sh:[71,63],a1:[79,114],w1:[80,61],e1:[89,67]}],dyn:HB}),
+ sldl:SF({fr:[{hip:[78,61],sh:[80,29],a1:[78,114],a2:[70,111],t2:[76,117],w1:[84,64]},{hip:[75,62],sh:[99,41],a1:[79,114],a2:[40,103],t2:[42,112],w1:[100,76]},{hip:[74,63],sh:[105,69],a1:[80,114],a2:[22,58],t2:[20,67],w1:[105,104]}],dyn:HD}),
+ towelcurl:SF({fr:[{hip:[74,101],a1:[122,113],t1:[126,105]},{hip:[73,98],a1:[94,113],t1:[98,105]}].map(f=>Object.assign({sh:[44,112],hd:[34,111],w1:[78,117],e1:[61,117]},f)),dyn:(p,m,eq)=>mLn(p.a1[0]-7,118,p.a1[0]+7,118,3,eq)}),
+ hipthrust:Object.assign({},ANIMS2.hipthrust,{props:mBench(22,93,28)}),
+ hipthrustdb:Object.assign({},ANIMS2.hipthrust,{props:mBench(22,93,28),dyn:(p,m,eq)=>dbAt([p.hip[0]+1,p.hip[1]-7],eq)}),
+ bridge:SF({fr:[{hip:[74,113],sh:[42,113],hd:[32,112],a1:[98,114],w1:[76,117],e1:[59,117]},{hip:[71,99],sh:[42,113],hd:[32,113],a1:[98,114],w1:[76,117],e1:[59,117]}]}),
+ bridge1:SF({fr:[{hip:[74,113],sh:[42,113],hd:[32,112],a1:[98,114],a2:[118,83],t2:[122,75],w1:[76,117],e1:[59,117]},{hip:[71,99],sh:[42,113],hd:[32,113],a1:[98,114],a2:[119,75],t2:[123,67],w1:[76,117],e1:[59,117]}]}),
+ calf:calfDef(1),calf1:calfDef(1,1),calffloor:calfDef(0),
+ calfseat:SF({props:mSeat(54,91)+mBox(86,111,26,8),fr:[{hip:[56,85],sh:[55,53],a1:[82,113],t1:[91,109],w1:[74,78]},{hip:[56,85],sh:[55,53],a1:[84,102],t1:[91,109],w1:[74,74]}],dyn:(p,m,eq)=>mLn(p.k1[0]-9,p.k1[1]-6,p.k1[0]+3,p.k1[1]-6,5,eq)}),
+ calfpress:SF({props:ANIMS2.legpress.props,fr:[{t1:[112,65]},{t1:[121,68]}].map(f=>Object.assign({hip:[68,100],sh:[44,78],a1:[115,75],w1:[64,104]},f)),dyn:(p,m,eq)=>mLn(p.t1[0]-2,p.t1[1]-9,p.t1[0]+9,p.t1[1]+9,5,eq)}),
+ pushupfeet:SF({str:1,props:mBench(10,97,32),fr:[{hip:[78,86],sh:[109,83],a1:[25,89],t1:[26,96],w1:[110,117]},{hip:[79,98],sh:[111,104],a1:[26,89],t1:[26,96],w1:[110,117]}]}),
+ pushupbench:SF({str:1,props:mBench(100,93,36),fr:[{hip:[76,79],sh:[100,58],a1:[32,110],t1:[37,117],w1:[112,91]},{hip:[82,93],sh:[110,78],a1:[31,110],t1:[37,117],w1:[112,91]}]}),
+ wallpushup:SF({str:1,props:mBox(128,-6,6,125),fr:[{hip:[85,61],sh:[92,30],a1:[76,114],w1:[126,38]},{hip:[95,63],sh:[108,34],a1:[76,114],w1:[126,38]}]}),
+ diamond:SF({str:1,fr:[{hip:[72,93],sh:[104,82],a1:[19,110],t1:[25,118],w1:[98,116]},{hip:[72,105],sh:[106,102],a1:[19,110],t1:[25,118],w1:[98,116]}],props:`<path d="M132 60l10 12l-10 12l-10 -12z" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`}),
+ onerow:SF({s:{k1:-1,k2:-1,e1:1,e2:1},props:mBench(40,94,72),fr:[[98,95],[82,68]].map(w=>({hip:[66,66],sh:[97,60],a1:[60,114],k2:[70,90],a2:[46,90],t2:[38,91],w1:w,w2:[102,92]})),dyn:HD}),
+ bandrow:SF({props:mBox(148,-6,6,125),fr:[[103,42],[79,47]].map(w=>({hip:[70,61],sh:[71,29],a1:[74,114],a2:[64,114],t2:[73,116],w1:w})),dyn:(p,m,eq)=>mLn(p.w1[0],p.w1[1],147,46,2,eq)}),
+ chestrow:SF({props:mLn(76,92,112,61,5)+mLn(94,78,94,118,2.5)+mLn(78,93,78,118,2.5),fr:[[99,93],[84,68]].map(w=>({hip:[74,79],sh:[98,58],a1:[37,112],t1:[44,117],w1:w})),dyn:HD}),
+ machrow:SF({props:mSeat(60,93)+mLn(73,54,73,82,5)+mLn(73,82,73,118,3),fr:[M_({w1:[94,60]}),M_({w1:[68,70]})],dyn:(p,m,eq)=>mLn(p.w1[0],p.w1[1]-6,p.w1[0],p.w1[1]+6,4,eq)+mLn(p.w1[0],p.w1[1],118,56,2,eq)}),
+ tbar:SF({fr:[[94,90],[84,73]].map(w=>({hip:[62,66],sh:[91,54],a1:[72,114],w1:w})),dynBack:(p,m,eq)=>{const x=p.w1[0]+12,y=p.w1[1]-3;return mLn(16,116,x,y,3,eq)+barAt([x,y],eq)}}),
+ doorrow:SF({props:mBox(128,-6,6,125),fr:[{hip:[82,84],sh:[86,52],a1:[108,114],w1:[120,60]},{hip:[96,79],sh:[105,48],a1:[108,114],w1:[120,60]}],dyn:(p,m,eq)=>mLn(p.w1[0],p.w1[1],127,60,3,eq)}),
+ backext:SF({str:1,props:mLn(80,80,68,92,6)+mLn(74,88,74,118,3)+mLn(26,108,36,118,4)+mLn(36,118,74,118,3),fr:[{hip:[72,72],sh:[94,95],a1:[36,111],t1:[44,117],w1:[90,80],e1:[104,80]},{hip:[72,72],sh:[104,73],a1:[36,111],t1:[44,117],w1:[92,69],e1:[105,82]},{hip:[72,72],sh:[94,49],a1:[36,111],t1:[44,117],w1:[89,62],e1:[104,63]}]}),
+ superman:SF({str:1,s:{k1:1,k2:1,e1:-1,e2:-1},fr:[{hip:[74,113],sh:[106,113],hd:[116,111],a1:[20.5,114],t1:[12,117],w1:[141,115]},{hip:[74,113],sh:[105,106],hd:[115,102],a1:[21.5,102],t1:[13,101],w1:[138,95]}]}),
+ shrugbar:FF({fr:[{wl:[62,96],wr:[98,96]},{sl:[66,40],sr:[94,40],wl:[62,88],wr:[98,88]}],dyn:(p,m,eq)=>mLn(24,p.wl[1],136,p.wl[1],3,eq)+mLn(28,p.wl[1]-10,28,p.wl[1]+10,5,eq)+mLn(132,p.wl[1]-10,132,p.wl[1]+10,5,eq)}),
+ machpress:SF({props:mSeat(62,93,46),fr:[M_({w1:[76,48]}),M_({w1:[68,21]})],dyn:(p,m,eq)=>mLn(p.w1[0]-6,p.w1[1],p.w1[0]+6,p.w1[1],4,eq)+mLn(p.w1[0]+6,p.w1[1],112,p.w1[1]+26,2,eq)}),
+ cablelateral:FF({s:{l:1,r:-1},props:mLn(152,20,152,118,4),fr:[{wl:[72,92],el:[60,72],wr:[90,76],er:[108,66]},{wl:[34,82],el:[48,66],wr:[90,76],er:[108,66]},{wl:[17,50],el:[41,47],wr:[90,76],er:[108,66]}],dyn:(p,m,eq)=>mCable(152,114,p.wl,eq)}),
+ bandlateral:FF({fr:[{wl:[60,96],wr:[100,96]},{wl:[32,82],wr:[128,82]},{wl:[17,50],wr:[143,50]}],dyn:(p,m,eq)=>mLn(70,118,p.wl[0],p.wl[1],2,eq)+mLn(90,118,p.wr[0],p.wr[1],2,eq)+mLn(70,118,90,118,3,eq)}),
+ inclcurl:SF({props:mIncl([58,65],[80,89]),fr:[[59,101],[74,85],[69,71]].map(w=>({hip:[80,89],sh:[58,65],a1:[104,114],e1:[58,84],w1:w})),dyn:HD}),
+ preacher:SF({props:mSeat(54,93)+mLn(68,66,90,88,5)+mLn(80,80,80,118,3),fr:[[84,77],[86,60],[72,49]].map(w=>({hip:[54,87],sh:[58,55],a1:[84,114],e1:[71,66],w1:w})),dyn:(p,m,eq)=>dbAt(p.w1,eq)}),
+ conccurl:SF({props:mBench(38,94,36),fr:[[86,101],[99,86],[93,70]].map(w=>({hip:[57,88],sh:[78,64],a1:[88,114],e1:[84,84],w1:w,w2:[90,84]})),dyn:HD}),
+ overheadcable:SF({props:mLn(10,-4,10,118,4),fr:[[76,12],[92,5],[104,12]].map(w=>({hip:[66,63],sh:[77,33],a1:[82,114],a2:[46,111],t2:[52,117],e1:[89,19],w1:w})),dyn:(p,m,eq)=>mCable(10,30,p.w1,eq)}),
+ dipsbench:SF({s:{e1:1,e2:1},props:mBench(28,92,36),fr:[{hip:[72,84],sh:[62,54],a1:[118,111],t1:[122,103],w1:[57,89]},{hip:[73,107],sh:[65,76],a1:[118,112],t1:[122,104],w1:[57,89]}]}),
+ plank:SF({str:1,fr:[102,100.5].map(y=>({hip:[73,y],sh:[104,97],hd:[114,95],a1:[20,109],t1:[25,117],e1:[104,116],e2:[104,116],w1:[121,117]}))}),
+ sideplank:SF({bones:[['hip','k1',7,'n'],['k1','a1',6,'n'],['a1','t1',4,'n'],['hip','mid',8,'n'],['mid','sh',8,'n'],['sh','e1',5,'n'],['e1','w1',5,'n'],['sh','e2',5,'n'],['e2','w2',5,'n']],fr:[{hip:[73,113],k1:[47,114]},{hip:[72,101],k1:[46,107]}].map(f=>Object.assign({sh:[103,95],hd:[113,91],a1:[20,113],t1:[17,105],e1:[103,115],w1:[119,117],e2:[104,76],w2:[104,59]},f))}),
+ sideplankknee:SF({bones:[['hip','k1',7,'n'],['k1','a1',6,'f'],['hip','mid',8,'n'],['mid','sh',8,'n'],['sh','e1',5,'n'],['e1','w1',5,'n'],['sh','e2',5,'n'],['e2','w2',5,'n']],fr:[{hip:[74,113]},{hip:[73,104]}].map(f=>Object.assign({sh:[103,95],hd:[113,91],k1:[48,114],a1:[28,106],e1:[103,115],w1:[119,117],e2:[104,76],w2:[104,59]},f))}),
+ deadbug:SF({fr:[{w2:[54,77],k2:[88,85],a2:[115,85]},{w2:[29,87],k2:[105,93],a2:[131,96]},{w2:[20,104],k2:[112,107],a2:[139,109]}].map(f=>Object.assign({hip:[86,112],sh:[54,112],hd:[43,111],w1:[54,77],k1:[88,85],a1:[115,85],t1:[118,77],t2:[f.a2[0]+4,f.a2[1]-8]},f))}),
+ climber:Object.assign(SF({fr:[{a1:[26,108],t1:[32,116],a2:[77,109],t2:[85,113]},{a2:[26,108],t2:[32,116],a1:[77,109],t1:[85,113]}].map(f=>Object.assign({hip:[75,87],sh:[106,83],w1:[108,117]},f))}),{per:1400}),
+ quadruped:SF({fr:[{mid:[78,91],hd:[106,76]},{mid:[78,78],hd:[104,94]}].map(f=>Object.assign({hip:[62,89],sh:[94,83],k1:[62,115],k2:[62,115],a1:[36,116],t1:[28,117],w1:[95,117]},f))}),
+ birddog:SF({fr:[{w1:[95,117],k2:[62,115],a2:[36,116],t2:[28,117]},{w1:[129,79],k2:[36,86],a2:[10,84],t2:[8,92]}].map(f=>Object.assign({hip:[62,88],sh:[94,83],hd:[105,80],k1:[62,115],a1:[36,116],t1:[28,117],w2:[95,117]},f))}),
+ suitcase:Object.assign(FF({fr:[{fl:[70,117],kr:[90,95],fr:[90,110]},{kl:[70,95],fl:[70,110],fr:[90,117]}].map(f=>Object.assign({wl:[60,96],wr:[100,95]},f)),dyn:(p,m,eq)=>`<rect x="${(p.wl[0]-6).toFixed(1)}" y="${p.wl[1].toFixed(1)}" width="12" height="13" rx="3" fill="${eq}"/>`}),{per:1400}),
+ tibialis:SF({str:1,props:mBox(40,4,6,115),fr:[[92,116],[89,106]].map(t=>({hip:[53,70],sh:[51,38],a1:[83,114],t1:t,w1:[55,73]}))}),
+ elephant:Object.assign(SF({fr:[{k1:[84,85],a1:[74,108],t1:[82,117],k2:[69,88],a2:[68,114],t2:[77,117]},{k2:[84,85],a2:[74,108],t2:[82,117],k1:[69,88],a1:[68,114],t1:[77,117]}].map(f=>Object.assign({hip:[70,61],sh:[94,83],hd:[100,92],w1:[100,116]},f))}),{per:2400}),
+ burpee:Object.assign(SF({fr:[{hip:[70,52],sh:[70,20],a1:[70,105],t1:[76,113],w1:[75,-14]},{hip:[70,64],sh:[78,33],a1:[70,114],t1:[79,117],w1:[90,64]},{hip:[55,97],sh:[84,84],a1:[70,113],t1:[79,117],w1:[92,117]},{hip:[61,91],sh:[92,83],a1:[10,109],t1:[16,117],w1:[92,117]},{hip:[63,105],sh:[95,102],a1:[10,110],t1:[16,117],w1:[92,117]}]}),{per:5200}),
+ thruster:Object.assign(SF({fr:[{hip:[56,91],sh:[72,63],w1:[84,58]},{hip:[77,61],sh:[79,29],w1:[91,24]},{hip:[78,61],sh:[79,29],w1:[83,-6]}].map(f=>Object.assign({a1:[78,114]},f)),dyn:HD}),{per:3200}),
+ stickcircle:FF({fr:[{wl:[42,90],wr:[118,90]},{wl:[26,48],wr:[134,48]},{wl:[42,6],wr:[118,6]}],dyn:(p,m,eq)=>mLn(p.wl[0]-8,p.wl[1],p.wr[0]+8,p.wr[1],3,eq)}),
+ calfstretchbent:SF({s:{e1:-1,e2:-1},props:ANIMS2.calfstretch.props,fr:[{hip:[83,69],sh:[97,40],a1:[104,114],a2:[60,114],t2:[69,117],w1:[127,48]},{hip:[87,75],sh:[102,47],a1:[104,114],a2:[60,114],t2:[69,117],w1:[127,50]}]}),
+ hamstep:SF({props:mBox(98,102,44,17),fr:[{hip:[68,61],sh:[71,29],w1:[78,62]},{hip:[66,62],sh:[92,43],w1:[98,77]}].map(f=>Object.assign({a1:[105,99],t1:[109,91],a2:[68,114],t2:[77,117]},f))}),
+ shoulderneck:Object.assign(FF({fr:[{},{sl:[66,40],sr:[94,40],wl:[62,88],wr:[98,88]},{},{hd:[70,33]},{},{hd:[90,33]}].map(f=>Object.assign({wl:[62,96],wr:[98,96]},f))}),{per:9000}),
+ chairtwist:FF({sit:1,props:mBox(62,58,36,34)+mBox(58,96,44,5)+mLn(62,102,62,118,3)+mLn(98,102,98,118,3),fr:[{sl:[70,62],sr:[86,58],el:[54,76],er:[70,75],wl:[46,66],wr:[50,64],hd:[75,43]},{el:[62,82],er:[98,82],wl:[76,72],wr:[84,72]},{sl:[74,58],sr:[90,62],el:[90,75],er:[106,76],wl:[110,64],wr:[114,66],hd:[85,43]}]}),
+ doorstretch:SF({props:mBox(72,-10,7,129),fr:[{hip:[85,64],sh:[84,32],e1:[78,34],w1:[78,16]},{hip:[94,67],sh:[96,35],e1:[79,34],w1:[79,16]}].map(f=>Object.assign({a1:[108,114],a2:[72,114],t2:[81,117],w2:[f.hip[0]+4,f.hip[1]+3]},f))}),
+ sitstand:SF({props:mBox(34,94,32,5)+mLn(36,50,36,118,3)+mLn(63,99,63,118,3),fr:[{hip:[56,88],sh:[58,56],w1:[84,70]},{hip:[62,82],sh:[83,58],w1:[112,72]},{hip:[78,61],sh:[79,29],w1:[108,42]}].map(f=>Object.assign({a1:[80,114]},f))}),
+ legcurl:Object.assign({},ANIMS2.legcurl,{props:mBench(42,91,64)}),
+ jefferson:Object.assign({},ANIMS2.jefferson,{props:mBench(44,89,36)}),
+ stepdown:Object.assign({},ANIMS.stepdown,{box:[62,92,32,27]}),
+ stepstair:Object.assign({},ANIMS.stepup,{box:[78,92,32,27]})
+};
+ANIMS3.stepup=Object.assign({},ANIMS.stepup,{box:null,bench:[76,92,34,5]});
+Object.assign(ANIMS,ANIMS3);
+/* Namn → egen bild. Styr bara vilken figur som ritas; rörelsetypen (animKeyRaw), som används för bytesförslag och texter, är oförändrad. */
+const ANIM_VAR=[
+ [/omvänd pec|reverse pec|rear delt.*machine|reverse machine fl/,'revpec'],[/pec deck|machine fl(y|ies)/,'pecdeck'],[/kabelflyes|cable (chest )?fl(y|ies)|cable cross|crossover/,'cablefly'],[/pull ?over/,'pullover'],
+ [/(lutande|incline).*(hantelcurl|curl)/,'inclcurl'],[/scottcurl|preacher/,'preacher'],[/koncentration|concentration/,'conccurl'],[/skivstångscurl|barbell curl|ez.?bar curl/,'curlbar'],
+ [/(lutande|incline).*(hantel|dumbbell|db).*press|(lutande hantelpress)/,'incldb'],[/(lutande bänkpress|incline (barbell )?(bench )?press)/,'inclbench'],[/golvpress|floor press/,'floorpress'],[/bröstpress|chest press machine|machine (chest|bench) press/,'chestpress'],
+ [/axelpress i maskin|machine (shoulder|overhead|military) press|shoulder press machine/,'machpress'],[/sidolyft i kabel|cable.*lateral/,'cablelateral'],[/y-t-w/,'ytw'],
+ [/hack/,'hacksquat'],[/pistol/,'pistol'],[/bulgar/,'bulgarian'],[/gående utfall|walking lunge/,'walklunge'],[/frontböj|front squat/,'frontsquat'],[/thruster/,'thruster'],[/burpee/,'burpee'],
+ [/enbens.*mark|(single|one).?leg.*(deadlift|rdl)/,'sldl'],[/^rumänska marklyft$|(barbell|bb).*(romanian|rdl|stiff)|(romanian|rdl|stiff).*barbell/,'rdlbar'],[/lårcurl med handduk/,'towelcurl'],[/hip thrust.*(hantel|dumbbell)|dumbbell hip thrust/,'hipthrustdb'],[/enbens höftlyft|(single|one).?leg.*(bridge|hip lift)/,'bridge1'],
+ [/ryggresning|hyperext|back ext/,'backext'],
+ [/tåpress|calf press|leg press calf/,'calfpress'],[/sittande tåhäv|seated calf/,'calfseat'],[/enbens tåhäv|(single|one).?leg calf/,'calf1'],
+ [/fötterna upphöjda|decline push|feet.?elevated/,'pushupfeet'],[/armhävningar? mot bänk|incline push/,'pushupbench'],[/armhävningar? mot vägg|wall push/,'wallpushup'],[/diamant|diamond/,'diamond'],[/dips mot bänk|bench dip/,'dipsbench'],
+ [/enarms.*rodd|(one|single).?arm.*(dumbbell|db).*row|(dumbbell|db).*(one|single).?arm.*row/,'onerow'],[/bröststödd|chest.?supported.*(dumbbell|db)/,'chestrow'],[/rodd i maskin|machine row|chest.?supported/,'machrow'],[/t-?bar/,'tbar'],[/handduk i dörr/,'doorrow'],
+ [/shrug.*(skivstång|barbell)|barbell shrug/,'shrugbar'],[/över huvudet i kabel|cable.*overhead.*ext|overhead.*cable/,'overheadcable'],
+ [/sidoplanka på knä|side plank.*knee/,'sideplankknee'],[/bird dog/,'birddog'],[/suitcase/,'suitcase'],[/elephant/,'elephant'],[/cirklar med pinne/,'stickcircle'],[/vadstretch, böjt/,'calfstretchbent'],[/hamstring på trappsteg/,'hamstep']
+];
 /* Animationer som blev otydliga eller missvisande i granskningen visas inte – då står bara texten "Så gör du".
    De flesta har ritats om i v2 ovan. */
 const ANIM_BAD=new Set(['seated']);
@@ -1905,7 +2036,7 @@ const ANIM_FIX=[[/side lateral|lateral raise|sidolyft/,'lateral'],[/(seated|stan
  [/lying.*(tricep|extension)|skull/,'skull'],[/(overhead|over head).*ext|ext.*overhead/,'overhead'],[/tricep.*ext|ext.*tricep|machine tricep/,'pressdown'],
  [/neck|hip raise|utrullning|ab wheel|rollout|hollow|kabelcrunch|cable crunch|handledscurl|wrist curl/,null]];
 function animKeyRaw(name){const lo=String(name).toLowerCase();for(const [re,v] of ANIM_FIX)if(re.test(lo))return v;return exAnimKey0(name)}
-function exAnimKey(name){const k=animKeyRaw(name);return k&&!ANIM_BAD.has(k)&&!NO_ANIM.test(String(name).toLowerCase())?k:null}
+function exAnimKey(name){const k=animKeyRaw(name),lo=String(name).toLowerCase();if(!k||NO_ANIM.test(lo))return null;const v=ANIM_VAR.find(([re])=>re.test(lo));return v?v[1]:ANIM_BAD.has(k)?null:k}
 function exAnimKey0(name){
   const n=String(name).toLowerCase();
   const R=[
@@ -2251,7 +2382,7 @@ function animTick(ts){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('svg.anim').forEach(svg=>{
     const r=svg.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
-    const key=svg.dataset.anim, d=ANIMS[key]; const per=d.walk?1400:d.loop?2400:2600;
+    const key=svg.dataset.anim, d=ANIMS[key]; const per=d.per||(d.walk?1400:d.loop?2400:2600);
     let ph=((ts/per)%1); let t=d.loop?ph:(ph<0.5?ph*2:2-ph*2); t=t<0?0:t; t=0.5-0.5*Math.cos(t*Math.PI);
     if(reduce) t=0.5;
     drawFigure(svg,key,t);
