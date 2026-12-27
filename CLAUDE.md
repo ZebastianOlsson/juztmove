@@ -14,12 +14,15 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 - `fonts/` – Manrope (700/800) och IBM Plex Sans (400/500/600) som woff2, laddas med `@font-face` (inga externa typsnitt).
 - `icons/`, `manifest.webmanifest` – appikon "Stegen" – två skutt i en linje (papper) och en solgul punkt på svart (`icons/logo.svg`).
 
-## Grafisk profil (tema Dagsljus)
-- Papper #F7F6F1, svart #1D1B16, solgul punkt #E3A21A (mörkt läge #F2C14E). Knappar svarta i ljust läge, gula i mörkt.
-- `--spot` för framsteg (ringar, staplar, värmekarta); `--c-s`/`--run`/`--mob` bara för styrka/löpning/rörlighet.
+## Grafisk profil (tema Klossar)
+- Papper #F7F6F1, svart #1D1B16. Knappar svarta i ljust läge, gula i mörkt.
+- Klara färgfält per aktivitet, samma i båda temana: styrka `--k-s` #93DDB9, löpning `--k-r` #FF9D77, rörlighet `--k-m` #BDBBFF, vardagsrörelse `--k-d` #FFD35C, vila `--k-v` #E6DFCB. Text på fälten är alltid mörk (`--k-ink`), och kortklasserna `t-s/t-r/t-m/t-d/t-v` sätter om alla variabler inne i fältet.
+- Symboler: skivstången är styrka, skutten med gul punkt är löpning, bågarna är rörlighet, solen är vila. `art()` ritar den stora på dagens pass, `sym()` den lilla i etiketter. Använd aldrig en symbol för en annan aktivitet.
+- Gjorda dagar fylls med aktivitetens färg (`dayFill()`), två olika pass samma dag ger delad färg.
+- `--c-s`/`--run`/`--mob` är de mörkare varianterna för diagram, linjer och prickar på ljus yta. `--spot` för framsteg.
+- Runda former: kort 28px utan ram, runda knappar, svävande meny med gul markering.
 - Rubriker och siffror i Manrope 700/800 med tätt teckenavstånd, brödtext i IBM Plex Sans. Inga versaler i rubriker.
-- Inga röda varningar, gradienter eller fler än en accent per vy.
-- Kort på Idag får en mjuk ton i sin aktivitets färg (styrka/löpning/rörlighet/vardagsrörelse). Dagens huvudpass markeras med starkare ton + ram i aktivitetsfärgen, aldrig med mörk yta. --accent används bara för knappar och framsteg.
+- Inga röda varningar, inga tonade gradienter.
 - Tema: Auto/Ljust/Mörkt (`settings.theme`, Jag → Utseende). Varje regel för mörkt läge finns både som `:root[data-theme="dark"]` och under `prefers-color-scheme: dark` med `:root:not([data-theme="light"])`. Inga hårdkodade färger utanför variablerna.
 
 ## Regler som inte får brytas
