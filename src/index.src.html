@@ -6676,10 +6676,11 @@ const hExt=n=>(String(n).toLowerCase().match(/\.([a-z0-9]{1,5})$/)||[])[1]||'';
 const H_TXT=['json','ndjson','csv','tsv','txt','md','xml','html','htm'],H_BILD=['jpg','jpeg','png','webp','heic','gif'];
 const hTyp=(n,mime)=>{const e=hExt(n);return e==='zip'||/zip/.test(mime||'')?'zip':e==='pdf'||mime==='application/pdf'?'pdf':H_BILD.includes(e)||/^image\//.test(mime||'')?'bild':H_TXT.includes(e)||/^text\/|json/.test(mime||'')?'text':null};
 /* Stora exporter: rådata från mätutrustningen (bildrutor, kalibrering, signaler) hoppas över, sammanfattningar och samtal behålls. */
-const H_RA=/(^|\/)(recording|scan)-[^/]*\//i,H_RA_BRA=/\/(member|visit|consultation)?-?(summary|summaries|transcription)\//i;
+const H_RA=/(^|\/)((recording|scan)-[^/]*|audit)\//i,H_RA_BRA=/\/(member|visit|consultation)?-?(summary|summaries|transcription)\//i;
 function hDelFor(n,typ){const s=String(n).toLowerCase();
   if(/transkri|transcri/.test(s))return 'transkription';
   if(typ==='bild')return 'bild';
+  if(/(visit|consultation|member)-?summar|assessment|lesion|histopat/.test(s))return 'journal';
   if(/billing|audit\/|access-log|patient\.json|readme|experiment|(^|\/)sar-|chat|zendesk|waitlist|bokning|booking|appointment|samtyck|consent|inbjud|invit|betal|payment|notif|besök|besok|visits?\b/.test(s))return 'ovrigt';
   if(/journal|anteckn|medical.?record|clinical|epikris|notes?\b|sammanfattn|summary/.test(s))return 'journal';
   return 'matvarden'}
@@ -6841,7 +6842,9 @@ async function halsaFiler(list,pw){const D=H;if(!D||D.busy)return;D.busy=true;D.
 async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj')return;const ai=hBehovAI(D);if(ai&&!halsaSamtycke())return;
   if(ai&&!aiReady()){toast(AI_FEL_H.ej_inloggad);return}
   D.steg='las';D.klart=0;D.antal=0;D.avbryt=false;renderHalsaLaser();
-  const N=new Set(),J=[],V=[],R=[];let hopp=0,datum=null;const egen=D.text.trim();if(egen)J.push({del:'journal',text:egen,egen:egen.length<=H_EGEN_KORT});
+  const N=new Set(),J=[],V=[],R=[];let hopp=0,datum=null;
+  /* Profilen läses bara för att veta vilka namn som ska tas bort. Den skickas inte med. */
+  for(const f of D.filer.filter(f=>/(^|\/)patient\.json$/i.test(f.namn))){try{hRen(await (await f.get(H_TXT_MAX)).text(),'json',N)}catch(e){}}const egen=D.text.trim();if(egen)J.push({del:'journal',text:egen,egen:egen.length<=H_EGEN_KORT});
   for(const [del] of H_DELAR)for(const f of D.filer.filter(x=>x.del===del&&D.on.has(del))){if(D.avbryt)return;
     try{if(f.data){f.data.varden.forEach(x=>{V.push({...x,fyll:0});if(!datum||x.d>datum)datum=x.d});f.data.rad.forEach(x=>R.push({...x}))}else if(f.typ==='text'){const t=hRen(await (await f.get(H_TXT_MAX)).text(),hExt(f.namn),N);hDela(t).forEach(x=>J.push({del,text:x}))}
       else if(f.typ==='pdf'){if(f.size>H_PDF_MAX)throw new Error('stor');J.push({del,f})}
