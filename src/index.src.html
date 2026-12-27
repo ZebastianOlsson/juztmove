@@ -6806,7 +6806,9 @@ function hSiffror(t){const L=(t.replace(/(\d),(\d)/g,'$1.$2').match(/\d+(?:\.\d+
 /* ---------- Läs in: välj filer och delar ---------- */
 const hAnropKvar=()=>aiKvot&&aiKvot.v===dkey(monday(new Date()))?Math.max(0,aiKvot.max-aiKvot.anvant):null;
 const hMB=n=>n>=1e6?`${hTal(Math.round(n/1e5)/10)} MB`:`${Math.max(1,Math.round(n/1e3))} kB`;
+/* Valda filer finns kvar om arket råkar stängas, så att en stor låst fil inte behöver väljas och låsas upp igen. */
 function showHalsaLas(){if(H&&(H.steg==='las'||H.steg==='granska'))return H.steg==='las'?renderHalsaLaser():renderHalsaGranska();
+  if(H&&H.steg==='valj'&&(H.filer.length||H.text.trim()||(H.last||[]).length))return renderHalsaValj();
   H={steg:'valj',filer:[],on:new Set(['matvarden']),msg:'',text:''};aiKvotLoad();renderHalsaValj()}
 function renderHalsaValj(){const D=H;if(!D)return;const har=H_DELAR.map(d=>[d,D.filer.filter(f=>f.del===d[0])]).filter(x=>x[1].length);
   const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke(),nagot=!!(har.length||D.text.trim()),lokalt=valda.some(f=>f.data),ai=hBehovAI(D);
@@ -6839,6 +6841,9 @@ async function halsaFiler(list,pw){const D=H;if(!D||D.busy)return;D.busy=true;D.
   if(H===D&&hOppen())hKeep(renderHalsaValj)}
 
 /* ---------- Avläsning ---------- */
+/* Samma råd formuleras ofta lite olika i flera sammanfattningar: räkna gemensamma ord. */
+const hOrd=t=>new Set(String(t).toLocaleLowerCase('sv-SE').split(/[^a-zåäöéü0-9]+/).filter(w=>w.length>3).map(w=>w.slice(0,7)));
+function hLika(a,b){if(normName(a)===normName(b))return true;const A=hOrd(a),B=hOrd(b),n=Math.min(A.size,B.size);return n>=5&&[...A].filter(w=>B.has(w)).length/n>=.7}
 async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj')return;const ai=hBehovAI(D);if(ai&&!halsaSamtycke())return;
   if(ai&&!aiReady()){toast(AI_FEL_H.ej_inloggad);return}
   D.steg='las';D.klart=0;D.antal=0;D.avbryt=false;renderHalsaLaser();
@@ -6850,7 +6855,7 @@ async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj')return;const ai=hBe
       else if(f.typ==='pdf'){if(f.size>H_PDF_MAX)throw new Error('stor');J.push({del,f})}
       else J.push({del,f})}catch(e){hopp++}}
   const kvar=hAnropKvar(),max=Math.min(H_ANROP,kvar==null?H_ANROP:Math.floor(kvar/H_KOST)),over=Math.max(0,J.length-max);
-  const Q=J.slice(0,max);D.antal=Q.length;let fel=0,sist=null;
+  const Q=J.slice(0,max);D.antal=Q.length;const strukt=V.length>0;let fel=0,sist=null;
   for(const j of Q){if(D.avbryt||H!==D)return;if(hOppen())renderHalsaLaser();
     const U={del:j.del==='ovrigt'?'matvarden':j.del,datum:today(),text:null,fil:null};
     try{if(j.text)U.text=hMask(j.text,N);
@@ -6860,15 +6865,16 @@ async function halsaLasIn(){const D=H;if(!D||D.steg!=='valj')return;const ai=hBe
     try{const r=await aiCall('tolka_undersokning',U,140000);
       const rimlig=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&d<=today()&&d>'1950'?d:null,rd=rimlig(r.datum);if(rd&&(!datum||rd>datum))datum=rd;
       const ok=U.text?hSiffror(U.text):()=>true;
-      (r.varden||[]).forEach(x=>{const saknas=x.varde!=null&&!ok(x.varde),ref=v=>v!=null&&ok(v)?v:null;
+      /* Finns mätvärdena i en strukturerad datafil gäller de. AI:n hittar annars samma mätningar igen under andra namn. */
+      if(!strukt||j.egen!==undefined)(r.varden||[]).forEach(x=>{const saknas=x.varde!=null&&!ok(x.varde),ref=v=>v!=null&&ok(v)?v:null;
         V.push({n:x.namn,v:saknas||x.varde==null?null:x.varde,t:x.varde==null?x.text:null,e:x.enhet||'',lo:ref(x.ref_min),hi:ref(x.ref_max),g:H_GRUPP[x.grupp]?x.grupp:'ovrigt',d:rimlig(x.datum)||rd,fyll:saknas?1:0})});
-      (j.egen?hEgnaRad(U.text,r.varden||[]).map(t=>({text:t,omrade:'vardag',egen:1})):r.rad||[]).forEach(x=>{const t=String(x.text||'').trim();if(t&&(x.egen||!AI_VARD.test(t))&&!R.some(y=>normName(y.t)===normName(t)))R.push({t,o:x.omrade,on:true})})}
+      (j.egen?hEgnaRad(U.text,r.varden||[]).map(t=>({text:t,omrade:'vardag',egen:1})):r.rad||[]).forEach(x=>{const t=String(x.text||'').trim();if(t&&(x.egen||!AI_VARD.test(t))&&!R.some(y=>hLika(y.t,t)))R.push({t,o:x.omrade,on:true})})}
     catch(e){sist=(e&&e.fel)||'serverfel';fel++;if(['kvot_slut','ej_inloggad','natverk','gammal','saknas'].includes(sist))break}
     D.klart++}
   if(D.avbryt||H!==D)return;
   const seen=new Set(),W=V.filter(x=>{const k=[normName(x.n),x.d||'',normName(x.e),x.v,x.t].join('|');if(seen.has(k))return false;seen.add(k);return true});
   if(!W.length&&!R.length){D.steg='valj';D.msg=sist?AI_FEL_H[sist]||AI_FEL_H.serverfel:!Q.length&&kvar!=null&&J.length?AI_FEL_H.kvot_slut:hopp&&!Q.length?'Filen är för stor eller gick inte att öppna.':'Det gick inte att hitta några mätvärden eller råd att läsa in.';if(hOppen())renderHalsaValj();return}
-  D.steg='granska';D.lokalt=!ai;D.datum=datum||today();D.titel='';D.varden=W;D.rad=R.slice(0,30);D.filer=[];
+  D.steg='granska';D.lokalt=!ai;D.strukt=strukt;D.datum=datum||today();D.titel='';D.varden=W;D.rad=R.slice(0,30);D.filer=[];
   D.not=[over?`${pl(over,'del','delar')} fick inte plats den här gången. Läs in dem för sig.`:'',fel?`${pl(fel,'del','delar')} gick inte att läsa av. ${sist==='kvot_slut'?AI_FEL_H.kvot_slut:''}`.trim():'',hopp?`${pl(hopp,'fil','filer')} var för ${hopp>1?'stora':'stor'} eller gick inte att öppna.`:''].filter(Boolean).join(' ');
   if(hOppen())renderHalsaGranska();else{toast('Undersökningen är avläst – granska den under Jag');if(tab==='jag')showSettings()}}
 function renderHalsaLaser(){const D=H;if(!D)return;document.querySelector('.sticky')?.remove();
@@ -6879,7 +6885,7 @@ function renderHalsaLaser(){const D=H;if(!D)return;document.querySelector('.stic
 /* ---------- Granska och spara ---------- */
 function renderHalsaGranska(){const D=H;if(!D)return;const G=Object.keys(H_GRUPP).map(g=>[g,D.varden.map((x,i)=>[x,i]).filter(([x])=>x.g===g)]).filter(x=>x[1].length),fyll=D.varden.filter(x=>x.fyll&&x.v==null).length;
   openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Kolla värdena innan du sparar</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
-   <div class="stack" data-hsheet><p class="aitag">${D.lokalt?'Avläst direkt ur datafilen, utan AI. Ta bort det du inte vill spara.':'Avläst av AI. Jämför med originalet och rätta det som blev fel.'}${fyll?` ${pl(fyll,'värde','värden')} gick inte att bekräfta mot det du läste in och är markerade ”fyll i”.`:''}</p>
+   <div class="stack" data-hsheet><p class="aitag">${D.lokalt?'Avläst direkt ur datafilen, utan AI. Ta bort det du inte vill spara.':D.strukt?'Mätvärdena är avlästa direkt ur datafilen. Råden är avlästa av AI, så stäng av det som inte stämmer.':'Avläst av AI. Jämför med originalet och rätta det som blev fel.'}${fyll?` ${pl(fyll,'värde','värden')} gick inte att bekräfta mot det du läste in och är markerade ”fyll i”.`:''}</p>
    ${D.not?`<p class="small" style="margin:0">${esc(D.not)}</p>`:''}
    <section class="card stack"><label class="f">Namn<input type="text" maxlength="40" autocomplete="off" data-htitel value="${esc(D.titel)}" placeholder="t.ex. Årlig hälsokontroll"></label>
     <label class="f">Datum<input type="date" data-hdatum value="${esc(D.datum)}" max="${today()}"></label><p class="small muted" style="margin:0">Gäller värden som saknar eget datum. Värden från olika år sparas som olika undersökningar.</p></section>
@@ -6924,16 +6930,21 @@ function halsaAndringar(){const st=S.settings,s=+st.strength||0,c=+st.cardio||0,
 function halsaSenaste(){const L=hUs(),ny=L[0],K=new Set(),R=new Set(),varden=[],rad=[];if(!ny)return null;
   L.filter(u=>daysBetween(u.datum,ny.datum)<=550).forEach(u=>{u.varden.forEach(x=>{const k=hNyckel(x);if(!K.has(k)){K.add(k);varden.push({x,u,gammal:u!==ny})}});(u.rad||[]).forEach(r=>{const k=normName(r.t);if(!R.has(k)){R.add(k);rad.push(r)}})});
   return {varden,rad}}
+/* Appen avgör om ett värde ligger inom referensen, aldrig AI:n. */
+const hLage=x=>x.v==null||(x.lo==null&&x.hi==null)?'':x.hi!=null&&x.v>x.hi?'över':x.lo!=null&&x.v<x.lo?'under':'inom';
+/* En motivering som säger att ett värde är för högt eller lågt fast det ligger inom referensen visas inte. */
+function hFelPastar(t,varden){const s=String(t).toLocaleLowerCase('sv-SE');if(!/(över|under|utanför|ovanför|högre än|lägre än)\s+(sin |sitt |sina |det |den )?(\S+ )?(referens|riktvärde|gräns|normal)|förhöj|för hög|för låg|avvik/.test(s))return false;
+  return varden.some(({x})=>{const l=hLage(x);if(l&&l!=='inom')return false;const n=x.n.toLocaleLowerCase('sv-SE').replace(/[ ,(].*$/,'').replace(/-kolesterol$/,'');return n.length>=3&&s.includes(n)})}
 function halsaUnderlag(onskemal){const A=halsaSenaste(),st=S.settings;if(!A)return null;const lista=halsaAndringar();
   const nu=[`${+st.strength||0} styrkepass och ${+st.cardio||0} löppass i veckan`,progMode()?'Styrkan följer ett eget program. Övningarna i det ändras inte.':'Appen bygger styrkepassen',`Mål: ${goalsOf().map(g=>GOAL_SV[g]).join(', ')}`,`Stegmål ${+st.stepGoal||0}${st.adaptSteps?', anpassas automatiskt':''}`,vardagFull()?`${+st.moveGoal||8} rörelsepauser per dag`:'Vardagsrörelsen är nedtonad efter eget val',
     ...anchors().map(x=>`Stund: ${x.label} (${ANCHOR_KIND[x.kind||'']||'rörelsepaus'})`.slice(0,160)),...vanorNu().map(x=>'Kostvana: '+VANA(x.id).t),...effIssues().filter(i=>ISSUE_SV[i]).map(i=>'Känsligt område: '+ISSUE_SV[i])].slice(0,20);
-  return {lista,U:{varden:A.varden.slice(0,120).map(({x,u,gammal})=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:(hVarde(x)+(gammal?` (mätt ${u.datum.slice(0,4)})`:'')).slice(0,110),ref:hRef(x).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
+  return {lista,A,U:{varden:A.varden.slice(0,120).map(({x,u,gammal})=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:(hVarde(x)+(gammal?` (mätt ${u.datum.slice(0,4)})`:'')).slice(0,110),ref:(hRef(x)+(hLage(x)?`, värdet är ${hLage(x)}${hLage(x)==='inom'?'':' referensen'}`:'')).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
     rad:A.rad.map(r=>r.t.slice(0,200)).slice(0,40),nu,andringar:lista.map(a=>({id:a.id,text:a.text.slice(0,200)})),onskemal:String(onskemal||'').trim().slice(0,300)}}}
 async function halsaForslag(){if(halsaBusy||!HALSA||!HALSA.us.length)return;halsaMsg='';
   if(!halsaSamtycke()||!aiReady()){halsaMsg=!aiReady()?'Slå på AI-hjälpen för att få förslag.':'Godkänn att hälsovärdena får skickas till AI-tjänsten för att få förslag.';return showSettings()}
   const X=halsaUnderlag(halsaOnsk);halsaBusy=true;if(tab==='jag')showSettings();let r=null,fel=null;
   try{r=await aiCall('foresla_halsa',X.U,80000)}catch(e){fel=(e&&e.fel)||'serverfel'}
-  const src=JSON.stringify(X.U),txt=(t,alt)=>aiTextOk(t,src)?String(t).trim():alt;
+  const src=JSON.stringify(X.U),txt=(t,alt)=>aiTextOk(t,src)&&!hFelPastar(t,X.A.varden)?String(t).trim():alt;
   const fokus=((r&&r.fokus)||[]).filter(f=>H_FOKUS[f.omrade]).slice(0,3).map(f=>({o:f.omrade,d:txt(f.darfor,'')}));let vanor=0;
   const andr=((r&&r.andringar)||[]).map(a=>{const c=X.lista.find(y=>y.id===a.id);return c&&fokus.some(f=>f.o===a.fokus)?{id:c.id,text:c.text,k:c.k,v:c.v,f:a.fokus,d:txt(a.darfor,''),st:'ny'}:null}).filter(a=>a&&(a.k!=='vana'||++vanor<=2)).slice(0,8);
   if(!fel&&!fokus.length)fel='serverfel';

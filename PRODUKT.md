@@ -77,6 +77,7 @@ Gäller allt som byggs med AI framöver.
 - Datafiler med strukturerade mätvärden läser appen själv, utan AI. Rådata från mätutrustning hoppas över. Lösenord till låsta zip-filer används bara på enheten och sparas aldrig.
 - Varje avläst siffra kontrolleras mot filens text. Det som inte går att bekräfta visas som tomt fält. Inget sparas innan användaren har granskat.
 - Korta egna texter sparas ordagrant, inte omskrivna av AI. Förslagen bygger på senaste värdet av varje mätning, även ur äldre undersökningar (högst 550 dagar).
+- Appen räknar ut om ett värde ligger över, under eller inom referensen. En AI-text som säger något annat visas inte.
 - AI väljer bara bland ändringar som appen själv har räknat fram. Varje ändring godkänns för sig och går att ångra.
 - Hälsovärden ligger i en egen rad (`doc='halsa'`), aldrig i inställningar, lokal lagring, säkerhetskopia, statistik eller krets.
 - Kosten är en eller två vanor som bockas av på Idag. Ingen matdagbok, inga kalorier, och vanorna påverkar inte om dagen räknas som hel.
