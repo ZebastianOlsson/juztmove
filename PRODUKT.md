@@ -61,6 +61,13 @@ Gäller allt som byggs med AI framöver.
 - Ett godkänt byte ("byt alltid") gäller när passet visas. Programmet i biblioteket skrivs aldrig om.
 - Texterna säger vad som brukar bli, aldrig vad som missats. Lugna perioder räknas inte med.
 
+### Löpmål och plan
+- Användaren väljer löpmål (`settings.runGoal`: behålla, snabbare, orka längre, eller inget). Utan mål väljer appen pass som förut. Nybörjarspåret har ingen plan.
+- Planen går i block om fyra veckor, tre som ökar och en lättare. Veckan räknas ur loggen, så ett uppehåll flyttar inte fram planen och inget räknas som missat.
+- Högst ett hårt pass i veckan. Långpasset blir högst 10 % längre än det längsta passet de senaste 30 dagarna.
+- Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass som känns lätta höjer inte farten.
+- Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
+
 ### Min hälsa
 - Användaren skriver egen text eller matar själv in en export från en hälsoundersökning (zip, PDF, bild, text) och väljer vilka delar som läses in. Alla undersökningar går samma väg, ingen leverantör är särskilt inbyggd eller namngiven.
 - Eget samtycke, skilt från AI-hjälpen. Personnummer, kontaktuppgifter och kända namn tas bort ur text i telefonen före sändning. PDF och bild skickas som de är, och det står i appen.
