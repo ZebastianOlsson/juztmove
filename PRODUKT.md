@@ -23,6 +23,9 @@ Användaren väljer själv vad appen ska handla om: styrka, löpning, vardagsrö
 3. Variation med struktur
 - Passen ska kännas varierade, men variationen är planerad, inte slumpmässig.
 - Byt övningar inom samma rörelsemönster (knäböj, höftfällning, press, drag, bål) och behåll progressionen (reps, vikt, tid) under ytan.
+- Användaren väljer själv: **Varierat** (förval; eget program, blandat från biblioteket eller pass som appen bygger, där övningar, vikter, set och tempo växlar) eller **Samma pass varje vecka** (`settings.upplagg`, Kom igång och Jag → Styrka).
+- Samma pass varje vecka: ett fast pass per styrkedag, raka set. Stora övningar ökar i vikt när alla reps är klara, små övningar och kroppsvikt ökar i reps först. Inget byts utan att användaren väljer det: ett byte kan göras varaktigt, efter tre pass utan ökning erbjuds sänkt vikt eller byte, och efter åtta veckor frågar appen en gång.
+- Byte av upplägg ändrar aldrig loggen eller platsen i det egna programmet.
 - Undvik formuleringar som "kroppen hinner inte vänja sig" – anpassning är målet.
 
 4. Liten krets i stället för flöde
