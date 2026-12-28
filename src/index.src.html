@@ -2106,29 +2106,30 @@ Object.assign(ANIMS3,{
  relax:Object.assign(SF({str:1,fr:[113,111].map(y=>({hip:[86,113],mid:[70,y],sh:[54,113],hd:[43,112],a1:[139,114],t1:[143,106],e1:[71,117],w1:[88,117]}))}),{per:6500}),
  frog:Object.assign(FF({props:MAT,fr:[0,15].map(d=>({hd:[80,2+d],tp:[80,19+d],sl:[66,19+d],sr:[94,19+d],hp:[80,51+d],hl:[73,52+d],hr:[87,52+d],kl:[42,64],kr:[118,64],fl:[42,92],fr:[118,92],el:[60,12],er:[100,12],wl:[64,-10],wr:[96,-10]}))}),{nofloor:1,per:4400}),
  anklecircle:Object.assign(SF({props:mBox(38,-6,6,125),fr:[0,1,2,3,4,5,6,7,8].map(i=>({hip:[76,61],sh:[77,29],a1:[102,96],t1:[112+5*Math.cos(i*Math.PI/4),98+5*Math.sin(i*Math.PI/4)],a2:[75,114],t2:[84,117],w1:[46,45]})),dynBack:(p,m,eq)=>`<circle cx="112" cy="98" r="9" fill="none" stroke="${eq}" stroke-width="2.5" stroke-dasharray="5 4"/>`}),{per:3200,loop:1}),
+ seatcurl:{a:{T:0,L:[90,0],A:[4,4]},b:{T:0,L:[90,0],A:[10,150]},at:'hip',pt:[62,88],seat:'chair',db:1},
  kniplong:knip([3,8,8,8],9000),knipfast:knip([3,8],1100),
  bellybreath:Object.assign(SF({fr:[0,5].map(d=>Object.assign({},RYGG,{e1:[50,117],w1:[62,104-d],g:[4+d,0]})),dynBack:(p,m,eq)=>`<ellipse cx="60" cy="109" rx="13" ry="${p.g[0].toFixed(1)}" fill="${eq}"/>`}),{per:7500})
 });
 Object.assign(ANIMS,ANIMS3);
-/* Namn → egen bild. Styr bara vilken figur som ritas; rörelsetypen (animKeyRaw), som används för bytesförslag och texter, är oförändrad. */
+/* Namn → egen bild. Styr bara vilken figur som ritas; rörelsetypen (animKeyRaw) används för bytesförslag och texter. */
 const ANIM_VAR=[
  [/lutande bröstpress|incline (chest press|machine)|machine incline|incline.*press machine/,'inclpress'],
  [/omvänd pec|reverse pec|rear delt.*machine|reverse machine fl/,'revpec'],[/pec deck|machine fl(y|ies)/,'pecdeck'],[/kabelflyes|cable (chest )?fl(y|ies)|cable cross|crossover/,'cablefly'],[/pull ?over/,'pullover'],
  [/(lutande|incline).*(hantelcurl|curl)/,'inclcurl'],[/scottcurl|preacher/,'preacher'],[/koncentration|concentration/,'conccurl'],[/skivstångscurl|barbell curl|ez.?bar curl/,'curlbar'],
- [/(lutande|incline).*(hantel|dumbbell|db).*press|(lutande hantelpress)/,'incldb'],[/(lutande bänkpress|incline (barbell )?(bench )?press)/,'inclbench'],[/golvpress|floor press/,'floorpress'],[/bröstpress|chest press machine|machine (chest|bench) press/,'chestpress'],
+ [/(lutande|incline).*(hantel|dumbbell|db).*press|(lutande hantelpress)/,'incldb'],[/(lutande bänkpress|(incline|smith incline) (barbell |smith )?(bench )?press)/,'inclbench'],[/golvpress|floor press/,'floorpress'],[/bröstpress|chest press machine|machine (chest|bench) press|seated chest press/,'chestpress'],
  [/axelpress i maskin|machine (shoulder|overhead|military) press|shoulder press machine/,'machpress'],[/sidolyft i kabel|cable.*lateral/,'cablelateral'],[/y-t-w/,'ytw'],
  [/hack/,'hacksquat'],[/pistol/,'pistol'],[/bulgar/,'bulgarian'],[/gående utfall|walking lunge/,'walklunge'],[/frontböj|front squat/,'frontsquat'],[/thruster/,'thruster'],[/burpee/,'burpee'],
- [/enbens.*mark|(single|one).?leg.*(deadlift|rdl)/,'sldl'],[/^rumänska marklyft$|(barbell|bb).*(romanian|rdl|stiff)|(romanian|rdl|stiff).*barbell/,'rdlbar'],[/lårcurl med handduk/,'towelcurl'],[/hip thrust.*(hantel|dumbbell)|dumbbell hip thrust/,'hipthrustdb'],[/enbens höftlyft|(single|one).?leg.*(bridge|hip lift)/,'bridge1'],
+ [/enbens.*mark|(single|one).?leg.*(deadlift|rdl)/,'sldl'],[/^rumänska marklyft$|barbell.*(romanian|rdl|stiff)|(romanian|rdl|stiff).*barbell/,'rdlbar'],[/lårcurl med handduk/,'towelcurl'],[/hip thrust.*(hantel|dumbbell)|dumbbell hip thrust/,'hipthrustdb'],[/enbens höftlyft|(single|one).?leg.*(bridge|hip lift)/,'bridge1'],
  [/ryggresning|hyperext|back ext/,'backext'],
  [/tåpress|calf press|leg press calf/,'calfpress'],[/sittande tåhäv|seated calf/,'calfseat'],[/enbens tåhäv|(single|one).?leg calf/,'calf1'],
  [/fötterna upphöjda|decline push|feet.?elevated/,'pushupfeet'],[/armhävningar? mot bänk|incline push/,'pushupbench'],[/armhävningar? mot vägg|wall push/,'wallpushup'],[/diamant|diamond/,'diamond'],[/dips mot bänk|bench dip/,'dipsbench'],
- [/enarms.*rodd|(one|single).?arm.*(dumbbell|db).*row|(dumbbell|db).*(one|single).?arm.*row/,'onerow'],[/bröststödd|chest.?supported.*(dumbbell|db)/,'chestrow'],[/rodd i maskin|machine row|chest.?supported/,'machrow'],[/t-?bar/,'tbar'],[/handduk i dörr/,'doorrow'],
+ [/enarms.*rodd|(one|single).?arm.*(dumbbell|db).*row|(dumbbell|db).*(one|single).?arm.*row/,'onerow'],[/bröststödd|chest.?supported.*(dumbbell|db)/,'chestrow'],[/rodd i maskin|machine.*row|chest.?supported/,'machrow'],[/\bt-bar\b|landmine row/,'tbar'],[/(incline|seal).*row/,'chestrow'],[/(smith|yates).*row/,'barrow'],[/^(?!.*(preacher|cable|barbell|bar curl|leg|lår|hamstring|nordic)).*(seated|sittande).*curl/,'seatcurl'],[/handduk i dörr/,'doorrow'],
  [/shrug.*(skivstång|barbell)|barbell shrug/,'shrugbar'],[/över huvudet i kabel|cable.*overhead.*ext|overhead.*cable/,'overheadcable'],
  [/sidoplanka på knä|side plank.*knee/,'sideplankknee'],[/bird dog/,'birddog'],[/suitcase/,'suitcase'],[/elephant/,'elephant'],[/cirklar med pinne/,'stickcircle'],[/vadstretch, böjt/,'calfstretchbent'],[/hamstring på trappsteg/,'hamstep']
 ];
 /* Egna bilder för övningar som annars står utan (NO_ANIM eller ingen rörelsetyp). Går före allt annat. */
 const ANIM_NEW=[
- [/abduktormaskin|abductor machine|machine.*abduct/,'abductor'],[/adduktormaskin|adductor machine|machine.*adduct/,'adductor'],[/kickback i kabel|cable.*glute kick|glute kick.*cable/,'cablekick'],[/copenhagen/,'copenhagen'],[/handledscurl|wrist curl/,'wristcurl'],
+ [/abduktormaskin|abductor machine|machine.*abduct|^(seated )?hip abduct(ion|or)( machine)?$/,'abductor'],[/adduktormaskin|adductor machine|machine.*adduct|^(seated )?hip adduct(ion|or)( machine)?$/,'adductor'],[/kickback i kabel|cable.*glute kick|glute kick.*cable/,'cablekick'],[/copenhagen/,'copenhagen'],[/handledscurl|wrist curl/,'wristcurl'],
  [/kabelcrunch|cable crunch/,'cablecrunch'],[/pallof/,'pallof'],[/utrullning|ab wheel|rollout/,'rollout'],[/hollow/,'hollow'],[/world's greatest/,'greatest'],[/90\/90/,'hip9090'],[/bröstryggsrotation/,'thoracic'],[/bröstöppnare/,'doorstretch'],[/nackrull/,'neckroll'],
  [/solhälsning/,'sunsalute'],[/krigaren ii\b/,'warrior2'],[/triangeln/,'triangle'],[/liggande vridning/,'lyingtwist'],[/avslappning/,'relax'],[/grodan/,'frog'],[/fotledscirk/,'anklecircle'],[/bäckenbotten.*snabb/,'knipfast'],[/bäckenbotten/,'kniplong'],[/djupandning/,'bellybreath']
 ];
@@ -2136,23 +2137,28 @@ const ANIM_NEW=[
    De flesta har ritats om i v2 ovan. */
 const ANIM_BAD=new Set(['seated']);
 const NO_ANIM=/grodan|fotledscirk|djupandning|avslappning|bäckenbotten|bröstöppnare|liggande vridning|solhälsning|krigaren|triangel|copenhagen|abduktor|adduktor|abductor|adductor|pallof|kickback i kabel|glute kick|90\/90|frog|nackrull|world's greatest|bröstryggsrotation/;
-const ANIM_FIX=[[/side lateral|lateral raise|sidolyft/,'lateral'],[/(seated|standing).*dumbbell.*(military|shoulder|overhead) press|dumbbell (shoulder|military) press/,'dbohp'],[/duvan|pigeon/,'pigeon'],[/vadstretch|calf stretch/,'calfstretch'],[/superman/,'superman'],[/sidliggande benlyft|side.?lying.*(leg|hip)|lying.*abduct/,'sidelegraise'],[/hamstring på rygg|lying hamstring/,'hamband'],[/framsida lår|quad stretch|quad.*stand/,'quadstretch'],[/barnets|child/,'childpose'],[/kosack|cossack/,'cossack'],[/höftböjar|höftöppnare|hip flexor/,'hipflexor'],[/raka armar|straight.?arm/,'straightpull'],[/pull.?up|chin.?up/,'pullup'],
+const ANIM_FIX=[
+ [/renegade|side bend|wood ?chop|svend/,null],[/^(?!.*side).*(lying|liggande).*(leg|knee) raise/,null],[/bent.?over.*lateral/,'revfly'],[/(seated|standing) (single.arm |one.arm |alternating )?dumbbell press/,'dbohp'],[/push press|landmine press|\bz.?press|clean (and|&) press/,'ohp'],[/rack pull/,'deadlift'],
+ [/^(?!.*(lying|flat|bench|skull|leg|back|hip)).*dumbbell.*extension/,'overhead'],[/cable.*hammer curl/,'cablecurl'],
+ [/side lateral|lateral raise|sidolyft/,'lateral'],[/(seated|standing).*dumbbell.*(military|shoulder|overhead) press|dumbbell (shoulder|military) press/,'dbohp'],[/duvan|pigeon/,'pigeon'],[/vadstretch|calf stretch/,'calfstretch'],[/superman/,'superman'],[/sidliggande benlyft|side.?lying.*(leg|hip)|lying.*abduct/,'sidelegraise'],[/hamstring på rygg|lying hamstring/,'hamband'],[/framsida lår|quad stretch|quad.*stand/,'quadstretch'],[/barnets|child/,'childpose'],[/kosack|cossack/,'cossack'],[/höftböjar|höftöppnare|hip flexor/,'hipflexor'],[/raka armar|straight.?arm/,'straightpull'],[/pull.?up|chin.?up/,'pullup'],
  [/rear.?delt|reverse fly|omvänd.*fly/,'revfly'],[/hyperext|back ext/,'goodmorning'],[/leg ext|benspark/,'legext'],
  [/lying.*(tricep|extension)|skull/,'skull'],[/(overhead|over head).*ext|ext.*overhead/,'overhead'],[/tricep.*ext|ext.*tricep|machine tricep/,'pressdown'],
  [/neck|hip raise|utrullning|ab wheel|rollout|hollow|kabelcrunch|cable crunch|handledscurl|wrist curl/,null]];
-function animKeyRaw(name){const lo=String(name).toLowerCase();for(const [re,v] of ANIM_FIX)if(re.test(lo))return v;return exAnimKey0(name)}
-function exAnimKey(name){const lo=String(name).toLowerCase(),q=ANIM_NEW.find(([re])=>re.test(lo));if(q)return q[1];const k=animKeyRaw(name);if(!k||NO_ANIM.test(lo))return null;const v=ANIM_VAR.find(([re])=>re.test(lo));return v?v[1]:ANIM_BAD.has(k)?null:k}
+/* Egna program skriver samma övning på många sätt. Alla namn städas här innan de matchas mot listorna ovan. */
+function animNamn(name){return String(name).toLowerCase().replace(/[\s_]+/g,' ').trim().replace(/\bdb\b|\bdumbbells\b/g,'dumbbell').replace(/\bbb\b/g,'barbell').replace(/\bt[- ]?bar\b/g,'t-bar').replace(/\bsmith machine\b/g,'smith').replace(/\bhammer strength\b|\bplate[- ]loaded\b/g,'machine')}
+function animKeyRaw(name){const lo=animNamn(name);for(const [re,v] of ANIM_FIX)if(re.test(lo))return v;return exAnimKey0(name)}
+function exAnimKey(name){const lo=animNamn(name),q=ANIM_NEW.find(([re])=>re.test(lo));if(q)return q[1];const k=animKeyRaw(name);if(!k||NO_ANIM.test(lo))return null;const v=ANIM_VAR.find(([re])=>re.test(lo));return v?v[1]:ANIM_BAD.has(k)?null:k}
 function exAnimKey0(name){
-  const n=String(name).toLowerCase();
+  const n=animNamn(name);
   const R=[
    [/neck/,'shrug'],[/glute ham/,'nordic'],[/pull.?ups?\b|chin.?ups?/,'pullup'],[/kick ?(out|back)/,'kickback'],[/pull ?over/,'fly'],[/up and out/,'lateral'],[/step[- ]?up/,'stepup'],[/framsida lår|quad stretch/,'hipflexor'],[/bäckenbotten|andning/,'bridge'],
    [/tibialis/,'tibialis'],[/bakåtgång|backward|bakåt.*gå/,'backwalk'],[/step-?down|poliquin|peterson|patrick/,'stepdown'],[/atg|knät över tårna|knee.?over/,'atgsplit'],
    [/reverse nordic|omvänd nordic/,'revnordic'],[/nordic/,'nordic'],[/sissy/,'sissy'],[/jefferson|tåtouch|toe touch/,'jefferson'],[/couch/,'couch'],[/cossack|kosack/,'cossack'],
    [/hip thrust|höftlyft på bänk/,'hipthrust'],[/höftlyft|bridge|brygga|bron|glute bridge/,'bridge'],[/kickback.*(kabel|cable)|glute kick/,'bridge'],
-   [/tåhäv|tåpress|calf/,'calf'],[/benspark|leg extension/,'legext'],[/front.*over.?extension/,'frontraise'],[/(flat|bench).*extension/,'skull'],[/extension/,'pressdown'],[/sittande lårcurl|seated leg curl|seated.*curl/,'seatedcurl'],[/lårcurl|leg curl|hamstring curl/,'legcurl'],
+   [/tåhäv|tåpress|calf/,'calf'],[/benspark|leg extension/,'legext'],[/front.*over.?extension/,'frontraise'],[/(flat|bench).*extension/,'skull'],[/extension/,'pressdown'],[/sittande lårcurl|seated.*(leg|hamstring).*curl/,'seatedcurl'],[/lårcurl|leg curl|hamstring curl/,'legcurl'],
    [/benpress|leg press|hack/,'legpress'],[/väggsitt|wall sit/,'wallsit'],[/goblet/,'gobletsquat'],[/front.?böj|front squat/,'gobletsquat'],
    [/knäböj.*(skivstång|smith)|barbell squat|back squat|smith.*squat|squat.*smith/,'squatbar'],[/upphopp|jump|burpee/,'jump'],[/thruster/,'gobletsquat'],
-   [/knäböj|squat|pistol/,'squat'],[/step-?up|uppkliv/,'stepup'],[/bulgar|split squat|utfall|lunge/,'lunge'],
+   [/bulgarian|split squat/,'lunge'],[/knäböj|squat|pistol/,'squat'],[/step-?up|uppkliv/,'stepup'],[/bulgar|split squat|utfall|lunge/,'lunge'],
    [/rumänsk|romanian|rdl|stiff|enbens.*mark/,'hinge'],[/good morning/,'goodmorning'],[/marklyft|deadlift/,'deadlift'],[/sving|swing/,'swing'],
    [/ryggresning|hyperext|superman|back extension/,'goodmorning'],
    [/armhävning.*(knä|bänk)/,'pushupknee'],[/pike/,'pike'],[/diamant|armhävning|push.?up/,'pushup'],[/dips mot bänk|bench dip/,'dips'],[/dip/,'dips'],
@@ -2421,6 +2427,7 @@ function howTo(name){
   const n=String(name||'').trim(); if(!n)return '';
   if(HOWTO[n])return HOWTO[n];
   const lo=n.toLowerCase(); const hit=Object.keys(HOWTO).find(k=>k.toLowerCase()===lo); if(hit)return HOWTO[hit];
+  if(exAnimKey(n)==='tbar')return HOWTO['T-bar-rodd'];
   const k=animKeyRaw(n); return k&&HOWTO_BY_ANIM[k]||'';
 }
 
