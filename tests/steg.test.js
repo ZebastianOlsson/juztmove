@@ -16,7 +16,7 @@ function serve() {
 
 (async () => {
   const srv = await serve(), browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.route(/supabase\.co/, r => r.fulfill({ json: [] }));

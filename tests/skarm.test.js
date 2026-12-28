@@ -19,7 +19,7 @@ const IOS = v => `Mozilla/5.0 (iPhone; CPU iPhone OS ${v.replace('.', '_')} like
   const srv = await serve(), browser = await chromium.launch(), url = `http://localhost:${srv.address().port}/`, out = [], ok = (c, m) => out.push([!!c, m]), errs = [];
   /* Mockar: wakeLock (ok/nekas/saknas) och video (spelar/nekas). Varje anrop loggas med om det skedde i en användargest. */
   async function setup(o) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...(o.ua ? { userAgent: o.ua } : {}) });
+    const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, ...(o.ua ? { userAgent: o.ua } : {}) });
     await ctx.addInitScript(o => {
       window.__ev = []; const ua = () => !!(navigator.userActivation && navigator.userActivation.isActive);
       if (o.wl === 'none') { delete Navigator.prototype.wakeLock; try { delete navigator.wakeLock } catch (e) {} }

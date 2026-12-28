@@ -105,6 +105,9 @@ def tokens(c, i=0, stopp=False, ut=None):
     return i if stopp else ut
 
 
+# Strängar som är nycklar och inte text: go('idag'), tab='idag', id:'fisk', lista.includes('knä') och val i formulär.
+# Där platsen i koden inte räcker skrivs /*nyckel*/ framför strängen i källan.
+NYCKEL_FORE = re.compile(r"(\.(includes|indexOf|startsWith|endsWith|has|get|delete|closest)\(|\bgo\(|\btab=|[{,]\s*id:|\bobOpt\('\w+',|\bVANA\(|/\*nyckel\*/)$")
 ATTR = re.compile(r'(\b(?:aria-label|placeholder|title|alt|data-tip)=")([^"<>]*)(")')
 TAGG = re.compile(r'(<[a-zA-Z/!][^<>]*(?:>|$))')
 P = re.compile('\x00(\\d+)\x00')
@@ -194,7 +197,7 @@ class Oversattare:
             ratt = c[t.a:t.b]
             if t.kind == 's':
                 nyckel = t.next == ':' and t.prev in ('{', ',') or t.prev in ('case', '===', '!==', '==', '!=') or t.next in ('===', '!==', '==', '!=')
-                if t.fn in HOPPA or nyckel: return ratt
+                if t.fn in HOPPA or nyckel or NYCKEL_FORE.search(c[max(0, t.a - 40):t.a]): return ratt
                 q = ratt[0]; r = s.bitar(ratt[1:-1].replace('\\' + q, q), t.fn, lambda x: x)
                 if r is None: return ratt
                 return '(EN?' + json.dumps(r.replace('\\n', '\n'), ensure_ascii=False) + ':' + ratt + ')'

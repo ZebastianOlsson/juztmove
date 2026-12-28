@@ -3,7 +3,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage(), errs = [];
+  const b = await chromium.launch(), p = await b.newPage({ locale: 'sv-SE' }), errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForTimeout(300);
   const R = await p.evaluate(() => {

@@ -30,6 +30,8 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 - Valet ligger i `settings.lang` (`sv` förval, `en`) och på enheten i `rs-lang`. Byte laddar om sidan. `EN`, `LOC` och `DEC` finns som konstanter.
 - Skriv ny text på svenska som vanligt och lägg till den engelska i `src/en.json`: `text` för fast text (`"svenska"`, eller `"svenska@@funktionsnamn"` när ordet betyder olika saker), `data` för värden som sparas (muskelgrupper, passtitlar) och bara översätts när de visas. `{0}` är ett inlagt värde. `python src/i18n.py` listar texter som saknar engelska.
 - Sparad data och nycklar är alltid på svenska, även när appen visas på engelska. Visa dem med `tesc()` (eller `tx()`), övningsnamn med `exNamn()`, antal pass med `plP()`. Jämför aldrig mot en översatt text, använd nyckeln.
+- Vid allra första besöket följer språket enheten: svenska på en svensk enhet, annars engelska. Konton utan språkval ligger kvar på svenska. På engelska används `manifest.en.webmanifest`.
+- Ett ord som är en nyckel (sparas, jämförs eller används i `go()`, `.includes()` och liknande) får inte översättas. `NYCKEL_FORE` i `src/i18n.py` tar de vanliga lägena, i övrigt skriver du `/*nyckel*/'ordet'` i källan.
 - `tests/sprak.test.js` går igenom sidorna på engelska och fäller svensk text.
 
 ## Regler som inte får brytas

@@ -18,7 +18,7 @@ function serve() {
   const srv = await serve(), browser = await chromium.launch(), url = `http://localhost:${srv.address().port}/`;
   const out = [], ok = (c, m) => out.push([!!c, m]), errs = [];
   // Fejkad klocka: Date.now() styrs av testet, så att "90 s i bakgrunden" går på millisekunder.
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => { const real = Date.now.bind(Date); let off = +sessionStorage.getItem('__off') || 0; Date.now = () => real() + off; window.__adv = ms => { off += ms; sessionStorage.setItem('__off', off) }; });
   await ctx.route(/supabase\.co/, r => r.fulfill({ json: [] }));
   const page = await ctx.newPage();

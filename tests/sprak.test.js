@@ -65,6 +65,30 @@ const svenskt = page => page.evaluate(() => {
     const s2 = await svenskt(p); ok(!s2.length, 'inloggningen: engelska ' + JSON.stringify(s2.slice(0, 4)));
     ok(!errs.length, 'utloggad: inga JS-fel ' + errs.join('; ')); await ctx.close() }
 
+  // 5b. Första besöket följer enhetens språk, och ett nytt konto behåller det man ser
+  for (const [locale, vantat] of [['en-GB', 'en'], ['de-DE', 'en'], ['sv-SE', 'sv']]) { const { page: p, errs, ctx } = await open({ login: false, locale });
+    ok(await p.evaluate(() => document.documentElement.lang) === vantat, `första besöket: enhet på ${locale} visar ${vantat}`);
+    if (vantat === 'en') { const s = await svenskt(p); ok(!s.length, `första besöket ${locale}: ingen svensk text ` + JSON.stringify(s.slice(0, 4))); ok(await p.evaluate(() => document.querySelector('link[rel=manifest]').getAttribute('href')) === 'manifest.en.webmanifest', 'första besöket: engelskt manifest') }
+    ok(!errs.length, 'första besöket: inga JS-fel ' + errs.join('; ')); await ctx.close() }
+  // Ett äldre konto utan språkval ligger kvar på svenska, även på en engelsk enhet
+  { const { page: p, ctx } = await open({ settings: BASE, locale: 'en-GB' }); ok(await p.evaluate(() => document.documentElement.lang) === 'sv', 'befintligt konto utan språkval: svenska även på engelsk enhet'); await ctx.close() }
+  // Onboarding på engelska: engelska sparas och valen har svenska nycklar
+  { const { page: p, errs, ctx } = await open({ settings: { onb: null, lang: 'en' } });
+    const r = await p.evaluate(() => { showOnboarding(); const text = []; OB.a.delar = ['s', 'r', 'm', 'v']; for (const x of OB_STEPS) { OB.i = OB_STEPS.indexOf(x); renderOB(); text.push(document.body.innerText) }
+      OB.i = OB_STEPS.indexOf('issues'); renderOB(); const issues = [...document.querySelectorAll('[data-val]')].map(e => e.dataset.val); if (!issues.length) issues.push(OB.i);
+      OB.i = OB_STEPS.indexOf('preview'); renderOB(); if (!OB.a.plan) OB.a.plan = ['s', 'r', 's', 'm', 's', 'r', 'v']; obSave(); return { text: text.join('\n'), issues, lang: S.settings.lang, onb: !!S.settings.onb } });
+    const s = r.text.split('\n').filter(t => SV.test(t)); ok(!s.length, 'onboarding: engelska ' + JSON.stringify(s.slice(0, 4)));
+    ok(r.lang === 'en' && r.onb, 'onboarding: engelska sparas i kontot'); ok(r.issues.includes('bäckenbotten') && r.issues.includes('knä'), 'onboarding: besvär sparas med svenska nycklar ' + r.issues);
+    ok(!errs.length, 'onboarding: inga JS-fel ' + errs.join('; ')); await ctx.close() }
+  // Knappar gör samma sak och sparar samma sak på engelska. Värden från den första engelska versionen lagas.
+  { const { page: p, errs, ctx } = await open({ settings: { ...BASE, lang: 'en', issues: ['knä', 'pelvic floor'], mobPref: 'long' }, log: LOG });
+    ok(await p.evaluate(() => S.settings.issues.join() === 'knä,bäckenbotten' && S.settings.mobPref === 'lång'), 'lagning: felsparade värden blir svenska nycklar');
+    await p.evaluate(() => { go('bibliotek'); [...document.querySelectorAll('[data-peek]')].find(e => +e.dataset.peek > 0).click() }); await p.waitForTimeout(150); ok(await p.evaluate(() => tab === 'idag'), 'planen: att trycka på en dag fungerar på engelska');
+    await p.evaluate(() => { closeSheet(); go('idag'); showRunLog(RUNS[1]); }); const omr = await p.evaluate(() => [...document.querySelectorAll('[data-parea]')].map(e => [e.dataset.parea, e.textContent]));
+    ok(omr.some(x => x[0] === 'Annat' && x[1] !== 'Annat') && omr.some(x => x[0] === 'Knä' && x[1] === 'Knee'), 'smärta: området sparas på svenska och visas på engelska');
+    ok(await p.evaluate(() => RUNS.every(r => /^(Skonsamt pass|Gång\/jogg|Testpass|Tempo|Lätt pass|Progressivt|Backe|Intervaller)$/.test(passTypeLabel(r)))), 'löpning: passtypen sparas på svenska');
+    ok(await p.evaluate(() => { const e = { ...S.log.find(l => l.type === 'löpning'), hard: 11 }; S.log.push({ ...e, date: S.log[0].date, pass_type: 'Intervals' }, { ...e, pass_type: 'Intervaller' }); return /Intervals/.test(runSpeedBlock()) }), 'framsteg: fart per passtyp visas på engelska');
+    ok(!errs.length, 'knappar: inga JS-fel ' + errs.join('; ')); await ctx.close() }
   // 6. AI-hjälpen: språket skickas bara på engelska, och en äldre serverfunktion fungerar ändå
   { const PA = { ai: { on: true, consentAt: 1 } }, svar = { status: 200, body: { resultat: { tolkbart: true, prioritet: ['rygg'], mal_datum: null, mening: 'You want a stronger back.' }, kvot: { anvant: 1, max: 40 } } };
     const a = await open({ settings: { ...BASE, ...PA, lang: 'en' }, ai: svar });
@@ -76,6 +100,13 @@ const svenskt = page => page.evaluate(() => {
     await c.ctx.route(/functions\/v1\/ai/, r => { const m = r.request().method(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
       const x = JSON.parse(r.request().postData()); return x.sprak ? r.fulfill({ status: 400, headers: h, json: { fel: 'ogiltigt_underlag' } }) : r.fulfill({ status: 200, headers: h, json: svar.body }) });
     ok((await c.page.evaluate(() => aiCall('tolka_mal', { text: 'stronger back', datum: today() }))).mening, 'AI: äldre serverfunktion ger svar ändå'); await c.ctx.close() }
+
+  // 7. Text som skrivs på engelska tolkas på samma sätt i appen
+  { const { page: p, errs, ctx } = await open({ settings: { ...BASE, lang: 'en' } });
+    const r = await p.evaluate(() => ({ tal: ['5 miles in 45 min', 'ten push-ups', 'half an hour'].map(t => [...aiNums(t)]), min: ['legs and glutes, 45 min, gym', 'one hour of upper body', 'half an hour at home'].map(aiMinutesFrom), fokus: ['legs and glutes', 'chest and shoulders', 'my back', 'full body'].map(t => aiGuessFocus(t, [])), sv: ['ben och rumpa', 'bröst och axlar', 'ryggen', 'helkropp'].map(t => aiGuessFocus(t, [])) }));
+    ok(r.tal[0].includes(5) && r.tal[1].includes(10) && r.tal[2].includes(30), 'engelsk text: tal förstås ' + JSON.stringify(r.tal)); ok(r.min.join() === '45,60,30', 'engelsk text: tid förstås ' + r.min);
+    ok(JSON.stringify(r.fokus) === JSON.stringify(r.sv), 'engelsk text: samma fokus som på svenska ' + JSON.stringify([r.fokus, r.sv]));
+    ok(!errs.length, 'engelsk text: inga JS-fel ' + errs.join('; ')); await ctx.close() }
 
   await br.close(); srv.close();
   let n = 0; out.forEach(([c, m]) => { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) n++ });

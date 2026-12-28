@@ -20,7 +20,7 @@ function serve() {
 
 (async () => {
   const srv = await serve(), browser = await chromium.launch();
-  const page = await browser.newPage(), errs = [];
+  const page = await browser.newPage({ locale: 'sv-SE' }), errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.route(/supabase\.co/, r => r.fulfill({ json: [] }));
   await page.goto(`http://localhost:${srv.address().port}/`);
@@ -96,7 +96,7 @@ function serve() {
   });
   res.push(...res2);
   // Formuläret i iPhone-storlek
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p2 = await ctx.newPage(); p2.on('pageerror', e => errs.push(e.message));
   await p2.route(/supabase\.co/, r => r.fulfill({ json: [] }));
   await p2.goto(`http://localhost:${srv.address().port}/`); await p2.waitForTimeout(300);

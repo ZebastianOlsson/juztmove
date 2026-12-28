@@ -16,7 +16,7 @@ function serve() {
 
 (async () => {
   const srv = await serve(), browser = await chromium.launch(), out = [], ok = (c, m) => out.push([!!c, m]), errs = [];
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => { const real = Date.now.bind(Date); let off = 0; Date.now = () => real() + off; window.__adv = ms => { off += ms } });
   await ctx.route(/supabase\.co/, r => r.fulfill({ json: [] }));
   const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message));

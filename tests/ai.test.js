@@ -28,7 +28,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
   /* Ny sida med mockad Supabase. net.ai styr serverfunktionens svar. */
   async function open({ scheme = 'light', login = true, settings = OLD_SETTINGS, log = [], local = null } = {}) {
     const net = { ai: null, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
+    const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
         sessionStorage.setItem('__init', '1');
