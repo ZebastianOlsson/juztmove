@@ -46,7 +46,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     ok(/samma pass varje vecka/.test(await page.textContent('#view')), 'Idag visar samma pass varje vecka'); await bild(page, 'idag');
     ok(await page.evaluate(() => splitPlan().length) === 1, 'en styrkedag ger ett pass');
     await page.evaluate(() => startWorkout(genCurrent().i)); await page.waitForTimeout(150);
-    const orig = await page.evaluate(() => active.w.x[0][0]); await page.click(`[data-once="${orig}"]`); await page.waitForTimeout(150);
+    const orig = await page.evaluate(() => active.w.x[0][0]); await page.locator('.exmer summary').first().click(); await page.click(`[data-once="${orig}"]`); await page.waitForTimeout(150);
     const ny = await page.getAttribute('[data-swpick]', 'data-swpick'); await page.click(`[data-swpick="${ny}"]`); await page.waitForTimeout(150); await bild(page, 'byte');
     ok(await page.evaluate(o => S.settings.fastPass[active.w.focus].x[0][0] === o, orig), 'bytet gäller bara idag tills man väljer');
     await page.click('[data-fastalltid]'); await page.waitForTimeout(150);
@@ -90,7 +90,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
   { // Kom igång och alla flikar
     const { page, errs } = await open({ settings: {} }); const nasta = async () => { await page.click('[data-obnext]'); await page.waitForTimeout(60) };
     await nasta(); await nasta(); await page.click('[data-ob="delar"][data-val="s"]'); let sett = 0;
-    for (let i = 0; i < 14; i++) { await nasta(); const h = await page.textContent('#sheetBody h1').catch(() => ''); if (/styrketräning/.test(h)) { sett = 1; ok(await page.getAttribute('[data-ob="upplagg"][data-val="varierat"]', 'aria-pressed') === 'true', 'Kom igång: Varierat är förvalt'); await page.click('[data-ob="upplagg"][data-val="fast"]'); await page.evaluate(() => document.querySelector('[data-ob="upplagg"]').scrollIntoView({ block: 'center' })); await bild(page, 'start') } if (/Ditt schema/.test(h)) break }
+    for (let i = 0; i < 14; i++) { await nasta(); const h = await page.textContent('#sheetBody h1').catch(() => ''); if (/styrketräning/.test(h)) { sett = 1; ok(await page.getAttribute('[data-ob="upplagg"][data-val="varierat"]', 'aria-pressed') === 'true', 'Kom igång: Varierat är förvalt'); await page.click('[data-obmer="strength"] summary'); await page.click('[data-ob="upplagg"][data-val="fast"]'); await page.evaluate(() => document.querySelector('[data-ob="upplagg"]').scrollIntoView({ block: 'center' })); await bild(page, 'start') } if (/Ditt schema/.test(h)) break }
     ok(sett && /samma övningar/.test(await page.textContent('#sheetBody')), 'Kom igång: valet ställs och spelas upp'); await nasta(); await page.waitForTimeout(200);
     ok(await page.evaluate(() => S.settings.upplagg === 'fast' && fastOn()), 'Kom igång: valet sparas');
     await page.evaluate(() => { if (document.querySelector('#sheet.open')) closeSheet() });

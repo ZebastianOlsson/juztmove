@@ -69,10 +69,16 @@ Gäller allt som byggs med AI framöver.
 ### Löpmål och plan
 - Användaren väljer löpmål (`settings.runGoal`: behålla, snabbare, orka längre, eller inget). Utan mål väljer appen pass som förut. Nybörjarspåret har ingen plan.
 - Planen går i block om fyra veckor, tre som ökar och en lättare. Veckan räknas ur loggen, så ett uppehåll flyttar inte fram planen och inget räknas som missat.
-- Högst ett hårt pass i veckan. Långpasset blir högst 10 % längre än det längsta passet de senaste 30 dagarna.
+- Högst ett hårt pass i veckan. Långpasset blir högst 10 % längre än det längsta passet de senaste 30 dagarna. Undantag: den som är ny och inte har loggat något startar på 45 min (10 km) eller 30 min (5 km) de första 30 dagarna.
 - Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass ändrar aldrig farten, varken upp eller ner. Känns de för tunga föreslås lägre fart i timern.
 - Nybörjarspåret (gång/jogg): ett steg i taget. Känns det för tungt sänks joggfarten (`settings.nybJog`, lägst 5,5 km/h), aldrig 10 km-farten. Veckans planerade pass får aldrig backa ett steg på grund av veckotaket. 10 km-fart och beräknade tider visas inte för nybörjare.
-- Kom igång: målen följer de delar man valt. Utan styrka visas inget målsteg, utan löpning visas inte "Bättre kondition". Schemat börjar på dagens veckodag när frågorna är klara.
+- Kom igång: målen följer de delar man valt. Utan styrka visas inget målsteg, utan löpning visas inte "Bättre kondition". Schemat börjar på dagens veckodag när frågorna är klara. Mindre viktiga frågor ligger under Fler val.
+- Nya besökare möts av en välkomstsida med Skapa konto. Enheter där någon varit inloggad (`rs-konto`) får inloggningen.
+- Ny medlem på en vilodag får knappen Starta första passet nu. Dagen byter plats med det första passet i schemat.
+- Förslag på löppass: högst tre i veckan för nybörjare, två för gravida och nyförlösta. Användaren kan höja själv.
+- Nybörjare i styrka med varierade pass har samma stora övningar per pass de första fyra veckorna. Små övningar växlar.
+- Ändra-rutan visar först Byt pass, Flytta passet till i morgon och Vila idag. Allt annat ligger under Fler val.
+- Avstämningen kommer en gång i veckan om inget annat är valt. Framsteg jämför med samma veckodag förra veckan, aldrig en halv vecka med en hel.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
 
 ### Översikten under Pass

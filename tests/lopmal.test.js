@@ -90,7 +90,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
   }
   // Kom igång
   { const { page: p, errs: e } = await open({ settings: BASE }); await p.evaluate(() => { OB = { i: OB_STEPS.indexOf('run'), a: { ...obDefaults(), delar: ['s', 'r'], cardio: 2 } }; renderOB() }); await p.waitForTimeout(150);
-    ok(await p.locator('[data-ob="runGoal"]').count() === 3, 'Kom igång: löpmål går att välja'); await p.click('[data-ob="runGoal"][data-val="langre"]'); await p.locator('[data-ob="runGoal"]').first().scrollIntoViewIfNeeded(); await bild(p, 'komigang');
+    ok(await p.locator('[data-ob="runGoal"]').count() === 3, 'Kom igång: löpmål går att välja'); await p.click('[data-obmer="run"] summary'); await p.click('[data-ob="runGoal"][data-val="langre"]'); await p.locator('[data-ob="runGoal"]').first().scrollIntoViewIfNeeded(); await bild(p, 'komigang');
     await p.evaluate(() => { OB.a.plan = weekTemplate(1, 2, true); obSave() }); ok(await p.evaluate(() => S.settings.runGoal === 'langre' && !!S.settings.runPlan), 'Kom igång: målet sparas'); ok(!e.length, 'Kom igång: inga JS-fel ' + e.join('|')) }
 
   await browser.close(); srv.close();
