@@ -26,7 +26,7 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 - Tema: Auto/Ljust/Mörkt (`settings.theme`, Jag → Utseende). Varje regel för mörkt läge finns både som `:root[data-theme="dark"]` och under `prefers-color-scheme: dark` med `:root:not([data-theme="light"])`. Inga hårdkodade färger utanför variablerna.
 
 ## Regler som inte får brytas
-1. **Användarnas sparade data får aldrig gå sönder.** Lägg bara till nya fält, byt aldrig namn på eller ta bort befintliga (settings, days-ÅÅÅÅ-MM, log-ÅÅÅÅ-MM, library, halsa). Data från molnet kan vara fryst – klona (JSON) innan den ändras.
+1. **Användarnas sparade data får aldrig gå sönder.** Lägg bara till nya fält, byt aldrig namn på eller ta bort befintliga (settings, days-ÅÅÅÅ-MM, log-ÅÅÅÅ-MM, library, halsa, kost). Data från molnet kan vara fryst – klona (JSON) innan den ändras.
 2. **Passbiblioteket (program) får aldrig hamna i repot.** Det ligger privat i användarens Supabase-rad `doc='library'` och laddas med `setLibrary()`. Repot är publikt.
 3. **Inga källnamn** (sajter, varumärken, personer som programmen kommer från) får synas någonstans – varken i koden, texter eller commit-meddelanden.
 4. Mobil först (iPhone, Safari, hemskärmsapp). Inmatningsfält minst 16px, decimaler med komma ska fungera.

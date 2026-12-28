@@ -14,8 +14,8 @@ function serve() {
 }
 /* net.ai: svar från serverfunktionen – objekt eller funktion (uppgift, underlag) => {status, body, raw, abort}. */
 function makeOpen(browser, url) {
-  return async function open({ scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null, ai = null, halsa = null, hash = '' } = {}) {
-    const net = { halsa, halsaWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
+  return async function open({ scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null, ai = null, halsa = null, kost = null, hash = '' } = {}) {
+    const net = { halsa, halsaWrites: [], kost, kostWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -43,8 +43,8 @@ function makeOpen(browser, url) {
         if (m === 'GET' && /doc=eq\.library/.test(u)) return r.fulfill({ headers: CORS, json: net.lib ? [{ body: { lib: net.lib } }] : [] });
         if (m === 'GET' && /doc=eq\.halsa/.test(u)) return r.fulfill({ headers: CORS, json: net.halsa ? [{ body: net.halsa }] : [] });
         if (m === 'DELETE' && /doc=eq\.halsa/.test(u)) { net.halsa = null; return r.fulfill({ status: 204, headers: CORS, body: '' }); }
-        if (m === 'POST') { try { const rows = JSON.parse(q.postData() || '[]'); (Array.isArray(rows) ? rows : [rows]).forEach(x => { if (x && x.doc === 'library') { net.lib = x.body.lib; net.libWrites.push(x.body.lib) } if (x && x.doc === 'halsa') { net.halsa = x.body; net.halsaWrites.push(x.body) } }) } catch (e) {} }
-        if (m === 'GET') return r.fulfill({ headers: CORS, json: login ? [{ doc: 'settings', body: { settings } }, ...(log.length ? [{ doc: 'log-' + log[0].date.slice(0, 7), body: { log } }] : []), ...(net.lib ? [{ doc: 'library', body: { lib: net.lib } }] : []), ...(net.halsa ? [{ doc: 'halsa', body: net.halsa }] : [])] : [] });
+        if (m === 'POST') { try { const rows = JSON.parse(q.postData() || '[]'); (Array.isArray(rows) ? rows : [rows]).forEach(x => { if (x && x.doc === 'library') { net.lib = x.body.lib; net.libWrites.push(x.body.lib) } if (x && x.doc === 'halsa') { net.halsa = x.body; net.halsaWrites.push(x.body) } if (x && x.doc === 'kost') { net.kost = x.body; net.kostWrites.push(x.body) } }) } catch (e) {} }
+        if (m === 'GET') return r.fulfill({ headers: CORS, json: login ? [{ doc: 'settings', body: { settings } }, ...(log.length ? [{ doc: 'log-' + log[0].date.slice(0, 7), body: { log } }] : []), ...(net.lib ? [{ doc: 'library', body: { lib: net.lib } }] : []), ...(net.halsa ? [{ doc: 'halsa', body: net.halsa }] : []), ...(net.kost ? [{ doc: 'kost', body: net.kost }] : [])] : [] });
         net.writes.push(q.postData() || ''); return r.fulfill({ status: 201, headers: CORS, json: [] });
       }
       return r.fulfill({ headers: CORS, json: [] });

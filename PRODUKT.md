@@ -81,8 +81,17 @@ Gäller allt som byggs med AI framöver.
 - Appen räknar ut om ett värde ligger över, under eller inom referensen. En AI-text som säger något annat visas inte.
 - AI väljer bara bland ändringar som appen själv har räknat fram. Varje ändring godkänns för sig och går att ångra.
 - Hälsovärden ligger i en egen rad (`doc='halsa'`), aldrig i inställningar, lokal lagring, säkerhetskopia, statistik eller krets.
-- Kosten är en eller två vanor som bockas av på Idag. Ingen matdagbok, inga kalorier, och vanorna påverkar inte om dagen räknas som hel.
+- Kostvanor som föreslås följer valen under Kost, se nedan.
 - Delen är avstängd som förval (`settings.halsaPa`) och ska inte öppnas för andra innan det är prövat om den räknas som medicinteknisk produkt.
+
+### Kost
+- En eller två kostvanor som bockas av på Idag. Ingen matdagbok, inga kalorier, inga viktmål, och vanorna påverkar inte om dagen räknas som hel. Finns för alla under Jag → Kost.
+- Användaren väljer hur hen äter och vad hen undviker. Fasta regler i appen filtrerar vanor, exempel och måltidsidéer. AI får bara välja bland vanor som redan passar.
+- Allt innehåll i vanor och idéer är märkt per ämne. En ny idé måste märkas, och `tests/kost.test.js` prövar alla kombinationer mot fristående ordlistor.
+- En vald vana som krockar med ett nytt kostval ligger kvar, med frågan om att välja en annan.
+- Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop.
+- Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme. Protein i gram är ett frivilligt, ungefärligt spann.
+- Appen kopplar aldrig mat till symtom och hjälper inte till att hitta vad någon inte tål, eftersom det kan göra den till en medicinteknisk produkt.
 
 ## Tekniska begränsningar
 - Appen är en PWA och kan inte läsa steg från Apple Hälsa eller Health Connect (kräver native). Möjlig brygga: en iOS-genväg som skickar dagens steg till Supabase.

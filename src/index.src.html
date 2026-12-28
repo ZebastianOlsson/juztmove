@@ -107,6 +107,7 @@ h3{font-size:18px}
 .vanabtn[aria-pressed="true"]{background:var(--spot);border-color:var(--spot);color:var(--on-spot)}
 .hrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.hrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}.hrow input[type]{width:84px;min-width:0;text-align:right}.hrow input[type].ord{width:120px;text-align:left}.hrow .enh{width:56px;overflow-wrap:anywhere}.hrow .hval{text-align:right;max-width:45%;overflow-wrap:anywhere}.hrow input.ord+.enh:empty{display:none}
 .hrow .rm{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.kostrad{padding-top:12px;border-top:1px solid var(--line)}
 .hand{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .hbar{height:8px;border-radius:999px;background:var(--h0);overflow:hidden}.hbar i{display:block;height:100%;background:var(--spot)}
 .hfiler{display:flex;flex-direction:column;gap:10px;margin-top:8px;overflow-wrap:anywhere}
@@ -936,7 +937,7 @@ async function loadSB(quiet){
   catch(e){saving=false;if(!cloudReady){cloud='lokal';clearTimeout(loadSB._r);loadSB._r=setTimeout(()=>{if(!cloudReady&&SBUSER&&!needLogin)loadSB(true)},30000)}updSync();if(!quiet)render();return false}
   try{
     const uid=SBUSER&&SBUSER.id,mine=!S.uid||S.uid===uid,same=!!S.uid&&S.uid===uid;
-    const libRow=(data||[]).find(r=>r.doc==='library');const hRow=(data||[]).find(r=>r.doc==='halsa');halsaLas(hRow&&hRow.body);data=(data||[]).filter(r=>r.doc!=='library'&&r.doc!=='halsa');
+    const libRow=(data||[]).find(r=>r.doc==='library');const hRow=(data||[]).find(r=>r.doc==='halsa');halsaLas(hRow&&hRow.body);const kostRow=(data||[]).find(r=>r.doc==='kost');data=(data||[]).filter(r=>r.doc!=='library'&&r.doc!=='halsa'&&r.doc!=='kost');
     if(libRow&&libRow.body&&setLibrary(libRow.body.lib)){try{localStorage.setItem(LIBK,JSON.stringify({uid,lib:libRow.body.lib}))}catch(e){}}
     else{try{localStorage.removeItem(LIBK)}catch(e){}}
     if(!mine){dirty.clear();noMerge.clear();dayBase={};S={settings:{...DEFAULT_SETTINGS},days:{},log:[]}}
@@ -950,7 +951,7 @@ async function loadSB(quiet){
     if(dead.size&&(settings.delTs||[]).length!==dead.size){settings.delTs=[...dead].slice(-300);dirty.add('settings')}
     const lr=mergeLogs(C.log,S.log||[],m=>same&&dirty.has('log-'+m),dead,null),dr=mergeDays(C.days,S.days||{},dayBase,null);
     lr.months.forEach(m=>dirty.add('log-'+m));dr.months.forEach(m=>dirty.add('days-'+m));
-    S={settings,days:dr.days,log:lr.log,uid};
+    S={settings,days:dr.days,log:lr.log,uid};kostLas(kostRow&&kostRow.body);
     dayBase=JSON.parse(JSON.stringify(C.days));baseSave();
     cloudReady=true;cloud='moln';lsSave();dirtySave();regLogs();sugCache=null;
   }finally{saving=false}
@@ -3590,7 +3591,7 @@ function viewToday(){
   const wait=waitingInfo();
   const done=logsOn(k), inHero=new Set();
   const did=t=>done.some(l=>l.type===t);
-  let hero='';
+  let hero='',runMin=0;
   if(plan==='s'){
     const gen=S.settings.mode==='gen'||!WORKOUTS.length;
     const doneW=done.find(l=>l.type==='styrka');if(doneW)inHero.add(doneW);
@@ -3613,7 +3614,7 @@ function viewToday(){
       :`<p class="muted">Inga pass matchar valet. Tryck ”Byt pass” och välj ett annat fokus, eller fler program i inställningarna.</p><div class="row"><button class="btn ghost" type="button" data-swappass>Byt pass</button><button class="btn ghost" type="button" data-dayedit>Ändra</button></div>`}
     </section>`;
   } else if(plan==='r'){
-    const list0=rankRuns(), list=d.low||pauseBackOn()?['r-fartlek','r-lat','r-5d','r-lugn'].map(id=>RUNS.find(x=>x.id===id)).filter(r=>r&&list0.includes(r)).concat(list0.filter(r=>!['r-fartlek','r-lat','r-5d','r-lugn'].includes(r.id))):list0, doneRun=(()=>{const x=done.find(l=>l.type==='löpning');if(x)inHero.add(x);return x})(), r0=(doneRun&&runById(doneRun.rid))||list[runIdx%list.length], rGk=!doneRun&&!!painNow(), rOn=rGk&&gentleSel('r'), r=rOn?gentleRun(r0):r0, sp=speedHint(), prev=lastRun(r.id);
+    const list0=rankRuns(), list=d.low||pauseBackOn()?['r-fartlek','r-lat','r-5d','r-lugn'].map(id=>RUNS.find(x=>x.id===id)).filter(r=>r&&list0.includes(r)).concat(list0.filter(r=>!['r-fartlek','r-lat','r-5d','r-lugn'].includes(r.id))):list0, doneRun=(()=>{const x=done.find(l=>l.type==='löpning');if(x)inHero.add(x);return x})(), r0=(doneRun&&runById(doneRun.rid))||list[runIdx%list.length], rGk=!doneRun&&!!painNow(), rOn=rGk&&gentleSel('r'), r=rOn?gentleRun(r0):r0, sp=speedHint(), prev=lastRun(r.id);runMin=r.min;
     const catTxt=r.track==='nyb'?`Steg ${RUNS_NYB.indexOf(r)+1} av ${RUNS_NYB.length}`:{1:'Intervaller',2:r.track==='5k'?'Lugnt/längre':'Kortare tempo',3:'Lättare vecka'}[r.cat],catPlan=r.plan?(r.long?'Långpass':passTypeLabel(r)):'';
     const runBody=`<div class="row"><span class="pill run">${r.where==='band'?'Löpband':r.where==='ute'?'Utomhus':'Ute eller band'}</span><span class="pill line">${catPlan||catTxt}</span><span class="small muted num">ca ${r.min} min</span></div>
       ${doneRun?'':runGoalHTML()}
@@ -3679,11 +3680,11 @@ function viewToday(){
    ${(()=>{const pa=S.settings.painAlert;if(!pa||daysBetween(pa.date,today())>10)return '';return `<section class="card stack backupcard"><h3>Ont i ${esc(String(pa.area||'').toLowerCase())} (${pa.score}/10)</h3><p class="small" style="margin:0">Du har angett ont i ${esc(String(pa.area||'').toLowerCase())}. Passen är som vanligt, men på kommande benpass och löppass kan du välja ett skonsammare alternativ.</p><div><button class="btn ghost sm" type="button" data-painok>Det känns bra nu</button></div></section>`})()}
    ${backupDue()?backupCard():syncStaleNote()}
    ${vardagAsk()}${fastFraga()}
-   ${vardagFull()?movesCard()+floorCard(k,d,goal,mobToday)+vanorCard():''}
+   ${vardagFull()?movesCard()+floorCard(k,d,goal,mobToday)+kostKort(plan,runMin):''}
    ${!done.some(isPass)?ciCard():''}
    ${active&&!(plan==='s'&&!did('styrka'))?`<section class="card stack"><span class="eyebrow">Pågående pass</span><strong>${esc(wTitle(active.w||WBYID[active.wid]))}</strong><div class="row">${resumeBtn()}</div></section>`:''}
    ${pauseNow()&&(plan==='s'||plan==='r')&&!done.some(isPass)?`<details class="pausepass"><summary>Dagens ${plan==='s'?'styrkepass':'löppass'} finns kvar om du vill – det väntar inte</summary>${hero}</details>`:hero}
-   ${vardagFull()?'':vardagLite(k,d,goal,mobToday)+vanorCard()}
+   ${vardagFull()?'':vardagLite(k,d,goal,mobToday)+kostKort(plan,runMin)}
    ${done.some(isPass)?ciCard():''}
    ${done.filter(l=>!inHero.has(l)).length?`<section class="card"><h3>${inHero.size?'Mer loggat idag':'Loggat idag'}</h3><div class="list">${done.filter(l=>!inHero.has(l)).map(logRow).join('')}</div></section>`:''}
    <button class="addother" type="button" data-otherlog="${k}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Logga annan träning</button>
@@ -6186,6 +6187,7 @@ function viewJag(){
    ${setSec('v','Vardagsmotion',vSum,daily)}
    ${setSec('k','Om dig & kroppen',kSum,body)}
    ${setSec('l','Det här har appen märkt',larSum(),larHTML())}
+   ${setSec('kost','Kost',esc(kostSum()),kostHTML())}
    ${halsaPa()?setSec('h','Min hälsa',esc(hSum()),halsaHTML()):''}
    ${BUILD==='public'&&SB&&sbCfg()?setSec('c','Min krets',!SBUSER?'Kräver inloggning':K.rows&&K.rows.length?kMine().map(k=>k.namn).join(' · '):'Dela om dagen är hel med några få',kretsHTML()):''}
    ${setSec('u','Utseende',({auto:'Följer telefonen',light:'Ljust',dark:'Mörkt'})[S.settings.theme||'auto']||'Följer telefonen',`<div class="setfield"><div class="lab">Tema</div><div class="seg" role="radiogroup" aria-label="Tema">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Auto följer telefonens inställning för ljust och mörkt läge.</p></div>`)}
@@ -6779,12 +6781,218 @@ function bindAI(root){
 
 /* ---------- Events ---------- */
 /* ======================================================================
+   Kost: hur man äter, vad man undviker, kostvanor och måltidsidéer. Ingen matdagbok och inga kalorier.
+   Valen kan avslöja något om hälsan och ligger därför i en egen privat rad (user_docs doc='kost') och i en egen nyckel på telefonen
+   (KOSTK), aldrig i settings, säkerhetskopian, statistiken, kretsen eller det som skickas till AI-tjänsten.
+   KOST = {v:1, ater, undvik:[], tal:[], gram, vikt, ts}. ater: allt|fisk|veg|vegan. tal = FODMAP-grupper man tål ändå.
+   settings.vanor = [{id,fran,nar}] (högst två, nar = måltid eller tomt). days[k].vanor = {id:1} (avbockade kostvanor).
+   Filtret är fasta regler i appen. Innehåll märks med en bokstav per ämne:
+   k kött, f fisk, s skaldjur, a ägg, m mjölkprotein, g gluten, n nötter, j jordnötter, y soja,
+   och för FODMAP: w vete/råg/korn, o lök, b baljväxter, r övrigt (äpple, päron, svamp, mogen banan …), l laktos.
+   l stoppar inget: yoghurt, kvarg med mera skrivs då ut som laktosfria (kostOrd).
+   ====================================================================== */
+const KOSTK='rs-kost';
+const K_ATER=[['allt','Allt'],['fisk','Fisk, inte kött'],['veg','Vegetariskt'],['vegan','Veganskt']];
+const K_ATER_B={allt:'',fisk:'k',veg:'kfs',vegan:'kfsam'};
+const K_UNDVIK=[['gluten','Gluten','g'],['laktos','Laktos','l'],['mjolk','Mjölkprotein','m'],['agg','Ägg','a'],['notter','Nötter','n'],['jordnotter','Jordnötter','j'],['soja','Soja','y'],['fisk','Fisk','f'],['skaldjur','Skaldjur','s'],['fodmap','FODMAP','']];
+const K_TAL=[['vete','Vete och råg','w'],['lok','Lök och vitlök','o'],['balj','Baljväxter','b'],['laktos','Laktos','l'],['ovr','Äpple, päron och svamp','r']];
+const K_NAR={frukost:'Till frukosten',lunch:'Till lunchen',middag:'Till middagen'};
+/* mal = dagar i veckan. Mängderna följer de svenska kostråden. ex = exempel med innehåll, i den ordning de visas. Allt som nämns i h ska finnas i ex.
+   nar = går att knyta till en måltid. om = visas bara när villkoret stämmer (B = det som är stoppat).
+   om0 = avslöjar kosten och skickas därför aldrig till AI-tjänsten. */
+const VANOR=[
+ {id:'gront',mal:5,t:'Grönt till varje måltid',h:'Grönsaker, frukt eller bär. Ungefär 500 gram på en dag.',w:'Ger fibrer och mättar bra.',ex:[['morötter',''],['spenat',''],['gurka',''],['kiwi',''],['äpple','r'],['lök','o']]},
+ {id:'baljvaxter',mal:4,nar:1,t:'Baljväxter i dag',h:'Bönor, linser, kikärter eller ärter i någon måltid.',w:'Fibrer och protein som ger jämnare energi.',ex:[['bönor','b'],['kikärter','b'],['ärter','b'],['fast tofu','y'],['en liten portion sköljda linser på burk','']]},
+ {id:'fullkorn',mal:5,nar:1,t:'Fullkorn i stället för vitt',h:'Bröd, pasta, gryn eller flingor med fullkorn.',w:'Mättar längre och ger jämnare energi.',ex:[['fullkornsbröd','gw'],['fullkornspasta','gw'],['havregryn',''],['quinoa',''],['råris','']]},
+ {id:'fisk',mal:2,nar:1,t:'Fisk eller skaldjur i dag',h:'Två till tre gånger i veckan räcker, gärna fet fisk ibland.',w:'Ger bra fetter.',ex:[['lax','f'],['sill','f'],['torsk','f'],['räkor','s'],['musslor','s']]},
+ {id:'omega',mal:5,nar:1,om0:1,om:B=>B.has('f')&&B.has('s'),t:'Växtbaserat omega-3',h:'Rapsolja, linfröolja eller valnötter.',w:'Ger bra fetter när du inte äter fisk.',ex:[['rapsolja',''],['linfröolja',''],['valnötter','n']]},
+ {id:'b12',mal:7,nar:1,om0:1,om:()=>kostNu().ater==='vegan',t:'B12 i dag',h:'Tillskott eller berikad mat.',w:'B12 finns inte i mat från växtriket.'},
+ {id:'notter',mal:5,nar:1,t:'En liten näve nötter',h:'Två till tre matskedar osaltade nötter eller frön.',w:'Ger bra fetter och mättar.',ex:[['valnötter','n'],['jordnötter','jn'],['cashewnötter','nr'],['pumpafrön',''],['solrosfrön','']]},
+ {id:'rapsolja',mal:5,om:B=>!B.has('m'),t:'Olja i stället för smör',h:'Rapsolja eller annat flytande fett i matlagningen.',w:'Byter mättat fett mot bättre fetter.'},
+ {id:'salt',mal:5,t:'Mindre salt i dag',h:'Smaka av med örter, citron eller peppar. Högst 6 gram salt på en dag.',w:'Det mesta saltet finns i färdigmat, bröd och pålägg.'},
+ {id:'protein',mal:5,t:'Protein i varje måltid',h:'Till exempel ägg, bönor, fisk, kyckling eller yoghurt.',w:'Hjälper musklerna att byggas upp efter träningen.',ex:[['ägg','a'],['kyckling','k'],['fisk','f'],['bönor','b'],['yoghurt','m'],['fast tofu','y'],['en liten portion sköljda linser på burk',''],['quinoa','']]},
+ {id:'dryck',mal:5,t:'Vatten till maten',h:'I stället för läsk, juice eller annan söt dryck.',w:'Ett enkelt sätt att få mindre socker.'},
+ {id:'charkfritt',mal:5,om:B=>!B.has('k'),t:'En dag utan chark',h:'Byt korv, skinka och bacon mot något annat.',w:'Ger mindre salt och mättat fett.'}];
+/* Egna måltidsidéer: [namn, tillagning, innehåll, måltid f/l/m (frukost, lunch och middag, mellanmål), vanor de passar]. */
+const K_IDEER=[
+ ['Gröt på havregryn med blåbär och pumpafrön','Kastrull, 8 min','','f','fullkorn notter gront'],
+ ['Gröt på havregryn med äpple och kanel','Kastrull, 10 min','r','f','fullkorn gront'],
+ ['Yoghurt med havregryn och jordgubbar','Rör ihop, 3 min','m','f','fullkorn protein gront'],
+ ['Omelett med spenat och lagrad ost','Stekpanna, 10 min','am','f','protein gront'],
+ ['Kokta ägg, fullkornsbröd och tomat','Kastrull, 10 min','agwr','f','fullkorn protein gront'],
+ ['Fullkornsbröd med hummus och gurka','Bred och ät, 3 min','gwbo','f','fullkorn baljvaxter gront'],
+ ['Fullkornsbröd med jordnötssmör och banan','Bred och ät, 3 min','gwjnr','f','fullkorn notter gront'],
+ ['Rågbröd med rökt makrill och gurka','Bred och ät, 5 min','gwf','f','fullkorn fisk protein gront'],
+ ['Stekt fast tofu, smulad, med spenat','Stekpanna, 10 min','y','f','baljvaxter protein gront'],
+ ['Sojayoghurt med valnötter och blåbär','Rör ihop, 3 min','ybn','f','notter omega gront'],
+ ['Kvarg med kiwi och solrosfrön','Rör ihop, 3 min','m','f','protein notter gront'],
+ ['Gröt på bovete med blåbär','Kastrull, 15 min','','f','fullkorn gront'],
+ ['Gröt på quinoa med jordgubbar och valnötter','Kastrull, 18 min','n','f','fullkorn notter omega gront'],
+ ['Stekt ägg med potatis och tomat','Stekpanna, 15 min','ar','f','protein gront'],
+ ['Lax, potatis och gröna bönor','Ugn, 25 min','f','l','fisk protein gront'],
+ ['Kyckling, råris och morötter','Stekpanna, 30 min','k','l','protein fullkorn gront charkfritt'],
+ ['Fast tofu, risnudlar och pak choi','Wok, 15 min','y','l','protein baljvaxter gront charkfritt'],
+ ['Linsgryta med krossade tomater och råris','Kastrull, 30 min','bor','l','baljvaxter protein fullkorn gront charkfritt'],
+ ['Soppa på röda linser och morot','Kastrull, 25 min','bo','l','baljvaxter protein gront charkfritt'],
+ ['Chili på bönor och majs','Kastrull, 25 min','bor','l','baljvaxter protein gront charkfritt'],
+ ['Kikärtsgryta med spenat och kokosmjölk','Kastrull, 25 min','bo','l','baljvaxter protein gront charkfritt'],
+ ['Kokt torsk med ägg och potatis','Kastrull, 25 min','fa','l','fisk protein'],
+ ['Fullkornspasta med tonfisk och spenat','Kastrull, 15 min','gwf','l','fullkorn fisk protein gront'],
+ ['Fullkornspasta med linssås','Kastrull, 25 min','gwbor','l','fullkorn baljvaxter protein gront charkfritt'],
+ ['Fullkornspasta med köttfärssås','Kastrull, 25 min','gwkor','l','fullkorn protein gront charkfritt'],
+ ['Räkor, risnudlar och morot','Wok, 15 min','s','l','fisk protein gront'],
+ ['Sallad med räkor, ägg och potatis','Kastrull, 20 min','sa','l','fisk protein gront'],
+ ['Sallad med kyckling, quinoa och gurka','Kastrull, 20 min','k','l','protein fullkorn gront charkfritt'],
+ ['Sallad med quinoa, fetaost och gurka','Kastrull, 18 min','m','l','protein fullkorn gront charkfritt'],
+ ['Halloumi, bulgur och tomat','Stekpanna, 20 min','mgwr','l','protein gront charkfritt'],
+ ['Ärtsoppa utan fläsk','Kastrull, 60 min','bo','l','baljvaxter protein charkfritt'],
+ ['Falafel i fullkornsbröd med grönsaker','Ugn, 20 min','bogwr','l','baljvaxter fullkorn protein gront charkfritt'],
+ ['Omelett med potatis och grön paprika','Stekpanna, 20 min','a','l','protein gront charkfritt'],
+ ['Rökt makrill, potatis och gurka','Kastrull, 20 min','f','l','fisk protein gront'],
+ ['Stekt strömming och kokt potatis','Stekpanna, 30 min','fgw','l','fisk protein'],
+ ['Fiskgryta med räkor och fänkål','Kastrull, 25 min','fsor','l','fisk protein gront'],
+ ['Tempeh, råris och broccoli','Stekpanna, 25 min','y','l','protein baljvaxter fullkorn gront charkfritt'],
+ ['Wokad kyckling med broccoli och risnudlar','Wok, 15 min','k','l','protein gront charkfritt'],
+ ['Nötgryta med rotfrukter','Gryta, 90 min','kor','l','protein gront charkfritt'],
+ ['Kyckling, potatis och zucchini på plåt','Ugn, 40 min','k','l','protein gront charkfritt'],
+ ['Fläskfilé, råris och spenat','Stekpanna, 30 min','k','l','protein fullkorn gront charkfritt'],
+ ['Ugnsbakad sötpotatis med svarta bönor','Ugn, 45 min','br','l','baljvaxter protein gront charkfritt'],
+ ['Stekt råris med ägg och morot','Stekpanna, 15 min','a','l','protein fullkorn gront charkfritt'],
+ ['Polenta med lagrad ost och spenat','Kastrull, 15 min','m','l','gront charkfritt'],
+ ['Quinoa, gurka och en liten portion sköljda linser på burk','Kastrull, 18 min','','l','baljvaxter protein fullkorn gront charkfritt'],
+ ['Risnudlar med jordnötssmör, lime och morot','Kastrull, 10 min','jn','l','notter gront charkfritt'],
+ ['Potatis, grönkål och pumpafrön på plåt','Ugn, 35 min','','l','notter gront charkfritt'],
+ ['Yoghurt med valnötter','Rör ihop, 2 min','mn','m','protein notter omega'],
+ ['Kvarg med blåbär','Rör ihop, 2 min','m','m','protein gront'],
+ ['Keso och kiwi','Rör ihop, 2 min','m','m','protein gront'],
+ ['Kokt ägg och en morot','Kastrull, 8 min','a','m','protein gront'],
+ ['Pumpafrön och en apelsin','Klart direkt','','m','notter gront'],
+ ['Jordnötter och en kiwi','Klart direkt','jn','m','notter gront'],
+ ['Hummus med gurka och morot','Klart direkt','bo','m','baljvaxter gront'],
+ ['Riskakor med jordnötssmör','Bred och ät, 2 min','jn','m','notter'],
+ ['Riskakor med lagrad ost och gurka','Bred och ät, 2 min','m','m','gront'],
+ ['Riskakor med makrill','Bred och ät, 2 min','f','m','fisk protein'],
+ ['Äpple och mandlar','Klart direkt','nr','m','notter gront'],
+ ['Edamamebönor','Kastrull, 5 min','yb','m','baljvaxter protein'],
+ ['Valnötter och blåbär','Klart direkt','n','m','notter omega gront'],
+ ['Morot och solrosfrön','Klart direkt','','m','notter gront'],
+ ['Smoothie på sojadryck, banan och havregryn','Mixer, 5 min','ybr','m','protein fullkorn gront']];
+const K_MAL={f:'Frukost',l:'Lunch och middag',m:'Mellanmål'};
+
+let KOST=null,kostOsparad=false,kostVisa={mal:'l',fran:0};
+const kostTom=()=>({v:1,ater:'allt',undvik:[],tal:[],gram:false,vikt:null,ts:0});
+/* Okända fält från en nyare version behålls. Okända val räknas inte. */
+function kostRen(b){if(!b||typeof b!=='object')return null;const k={...kostTom(),...JSON.parse(JSON.stringify(b))};if(!K_ATER.some(x=>x[0]===k.ater))k.ater='allt';
+  ['undvik','tal'].forEach(f=>{if(!Array.isArray(k[f]))k[f]=[]});return k}
+const kostNu=()=>KOST||kostTom();
+function kostLokal(){try{const v=JSON.parse(localStorage.getItem(KOSTK)||'null');return v&&v.k?v:null}catch(e){return null}}
+function kostLagra(){try{KOST?localStorage.setItem(KOSTK,JSON.stringify({uid:S.uid||null,k:KOST,o:kostOsparad?1:0})):localStorage.removeItem(KOSTK)}catch(e){}}
+{const v=kostLokal();if(v&&(v.uid||null)===(S.uid||null)){KOST=kostRen(v.k);kostOsparad=!!v.o}}
+/* Körs när kontot har lästs in. Ett val som gjorts utan nät eller innan man loggade in vinner om det är nyare än molnets. */
+function kostLas(body){const v=kostLokal(),uid=S.uid||null,b=kostRen(body),l=v&&v.o&&(!v.uid||v.uid===uid)?kostRen(v.k):null;
+  if(l&&(!b||(+l.ts||0)>(+b.ts||0))){KOST=l;kostOsparad=true;kostLagra();kostSkicka()}else{KOST=b;kostOsparad=false;kostLagra()}}
+async function kostSkicka(){if(!SBUSER||!KOST||!kostOsparad||(S.uid&&S.uid!==SBUSER.id))return;const ts=KOST.ts;
+  try{await sbFetch('/rest/v1/user_docs',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{user_id:SBUSER.id,doc:'kost',body:KOST,updated_at:new Date().toISOString()}])});if(KOST&&KOST.ts===ts){kostOsparad=false;kostLagra()}}catch(e){}}
+let kostTimer=null;
+function kostSatt(fn){const k=JSON.parse(JSON.stringify(kostNu()));fn(k);k.ts=Date.now();KOST=k;kostOsparad=true;kostLagra();clearTimeout(kostTimer);kostTimer=setTimeout(kostSkicka,600);showSettings()}
+addEventListener('online',()=>{if(kostOsparad)kostSkicka()});
+async function kostUt(){clearTimeout(kostTimer);await kostSkicka();if(!kostOsparad){try{localStorage.removeItem(KOSTK)}catch(e){}}KOST=null;kostOsparad=false}
+
+/* ---------- Filtret ---------- */
+function kostStopp(){const k=kostNu(),B=new Set(K_ATER_B[k.ater]);K_UNDVIK.forEach(([id,,c])=>{if(c&&k.undvik.includes(id))B.add(c)});
+  if(k.undvik.includes('fodmap'))K_TAL.forEach(([id,,c])=>{if(!k.tal.includes(id))B.add(c)});return B}
+const kostPassar=(innehall,B)=>![...innehall].some(c=>c!=='l'&&B.has(c));
+/* Yoghurt med mera blir laktosfri och havregryn glutenfria när det behövs. */
+function kostOrd(t,B){const byt=(s,re,ord)=>s.replace(re,(m,fore,o)=>fore+(o[0]===o[0].toUpperCase()?ord[0].toUpperCase()+ord.slice(1):ord)+' '+o.toLowerCase());
+  if(B.has('l'))t=byt(t,/(^|[^a-zåäö])(yoghurt|kvarg|keso|fetaost|halloumi)(?![a-zåäö])/gi,'laktosfri');if(B.has('g'))t=byt(t,/(^|[^a-zåäö])(havregryn)(?![a-zåäö])/gi,'glutenfria');return t}
+const kostRada=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' eller '+L[L.length-1];
+const VANA=id=>VANOR.find(v=>v.id===id);
+const kostEx=(v,B,n)=>v.ex.filter(x=>kostPassar(x[1],B)).slice(0,n).map(x=>kostOrd(x[0],B));
+/* Vanan så som den passar valen: ok = går att föreslå, t och h = texterna som visas. Rörs inget av exemplen gäller den vanliga texten. */
+function kostVana(v){const B=kostStopp(),t=v.id==='notter'&&B.has('n')?'En liten näve frön':v.t;if(v.om&&!v.om(B))return {ok:false,t,h:v.h};if(!v.ex)return {ok:true,t,h:v.h};
+  const ror=v.ex.some(x=>!kostPassar(x[1],B)||kostOrd(x[0],B)!==x[0]),L=kostEx(v,B,4);return {ok:!!L.length,t,h:ror&&L.length?`Passar dig: ${kostRada(L)}.`:v.h}}
+const vanorVal=()=>VANOR.filter(v=>kostVana(v).ok);
+
+/* ---------- Vanorna ---------- */
+const vanorNu=()=>(Array.isArray(S.settings.vanor)?S.settings.vanor:[]).filter(x=>x&&VANA(x.id)).slice(0,2);
+function vanaSet(id,on){const L=vanorNu().filter(x=>x.id!==id);if(on){if(L.length>=2)return false;L.push({id,fran:today()})}S.settings.vanor=L;markDirty('settings');return true}
+function vanaNar(id,nar){S.settings.vanor=vanorNu().map(x=>{if(x.id!==id)return x;const y={...x};if(nar&&y.nar!==nar)y.nar=nar;else delete y.nar;return y});markDirty('settings')}
+const vanaGjord=(id,k)=>!!(((S.days[k]||{}).vanor||{})[id]);
+function vanaVecka(id){const mon=monday(new Date()),t=today();let n=0;for(let i=0;i<7;i++){const k=dkey(addDays(mon,i));if(k<=t&&vanaGjord(id,k))n++}return n}
+function vanaToggle(id){const k=today(),v={...(day(k).vanor||{})};if(v[id])delete v[id];else v[id]=1;setDay(k,{vanor:v})}
+/* Proteinmålet är ett grovt spann ur vikten man själv skrivit in, avrundat till närmaste fem gram. */
+function kostGram(){const k=kostNu(),v=+k.vikt;if(!k.gram||!(v>=30&&v<=250))return '';const r=x=>Math.round(x*v/5)*5;return `Ungefär ${r(1.2)}–${r(1.6)} gram protein på en dag räcker långt.`}
+/* Raden vid dagens pass. Kortare löppass och lugna dagar kräver inget särskilt och får ingen rad. */
+function kostPassRad(plan,runMin){const B=kostStopp();
+  if(plan==='s')return {t:'Till styrkepasset',d:`Ha en rejäl proteinkälla i varje måltid, till exempel ${kostRada(kostEx(VANA('protein'),B,2))}. Det är dagens totala mängd som räknas, så det är ingen brådska efter passet. ${kostGram()}`.trim()};
+  if(plan==='r'&&runMin>=60)return {t:'Till det långa passet',d:`Ät lite mer kolhydrater i måltiden före och efter, till exempel potatis, ris eller ${kostOrd('havregryn',B)}.`};
+  return null}
+function kostKort(plan,runMin){const L=vanorNu(),rad=L.length||KOST?kostPassRad(plan,runMin):null;if(!L.length&&!rad)return '';
+  return `<section class="card stack" aria-labelledby="h-vanor" data-vanor><h3 id="h-vanor">${L.length>1?'Dagens kostvanor':L.length?'Dagens kostvana':'Mat i dag'}</h3>
+   ${L.map(x=>{const v=VANA(x.id),a=kostVana(v),on=vanaGjord(v.id,today()),n=vanaVecka(v.id);
+    return `<div class="vana"><button class="vanabtn" type="button" data-vana="${v.id}" aria-pressed="${on}" aria-label="${esc(a.t)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+     <div class="grow"><strong>${esc(a.t)}</strong>${a.ok?`<div class="small muted">${K_NAR[x.nar]?K_NAR[x.nar]+'. ':''}${esc(a.h)}</div>`:'<div class="small muted">Vanan passar inte dina kostval. <button class="linkbtn small tall" type="button" data-kostoppna>Välj en annan</button></div>'}<div class="small muted num">${n>=v.mal?`${n} dagar den här veckan – veckans mål är nått.`:`${n} av ${v.mal} dagar den här veckan`}</div></div></div>`}).join('')}
+   ${rad?`<div class="kostrad" data-kostrad><strong>${rad.t}</strong><div class="small muted">${esc(rad.d)}</div></div>`:''}
+   <div><button class="btn ghost sm" type="button" data-kostide>Ge mig en idé</button></div></section>`}
+
+/* ---------- Måltidsidéer ---------- */
+/* Idéer som passar kosten. De som stämmer med någon av de valda vanorna kommer först. */
+function kostIdeer(mal){const B=kostStopp(),V=vanorNu().map(x=>x.id),p=i=>i[4].split(' ').filter(x=>V.includes(x)).length;
+  return K_IDEER.filter(i=>i[3]===mal&&kostPassar(i[2],B)).map((i,n)=>({t:kostOrd(i[0],B),d:i[1],n,p:p(i)})).sort((a,b)=>b.p-a.p||a.n-b.n)}
+function kostByten(){const B=kostStopp(),L=[],h=c=>B.has(c);
+  if(h('o'))L.push(['Lök','det gröna på salladslöken eller purjon'],['Vitlök','silad vitlöksolja']);
+  if(h('g')||h('w'))L.push(['Vanlig pasta','glutenfri pasta'],['Couscous och bulgur','quinoa'],['Vanligt bröd','glutenfritt bröd'+(h('g')?'':' eller surdegsbröd på bara dinkel')]);
+  if(h('r'))L.push(['Äpple och päron','apelsin eller kiwi'],['Honung','lönnsirap']);
+  if(h('m'))L.push(['Mjölk',!h('y')&&!h('b')?'berikad sojadryck':'en annan berikad växtdryck som passar dig']);else if(h('l'))L.push(['Mjölk och yoghurt','laktosfri mjölk och yoghurt']);
+  if(h('k'))L.push(['Köttfärs',!h('b')?'linser eller bönor':!h('y')?'smulad fast tofu':'en liten portion sköljda linser på burk']);
+  if(h('b')&&!h('y'))L.push(['Bönor','fast tofu']);if(h('n'))L.push(['Nötter','pumpafrön eller solrosfrön']);return L}
+function showKostIdeer(ny){if(ny){const t=new Date().getHours();kostVisa={mal:t<10?'f':t>=14&&t<16||t>=21?'m':'l',fran:0}}
+  const A=kostIdeer(kostVisa.mal),n=Math.min(4,A.length),L=Array.from({length:n},(_,i)=>A[(kostVisa.fran+i)%A.length]),Y=kostByten(),V=vanorNu().map(x=>kostVana(VANA(x.id)).t);
+  openSheet(`<header class="top"><div><div class="date">Kost</div><h1>Måltidsidéer</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack"><div class="chips wrap">${Object.entries(K_MAL).map(([k,t])=>`<button class="chip" type="button" data-kostmal="${k}" aria-pressed="${kostVisa.mal===k}">${t}</button>`).join('')}</div>
+   <section class="card stack"><p class="small muted" style="margin:0">${V.length?`Anpassade efter dina val. Det som passar ${esc(V.map(t=>'”'+t+'”').join(' och '))} kommer först.`:'Anpassade efter dina val.'}</p>
+    <div data-kostlista>${L.map(i=>`<div class="hand"><strong>${esc(i.t)}</strong><div class="small muted">${esc(i.d)}</div></div>`).join('')}</div>
+    ${A.length>n?'<div><button class="btn ghost sm" type="button" data-kostfler>Visa andra</button></div>':''}</section>
+   ${Y.length?`<section class="card stack"><h3>Byt så här</h3><div data-kostbyten>${Y.map(([a,b])=>`<div class="hand"><strong>${esc(a)}</strong><div class="small muted">Ta ${esc(b)}.</div></div>`).join('')}</div></section>`:''}
+   <p class="small muted" style="margin:0">Idéerna är en hjälp, inte en garanti vid allergi. Läs alltid innehållsförteckningen, särskilt på såser, buljong och kryddblandningar.</p></div>`)}
+
+/* ---------- Jag → Kost ---------- */
+function kostSum(){const k=kostNu(),u=K_UNDVIK.filter(x=>k.undvik.includes(x[0])).map(x=>x[0]==='fodmap'?'FODMAP':x[1].toLowerCase()),n=vanorNu().length;
+  return [k.ater!=='allt'?K_ATER.find(x=>x[0]===k.ater)[1]:'',u.length?'undviker '+(u.length>2?u.length+' saker':u.join(' och ')):'',n?pl(n,'kostvana','kostvanor'):''].filter(Boolean).join(' · ')||'Specialkost, kostvanor och måltidsidéer'}
+/* Står en kost i råden från en undersökning, men inte bland valen, frågar appen. Inget väljs av sig självt. */
+function kostTips(){if(!halsaPa()||!HALSA||!HALSA.us.length)return null;const k=kostNu(),t=(halsaSenaste().rad||[]).map(r=>r.t).join(' ');
+  return /fodmap/i.test(t)&&!k.undvik.includes('fodmap')&&!k.nejFodmap?'fodmap':null}
+function kostHTML(){const k=kostNu(),val=vanorVal(),nu=vanorNu(),chip=(d,v,t,on)=>`<button class="chip" type="button" data-${d}="${v}" aria-pressed="${on}">${esc(t)}</button>`,tips=kostTips();
+  const V=[...val,...nu.map(x=>VANA(x.id)).filter(v=>!val.includes(v))];
+  return `${tips?`<div class="note"><strong>FODMAP nämns i råden från din undersökning.</strong> Vill du att kostförslagen tar hänsyn till det?<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-kund="fodmap">Ja, lägg till</button><button class="btn ghost sm" type="button" data-ktipsnej>Nej tack</button></div></div>`:''}
+   <div class="setfield"><div class="lab">Jag äter</div><div class="chips wrap">${K_ATER.map(([v,t])=>chip('kater',v,t,k.ater===v)).join('')}</div></div>
+   <div class="setfield"><div class="lab">Jag undviker</div><div class="chips wrap">${K_UNDVIK.map(([v,t])=>chip('kund',v,t,k.undvik.includes(v))).join('')}</div>${k.undvik.includes('fodmap')?'':'<p class="small muted" style="margin:0">FODMAP är vissa kolhydrater, till exempel i vete, lök och bönor, som kan ge magbesvär.</p>'}</div>
+   ${k.undvik.includes('fodmap')?`<div class="setfield"><div class="lab">Det här tål jag ändå</div><div class="chips wrap">${K_TAL.filter(x=>x[0]!=='laktos'||!k.undvik.includes('laktos')).map(([v,t])=>chip('ktal',v,t,k.tal.includes(v))).join('')}</div><p class="small muted" style="margin:0">FODMAP-kost är tänkt att vara sträng bara i några veckor. Lägg till det du märker att du tål, så öppnas fler förslag.</p></div>`:''}
+   <div class="setfield"><div class="lab">Kostvanor – välj en eller två</div><div class="chips wrap">${V.map(v=>chip('hvana',v.id,kostVana(v).t,nu.some(x=>x.id===v.id))).join('')}</div><p class="small muted" style="margin:0">De visas på Idag och bockas av med ett tryck. De påverkar inte om dagen räknas som hel.</p></div>
+   ${nu.filter(x=>VANA(x.id).nar&&kostVana(VANA(x.id)).ok).map(x=>`<div class="setfield"><div class="lab">När passar ”${esc(kostVana(VANA(x.id)).t)}” bäst?</div><div class="chips wrap">${Object.entries(K_NAR).map(([v,t])=>chip('knar',x.id+':'+v,t,x.nar===v)).join('')}</div></div>`).join('')}
+   <div><button class="btn ghost sm" type="button" data-kostide>Visa måltidsidéer</button></div>
+   <label class="setrow tog"><span>Visa protein i gram<span class="small muted d">Ett ungefärligt spann på styrkedagar. Räknas på vikten du skriver in.</span></span><input type="checkbox" class="sw" data-kgram ${k.gram?'checked':''}></label>
+   ${k.gram?`<label class="f">Vikt (kg)<input type="text" inputmode="decimal" autocomplete="off" data-kvikt value="${k.vikt?esc(kgTxt(k.vikt)):''}" placeholder="t.ex. 75"></label>`:''}
+   <p class="small muted" style="margin:0">Kostvalen är privata${SBUSER?' och sparas i ditt konto':''}. De följer inte med i säkerhetskopian, statistiken eller kretsen och skickas inte till AI-tjänsten.</p>`}
+function kostOppna(){setOpen.add('kost');closeSheet();go('jag');setTimeout(()=>{const d=document.querySelector('details[data-sec="kost"]');if(d)d.scrollIntoView({block:'start'})},80)}
+function bindKost(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b)),vax=(L,v)=>L.includes(v)?L.filter(x=>x!==v):[...L,v];
+  on('[data-vana]',b=>vanaToggle(b.dataset.vana));
+  on('[data-hvana]',b=>{const id=b.dataset.hvana,har=vanorNu().some(x=>x.id===id);if(!vanaSet(id,!har)){toast('Högst två kostvanor åt gången');return}showSettings()});
+  on('[data-knar]',b=>{const [id,nar]=b.dataset.knar.split(':');vanaNar(id,nar);showSettings()});
+  on('[data-kater]',b=>kostSatt(k=>{k.ater=b.dataset.kater}));on('[data-kund]',b=>kostSatt(k=>{k.undvik=vax(k.undvik,b.dataset.kund)}));
+  on('[data-ktal]',b=>kostSatt(k=>{k.tal=vax(k.tal,b.dataset.ktal)}));on('[data-ktipsnej]',()=>kostSatt(k=>{k.nejFodmap=true}));
+  on('[data-kgram]',x=>kostSatt(k=>{k.gram=x.checked}),'onchange');
+  on('[data-kvikt]',x=>{const v=parseFloat(String(x.value).replace(',','.'));if(x.value.trim()&&!(v>=30&&v<=250)){toast('Skriv vikten i kilo, till exempel 75');return}kostSatt(k=>{k.vikt=x.value.trim()?Math.round(v*10)/10:null})},'onchange');
+  on('[data-kostide]',()=>showKostIdeer(true));on('[data-kostoppna]',()=>kostOppna());
+  on('[data-kostmal]',b=>{kostVisa={mal:b.dataset.kostmal,fran:0};showKostIdeer()});on('[data-kostfler]',()=>{kostVisa.fran+=4;showKostIdeer()})}
+
+/* ======================================================================
    Min hälsa: läs in en undersökning, få fokusområden och kostvanor.
    Hälsovärdena ligger i ett eget privat dokument (user_docs doc='halsa') och hålls bara i minnet här: de hamnar aldrig i settings,
    på telefonen, i säkerhetskopian, i statistiken eller i kretsen. Dokumentet: {v:1, us:[undersökning], plan:{ts,fokus,andr}}.
    undersökning = {id,titel,datum,ts,varden:[{n,v,t,e,lo,hi,g}],rad:[{t,o}]}.
    settings.halsaPa = delen är påslagen för kontot (länken #min-halsa). settings.halsaAi = {on,consentAt}: eget samtycke för hälsovärden.
-   settings.vanor = [{id,fran}] (högst två). days[k].vanor = {id:1} (avbockade kostvanor).
+   Kostvanorna finns i delen Kost ovanför.
    ====================================================================== */
 let HALSA=null,H=null,halsaLank=/^#min-halsa$/.test(location.hash),halsaBusy=false,halsaMsg='',halsaDel=false,halsaOnsk='';
 const halsaPa=()=>!!S.settings.halsaPa&&aiAvail();
@@ -6794,30 +7002,6 @@ const H_GRUPP={hjarta:'Hjärta och kärl',blodtryck:'Blodtryck',blodfetter:'Blod
 const H_FOKUS={kondition:'Kondition och cirkulation',jamn_energi:'Jämnare energi efter maten',fetter:'Bättre fetter',styrka:'Muskler och greppstyrka',rorlighet:'Rörlighet och återhämtning',vardagsrorelse:'Mer rörelse i vardagen'};
 const AI_FEL_H={...AI_FEL_B,gammal:'Appens serverdel behöver uppdateras innan undersökningar kan läsas in.'};
 const H_CHUNK=36000,H_PDF_MAX=4.4e6,H_TXT_MAX=25e6,H_ANROP=15,H_KOST=2;
-/* Kostvanor: mal = dagar i veckan. Mängderna följer de svenska kostråden. */
-const VANOR=[
- {id:'gront',mal:5,t:'Grönt till varje måltid',h:'Grönsaker, frukt eller bär. Ungefär 500 gram på en dag.',w:'Ger fibrer och mättar bra.'},
- {id:'baljvaxter',mal:4,t:'Baljväxter i dag',h:'Bönor, linser, kikärter eller ärter i någon måltid.',w:'Fibrer och protein som ger jämnare energi.'},
- {id:'fullkorn',mal:5,t:'Fullkorn i stället för vitt',h:'Bröd, pasta, gryn eller flingor med fullkorn.',w:'Mättar längre och ger jämnare energi.'},
- {id:'fisk',mal:2,t:'Fisk eller skaldjur i dag',h:'Två till tre gånger i veckan räcker, gärna fet fisk ibland.',w:'Ger bra fetter.'},
- {id:'notter',mal:5,t:'En liten näve nötter',h:'Två till tre matskedar osaltade nötter eller frön.',w:'Ger bra fetter och mättar.'},
- {id:'rapsolja',mal:5,t:'Olja i stället för smör',h:'Rapsolja eller annat flytande fett i matlagningen.',w:'Byter mättat fett mot bättre fetter.'},
- {id:'salt',mal:5,t:'Mindre salt i dag',h:'Smaka av med örter, citron eller peppar. Högst 6 gram salt på en dag.',w:'Det mesta saltet finns i färdigmat, bröd och pålägg.'},
- {id:'protein',mal:5,t:'Protein i varje måltid',h:'Till exempel ägg, bönor, fisk, kyckling eller yoghurt.',w:'Hjälper musklerna att byggas upp efter träningen.'},
- {id:'dryck',mal:5,t:'Vatten till maten',h:'I stället för läsk, juice eller annan söt dryck.',w:'Ett enkelt sätt att få mindre socker.'},
- {id:'charkfritt',mal:5,t:'En dag utan chark',h:'Byt korv, skinka och bacon mot något annat.',w:'Ger mindre salt och mättat fett.'}];
-const VANA=id=>VANOR.find(v=>v.id===id);
-const vanorNu=()=>(Array.isArray(S.settings.vanor)?S.settings.vanor:[]).filter(x=>x&&VANA(x.id)).slice(0,2);
-function vanaSet(id,on){const L=vanorNu().filter(x=>x.id!==id);if(on){if(L.length>=2)return false;L.push({id,fran:today()})}S.settings.vanor=L;markDirty('settings');return true}
-const vanaGjord=(id,k)=>!!(((S.days[k]||{}).vanor||{})[id]);
-function vanaVecka(id){const mon=monday(new Date()),t=today();let n=0;for(let i=0;i<7;i++){const k=dkey(addDays(mon,i));if(k<=t&&vanaGjord(id,k))n++}return n}
-function vanaToggle(id){const k=today(),v={...(day(k).vanor||{})};if(v[id])delete v[id];else v[id]=1;setDay(k,{vanor:v})}
-function vanorCard(){const L=vanorNu();if(!halsaPa()||!L.length)return '';
-  return `<section class="card stack" aria-labelledby="h-vanor" data-vanor><h3 id="h-vanor">${L.length>1?'Dagens kostvanor':'Dagens kostvana'}</h3>
-   ${L.map(x=>{const v=VANA(x.id),on=vanaGjord(v.id,today()),n=vanaVecka(v.id);
-    return `<div class="vana"><button class="vanabtn" type="button" data-vana="${v.id}" aria-pressed="${on}" aria-label="${esc(v.t)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-     <div class="grow"><strong>${esc(v.t)}</strong><div class="small muted">${esc(v.h)}</div><div class="small muted num">${n>=v.mal?`${n} dagar den här veckan – veckans mål är nått.`:`${n} av ${v.mal} dagar den här veckan`}</div></div></div>`}).join('')}</section>`}
-
 /* ---------- Dokumentet ---------- */
 const halsaTom=()=>({v:1,us:[],plan:null});
 function halsaLas(body){const b=body?JSON.parse(JSON.stringify(body)):null;HALSA=b&&Array.isArray(b.us)?{...b,plan:b.plan||null}:halsaTom()}
@@ -7095,7 +7279,7 @@ function halsaAndringar(){const st=S.settings,s=+st.strength||0,c=+st.cardio||0,
   st1('stund_lunch','efterlunch','efter lunch','12:45','gang','Gångpaus varje dag efter lunch');
   st1('stund_middag','h-middag','efter middagen','18:30','gang','Gångpaus varje dag efter middagen');
   st1('stund_kvall','h-kvall','på kvällen','20:30','lugn','Lugn rörelsepaus på kvällen');
-  const har=vanorNu().map(x=>x.id);VANOR.filter(v=>!har.includes(v.id)).forEach(v=>add('vana_'+v.id,`Kostvana: ${v.t}. ${v.w}`,'vana',v.id));
+  const har=vanorNu().map(x=>x.id);vanorVal().filter(v=>!har.includes(v.id)&&!v.om0).forEach(v=>add('vana_'+v.id,`Kostvana: ${v.t}. ${v.w}`,'vana',v.id));
   return L}
 /* Senaste värdet av varje mätning och alla råd från de senaste ett och ett halvt åren, så att en kort egen text inte tränger undan en hel undersökning. */
 function halsaSenaste(){const L=hUs(),ny=L[0],K=new Set(),R=new Set(),varden=[],rad=[];if(!ny)return null;
@@ -7108,7 +7292,7 @@ function hFelPastar(t,varden){const s=String(t).toLocaleLowerCase('sv-SE');if(!/
   return varden.some(({x})=>{const l=hLage(x);if(l&&l!=='inom')return false;const n=x.n.toLocaleLowerCase('sv-SE').replace(/[ ,(].*$/,'').replace(/-kolesterol$/,'');return n.length>=3&&s.includes(n)})}
 function halsaUnderlag(onskemal){const A=halsaSenaste(),st=S.settings;if(!A)return null;const lista=halsaAndringar();
   const nu=[`${+st.strength||0} styrkepass och ${+st.cardio||0} löppass i veckan`,progMode()?'Styrkan följer ett eget program. Övningarna i det ändras inte.':'Appen bygger styrkepassen',`Mål: ${goalsOf().map(g=>GOAL_SV[g]).join(', ')}`,`Stegmål ${+st.stepGoal||0}${st.adaptSteps?', anpassas automatiskt':''}`,vardagFull()?`${+st.moveGoal||8} rörelsepauser per dag`:'Vardagsrörelsen är nedtonad efter eget val',
-    ...anchors().map(x=>`Stund: ${x.label} (${ANCHOR_KIND[x.kind||'']||'rörelsepaus'})`.slice(0,160)),...vanorNu().map(x=>'Kostvana: '+VANA(x.id).t),...effIssues().filter(i=>ISSUE_SV[i]).map(i=>'Känsligt område: '+ISSUE_SV[i])].slice(0,20);
+    ...anchors().map(x=>`Stund: ${x.label} (${ANCHOR_KIND[x.kind||'']||'rörelsepaus'})`.slice(0,160)),...vanorNu().filter(x=>!VANA(x.id).om0).map(x=>'Kostvana: '+VANA(x.id).t),...effIssues().filter(i=>ISSUE_SV[i]).map(i=>'Känsligt område: '+ISSUE_SV[i])].slice(0,20);
   return {lista,A,U:{varden:A.varden.slice(0,120).map(({x,u,gammal})=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:(hVarde(x)+(gammal?` (mätt ${u.datum.slice(0,4)})`:'')).slice(0,110),ref:(hRef(x)+(hLage(x)?`, värdet är ${hLage(x)}${hLage(x)==='inom'?'':' referensen'}`:'')).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
     rad:A.rad.map(r=>r.t.slice(0,200)).slice(0,40),nu,andringar:lista.map(a=>({id:a.id,text:a.text.slice(0,200)})),onskemal:String(onskemal||'').trim().slice(0,300)}}}
 async function halsaForslag(){if(halsaBusy||!HALSA||!HALSA.us.length)return;halsaMsg='';
@@ -7140,9 +7324,9 @@ async function halsaSvar(id,vad){if(halsaBusy)return;const a=HALSA&&HALSA.plan&&
 /* ---------- Jag → Min hälsa ---------- */
 const hSum=()=>{const u=hUs()[0];return u?`Senast ${hDatum(u.datum)}${vanorNu().length?' · '+pl(vanorNu().length,'kostvana','kostvanor'):''}`:'Anpassa efter en undersökning'};
 function halsaHTML(){if(!SBUSER)return '<p class="small muted" style="margin:0">Kräver inloggning.</p>';if(!HALSA)return '<p class="small muted" style="margin:0">Dina hälsovärden hämtas när du är ansluten.</p>';
-  const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'):[],ja=P?P.andr.filter(a=>a.st==='ja'):[],har=vanorNu().map(x=>x.id);
+  const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'&&!(a.k==='vana'&&!(VANA(a.v)&&kostVana(VANA(a.v)).ok))):[],ja=P?P.andr.filter(a=>a.st==='ja'):[];
   const sen=halsaSenaste(),visa=d=>d&&!(sen&&hFelPastar(d,sen.varden))?`<div class="small muted">${esc(d)}</div>`:'';
-  const kort=a=>`<div class="hand"><strong>${esc(a.text)}</strong>${visa(a.d)}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">Godkänn</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">Hoppa över</button>`:`<span class="small">✓ Godkänd</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">Ångra</button>`}</div></div>`;
+  const kort=a=>`<div class="hand"><strong>${esc(a.text)}</strong>${visa(a.d)}${a.k==='vana'&&VANA(a.v)&&kostVana(VANA(a.v)).h!==VANA(a.v).h?`<div class="small muted">${esc(kostVana(VANA(a.v)).h)}</div>`:''}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">Godkänn</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">Hoppa över</button>`:`<span class="small">✓ Godkänd</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">Ångra</button>`}</div></div>`;
   return `${L.length?'':'<p class="small" style="margin:0">Lägg in en undersökning så läser AI:n av värdena. Du kontrollerar dem och får sedan förslag på träning, kostvanor och vardagsrutiner. Inget ändras förrän du godkänner det.</p>'}
    ${!aiOn()?'<p class="small muted" style="margin:0">AI-hjälpen behöver vara på för att läsa in en undersökning.</p><div><button class="btn ghost sm" type="button" data-haion>Slå på AI-hjälpen</button></div>'
      :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?'Fortsätt granska':H&&H.steg==='las'?'Läser av…':L.length?'Läs in en till undersökning':'Läs in en undersökning'}</button></div>`}
@@ -7153,13 +7337,11 @@ function halsaHTML(){if(!SBUSER)return '<p class="small muted" style="margin:0">
    <div class="setfield"><label class="f">Något särskilt du vill förbättra?<input type="text" data-honsk maxlength="300" value="${esc(halsaOnsk)}" autocomplete="off" placeholder="t.ex. jämnare energi på eftermiddagen"></label>
     <div><button class="btn ghost sm" type="button" data-hforslag ${halsaBusy?'disabled':''}>${halsaBusy?'Tar fram förslag…':P?'Ta fram nya förslag':'Ta fram förslag'}</button></div>
     <p class="small muted" role="status" aria-live="polite" style="margin:0" ${halsaMsg?'':'hidden'}>${esc(halsaMsg)}</p></div>`:''}
-   <div class="setfield"><div class="lab">Kostvanor – välj en eller två</div><div class="chips wrap">${VANOR.map(v=>`<button class="chip" type="button" data-hvana="${v.id}" aria-pressed="${har.includes(v.id)}">${esc(v.t)}</button>`).join('')}</div><p class="small muted" style="margin:0">De visas på Idag och bockas av med ett tryck. De påverkar inte om dagen räknas som hel.</p></div>
+   <div class="setfield"><div class="lab">Kostvanor</div><p class="small muted" style="margin:0">Kostvanor och specialkost väljer du under Kost. Förslagen här tar hänsyn till dina val.</p><div><button class="btn ghost sm" type="button" data-kostoppna>Öppna Kost</button></div></div>
    <label class="setrow tog"><span>Hälsovärden får skickas till AI-tjänsten<span class="small muted d">Behövs för att läsa in undersökningar och ta fram förslag. Skilt från den vanliga AI-hjälpen.</span></span><input type="checkbox" class="sw" data-hsam ${halsaSamtycke()?'checked':''}></label>
    <p class="small muted" style="margin:0">Värdena ligger privat i ditt konto. De följer inte med i säkerhetskopian, statistiken eller kretsen. Appen ställer inga diagnoser, och förslagen ersätter inte det du fått veta vid undersökningen.</p>
    ${L.length?`<div><button class="linkbtn small tall" type="button" data-hrensa>${halsaDel?'Tryck igen för att ta bort allt':'Ta bort alla hälsovärden'}</button></div>`:''}`}
 function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b));
-  on('[data-vana]',b=>vanaToggle(b.dataset.vana));
-  on('[data-hvana]',b=>{const id=b.dataset.hvana,har=vanorNu().some(x=>x.id===id);if(!vanaSet(id,!har)){toast('Högst två kostvanor åt gången');return}showSettings()});
   on('[data-haion]',()=>applySetting('ai',true));on('[data-hstart]',()=>showHalsaLas());on('[data-hforslag]',()=>halsaForslag());
   on('[data-honsk]',x=>{halsaOnsk=x.value},'oninput');on('[data-hvisa]',b=>showUndersokning(b.dataset.hvisa));
   on('[data-hja]',b=>halsaSvar(b.dataset.hja,'ja'));on('[data-hnej]',b=>halsaSvar(b.dataset.hnej,'nej'));on('[data-hangra]',b=>halsaSvar(b.dataset.hangra,'angra'));
@@ -7183,7 +7365,7 @@ function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(s
 function bind(root){
   rpFitAll(root);bindRunProfile(root);bindWake(root);
   root.querySelectorAll('[data-gojag]').forEach(b=>b.onclick=()=>{closeSheet();go('jag')});
-  bindKrets(root);bindAI(root);bindHalsa(root);
+  bindKrets(root);bindAI(root);bindKost(root);bindHalsa(root);
   if(root.querySelector&&root.querySelector('#ancBox'))bindAnchors(root);
   root.querySelectorAll('[data-addsteps]').forEach(b=>b.onclick=()=>{const k=today();setDay(k,{steps:Math.min(100000,Math.max(0,(+day(k).steps||0)+ +b.dataset.addsteps))})});
   root.querySelectorAll('[data-stepq]').forEach(b=>b.onclick=()=>{const v=stepEstimate(b.dataset.stepq);saveSteps(today(),v,true);toast(`Ungefär ${v.toLocaleString('sv-SE')} steg sparade`)});
@@ -7228,7 +7410,7 @@ function bind(root){
   {const pw=root.querySelector('#lgPw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')lgGo()}}
   root.querySelectorAll('[data-lgskip]').forEach(b=>b.onclick=()=>{S.settings.skipLogin=true;lsSave();closeSheet();if(!S.settings.onb)showOnboarding()});
   root.querySelectorAll('[data-login]').forEach(b=>b.onclick=()=>{loginState={mode:'login',email:(SBUSER&&SBUSER.email)||loginState.email||''};showLogin()});
-  root.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async()=>{try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(e){}sbSaveSess(null);SBUSER=null;HALSA=null;H=null;cloud='lokal';cloudReady=false;K={rows:null,err:false,at:0,busy:false,pause:false,pepp:[],sel:null,shown:new Set()};const hadLib=WORKOUTS.length>0&&BUILD==='public';try{localStorage.removeItem(LIBK)}catch(e){}closeSheet();toast('Utloggad – data finns kvar på telefonen');if(hadLib)setTimeout(()=>location.reload(),800)});
+  root.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async()=>{await kostUt();try{await sbFetch('/auth/v1/logout',{method:'POST'})}catch(e){}sbSaveSess(null);SBUSER=null;HALSA=null;H=null;cloud='lokal';cloudReady=false;K={rows:null,err:false,at:0,busy:false,pause:false,pepp:[],sel:null,shown:new Set()};const hadLib=WORKOUTS.length>0&&BUILD==='public';try{localStorage.removeItem(LIBK)}catch(e){}closeSheet();toast('Utloggad – data finns kvar på telefonen');if(hadLib)setTimeout(()=>location.reload(),800)});
   root.querySelectorAll('[data-painok]').forEach(b=>b.onclick=()=>{S.settings.painAlert=null;gentleOn={date:'',s:false,r:false};markDirty('settings');render()});
   root.querySelectorAll('[data-gentle]').forEach(b=>b.onclick=()=>{const [t,v]=b.dataset.gentle.split(':');if(gentleOn.date!==today())gentleOn={date:today(),s:false,r:false};gentleOn[t]=v==='1';
     if(document.querySelector('#sheet.open')&&sheetCtx)rerenderSheet();else render()});
