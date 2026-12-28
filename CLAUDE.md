@@ -1,6 +1,6 @@
 # JuztMove – instruktioner för Claude
 
-Träningsapp (PWA) för vardagsrörelse, styrka, löpning och rörlighet. Allt UI är på svenska.
+Träningsapp (PWA) för vardagsrörelse, styrka, löpning och rörlighet. UI på svenska (förval) och engelska.
 Publiceras med GitHub Pages från `main` (roten). Inloggning och data: Supabase (e-post + lösenord, tabellen `user_docs` med RLS – se `supabase/schema.sql`).
 
 Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
@@ -8,6 +8,7 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 ## Filer
 - `src/index.src.html` – **källkoden. Ändra bara här.** Innehåller platshållarna `__BUILD__`, `__LIBRARY__`, `__PUBLIC_HEAD__`, `__VERSION__`.
 - `src/build.py` – bygger `index.html` i roten. Kör `python src/build.py` efter varje ändring och committa både källan och `index.html`.
+- `src/i18n.py`, `src/en.json` – engelskan. Appen skrivs på svenska i `index.src.html`, och bygget lägger in den engelska texten bredvid. Se Språk nedan.
 - `index.html`, `version.json` – genererade, ändra aldrig för hand. `version.json` är versionssträngen som appen jämför mot för att visa "Ny version finns".
 - `config.js` – Supabase-URL och publishable key (publik nyckel, får ligga här). Ändra inte.
 - `sw.js` – service worker. Höj `CACHE`-versionen när ikoner, manifest eller typsnitt ändras.
@@ -24,6 +25,12 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 - Rubriker och siffror i Manrope 700/800 med tätt teckenavstånd, brödtext i IBM Plex Sans. Inga versaler i rubriker.
 - Inga röda varningar, inga tonade gradienter.
 - Tema: Auto/Ljust/Mörkt (`settings.theme`, Jag → Utseende). Varje regel för mörkt läge finns både som `:root[data-theme="dark"]` och under `prefers-color-scheme: dark` med `:root:not([data-theme="light"])`. Inga hårdkodade färger utanför variablerna.
+
+## Språk
+- Valet ligger i `settings.lang` (`sv` förval, `en`) och på enheten i `rs-lang`. Byte laddar om sidan. `EN`, `LOC` och `DEC` finns som konstanter.
+- Skriv ny text på svenska som vanligt och lägg till den engelska i `src/en.json`: `text` för fast text (`"svenska"`, eller `"svenska@@funktionsnamn"` när ordet betyder olika saker), `data` för värden som sparas (muskelgrupper, passtitlar) och bara översätts när de visas. `{0}` är ett inlagt värde. `python src/i18n.py` listar texter som saknar engelska.
+- Sparad data och nycklar är alltid på svenska, även när appen visas på engelska. Visa dem med `tesc()` (eller `tx()`), övningsnamn med `exNamn()`, antal pass med `plP()`. Jämför aldrig mot en översatt text, använd nyckeln.
+- `tests/sprak.test.js` går igenom sidorna på engelska och fäller svensk text.
 
 ## Regler som inte får brytas
 1. **Användarnas sparade data får aldrig gå sönder.** Lägg bara till nya fält, byt aldrig namn på eller ta bort befintliga (settings, days-ÅÅÅÅ-MM, log-ÅÅÅÅ-MM, library, halsa, kost). Data från molnet kan vara fryst – klona (JSON) innan den ändras.

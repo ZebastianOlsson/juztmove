@@ -3,6 +3,9 @@
 ## Positionering
 Användaren väljer själv vad appen ska handla om: styrka, löpning, vardagsrörelse eller en blandning. Hybridappar (Edge, Runna) riktar sig till folk som redan tränar mycket; pausappar (Wakeout, MoveDose) ger korta pauser men ingen helhetsplan. JuztMove samlar träning och vardagsrörelse i en plan och låter var och en bestämma hur stor plats delarna tar.
 
+## Språk
+Hela appen finns på svenska och engelska. Svenska är förval, och språket väljs på välkomstsidan eller under Jag. Det användaren själv har skrivit översätts aldrig.
+
 ## Designprinciper
 
 1. Golv, inte tak

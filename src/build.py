@@ -3,6 +3,7 @@ Kör från repots rot:  python src/build.py
 Passbiblioteket byggs aldrig in – det laddas från användarens eget Supabase-konto."""
 import hashlib, json
 from pathlib import Path
+from i18n import oversatt
 root = Path(__file__).resolve().parent.parent
 src = (root / 'src' / 'index.src.html').read_text(encoding='utf-8')
 head = '''<link rel="manifest" href="manifest.webmanifest">
@@ -11,6 +12,8 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=8">
 <meta name="apple-mobile-web-app-title" content="JuztMove">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">'''
+src, tolk = oversatt(src)  # engelskan ur src/en.json, se src/i18n.py
+if tolk.fel: raise SystemExit('Fel antal {n} i en.json: ' + '; '.join(k for k, _ in tolk.fel))
 out = (src.replace('__PUBLIC_HEAD__', head)
           .replace('__LIBRARY__', '{"programs":[],"workouts":[]}')
           .replace('__BUILD__', 'public'))

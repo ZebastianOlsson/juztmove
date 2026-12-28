@@ -2,7 +2,7 @@
 // Kör: node tests/ai-server.test.mjs   (Node 22.18 eller senare läser .ts direkt)
 import { valideraUnderlag, valideraTolkning, arUppgift, tillatOrigin, veckaFor, TOLKA_SCHEMA, UPPGIFTER,
   valideraMalUnderlag, valideraMal, valideraPassUnderlag, valideraPass, PASS_SCHEMA, MAL_SCHEMA,
-  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA, valideraProgramUnderlag, valideraProgram, PROGRAM_SCHEMA, innehall } from '../supabase/functions/ai/uppgifter.ts';
+  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA, valideraProgramUnderlag, valideraProgram, PROGRAM_SCHEMA, innehall, arSprak, systemFor } from '../supabase/functions/ai/uppgifter.ts';
 
 const out = [], ok = (c, m) => out.push([!!c, m]);
 const bra = () => ({ typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: 'tungt', ovningar: [] });
@@ -157,6 +157,11 @@ const fo = { varden: [{ namn: 'Testvärde A', varde: '4,25 x', ref: '', grupp: '
 ok(H2.underlag(fo, H2.maxTecken).ok && !H2.underlag({ ...fo, varden: [] }, H2.maxTecken).ok && !H2.underlag({ ...fo, andringar: [] }, H2.maxTecken).ok, 'förslag: kräver värden eller råd, och ändringar att välja bland');
 const fsv = H2.svar({ fokus: [{ omrade: 'fetter', darfor: 'a' }, { omrade: 'hittepa', darfor: 'b' }], andringar: [{ id: 'vana_fisk', fokus: 'fetter', darfor: 'c' }, { id: 'vana_fisk', fokus: 'fetter', darfor: 'c' }, { id: 'egen', fokus: 'fetter', darfor: 'd' }] }, fo);
 ok(fsv.ok && fsv.v.fokus.length === 1 && fsv.v.andringar.length === 1, 'förslag: bara kända fokusområden och ändringar ur listan');
+
+// språk: engelska läggs till sist i instruktionen, svenska är oförändrat
+ok(arSprak(undefined) && arSprak('sv') && arSprak('en') && !arSprak('de') && !arSprak(1), 'språk: bara sv och en');
+ok(Object.values(UPPGIFTER).every(U => systemFor(U.system, undefined) === U.system && systemFor(U.system, 'en').startsWith(U.system) && /brittisk engelska/.test(systemFor(U.system, 'en'))), 'språk: instruktionen byter språk bara för engelska');
+ok(!valideraForklara({ text: 'See your doctor first.' }, { sammanhang: 'program', fakta: ['x'] }).ok, 'språk: vårdråd stoppas även på engelska');
 
 let fail = 0; out.forEach(([c, m]) => { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ });
 console.log(fail ? `${fail} FEL av ${out.length}` : `ALLA OK (${out.length} kontroller)`);

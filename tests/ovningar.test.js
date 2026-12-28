@@ -43,12 +43,17 @@ const { chromium } = require('playwright');
     ok(['Smith Machine Squat', 'Machine Fly', 'Smith Machine Bench Press'].map(n => muscleOf(n)).join() === 'Ben,Bröst,Bröst', 'maskinövningar räknas till rätt muskelgrupp'); ok(muscleOf('Lårcurl') === 'Ben' && muscleOf('Reverse Fly') === 'Axlar', 'lårcurl är ben, reverse fly är axlar');
     Object.keys(HOWTO).forEach(k => ok(HOWTO_EN[k] && EX_EN[k] && !/[åäö]/i.test(HOWTO_EN[k] + EX_EN[k]), `engelskt namn och engelsk text: ${k}`)); ok(Object.keys(HOWTO_EN).every(k => HOWTO[k]), 'inga lösa engelska texter');
     ok(Object.keys(LIK_TXT).sort().join() === Object.keys(LIK_TXT_EN).sort().join() && !/[åäö]/i.test(Object.values(LIK_TXT_EN).join()), 'egna övningar har engelska texter');
-    ok(exNamn('Bänkpress') === 'Bänkpress', 'svenska namn utan valt språk'); window.EN = true; LIK_CACHE.clear();
-    ok(exNamn('Bänkpress / Mitt namn') === 'Bench press / Mitt namn' && howTo('Bänkpress') === HOWTO_EN['Bänkpress'] && howTo('Bench Press') === HOWTO_EN['Bänkpress'] && howTo('Seated Hammer Curl') === LIK_TXT_EN.sithammer, 'engelska visas när språket är engelska'); delete window.EN; LIK_CACHE.clear();
+    ok(exNamn('Bänkpress') === 'Bänkpress', 'svenska namn utan valt språk');
     /* Eget val av figur */
     S.settings.exFig = { 'Hittepåövning': 'Hammercurl', 'Side Bend': '' }; ok(exAnimKey('Hittepåövning') === 'curl' && howTo('Hittepåövning') === HOWTO['Hammercurl'] && muscleOf('Hittepåövning') === 'Armar', 'valet styr figur, text och muskelgrupp'); ok(exAnimKey('Side Bend') === null, 'ingen figur om man valt det'); S.settings.exFig = {};
     EXDB.forEach(e => { if (!howTo(e.n)) ok(false, `text saknas: ${e.n}`) });
     return out });
+  /* Samma sida på engelska */
+  await p.evaluate(() => localStorage.setItem('rs-lang', 'en')); await p.reload(); await p.waitForTimeout(300);
+  R.push(...await p.evaluate(() => {
+    const out = [], ok = (c, m) => out.push([!!c, m]);
+    ok(exNamn('Bänkpress / Mitt namn') === 'Bench press / Mitt namn' && howTo('Bänkpress') === HOWTO_EN['Bänkpress'] && howTo('Bench Press') === HOWTO_EN['Bänkpress'] && howTo('Seated Hammer Curl') === LIK_TXT_EN.sithammer, 'engelska visas när språket är engelska');
+    return out }));
   R.push([!errs.length, 'inga JS-fel ' + errs.join(' | ')]);
   const fel = R.filter(r => !r[0]); fel.forEach(r => console.log('FEL', r[1]));
   console.log(fel.length ? `${fel.length} FEL av ${R.length}` : `ALLA OK (${R.length} kontroller)`);

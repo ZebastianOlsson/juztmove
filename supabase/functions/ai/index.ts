@@ -1,5 +1,5 @@
 /* Serverfunktionen "ai" (Supabase Edge Function, Deno).
-   Tar emot { uppgift, underlag } från inloggade användare, kör en uppgift ur den fasta listan i uppgifter.ts
+   Tar emot { uppgift, underlag, sprak? } från inloggade användare, kör en uppgift ur den fasta listan i uppgifter.ts
    mot AI-tjänsten och returnerar ett validerat JSON-svar.
 
    Hemligheter / miljövariabler (Supabase → Edge Functions → Secrets):
@@ -15,7 +15,7 @@
 
    Loggar aldrig underlagets innehåll. Bilder sparas eller loggas aldrig – de skickas bara vidare till AI-tjänsten. Skickar aldrig e-post, namn eller användar-id till AI-tjänsten. */
 import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
-import { UPPGIFTER, arUppgift, tillatOrigin, veckaFor, innehall } from './uppgifter.ts';
+import { UPPGIFTER, arUppgift, tillatOrigin, veckaFor, innehall, arSprak, systemFor } from './uppgifter.ts';
 
 const env = (k: string, d = '') => Deno.env.get(k) ?? d;
 const MODELL = env('AI_MODELL').trim();
@@ -108,8 +108,8 @@ Deno.serve(async (req) => {
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return felSvar(400, 'ogiltigt_underlag', origin); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return felSvar(400, 'ogiltigt_underlag', origin);
-  const { uppgift, underlag } = body as Record<string, unknown>;
-  if (Object.keys(body as object).some(k => k !== 'uppgift' && k !== 'underlag')) return felSvar(400, 'ogiltigt_underlag', origin);
+  const { uppgift, underlag, sprak } = body as Record<string, unknown>;
+  if (Object.keys(body as object).some(k => k !== 'uppgift' && k !== 'underlag' && k !== 'sprak') || !arSprak(sprak)) return felSvar(400, 'ogiltigt_underlag', origin);
   if (!arUppgift(uppgift)) return felSvar(400, 'okand_uppgift', origin);
   if (!MODELL) { console.error('ai: AI_MODELL saknas'); return felSvar(503, 'serverfel', origin); }
   const U = UPPGIFTER[uppgift];
@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
     msg = await ai.messages.create({
       model: U.bild ? BILDMODELL : MODELL,
       max_tokens: U.maxTokens,
-      system: U.system,
+      system: systemFor(U.system, sprak),
       output_config: { effort: 'low', format: { type: 'json_schema', schema: U.schema } },
       messages: [{ role: 'user', content: innehall(uppgift, u.v) }],
     }, { timeout: Math.max(TIMEOUT_MS, U.tid ?? (U.bild ? 45000 : 0)), maxRetries: U.tid ? 0 : 1 });

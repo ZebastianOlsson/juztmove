@@ -302,7 +302,7 @@ export const FORKLARA_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['text'],
   properties: { text: { type: 'string' } },
 };
-const VARD = /vård|läkare|doktor|fysioterap|sjukgymnast|naprapat|kiropraktor|diagnos|behandl/i;
+const VARD = /vård|läkare|doktor|fysioterap|sjukgymnast|naprapat|kiropraktor|diagnos|behandl|doctor|physician|physio|chiropract|medical|treatment/i;
 const tal = (t: string) => (t.replace(/(\d),(\d)/g, '$1.$2').match(/\d+(?:\.\d+)?/g) || []).map(Number);
 /* Svaret underkänns om det är för långt, har fler än två meningar, nämner vård eller har en siffra som inte står i fakta. */
 export function valideraForklara(x: unknown, u?: ForklaraUnderlag): Ok<{ text: string }> | Fel {
@@ -625,3 +625,11 @@ export function innehall(uppgift: string, v: unknown): string | Block[] {
   }
   return JSON.stringify(v);
 }
+
+/* ---------- Språk: appen finns på svenska och engelska. Utan "sprak" är svaret på svenska. ---------- */
+export const arSprak = (v: unknown) => v === undefined || v === 'sv' || v === 'en';
+export const ENGELSKA = `
+
+Användaren har appen på engelska. Skriv alla egna texter i svaret (titlar, förklaringar och meningar) på enkel brittisk engelska, i tilltalet "you", även där reglerna ovan säger svenska. Använd decimalpunkt.
+Värden från fasta listor och namn ur underlaget (till exempel övningsnamn, muskelgrupper, upplägg och id) skrivs exakt som de står där och översätts aldrig. Namn på mätvärden (namn i varden) skrivs på svenska, eftersom appen översätter dem själv. Användarens egna ord återges som de är skrivna.`;
+export const systemFor = (system: string, sprak: unknown) => sprak === 'en' ? system + ENGELSKA : system;
