@@ -70,7 +70,9 @@ Gäller allt som byggs med AI framöver.
 - Användaren väljer löpmål (`settings.runGoal`: behålla, snabbare, orka längre, eller inget). Utan mål väljer appen pass som förut. Nybörjarspåret har ingen plan.
 - Planen går i block om fyra veckor, tre som ökar och en lättare. Veckan räknas ur loggen, så ett uppehåll flyttar inte fram planen och inget räknas som missat.
 - Högst ett hårt pass i veckan. Långpasset blir högst 10 % längre än det längsta passet de senaste 30 dagarna.
-- Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass som känns lätta höjer inte farten.
+- Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass ändrar aldrig farten, varken upp eller ner. Känns de för tunga föreslås lägre fart i timern.
+- Nybörjarspåret (gång/jogg): ett steg i taget. Känns det för tungt sänks joggfarten (`settings.nybJog`, lägst 5,5 km/h), aldrig 10 km-farten. Veckans planerade pass får aldrig backa ett steg på grund av veckotaket. 10 km-fart och beräknade tider visas inte för nybörjare.
+- Kom igång: målen följer de delar man valt. Utan styrka visas inget målsteg, utan löpning visas inte "Bättre kondition". Schemat börjar på dagens veckodag när frågorna är klara.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
 
 ### Översikten under Pass
