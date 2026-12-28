@@ -575,7 +575,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='9968b99091';
+const BUILD='public', VERSION='f79da3e8f4';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1896,9 +1896,9 @@ const ANIMS2={
       {hip:[80,108],kl:[66,90],kr:[94,90],fl:[62,104],fr:[98,104],sh:[84,74],sl:[72,73],sr:[96,77],el:[86,92],er:[104,92],hn:[106,104],hd:[86,61]}],
   dyn:(p,m,eq)=>`<circle cx="${p.hn[0].toFixed(1)}" cy="${p.hn[1].toFixed(1)}" r="6" fill="${eq}"/>`},
  cossack:{bones:[['hip','k1',6,'n'],['k1','a1',6,'n'],['a1','t1',4,'n'],['hip','k2',6,'n'],['k2','a2',6,'n'],['a2','t2',4,'n'],['hip','sh',8,'n'],['sl','sr',6,'n'],['sl','el',5,'n'],['el','hn',5,'n'],['sr','er',5,'n'],['er','hn',5,'n']],heads:[['hd',8]],fr:cossackFrames()},
- calfstretch:SF({s:{k1:-1,k2:-1,e1:-1,e2:-1},props:`<rect x="128" y="20" width="6" height="99" fill="var(--line)"/>`,fr:[
-   {hip:[86,66],sh:[98,36],a1:[104,114],t1:[113,117],a2:[52,114],t2:[61,117],w1:[127,44]},
-   {hip:[92,68],sh:[106,40],a1:[104,114],t1:[113,117],a2:[52,114],t2:[61,117],w1:[127,46]}]}),
+ calfstretch:SF({props:`<rect x="128" y="20" width="6" height="99" fill="var(--line)"/>`,fr:[
+   {hip:[86,66],sh:[98,36],a1:[104,114],t1:[113,117],a2:[52,114],t2:[61,117],w1:[127,30]},
+   {hip:[92,68],sh:[106,40],a1:[104,114],t1:[113,117],a2:[52,114],t2:[61,117],w1:[127,30]}]}),
  superman:SF({s:{k1:1,k2:1,e1:-1,e2:-1},fr:[
    {hip:[74,112],sh:[106,112],hd:[116,111],a1:[22,114],t1:[14,117],w1:[140,114]},
    {hip:[74,112],sh:[105,106],hd:[115,103],a1:[23,104],t1:[15,105],w1:[139,98]}]}),
@@ -2018,7 +2018,7 @@ const ANIMS3={
  burpee:Object.assign(SF({fr:[{hip:[70,52],sh:[70,20],a1:[70,105],t1:[76,113],w1:[75,-14]},{hip:[70,64],sh:[78,33],a1:[70,114],t1:[79,117],w1:[90,64]},{hip:[55,97],sh:[84,84],a1:[70,113],t1:[79,117],w1:[92,117]},{hip:[61,91],sh:[92,83],a1:[10,109],t1:[16,117],w1:[92,117]},{hip:[63,105],sh:[95,102],a1:[10,110],t1:[16,117],w1:[92,117]}]}),{per:5200}),
  thruster:Object.assign(SF({fr:[{hip:[56,91],sh:[72,63],w1:[84,58]},{hip:[77,61],sh:[79,29],w1:[91,24]},{hip:[78,61],sh:[79,29],w1:[83,-6]}].map(f=>Object.assign({a1:[78,114]},f)),dyn:HD}),{per:3200}),
  stickcircle:FF({fr:[{wl:[42,90],wr:[118,90]},{wl:[26,48],wr:[134,48]},{wl:[42,6],wr:[118,6]}],dyn:(p,m,eq)=>mLn(p.wl[0]-8,p.wl[1],p.wr[0]+8,p.wr[1],3,eq)}),
- calfstretchbent:SF({s:{e1:-1,e2:-1},props:ANIMS2.calfstretch.props,fr:[{hip:[85,68],sh:[94,37]},{hip:[89,74],sh:[99,44]}].map(f=>Object.assign({a1:[106,114],t1:[115,117],a2:[74,114],t2:[83,117],w1:[127,44]},f))}),
+ calfstretchbent:SF({props:ANIMS2.calfstretch.props,fr:[{hip:[85,68],sh:[94,37]},{hip:[89,74],sh:[99,44]}].map(f=>Object.assign({a1:[106,114],t1:[115,117],a2:[74,114],t2:[83,117],w1:[127,34]},f))}),
  hamstep:SF({props:mBox(98,102,44,17),fr:[{hip:[68,61],sh:[71,29],w1:[78,62]},{hip:[66,62],sh:[92,43],w1:[98,77]}].map(f=>Object.assign({a1:[105,99],t1:[109,91],a2:[68,114],t2:[77,117]},f))}),
  shoulderneck:Object.assign(FF({fr:[{},{sl:[66,41],sr:[94,41],wl:[61,90],wr:[99,90]},{},{hd:[69,34]},{hd:[80,31]},{hd:[91,34]}].map(f=>Object.assign({wl:[61,97.5],wr:[99,97.5]},f)),
    dyn:(p,m,eq)=>{const n=Math.abs(p.hd[0]-80)>1.5,a=(d,q)=>`<path d="${d}" fill="none" stroke="${eq}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${q||''}/>`;return mLn(p.tp[0],p.tp[1],p.hd[0],p.hd[1],6,'var(--ink)')+(n?a('M58 20q22 -16 44 0M58 20l1 -8M58 20l8 0M102 20l-1 -8M102 20l-8 0'):a('M50 52v-16M45 41l5 -6l5 6M110 52v-16M105 41l5 -6l5 6'))}}),{per:9000}),
