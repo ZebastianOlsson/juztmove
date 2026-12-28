@@ -72,6 +72,11 @@ Gäller allt som byggs med AI framöver.
 - Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass som känns lätta höjer inte farten.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
 
+### Översikten under Pass
+- Pass → Översikt visar all träning användaren har valt: schemat för den här och nästa vecka, kommande pass och ett kort per träningsform (styrka, löpning, rörlighet) med nästa pass, planen och de senaste fyra veckorna. En form som inte finns i schemat visas inte.
+- Kommande pass är samma som Idag och Vecka ger (`comingPass()`). Kommande löppass kommer ur planen när ett löpmål är valt, annars är bara det närmaste känt.
+- Dagar utan logg lämnas tomma. Siffrorna säger vad som gjorts, aldrig vad som missats.
+
 ### Min hälsa
 - Användaren skriver egen text eller matar själv in en export från en hälsoundersökning (zip, PDF, bild, text) och väljer vilka delar som läses in. Alla undersökningar går samma väg, ingen leverantör är särskilt inbyggd eller namngiven.
 - Eget samtycke, skilt från AI-hjälpen. Personnummer, kontaktuppgifter och kända namn tas bort ur text i telefonen före sändning. PDF och bild skickas som de är, och det står i appen.
