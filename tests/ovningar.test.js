@@ -25,6 +25,7 @@ const { chromium } = require('playwright');
     const alla = [...EXDB.map(e => exAnimKey(e.n)), ...MOVES.map(mvAnim), ...MOBILITY.flatMap(m => m.items.map(i => exAnimKey(i[0])))].filter(Boolean);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     [...new Set(alla)].forEach(k => { let fel = !ANIMS[k]; if (!fel) [0, .25, .5, .75, 1].forEach(t => { drawFigure(svg, k, t); if (!svg.innerHTML || /NaN|undefined/.test(svg.innerHTML)) fel = true }); ok(!fel, `animationen ${k} ritas`) });
+    [...EXDB.map(e => e.n), ...MOBILITY.flatMap(m => m.items.map(i => i[0]))].forEach(n => { if (!exAnimKey(n)) ok(false, `figur saknas: ${n}`) });
     EXDB.forEach(e => { if (!howTo(e.n)) ok(false, `text saknas: ${e.n}`) });
     return out });
   R.push([!errs.length, 'inga JS-fel ' + errs.join(' | ')]);

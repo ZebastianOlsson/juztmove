@@ -2027,6 +2027,37 @@ const ANIMS3={
  stepstair:Object.assign({},ANIMS.stepup,{box:[78,92,32,27]})
 };
 ANIMS3.stepup=Object.assign({},ANIMS.stepup,{box:null,bench:[76,92,34,5]});
+/* Övningar som tidigare saknade figur */
+const MAT=mBox(52,-14,56,140).replace('/>',' opacity=".5"/>'),TOP=o=>Object.assign({hd:[80,14],sl:[66,31],sr:[94,31],tp:[80,31],hp:[80,64],hl:[73,65],hr:[87,65],kl:[72,90],kr:[88,90],fl:[71,115],fr:[89,115]},o);
+const HIPM=mBox(66,52,28,40)+mBox(58,96,44,5)+mLn(80,102,80,118,4),dyna=(p,x,eq)=>mLn(p.kl[0]-x,p.kl[1]-7,p.kl[0]-x,p.kl[1]+7,5,eq)+mLn(p.kr[0]+x,p.kr[1]-7,p.kr[0]+x,p.kr[1]+7,5,eq);
+const KNO={kl:[48,93],kr:[112,93],fl:[46,116],fr:[114,116]},KNI={kl:[73,95],kr:[87,95],fl:[73,117],fr:[87,117]},KNA={wl:[62,89],wr:[98,89],el:[53,75],er:[107,75]};
+const RYGG={hip:[74,113],sh:[42,113],hd:[32,112],a1:[98,114],w1:[76,117],e1:[59,117]},knip=(r,per)=>Object.assign(SF({fr:r.map(g=>Object.assign({},RYGG,{g:[g,0]})),dyn:(p,m,eq)=>`<circle cx="${p.hip[0]}" cy="${p.hip[1]-3}" r="${p.g[0].toFixed(1)}" fill="${eq}"/>`}),{per});
+const WIDE=o=>Object.assign({fl:[38,117],fr:[114,117],hd:[76,34],tp:[76,51],sl:[62,51],sr:[90,51],hp:[76,80],hl:[68,81],hr:[84,81],kl:[53,99],kr:[99,99],el:[38,51],er:[114,51],wl:[14,51],wr:[138,51]},o);
+Object.assign(ANIMS3,{
+ abductor:FF({sit:1,props:HIPM,fr:[Object.assign({},KNI,KNA),Object.assign({},KNO,KNA)],dyn:(p,m,eq)=>dyna(p,6,eq)}),
+ adductor:FF({sit:1,props:HIPM,fr:[Object.assign({},KNO,KNA),Object.assign({},KNI,KNA,{kl:[70,95],kr:[90,95],fl:[69,117],fr:[91,117]})],dyn:(p,m,eq)=>dyna(p,-6,eq)}),
+ cablekick:SF({props:mLn(126,-6,126,118,5),fr:[{a1:[88,112],t1:[97,114]},{a1:[41.5,98],t1:[41,108]}].map(f=>Object.assign({hip:[80,61],sh:[90,31],a2:[81,114],t2:[90,117],w1:[123,43]},f)),dyn:(p,m,eq)=>mCable(126,112,p.a1,eq)+mLn(p.a1[0]-3,p.a1[1]-3,p.a1[0]+3,p.a1[1]-3,4,eq)}),
+ copenhagen:SF({bones:[['hip','k2',6,'f'],['k2','a2',6,'f'],['a2','t2',4,'f'],...SIDEB],props:mBench(4,94,34),fr:[0,1].map(()=>({sh:[104,97],hd:[114,95],hip:[72,95],k1:[45,92],a1:[18,89],t1:[16,81],k2:[46,102],a2:[20,108],t2:[17,100],e1:[104,115],w1:[120,117],e2:[105,78],w2:[105,61]}))}),
+ wristcurl:SF({props:mBench(38,94,34),fr:[[91,87],[91,72]].map(h=>({hip:[57,87],sh:[66,57],a1:[84,114],e1:[67,76],w1:[83,80],h})),dyn:(p,m,eq)=>mLn(p.w1[0],p.w1[1],p.h[0],p.h[1],4,'var(--ink)')+dbAt(p.h,eq)}),
+ cablecrunch:SF({props:mLn(142,-6,142,118,4),fr:[{hip:[62,88],sh:[70,57],e1:[86,66],w1:[82,49]},{hip:[58,90],mid:[72,78],sh:[84,82],hd:[91,90],e1:[90,100],w1:[99,86]}].map(f=>Object.assign({k1:[66,115],k2:[66,115],a1:[40,116],t1:[32,117]},f)),dyn:(p,m,eq)=>mCable(142,-2,p.w1,eq)+dbAt(p.w1,eq)}),
+ pallof:FF({props:mLn(10,-6,10,118,4),fr:[{wl:[78,62],wr:[82,62],el:[57,70],er:[103,70],g:[4,0]},{wl:[78,60],wr:[82,60],el:[71,57],er:[89,57],g:[9,0]}],dyn:(p,m,eq)=>mCable(10,60,[80,p.wl[1]],eq)+`<circle cx="80" cy="${p.wl[1].toFixed(1)}" r="${p.g[0].toFixed(1)}" fill="${eq}"/>`}),
+ rollout:SF({fr:[{hip:[46,89],sh:[72,74],w1:[78,109]},{hip:[61,98],sh:[92,92],w1:[123,109]}].map(f=>Object.assign({k1:[40,115],k2:[40,115],a1:[14,116],t1:[6,117]},f)),dyn:(p,m,eq)=>barAt(p.w1,eq)}),
+ hollow:SF({str:1,fr:[0,1].map(()=>({hip:[78,113],mid:[63,113],sh:[47,105],hd:[38,99],a1:[130,99],t1:[138,94],w1:[14,92]}))}),
+ greatest:Object.assign(SF({fr:[{sh:[92,85],hd:[102,82],w1:[94,117],e1:[92,101]},{sh:[91,93],hd:[101,93],e1:[97,111],w1:[111,117]},{sh:[92,85],hd:[101,79],e1:[93,66],w1:[95,49]}].map(f=>Object.assign({hip:[62,88],a1:[12,110],t1:[18,117],a2:[100,114],t2:[109,117],w2:[88,117]},f))}),{per:5600}),
+ hip9090:Object.assign(FF({fr:[{kl:[48,113],fl:[70,117],kr:[80,114],fr:[108,116]},{kl:[58,86],fl:[52,116],kr:[102,86],fr:[108,116]},{kl:[80,114],fl:[52,116],kr:[112,113],fr:[90,117]}].map(f=>Object.assign({hd:[80,55],tp:[80,72],sl:[66,72],sr:[94,72],hp:[80,103],hl:[72,105],hr:[88,105],wl:[76,86],wr:[84,86],el:[60,91],er:[100,91]},f))}),{per:4800}),
+ thoracic:Object.assign(SF({fr:[{e1:[97,102],w1:[106,87],hd:[105,84]},{e1:[88,65],w1:[102,72],hd:[105,77]}].map(f=>Object.assign({hip:[62,88],sh:[94,83],k1:[62,115],k2:[62,115],a1:[36,116],t1:[28,117],w2:[95,117]},f))}),{per:3600}),
+ neckroll:Object.assign(FF({fr:[[66,36],[72,41],[80,43],[88,41],[94,36]].map(h=>({hd:h,wl:[61,97.5],wr:[99,97.5]})),dyn:(p,m,eq)=>mLn(p.tp[0],p.tp[1],p.hd[0],p.hd[1],6,'var(--ink)')}),{per:5000}),
+ sunsalute:Object.assign(SF({fr:(U=>{const N={hip:[76,60],sh:[77,28],a1:[76,114],t1:[85,117],w1:[80,-7.8]},F={hip:[70,62],sh:[88,88],hd:[93,97],a1:[76,114],t1:[85,117],w1:[98,117]};
+   return [N,F,U({hip:[70,93],sh:[100,82],a1:[18.8,110]}),U({hip:[74,108],sh:[106,105],a1:[20.2,111]}),U({hip:[78,113],mid:[92,108],sh:[103,93],hd:[109,84],a1:[24.1,115],t1:[17,117]}),U({hip:[49,67],sh:[72,90],hd:[79,98],a1:[21.2,113.2]}),F,N]})(o=>Object.assign({t1:[26,117],w1:[98,117]},o))}),{per:13000,loop:1}),
+ warrior2:Object.assign(FF({fr:[WIDE({}),WIDE({hd:[82,43],tp:[82,60],sl:[68,60],sr:[96,60],hp:[82,89],hl:[74,90],hr:[90,90],kl:[56,103.5],kr:[113,94],el:[44,60],er:[120,60],wl:[20,60],wr:[144,60]})]}),{per:4800}),
+ triangle:Object.assign(FF({fr:[WIDE({}),WIDE({hd:[110,51],tp:[97,62],sl:[91,49],sr:[103,75],hp:[74,81],hl:[67,79],hr:[82,83],kl:[52,98],kr:[98,100],el:[89,27],er:[106,93],wl:[87,5],wr:[109,110]})]}),{per:4800}),
+ lyingtwist:Object.assign(FF({props:MAT,fr:[TOP({el:[42,31],wl:[18,31],er:[118,31],wr:[142,31]}),TOP({kr:[92,52],fr:[92,77],el:[42,33],wl:[20,40],er:[118,31],wr:[142,31]}),TOP({hl:[76,63],hr:[84,67],kr:[52,64],fr:[46,88],el:[45,45],wl:[52,60],er:[118,31],wr:[142,31]})]}),{nofloor:1,per:5600}),
+ relax:Object.assign(SF({str:1,fr:[113,111].map(y=>({hip:[86,113],mid:[70,y],sh:[54,113],hd:[43,112],a1:[139,114],t1:[143,106],e1:[71,117],w1:[88,117]}))}),{per:6500}),
+ frog:Object.assign(FF({props:MAT,fr:[0,15].map(d=>({hd:[80,2+d],tp:[80,19+d],sl:[66,19+d],sr:[94,19+d],hp:[80,51+d],hl:[73,52+d],hr:[87,52+d],kl:[42,64],kr:[118,64],fl:[42,92],fr:[118,92],el:[60,12],er:[100,12],wl:[64,-10],wr:[96,-10]}))}),{nofloor:1,per:4400}),
+ anklecircle:Object.assign(SF({props:mBox(38,-6,6,125),fr:[0,1,2,3,4,5,6,7,8].map(i=>({hip:[76,61],sh:[77,29],a1:[102,96],t1:[112+5*Math.cos(i*Math.PI/4),98+5*Math.sin(i*Math.PI/4)],a2:[75,114],t2:[84,117],w1:[46,45]})),dynBack:(p,m,eq)=>`<circle cx="112" cy="98" r="9" fill="none" stroke="${eq}" stroke-width="2.5" stroke-dasharray="5 4"/>`}),{per:3200,loop:1}),
+ kniplong:knip([3,8,8,8],9000),knipfast:knip([3,8],1100),
+ bellybreath:Object.assign(SF({fr:[0,5].map(d=>Object.assign({},RYGG,{e1:[50,117],w1:[62,104-d],g:[4+d,0]})),dynBack:(p,m,eq)=>`<ellipse cx="60" cy="109" rx="13" ry="${p.g[0].toFixed(1)}" fill="${eq}"/>`}),{per:7500})
+});
 Object.assign(ANIMS,ANIMS3);
 /* Namn → egen bild. Styr bara vilken figur som ritas; rörelsetypen (animKeyRaw), som används för bytesförslag och texter, är oförändrad. */
 const ANIM_VAR=[
@@ -2044,6 +2075,12 @@ const ANIM_VAR=[
  [/shrug.*(skivstång|barbell)|barbell shrug/,'shrugbar'],[/över huvudet i kabel|cable.*overhead.*ext|overhead.*cable/,'overheadcable'],
  [/sidoplanka på knä|side plank.*knee/,'sideplankknee'],[/bird dog/,'birddog'],[/suitcase/,'suitcase'],[/elephant/,'elephant'],[/cirklar med pinne/,'stickcircle'],[/vadstretch, böjt/,'calfstretchbent'],[/hamstring på trappsteg/,'hamstep']
 ];
+/* Egna bilder för övningar som annars står utan (NO_ANIM eller ingen rörelsetyp). Går före allt annat. */
+const ANIM_NEW=[
+ [/abduktormaskin|abductor machine|machine.*abduct/,'abductor'],[/adduktormaskin|adductor machine|machine.*adduct/,'adductor'],[/kickback i kabel|cable.*glute kick|glute kick.*cable/,'cablekick'],[/copenhagen/,'copenhagen'],[/handledscurl|wrist curl/,'wristcurl'],
+ [/kabelcrunch|cable crunch/,'cablecrunch'],[/pallof/,'pallof'],[/utrullning|ab wheel|rollout/,'rollout'],[/hollow/,'hollow'],[/world's greatest/,'greatest'],[/90\/90/,'hip9090'],[/bröstryggsrotation/,'thoracic'],[/bröstöppnare/,'doorstretch'],[/nackrull/,'neckroll'],
+ [/solhälsning/,'sunsalute'],[/krigaren ii\b/,'warrior2'],[/triangeln/,'triangle'],[/liggande vridning/,'lyingtwist'],[/avslappning/,'relax'],[/grodan/,'frog'],[/fotledscirk/,'anklecircle'],[/bäckenbotten.*snabb/,'knipfast'],[/bäckenbotten/,'kniplong'],[/djupandning/,'bellybreath']
+];
 /* Animationer som blev otydliga eller missvisande i granskningen visas inte – då står bara texten "Så gör du".
    De flesta har ritats om i v2 ovan. */
 const ANIM_BAD=new Set(['seated']);
@@ -2053,7 +2090,7 @@ const ANIM_FIX=[[/side lateral|lateral raise|sidolyft/,'lateral'],[/(seated|stan
  [/lying.*(tricep|extension)|skull/,'skull'],[/(overhead|over head).*ext|ext.*overhead/,'overhead'],[/tricep.*ext|ext.*tricep|machine tricep/,'pressdown'],
  [/neck|hip raise|utrullning|ab wheel|rollout|hollow|kabelcrunch|cable crunch|handledscurl|wrist curl/,null]];
 function animKeyRaw(name){const lo=String(name).toLowerCase();for(const [re,v] of ANIM_FIX)if(re.test(lo))return v;return exAnimKey0(name)}
-function exAnimKey(name){const k=animKeyRaw(name),lo=String(name).toLowerCase();if(!k||NO_ANIM.test(lo))return null;const v=ANIM_VAR.find(([re])=>re.test(lo));return v?v[1]:ANIM_BAD.has(k)?null:k}
+function exAnimKey(name){const lo=String(name).toLowerCase(),q=ANIM_NEW.find(([re])=>re.test(lo));if(q)return q[1];const k=animKeyRaw(name);if(!k||NO_ANIM.test(lo))return null;const v=ANIM_VAR.find(([re])=>re.test(lo));return v?v[1]:ANIM_BAD.has(k)?null:k}
 function exAnimKey0(name){
   const n=String(name).toLowerCase();
   const R=[
