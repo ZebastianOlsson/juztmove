@@ -577,7 +577,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='9e3e90a4bb';
+const BUILD='public', VERSION='2ee6fff5c9';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -2127,7 +2127,7 @@ const ANIM_VAR=[
  [/ryggresning|hyperext|back ext/,'backext'],
  [/tåpress|calf press|leg press calf/,'calfpress'],[/sittande tåhäv|seated calf/,'calfseat'],[/enbens tåhäv|(single|one).?leg calf/,'calf1'],
  [/fötterna upphöjda|decline push|feet.?elevated/,'pushupfeet'],[/armhävningar? mot bänk|incline push/,'pushupbench'],[/armhävningar? mot vägg|wall push/,'wallpushup'],[/diamant|diamond/,'diamond'],[/dips mot bänk|bench dip/,'dipsbench'],
- [/enarms.*rodd|(one|single).?arm.*(dumbbell|db).*row|(dumbbell|db).*(one|single).?arm.*row/,'onerow'],[/bröststödd|chest.?supported.*(dumbbell|db)/,'chestrow'],[/rodd i maskin|machine row|chest.?supported/,'machrow'],[/t-?bar/,'tbar'],[/handduk i dörr/,'doorrow'],
+ [/enarms.*rodd|(one|single).?arm.*(dumbbell|db).*row|(dumbbell|db).*(one|single).?arm.*row/,'onerow'],[/bröststödd|chest.?supported.*(dumbbell|db)/,'chestrow'],[/rodd i maskin|machine row|chest.?supported/,'machrow'],[/\bt[- ]?bar/,'tbar'],[/handduk i dörr/,'doorrow'],
  [/shrug.*(skivstång|barbell)|barbell shrug/,'shrugbar'],[/över huvudet i kabel|cable.*overhead.*ext|overhead.*cable/,'overheadcable'],
  [/sidoplanka på knä|side plank.*knee/,'sideplankknee'],[/bird dog/,'birddog'],[/suitcase/,'suitcase'],[/elephant/,'elephant'],[/cirklar med pinne/,'stickcircle'],[/vadstretch, böjt/,'calfstretchbent'],[/hamstring på trappsteg/,'hamstep']
 ];
@@ -2426,6 +2426,7 @@ function howTo(name){
   const n=String(name||'').trim(); if(!n)return '';
   if(HOWTO[n])return HOWTO[n];
   const lo=n.toLowerCase(); const hit=Object.keys(HOWTO).find(k=>k.toLowerCase()===lo); if(hit)return HOWTO[hit];
+  if(exAnimKey(n)==='tbar')return HOWTO['T-bar-rodd'];
   const k=animKeyRaw(n); return k&&HOWTO_BY_ANIM[k]||'';
 }
 

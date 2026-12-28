@@ -26,6 +26,8 @@ const { chromium } = require('playwright');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     [...new Set(alla)].forEach(k => { let fel = !ANIMS[k]; if (!fel) [0, .25, .5, .75, 1].forEach(t => { drawFigure(svg, k, t); if (!svg.innerHTML || /NaN|undefined/.test(svg.innerHTML)) fel = true }); ok(!fel, `animationen ${k} ritas`) });
     [...EXDB.map(e => e.n), ...MOBILITY.flatMap(m => m.items.map(i => i[0]))].forEach(n => { if (!exAnimKey(n)) ok(false, `figur saknas: ${n}`) });
+    ['T Bar Row', 'T-Bar Row', 'TBar Row'].forEach(n => ok(exAnimKey(n) === 'tbar' && howTo(n) === HOWTO['T-bar-rodd'], `${n} får T-bar-figur och T-bar-text`));
+    ['Straight Bar Row', 'Flat Bar Row'].forEach(n => ok(exAnimKey(n) !== 'tbar', `${n} räknas inte som T-bar`));
     EXDB.forEach(e => { if (!howTo(e.n)) ok(false, `text saknas: ${e.n}`) });
     return out });
   R.push([!errs.length, 'inga JS-fel ' + errs.join(' | ')]);
