@@ -575,7 +575,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='0ece1b5fe1';
+const BUILD='public', VERSION='fdc9ce180c';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -2048,12 +2048,12 @@ Object.assign(ANIMS3,{
  pallof:FF({props:mLn(10,-6,10,118,4),fr:[{wl:[78,62],wr:[82,62],el:[57,70],er:[103,70],g:[4,0]},{wl:[78,60],wr:[82,60],el:[71,57],er:[89,57],g:[9,0]}],dyn:(p,m,eq)=>mCable(10,60,[80,p.wl[1]],eq)+`<circle cx="80" cy="${p.wl[1].toFixed(1)}" r="${p.g[0].toFixed(1)}" fill="${eq}"/>`}),
  rollout:SF({fr:[{hip:[46,89],sh:[72,74],w1:[78,109]},{hip:[61,98],sh:[92,92],w1:[123,109]}].map(f=>Object.assign({k1:[40,115],k2:[40,115],a1:[14,116],t1:[6,117]},f)),dyn:(p,m,eq)=>barAt(p.w1,eq)}),
  hollow:SF({str:1,fr:[0,1].map(()=>({hip:[78,113],mid:[63,113],sh:[47,105],hd:[38,99],a1:[130,99],t1:[138,94],w1:[14,92]}))}),
- greatest:Object.assign(SF({fr:[{sh:[92,85],hd:[102,82],w1:[94,117],e1:[92,101]},{sh:[91,93],hd:[101,93],e1:[97,111],w1:[111,117]},{sh:[92,85],hd:[101,79],e1:[93,66],w1:[95,49]}].map(f=>Object.assign({hip:[62,88],a1:[12,110],t1:[18,117],a2:[100,114],t2:[109,117],w2:[88,117]},f))}),{per:5600}),
+ greatest:Object.assign(SF({fr:[{sh:[95,77],e1:[92,97],w1:[88,117],e2:[92,97]},{sh:[94,92],hd:[104,92],e1:[91,112],w1:[75,116],e2:[80,103]},{sh:[95,77],hd:[104,71],e1:[96,58],w1:[98,41],e2:[92,97]}].map(f=>Object.assign({hip:[70,94],k1:[98,93],a1:[112,114],t1:[121,117],a2:[18,109],t2:[24,117],w2:[88,117]},f))}),{per:6400}),
  hip9090:Object.assign(FF({fr:[{kl:[48,113],fl:[70,117],kr:[80,114],fr:[108,116]},{kl:[58,86],fl:[52,116],kr:[102,86],fr:[108,116]},{kl:[80,114],fl:[52,116],kr:[112,113],fr:[90,117]}].map(f=>Object.assign({hd:[80,55],tp:[80,72],sl:[66,72],sr:[94,72],hp:[80,103],hl:[72,105],hr:[88,105],wl:[76,86],wr:[84,86],el:[60,91],er:[100,91]},f))}),{per:4800}),
  thoracic:Object.assign(SF({fr:[{e1:[97,102],w1:[106,87],hd:[105,84]},{e1:[88,65],w1:[102,72],hd:[105,77]}].map(f=>Object.assign({hip:[62,88],sh:[94,83],k1:[62,115],k2:[62,115],a1:[36,116],t1:[28,117],w2:[95,117]},f))}),{per:3600}),
  neckroll:Object.assign(FF({fr:[[66,36],[72,41],[80,43],[88,41],[94,36]].map(h=>({hd:h,wl:[61,97.5],wr:[99,97.5]})),dyn:(p,m,eq)=>mLn(p.tp[0],p.tp[1],p.hd[0],p.hd[1],6,'var(--ink)')}),{per:5000}),
  sunsalute:Object.assign(SF({fr:(U=>{const N={hip:[76,60],sh:[77,28],a1:[76,114],t1:[85,117],w1:[80,-7.8]},F={hip:[70,62],sh:[88,88],hd:[93,97],a1:[76,114],t1:[85,117],w1:[98,117]};
-   return [N,F,U({hip:[70,93],sh:[100,82],a1:[18.8,110]}),U({hip:[74,108],sh:[106,105],a1:[20.2,111]}),U({hip:[78,113],mid:[92,108],sh:[103,93],hd:[109,84],a1:[24.1,115],t1:[17,117]}),U({hip:[49,67],sh:[72,90],hd:[79,98],a1:[21.2,113.2]}),F,N]})(o=>Object.assign({t1:[26,117],w1:[98,117]},o))}),{per:13000,loop:1}),
+   return [N,F,U({hip:[70,93],sh:[100,82],a1:[18.8,110]}),U({hip:[74,108],sh:[106,105],a1:[20.2,111]}),U({hip:[78,113],mid:[92,108],sh:[103,93],hd:[109,84],a1:[24.1,115],t1:[17,117]}),U({hip:[49,67],sh:[72,90],hd:[79,98],a1:[21.2,113.2]}),F,N].flatMap(f=>[f,f])})(o=>Object.assign({t1:[26,117],w1:[98,117]},o))}),{per:21000,loop:1,lin:1}),
  warrior2:Object.assign(FF({fr:[WIDE({}),WIDE({hd:[82,43],tp:[82,60],sl:[68,60],sr:[96,60],hp:[82,89],hl:[74,90],hr:[90,90],kl:[56,103.5],kr:[113,94],el:[44,60],er:[120,60],wl:[20,60],wr:[144,60]})]}),{per:4800}),
  triangle:Object.assign(FF({fr:[WIDE({}),WIDE({hd:[110,51],tp:[97,62],sl:[91,49],sr:[103,75],hp:[74,81],hl:[67,79],hr:[82,83],kl:[52,98],kr:[98,100],el:[89,27],er:[106,93],wl:[87,5],wr:[109,110]})]}),{per:4800}),
  lyingtwist:Object.assign(FF({props:MAT,fr:[TOP({el:[42,31],wl:[18,31],er:[118,31],wr:[142,31]}),TOP({kr:[92,52],fr:[92,77],el:[42,33],wl:[20,40],er:[118,31],wr:[142,31]}),TOP({hl:[76,63],hr:[84,67],kr:[52,64],fr:[46,88],el:[45,45],wl:[52,60],er:[118,31],wr:[142,31]})]}),{nofloor:1,per:5600}),
@@ -2440,7 +2440,7 @@ function animTick(ts){
   document.querySelectorAll('svg.anim').forEach(svg=>{
     const r=svg.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
     const key=svg.dataset.anim, d=ANIMS[key]; const per=d.per||(d.walk?1400:d.loop?2400:2600);
-    let ph=((ts/per)%1); let t=d.loop?ph:(ph<0.5?ph*2:2-ph*2); t=t<0?0:t; t=0.5-0.5*Math.cos(t*Math.PI);
+    let ph=((ts/per)%1); let t=d.loop?ph:(ph<0.5?ph*2:2-ph*2); t=t<0?0:t; if(!d.lin)t=0.5-0.5*Math.cos(t*Math.PI);
     if(reduce) t=0.5;
     drawFigure(svg,key,t);
   });
