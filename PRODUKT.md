@@ -91,6 +91,8 @@ Gäller allt som byggs med AI framöver.
 - En vald vana som krockar med ett nytt kostval ligger kvar, med frågan om att välja en annan.
 - Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop.
 - Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme. Protein i gram är ett frivilligt, ungefärligt spann.
+- För dig: matval som appen räknar fram med fasta regler ur egna mätvärden utanför referensen, matråden från undersökningen och träningen. Högst tre visas under Jag → Kost, ett om dagen på Idag, resten i ett eget blad med värdena bakom. Kräver Min hälsa för värden och råd. Inget skickas till AI-tjänsten och inget sparas förrän ett val görs till kostvana.
+- Ett råd om att undvika något får aldrig ge ett val att äta mer av det. Nya matval läggs bara till när de har stöd i kostråd eller sammanställd forskning.
 - Appen kopplar aldrig mat till symtom och hjälper inte till att hitta vad någon inte tål, eftersom det kan göra den till en medicinteknisk produkt.
 
 ## Tekniska begränsningar
