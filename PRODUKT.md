@@ -23,6 +23,7 @@ Användaren väljer själv vad appen ska handla om: styrka, löpning, vardagsrö
 3. Variation med struktur
 - Passen ska kännas varierade, men variationen är planerad, inte slumpmässig.
 - När man byter övning i ett pass visas ett valt förstaval överst (`SWAP_FIRST`). Övningar som tas bort ur banken läggs i `BORTTAGNA` med ersättare, så att sparade pass fungerar och loggen är orörd.
+- Övningar kan heta vad som helst, på svenska eller engelska. `ovLik()` tolkar namnet till en övning i banken, så att figur, text och muskelgrupp kommer från samma ställe. Okända namn visas utan figur, hellre det än fel figur. Under Pass → Övningar → Mina övningar går användaren igenom sina egna namn och kan välja en annan figur (`settings.exFig`). Nya övningar ska ha engelskt namn i `EX_EN` och engelsk text i `HOWTO_EN`.
 - Byt övningar inom samma rörelsemönster (knäböj, höftfällning, press, drag, bål) och behåll progressionen (reps, vikt, tid) under ytan.
 - Användaren väljer själv: **Varierat** (förval; eget program, blandat från biblioteket eller pass som appen bygger, där övningar, vikter, set och tempo växlar) eller **Samma pass varje vecka** (`settings.upplagg`, Kom igång och Jag → Styrka).
 - Samma pass varje vecka: ett fast pass per styrkedag, raka set. Stora övningar ökar i vikt när alla reps är klara, små övningar och kroppsvikt ökar i reps först. Inget byts utan att användaren väljer det: ett byte kan göras varaktigt, efter tre pass utan ökning erbjuds sänkt vikt eller byte, och efter åtta veckor frågar appen en gång.

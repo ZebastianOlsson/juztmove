@@ -577,7 +577,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='37152c7294';
+const BUILD='public', VERSION='153b9ce9c8';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -2115,6 +2115,30 @@ Object.assign(ANIMS3,{
  kniplong:knip([3,8,8,8],9000),knipfast:knip([3,8],1100),
  bellybreath:Object.assign(SF({fr:[0,5].map(d=>Object.assign({},RYGG,{e1:[50,117],w1:[62,104-d],g:[4+d,0]})),dynBack:(p,m,eq)=>`<ellipse cx="60" cy="109" rx="13" ry="${p.g[0].toFixed(1)}" fill="${eq}"/>`}),{per:7500})
 });
+/* Figurer för vanliga övningar i egna program som inte finns i övningsbanken */
+Object.assign(ANIMS3,{
+ sidebend:FF({fr:[{wl:[61,97],wr:[99,97]},{hd:[99,37],tp:[92,52],sl:[78,47],sr:[104,60],wl:[73,95],wr:[107,108]}],dyn:(p,m,eq)=>dbAt(p.wr,eq)}),
+ lyingleg:SF({str:1,fr:[[131,112],[121,82],[87,61]].map((a,i)=>({hip:[78,113],sh:[46,113],hd:[36,112],a1:a,t1:[[134,104],[121,73],[81,54]][i],e1:[62,117],w1:[79,117]}))}),
+ revcrunch:SF({fr:[{hip:[78,112],mid:[62,113],k1:[90,88],a1:[114,94],t1:[119,87]},{hip:[73,101],mid:[60,110],k1:[62,75],a1:[84,66],t1:[87,58]}].map(f=>Object.assign({sh:[46,113],hd:[36,112],e1:[62,117],w1:[79,117],k2:f.k1,a2:f.a1,t2:f.t1},f))}),
+ situp:SF({fr:[{sh:[42,113],hd:[32,111],e1:[42,99],w1:[33,104]},{sh:[66,84],hd:[64,74],e1:[78,78],w1:[68,70]}].map(f=>Object.assign({hip:[74,113],a1:[104,114],t1:[113,117]},f))}),
+ uprightrow:FF({fr:[{wl:[71,96],wr:[89,96],el:[60,72],er:[100,72]},{wl:[71,56],wr:[89,56],el:[47,46],er:[113,46]}],dyn:(p,m,eq)=>mLn(48,p.wl[1],112,p.wl[1],3,eq)+mLn(50,p.wl[1]-7,50,p.wl[1]+7,5,eq)+mLn(110,p.wl[1]-7,110,p.wl[1]+7,5,eq)}),
+ woodchop:FF({props:mLn(8,-6,8,118,4),fr:[{wl:[38,28],wr:[42,30],el:[48,40],er:[68,36]},{wl:[78,62],wr:[82,62],el:[60,68],er:[102,66]},{wl:[114,90],wr:[118,88],el:[90,74],er:[112,68]}],dyn:(p,m,eq)=>mCable(8,0,p.wl,eq)}),
+ pullthrough:SF({props:mLn(10,60,10,118,4),fr:[{hip:[60,70],sh:[88,55],a1:[78,114],w1:[62,92],e1:[80,76]},{hip:[79,61],sh:[79,29],a1:[78,114],w1:[84,68]}],dyn:(p,m,eq)=>mCable(10,110,p.w1,eq)}),
+ standlegcurl:SF({props:mLn(112,30,112,118,4),fr:[{k1:[80,88],a1:[74,113],t1:[82,117]},{k1:[79,88],a1:[55,99],t1:[51,107]},{k1:[79,88],a1:[60,70],t1:[52,66]}].map(f=>Object.assign({hip:[78,61],sh:[84,30],k2:[82,88],a2:[81,114],t2:[90,117],w1:[110,46]},f)),dyn:(p,m,eq)=>mLn(p.a1[0]-6,p.a1[1]-3,p.a1[0]-5,p.a1[1]+1,6,eq)}),
+ machlateral:FF({sit:1,props:mBox(68,54,24,38)+mBox(60,96,40,5)+mLn(80,102,80,118,4),fr:[{el:[54,82],er:[106,82],wl:[62,102],wr:[98,102]},{el:[41,57],er:[119,57],wl:[18,62],wr:[142,62]}],dyn:(p,m,eq)=>mLn(p.el[0]-6,p.el[1]-6,p.el[0]-6,p.el[1]+6,5,eq)+mLn(p.er[0]+6,p.er[1]-6,p.er[0]+6,p.er[1]+6,5,eq)}),
+ pullapart:FF({fr:[{wl:[68,52],wr:[92,52],el:[58,60],er:[102,60]},{wl:[17,50],wr:[143,50],el:[41,49],er:[119,49]}],dyn:(p,m,eq)=>mLn(p.wl[0],p.wl[1],p.wr[0],p.wr[1],3,eq)}),
+ cableabduct:FF({props:mLn(8,-6,8,118,4),fr:[{fr:[90,117]},{kr:[101,95],fr:[118,108]}].map(f=>Object.assign({wl:[14,60],el:[40,58],wr:[96,76],er:[112,64]},f)),dyn:(p,m,eq)=>mCable(8,112,p.fr,eq)}),
+ declbench:SF({props:mLn(44,102,96,83,5)+mLn(56,100,56,118,2.5)+mLn(94,86,94,118,2.5)+mLn(94,84,112,74,4),fr:[[62,58],[76,84]].map(w=>({hip:[88,78],sh:[59,90],hd:[48,94],k1:[111,68],k2:[111,68],a1:[118,93],a2:[118,93],t1:[125,89],t2:[125,89],w1:w})),dyn:HB}),
+ dbsquat:SF({fr:[{hip:[78,61],sh:[80,29],w1:[84,66]},{hip:[57,92],sh:[71,63],w1:[76,99]}].map(f=>Object.assign({a1:[79,114]},f)),dyn:HD}),
+ trapbar:SF({fr:[{hip:[56,84],sh:[83,58],w1:[84,100]},{hip:[78,61],sh:[80,29],w1:[82,68]}].map(f=>Object.assign({a1:[79,114]},f)),dyn:HB}),
+ uprightdb:FF({fr:[{wl:[68,96],wr:[92,96],el:[58,72],er:[102,72]},{wl:[66,56],wr:[94,56],el:[45,46],er:[115,46]}],dyn:(p,m,eq)=>dbAt(p.wl,eq)+dbAt(p.wr,eq)}),
+ uprightcable:FF({fr:[{wl:[73,96],wr:[87,96],el:[60,72],er:[100,72]},{wl:[73,56],wr:[87,56],el:[47,46],er:[113,46]}],dyn:(p,m,eq)=>mCable(80,117,[80,p.wl[1]],eq)+mLn(66,p.wl[1],94,p.wl[1],4,eq)}),
+ revcable:FF({props:mLn(6,0,6,118,4)+mLn(154,0,154,118,4),fr:[{wl:[72,52],wr:[88,52],el:[60,62],er:[100,62]},{wl:[18,52],wr:[142,52],el:[41,50],er:[119,50]}],dyn:(p,m,eq)=>mCable(154,34,p.wl,eq)+mCable(6,34,p.wr,eq)}),
+ donkey:SF({s:{k1:1,k2:1},fr:[{k1:[62,115],a1:[36,116],t1:[28,117]},{k1:[37,84],a1:[42,58],t1:[33,55]}].map(f=>Object.assign({hip:[62,88],sh:[94,83],hd:[105,80],k2:[62,115],a2:[36,116],t2:[28,117],w1:[95,117],w2:[95,117]},f))}),
+ downdog:SF({str:1,fr:[0,1].map(()=>({hip:[49,67],sh:[72,90],hd:[79,98],a1:[21.2,113.2],t1:[26,117],w1:[98,117]}))}),
+ cobra:SF({str:1,fr:[0,1].map(()=>({hip:[78,113],mid:[92,108],sh:[103,93],hd:[109,84],a1:[24.1,115],t1:[17,117],w1:[104,117]}))})
+});
+ANIMS3.floorpressbar=Object.assign({},ANIMS3.floorpress,{dyn:HB});ANIMS3.declbenchdb=Object.assign({},ANIMS3.declbench,{dyn:HD});
 Object.assign(ANIMS,ANIMS3);
 /* Namn → egen bild. Styr bara vilken figur som ritas; rörelsetypen (animKeyRaw) används för bytesförslag och texter. */
 const ANIM_VAR=[
@@ -2151,8 +2175,9 @@ const ANIM_FIX=[
  [/neck|hip raise|utrullning|ab wheel|rollout|hollow|kabelcrunch|cable crunch|handledscurl|wrist curl/,null]];
 /* Egna program skriver samma övning på många sätt. Alla namn städas här innan de matchas mot listorna ovan. */
 function animNamn(name){return String(name).toLowerCase().replace(/[\s_]+/g,' ').trim().replace(/\bdb\b|\bdumbbells\b/g,'dumbbell').replace(/\bbb\b/g,'barbell').replace(/\bt[- ]?bar\b/g,'t-bar').replace(/\bsmith machine\b/g,'smith').replace(/\bhammer strength\b|\bplate[- ]loaded\b/g,'machine')}
-function animKeyRaw(name){const lo=animNamn(name);for(const [re,v] of ANIM_FIX)if(re.test(lo))return v;return exAnimKey0(name)}
-function exAnimKey(name){const lo=animNamn(name),q=ANIM_NEW.find(([re])=>re.test(lo));if(q)return q[1];const k=animKeyRaw(name);if(!k||NO_ANIM.test(lo))return null;const v=ANIM_VAR.find(([re])=>re.test(lo));return v?v[1]:ANIM_BAD.has(k)?null:k}
+function animKeyRaw(name){const l=likNamn(name);if(l)return animKeyRaw(l);const lo=animNamn(name);for(const [re,v] of ANIM_FIX)if(re.test(lo))return v;return exAnimKey0(name)}
+function exAnimKey(name){const l=exLik(name);if(l)return typeof l.f==='string'?l.f||null:exAnimKey(l.n);if(!arKand(name))return null;
+  const lo=animNamn(name),q=ANIM_NEW.find(([re])=>re.test(lo));if(q)return q[1];const k=animKeyRaw(name);if(!k||NO_ANIM.test(lo))return null;const v=ANIM_VAR.find(([re])=>re.test(lo));return v?v[1]:ANIM_BAD.has(k)?null:k}
 function exAnimKey0(name){
   const n=animNamn(name);
   const R=[
@@ -2187,6 +2212,168 @@ function exAnimKey0(name){
   for(const [re,k] of R) if(re.test(n)) return k;
   return null;
 }
+/* ---------- Samma övning på svenska och engelska ----------
+   Egna program och egna övningar kan heta vad som helst. ovLik() tolkar namnet och säger vilken övning i banken det är,
+   så att figur, text och muskelgrupp alltid kommer från samma ställe. Svar: {n: övning i banken, f: egen figur ('' = ingen), t: egen text}
+   eller null när namnet inte känns igen. Då visas ingen figur, hellre det än fel figur.
+   Användaren kan själv välja figur per övning: settings.exFig = {övning: övning att likna | ''}. */
+const LIK_TXT={
+ sitcurl:'Sitt rakt upp med en hantel i varje hand och armarna längs sidorna. Böj armarna och lyft mot axlarna med stilla armbågar, och sänk långsamt.',
+ sithammer:'Sitt rakt upp med en hantel i varje hand och tummarna uppåt. Böj armarna och lyft med stilla armbågar, och sänk långsamt.',
+ rephammer:'Stå vid kabeln med repet från den nedre trissan och tummarna uppåt. Curla upp med armbågarna stilla och sänk långsamt.',
+ maskincurl:'Vila överarmarna mot dynan och greppa handtagen. Curla upp och sänk ända ner, långsamt.',
+ spider:'Ligg på mage på en lutande bänk och låt armarna hänga rakt ner. Curla upp med stilla överarmar och sänk långsamt.',
+ decline:'Ligg på en bänk som lutar nedåt med benen fastlåsta. Sänk vikten till nedre delen av bröstet och pressa upp.',
+ lutflyes:'Ligg på en lutande bänk med hantlarna ovanför bröstet och lätt böjda armbågar. Öppna armarna i en båge tills det sträcker i bröstet, och för ihop dem igen.',
+ golvstang:'Ligg på golvet med stången ovanför bröstet. Sänk tills överarmarna nuddar golvet och pressa upp.',
+ kabelpress:'Stå mellan kablarna med ett steg framåt och handtagen i brösthöjd. Pressa rakt fram tills armarna är nästan raka och för tillbaka kontrollerat.',
+ pushknee:'Stå på händer och knän med kroppen rak från knä till huvud. Sänk bröstet mot golvet och tryck upp.',
+ smalpush:'Sätt händerna axelbrett och håll kroppen rak. Sänk bröstet med armbågarna nära sidorna och tryck upp.',
+ vaggpush:'Stå en bit från en vägg med händerna mot den. Sänk bröstet mot väggen med rak kropp och tryck ifrån.',
+ hantelknaboj:'Stå axelbrett med en hantel i varje hand längs sidorna. Sätt dig ner med bröstet uppe och tryck upp genom hela foten.',
+ sumoknaboj:'Stå brett med tårna utåt. Sätt dig rakt ner med knäna i samma riktning som tårna och tryck upp genom hela foten.',
+ boxsquat:'Stå framför en låda eller bänk. Sätt dig bakåt tills du nuddar den och res dig igen utan att slappna av.',
+ split:'Stå i ett långt steg med fötterna stilla. Sänk det bakre knät rakt ner mot golvet och tryck upp genom det främre benet.',
+ framutfall:'Ta ett långt steg framåt och sänk det bakre knät mot golvet. Tryck tillbaka till start med det främre benet och byt sida.',
+ sidoutfall:'Ta ett stort steg åt sidan och sätt dig ner på det benet med det andra benet rakt. Tryck tillbaka till start och byt sida.',
+ sumomark:'Stå brett med tårna utåt och greppa innanför knäna. Platt rygg och bröstet upp. Tryck ifrån golvet och res dig med stången nära kroppen.',
+ trapbar:'Stå mitt i stången och greppa handtagen vid sidorna. Platt rygg och bröstet upp. Tryck ifrån golvet och res dig, och sänk på samma sätt.',
+ rackpull:'Som marklyft, men stången startar i knähöjd på stöd. Platt rygg och bröstet upp, res dig och sänk kontrollerat.',
+ staendelarcurl:'Stå i maskinen med dynan bakom vristen. Böj knät och dra hälen mot rumpan med höften stilla, och sänk långsamt.',
+ pullthrough:'Stå med ryggen mot kabeln och repet mellan benen. Skjut höften bakåt med rak rygg tills det sträcker i baksida lår, och res dig genom att skjuta fram höften.',
+ kabelabd:'Fäst manschetten runt den bortre vristen och stå med sidan mot kabeln. Lyft benet rakt ut åt sidan utan att luta kroppen, och för tillbaka långsamt.',
+ rodd:'Fäll framåt med rak rygg och en hantel i varje hand. Dra hantlarna mot höften, för ihop skulderbladen och sänk kontrollerat.',
+ kabelrodd:'Stå eller sitt vid kabeln med rak rygg. Dra handtaget mot magen med armbågen nära kroppen, för ihop skulderbladen och släpp tillbaka.',
+ smithrodd:'Fäll framåt med rak rygg framför smithmaskinen. Dra stången mot naveln, för ihop skulderbladen och sänk kontrollerat.',
+ maskinrodd:'Sitt i maskinen med rak rygg och bröstet uppe. Dra handtagen bakåt, för ihop skulderbladen och släpp tillbaka.',
+ sealrow:'Ligg på mage på bänken med vikten under dig. Dra vikten upp mot bänken, för ihop skulderbladen och sänk kontrollerat.',
+ upprattrodd:'Stå med vikten framför låren. Dra den rakt upp längs kroppen med armbågarna först, till brösthöjd, och sänk långsamt.',
+ shrug:'Stå med raka armar. Dra axlarna rakt upp mot öronen, håll kvar en sekund och sänk.',
+ smithpress:'Sitt eller stå under stången med händerna strax utanför axlarna. Pressa rakt upp tills armarna är raka och sänk kontrollerat.',
+ sittpress:'Sitt med rak rygg och stången vid axlarna. Spänn magen, pressa rakt upp över huvudet och sänk kontrollerat.',
+ pushpress:'Stå med stången på framsidan av axlarna. Böj lätt på knäna, sträck benen snabbt och använd farten till att pressa stången över huvudet.',
+ maskinsidolyft:'Sitt i maskinen med dynorna mot överarmarna. Lyft armbågarna ut åt sidorna till axelhöjd och sänk långsamt.',
+ kabelrevfly:'Stå vid kablarna med korsade handtag i axelhöjd. För armarna ut åt sidorna och bakåt med lätt böjda armbågar, och släpp tillbaka långsamt.',
+ lutrevfly:'Ligg på mage på en lutande bänk. Lyft hantlarna ut åt sidorna med lätt böjda armbågar, för ihop skulderbladen och sänk långsamt.',
+ pullapart:'Håll ett gummiband framför bröstet med raka armar. Dra isär bandet tills det nuddar bröstet och för tillbaka långsamt.',
+ kabelkick:'Fäll framåt vid kabeln med överarmen längs kroppen. Sträck armen bakåt tills den är rak och böj tillbaka.',
+ frenchpress:'Håll vikten rakt över huvudet. Sänk den bakom huvudet genom att böja armbågarna och sträck upp igen.',
+ tricepsmaskin:'Sitt i maskinen med överarmarna stilla. Sträck armarna helt och släpp tillbaka kontrollerat.',
+ omvandhandled:'Vila underarmarna mot låren med handflatorna ner. Lyft handryggarna uppåt med handlederna och sänk långsamt.',
+ liggben:'Ligg på rygg med händerna vid sidorna och benen raka. Lyft benen tills de pekar mot taket och sänk långsamt utan att släppa ländryggen från golvet.',
+ staupp:'Ligg på rygg med böjda knän. Rulla upp hela överkroppen till sittande med magen och sänk långsamt.',
+ omvcrunch:'Ligg på rygg med böjda knän. Dra knäna mot bröstet och lyft rumpan från golvet med magen, och sänk långsamt.',
+ cykel:'Ligg på rygg med händerna vid huvudet. För armbågen mot motsatt knä medan det andra benet sträcks ut, och växla sida lugnt.',
+ maskincrunch:'Sitt i maskinen och greppa handtagen. Rulla ihop överkroppen med magen och släpp tillbaka långsamt.',
+ sidbend:'Stå rak med en hantel i ena handen. Luta dig åt den sidan med rak kropp och res dig igen med sidan av magen. Byt sida.',
+ woodchop:'Stå med sidan mot kabeln och greppa handtaget med båda händerna. Dra snett över kroppen med nästan raka armar och för tillbaka kontrollerat.',
+ renegade:'Stå i planka med händerna på två hantlar. Dra upp en hantel i taget mot höften utan att vrida kroppen.',
+ vup:'Ligg på rygg med raka armar och ben. Lyft armar och ben samtidigt så att händerna möter fötterna, och sänk långsamt.',
+ flutter:'Ligg på rygg med ländryggen mot golvet. Lyft raka ben en bit från golvet och rör dem växelvis upp och ner.',
+ svend:'Pressa ihop en skiva mellan handflatorna framför bröstet. Sträck armarna rakt fram och dra tillbaka utan att släppa trycket.',
+ revhyper:'Ligg på mage över bänken med benen hängande. Lyft benen tills kroppen är rak och sänk långsamt.',
+ donkey:'Stå på alla fyra med spänd mage. Tryck ena hälen upp mot taket med böjt knä, utan att svanka, och sänk långsamt.',
+ clam:'Ligg på sidan med böjda knän och fötterna ihop. Lyft det övre knät utan att höften rullar bakåt, och sänk långsamt.',
+ hang:'Häng i en stång med raka armar. Låt axlarna slappna av, andas lugnt och håll kvar.',
+ hund:'Stå på händer och fötter med höften högt, som ett upp och nervänt V. Tryck golvet ifrån dig och låt hälarna sjunka mot golvet.',
+ kobra:'Ligg på mage med händerna under axlarna. Tryck upp bröstet med höften kvar i golvet och andas lugnt.',
+ armcirk:'Stå upprätt och rör armarna i stora, lugna cirklar. Byt riktning efter halva tiden.',
+ hamstretch:'Fäll framåt från höften med mjuka knän och låt överkroppen hänga. Känn hur det sträcker i baksida lår.'
+};
+const LIK_CACHE=new Map();
+function likText(name){return ' '+fold(name).replace(/\b(dbs?|dumbbells?|dumbells?)\b/g,'dumbbell').replace(/\bbb\b/g,'barbell').replace(/\bkbs?\b/g,'kettlebell').replace(/\bt bar\b|\btbar\b/g,'t-bar').replace(/\bpull ups?\b|\bpullups?\b/g,'pullup').replace(/\bchin ups?\b|\bchinups?\b/g,'chinup')
+  .replace(/\bpush ups?\b|\bpushups?\b|\bpress ups?\b/g,'pushup').replace(/\bsit ups?\b/g,'situp').replace(/\bstep ups?\b|\bstepups?\b/g,'stepup').replace(/\b(pull|press|push) downs?\b/g,'$1down').replace(/\bsmith ?(machine|maskin(en)?)\b/g,'smith').replace(/\bhammer strength\b|\bplate loaded\b/g,'machine')
+  .replace(/\bhammar/g,'hammer').replace(/\b(single|one|1) (arm|hand)(ed)?\b|\benarms?/g,'enarm ').replace(/\b(single|one|1) leg(ged)? (press|ext\w*|curls?)\b/g,'enben leg $3').replace(/\b(single|one|1) leg(ged)?\b|\benbens?/g,'enben ').replace(/\be ?z\b/g,'ez').replace(/\bchest supported\b|\bbroststod\w*/g,'broststod').replace(/\s+/g,' ').trim()+' '}
+function ovLik(name){
+  const k=String(name||'');if(LIK_CACHE.has(k))return LIK_CACHE.get(k);
+  let r=ovTolka(likText(k));if(typeof r==='string')r={n:r};else if(Array.isArray(r))r={n:r[0],f:r[1],t:(enSprak()?LIK_TXT_EN:LIK_TXT)[r[2]]||''};
+  LIK_CACHE.set(k,r||null);return r||null}
+/* En rad per rörelse, mest specifik först. ord() = finns något av orden i namnet. */
+function ovTolka(t){
+  const ord=re=>re.test(t),hantel=ord(/dumbbell|hantel|hantlar/),stang=ord(/barbell|skivstang|stang| ez |straight bar/),kabel=ord(/cable|kabel| rope | rep /),maskin=ord(/machine|maskin/),smith=ord(/smith/),
+    lut=ord(/incline|lutande/),ner=ord(/ decline| negativ/),sitt=ord(/seated|sitting|sittande/),ligg=ord(/lying|liggande|supine|floor|golv/),enarm=ord(/ enarm /),enben=ord(/ enben /),omv=ord(/reverse|omvan/),knae=ord(/kneeling|knee| kna/),stretch=ord(/stretch|strack|pose/);
+  /* Rörlighet */
+  if(ord(/world.?s? greatest/))return "World's greatest stretch";if(ord(/90 90/))return 'Höftrotation 90/90';if(ord(/cat cow|cat camel|katt ko/))return 'Katt–ko';if(ord(/child.*pose|barnets/))return 'Barnets position';
+  if(ord(/pigeon|duvan/))return 'Duvan';if(ord(/ frog |grodan/))return 'Grodan';if(ord(/couch/))return 'Couch stretch';if(ord(/hip flexor|hoftboj/))return 'Höftböjare i utfall';if(ord(/sun salutation|solhalsning/))return 'Solhälsning A';
+  if(ord(/warrior (2|ii)|krigaren (2|ii)/))return 'Krigaren II';if(ord(/triangle pose|triangeln/))return 'Triangeln';if(ord(/(supine|lying|spinal).*twist|liggande vridning/)&&!ord(/russian/))return 'Liggande vridning';if(ord(/savasana|corpse/))return 'Avslappning';
+  if(ord(/thoracic|brostrygg/))return 'Bröstryggsrotation på knä';if(ord(/(chest|pec|doorway).*(opener|stretch)|brostoppnare/))return 'Bröstöppnare i dörrkarm';if(ord(/ankle circle|fotledscirk/))return 'Fotledscirklar';if(ord(/neck roll|nackrull/))return 'Nackrullning';
+  if(ord(/belly breath|diaphragm|djupandning/))return 'Djupandning i ryggläge';if(ord(/(down|nedat).*(dog|hund)/))return ['Framåtfällning, mjuka knän','downdog','hund'];if(ord(/cobra|kobran/))return ['Superman','cobra','kobra'];if(ord(/elephant/))return 'Elephant walk';
+  if(stretch&&ord(/calf|vad/))return knae||ord(/bent|bojt/)?'Vadstretch, böjt knä':'Vadstretch, rakt knä';if(stretch&&ord(/quad|framsida/))return 'Framsida lår stående';if(ord(/forward fold|framatfall/)||stretch&&ord(/hamstring|baksida/)&&!ligg)return ['Framåtfällning, mjuka knän','fold','hamstretch'];if(stretch&&ord(/hamstring|baksida/))return 'Hamstring på rygg med band';
+  if(ord(/arm circle|armcirk|axelcirk/))return ['Axelcirklar med pinne','armcircle','armcirk'];if(ord(/dead hang|passive hang/))return ['Pull-ups','hang','hang'];if(stretch)return null;
+  if(ord(/ neck (curl|ext|flex|raise|harness)|nack/))return null;
+  /* Hela kroppen och hopp */
+  if(ord(/burpee/))return 'Burpees';if(ord(/thruster/))return 'Thrusters med hantlar';if(ord(/ clean |snatch|jerk|ryck |frivand/))return null;if(ord(/jumping jack|jump rope|hopprep/))return null;if(ord(/box jump|boxhopp|jump.*squat|squat.*jump|upphopp|vertical jump/))return 'Upphopp';if(ord(/ (jump|hopp)/))return null;
+  /* Bål */
+  if(ord(/pallof/))return 'Pallof press';if(ord(/renegade/))return ['Planka','','renegade'];if(ord(/copenhagen/))return 'Copenhagen-planka';if(ord(/side plank|sidoplanka/))return knae?'Sidoplanka på knä':'Sidoplanka';if(ord(/plank/))return 'Planka';
+  if(ord(/dead ?bug/))return 'Dead bug';if(ord(/bird ?dog/))return 'Bird dog';if(ord(/hollow/))return 'Hollow hold';if(ord(/mountain climber|bergsklattr/))return 'Mountain climbers';if(ord(/russian twist|rysk/))return 'Russian twist';if(ord(/roll ?out|ab wheel|utrull|maghjul/))return 'Utrullning med ab wheel';
+  if(ord(/wood ?chop|vedhugg/))return ['Russian twist','woodchop','woodchop'];if(ord(/side bend|sidoboj/))return ['Suitcase carry','sidebend','sidbend'];if(ord(/ v up/))return ['Crunch','','vup'];if(ord(/flutter|scissor kick/))return ['Crunch','','flutter'];
+  if(ord(/crunch/)){if(kabel)return 'Kabelcrunch på knä';if(maskin)return ['Crunch','','maskincrunch'];if(omv)return ['Crunch','revcrunch','omvcrunch'];if(ord(/bicycle|cykel|cross/))return ['Crunch','','cykel'];return 'Crunch'}
+  if(ord(/mage i kabel/))return 'Kabelcrunch på knä';if(ord(/situp/))return ['Crunch','situp','staupp'];
+  if(ord(/side lying|sidliggande|lying.*(hip )?abduct/))return 'Sidliggande benlyft';
+  if(ord(/(leg|knee) (raise|lift)|benlyft|knalyft/))return ligg?['Hängande benlyft','lyingleg','liggben']:ord(/hang|captain|chair/)||!ord(/^ (leg raises?|benlyft) $/)?'Hängande benlyft':null;
+  if(ord(/superman/))return 'Superman';
+  /* Bära och gå */
+  if(ord(/suitcase/))return 'Suitcase carry';if(ord(/farmer|farmar|bondens/))return "Farmer's walk";if(ord(/backward walk|bakatgang|reverse walk/))return 'Bakåtgång';
+  /* Vader */
+  if(ord(/tibialis|tib raise/))return 'Tibialislyft mot vägg';
+  if(ord(/calf|calves|tahav|tapress|vadpress|vadres/)){if(ord(/leg press|benpress|calf press|tapress/)&&!ord(/seated calf press/))return 'Tåpress i benpress';if(sitt)return 'Sittande tåhävningar';if(enben)return 'Enbens tåhävning med hantel';if(ord(/trappsteg|on step/))return 'Tåhävning med raka ben på trappsteg';return 'Stående tåhävningar'}
+  /* Höft, rumpa och insida lår */
+  if(ord(/clamshell|musslan/))return ['Sidliggande benlyft','','clam'];if(ord(/donkey kick/)||ord(/glute kick ?back/)&&!kabel&&!maskin)return ['Kickback i kabel','donkey','donkey'];if(ord(/glute kick ?back|kick ?back i kabel|leg kick ?back/)||kabel&&ord(/kick ?back/)&&!ord(/tricep/))return 'Kickback i kabel';
+  if(ord(/pull through/))return ['Kettlebellsving med hantel','pullthrough','pullthrough'];if(ord(/abduct|abdukt|utatforare/))return kabel?['Abduktormaskin','cableabduct','kabelabd']:'Abduktormaskin';if(ord(/adduct|addukt|inatforare/))return kabel?null:'Adduktormaskin';
+  if(ord(/hip thrust|hoftlyft pa bank|hoftlyft.*skivstang/))return hantel?'Hip thrust med hantel':'Hip thrust med skivstång';if(ord(/glute bridge|hip bridge|hip lift|hoftlyft|backenlyft|^ bridge/))return enben?'Enbens höftlyft':'Höftlyft på golvet';
+  /* Lår */
+  if(ord(/cossack|kosack/))return 'Cossack squat';if(ord(/reverse nordic|omvand nordic/))return 'Reverse Nordic';if(ord(/nordic|glute ham/))return 'Nordic hamstring curl';if(ord(/sissy/))return 'Sissy squat med stöd';if(ord(/wall sit|vaggsit/))return 'Väggsittning';
+  if(ord(/(leg|hamstring) curl|larcurl/)){if(ord(/ball|towel|handduk|slid/))return 'Lårcurl med handduk på golvet';if(sitt)return 'Sittande lårcurl';if(ord(/standing|staende/))return ['Liggande lårcurl','standlegcurl','staendelarcurl'];return 'Liggande lårcurl'}
+  if(ord(/leg ext|knee ext|benspark/))return 'Benspark';if(ord(/patrick/))return 'Patrick step';if(ord(/step ?down|poliquin|peterson/))return 'Step-down med upphöjd häl';if(ord(/stepup|uppsteg|uppkliv/))return 'Step-up på bänk';
+  if(ord(/ atg |knees? over|knat over/))return 'Split squat med knät över tårna';if(ord(/bulgar|rear foot elevated/))return 'Bulgarisk utfallsböj';if(ord(/split (squat|boj)/))return ['Bakåtutfall','lunge','split'];
+  if(ord(/lunge|utfall/)){if(ord(/walking|gaende/))return 'Gående utfall';if(ord(/side|lateral|sido/))return ['Cossack squat','cossack','sidoutfall'];if(ord(/curtsy/))return null;return omv||ord(/bakat/)?'Bakåtutfall':['Bakåtutfall','lunge','framutfall']}
+  if(ord(/hack/))return omv?null:'Hack squat';if(ord(/leg press|benpress/))return 'Benpress';
+  if(ord(/squat|knaboj|benboj|frontboj/)){if(ord(/front/))return 'Frontböj';if(ord(/goblet/))return 'Gobletknäböj';if(ord(/pistol/)||enben)return 'Pistol squat mot bänk';if(ord(/overhead|belt|pendulum| v squat|zercher|landmine/))return null;if(smith)return 'Knäböj i smithmaskin';if(ord(/ box /))return ['Knäböj med skivstång',stang?'squatbar':'squat','boxsquat'];
+    if(ord(/sumo/))return ['Knäböj, kroppsvikt','','sumoknaboj'];if(hantel)return ['Gobletknäböj','dbsquat','hantelknaboj'];if(ord(/air|body ?weight|kroppsvikt/))return 'Knäböj, kroppsvikt';if(maskin)return null;return ord(/^ (squats?|knaboj) $/)?['Knäböj, kroppsvikt','squat']:'Knäböj med skivstång'}
+  /* Höftfällning */
+  if(ord(/good morning/))return 'Good morning';if(ord(/swing|kettlebellsving/))return 'Kettlebellsving med hantel';
+  if(ord(/romanian|rumansk| rdl|stiff|raka? marklyft|straight leg/)||enben&&ord(/deadlift|marklyft/))return enben?'Enbens rumänska marklyft':hantel?'Rumänska marklyft med hantlar':'Rumänska marklyft';
+  if(ord(/rack pull/))return ['Marklyft','deadlift','rackpull'];if(ord(/deadlift|marklyft/)){if(ord(/sumo/))return ['Marklyft','deadlift','sumomark'];if(ord(/trap ?bar|hex ?bar/))return ['Marklyft','trapbar','trapbar'];return hantel?null:'Marklyft'}
+  if(ord(/jefferson/))return null;if(ord(/reverse hyper/))return ['Ryggresningar','','revhyper'];if(ord(/hyper ?ext|back ext|ryggres|rygglyft/))return 'Ryggresningar';
+  /* Baksida axlar */
+  if(ord(/face pull|ansiktsdrag/))return 'Face pull';if(ord(/pull apart/))return ['Omvända flyes med hantlar','pullapart','pullapart'];if(ord(/rear delt.*row/))return null;
+  if(ord(/(rear|bak).*delt|(reverse|omvan).*(fl(y|ye|yes|ies)|pec|butterfly)|bent over.*lateral|baksida axl/)){if(maskin||ord(/pec|butterfly/))return 'Omvänd pec deck';if(kabel)return ['Omvända flyes med hantlar','revcable','kabelrevfly'];if(lut||ord(/broststod/))return ['Omvända flyes med hantlar','','lutrevfly'];return 'Omvända flyes med hantlar'}
+  /* Armar */
+  if(ord(/wrist curl|handledscurl/))return omv?['Handledscurl','','omvandhandled']:'Handledscurl';
+  if(ord(/tricep|skull|french press|fransk press| tate | jm press|pressdown|pushdown/)){
+    if(ord(/ dips?/))return ord(/bench|bank/)?'Dips mot bänk':'Dips';if(ord(/ tate | jm press/))return null;if(ord(/kick ?back/))return kabel?['Tricep kickback','','kabelkick']:'Tricep kickback';if(ord(/pushup|armhav/))return 'Diamantarmhävningar';
+    if(ord(/skull/)||ligg)return 'Liggande tricepspress';
+    if(ord(/overhead|over head|over huvud/)||ord(/french|fransk/)||sitt&&!maskin&&!kabel)return kabel?'Tricepspress över huvudet i kabel':hantel||!stang&&!ord(/french|fransk/)?'Tricepspress över huvudet med hantel':['Tricepspress över huvudet med hantel','overhead','frenchpress'];
+    if(maskin)return ['Triceps pressdown med stång','','tricepsmaskin'];if(ord(/pressdown|pushdown/)||kabel)return ord(/ rope | rep /)?'Triceps pressdown med rep':'Triceps pressdown med stång';if(ord(/close grip|smal|bench/))return 'Bänkpress med smalt grepp';return hantel?'Tricepspress över huvudet med hantel':'Triceps pressdown med stång'}
+  if(ord(/overhead.*ext/))return kabel?'Tricepspress över huvudet i kabel':'Tricepspress över huvudet med hantel';if(ord(/kick ?back/))return 'Tricep kickback';
+  if(ord(/curl/)){if(ord(/koncentration|concentration/))return 'Koncentrationscurl';if(ord(/preacher|scott/))return 'Scottcurl i maskin';if(ord(/spider/))return ['Hantelcurl','','spider'];if(ord(/hammer/))return kabel?['Hammercurl','cablecurl','rephammer']:lut?'Lutande hantelcurl':sitt?['Hammercurl','seatcurl','sithammer']:'Hammercurl';
+    if(ord(/zottman/))return null;if(kabel||ord(/bayesian/))return 'Kabelcurl';if(maskin)return ['Scottcurl i maskin','preacher','maskincurl'];if(omv)return stang?['Omvänd curl','curlbar']:'Omvänd curl';if(lut)return 'Lutande hantelcurl';if(stang||ord(/21s?|drag curl/))return 'Skivstångscurl';return sitt?['Hantelcurl','seatcurl','sitcurl']:'Hantelcurl'}
+  /* Rygg */
+  if(ord(/shrug|axelryck/)){if(hantel)return 'Shrugs med hantlar';if(stang)return 'Shrugs med skivstång';if(smith)return 'Shrugs med skivstång';if(kabel||maskin)return ['Shrugs med hantlar','','shrug'];return ['Shrugs med hantlar','shrug','shrug']}
+  if(ord(/upright row|uppratt rodd|staende rodd/))return ['Sidolyft med hantlar',kabel?'uprightcable':hantel?'uprightdb':'uprightrow','upprattrodd'];
+  if(ord(/pull ?over/))return kabel?'Pulldown med raka armar':maskin?null:'Pullover med hantel';if(ord(/(straight|stiff) arm|raka armar/))return 'Pulldown med raka armar';
+  if(ord(/chinup|chins/))return 'Chins';if(ord(/pullup|rackhav/))return 'Pull-ups';if(ord(/pulldown|latsdrag| lat pull/))return ord(/close|narrow|smal|neutral|v bar/)?'Latsdrag med smalt grepp':'Latsdrag';
+  if(ord(/ rows?|rodd/)){if(ord(/t-bar|landmine/))return ord(/broststod/)?'Rodd i maskin med bröststöd':'T-bar-rodd';if(ord(/meadows/))return 'T-bar-rodd';if(ord(/inverted|inverterad|body ?weight/))return 'Inverterad rodd under bord eller stång';if(smith)return ['Skivstångsrodd','barrow','smithrodd'];
+    if(ord(/ seal /))return ['Bröststödd hantelrodd','chestrow','sealrow'];if(maskin||ord(/low row|high row/)&&!kabel)return ord(/broststod/)?'Rodd i maskin med bröststöd':['Rodd i maskin med bröststöd','machrow','maskinrodd'];if(ord(/broststod/))return hantel||lut?'Bröststödd hantelrodd':'Rodd i maskin med bröststöd';if(lut)return 'Bröststödd hantelrodd';
+    if(kabel||sitt)return ord(/standing|staende/)||enarm?['Sittande kabelrodd',ord(/standing|staende/)?'bandrow':'cablerow','kabelrodd']:'Sittande kabelrodd';if(stang||ord(/pendlay|yates/))return 'Skivstångsrodd';if(enarm||ord(/kroc/))return 'Enarms hantelrodd';if(hantel)return ['Enarms hantelrodd','row','rodd'];return ord(/bent over|framatbojd/)?'Skivstångsrodd':null}
+  /* Axlar */
+  if(ord(/front.*raise|framlyft|framatlyft/))return 'Framlyft';if(ord(/lateral|side raise|sidolyft|at sidan/))return kabel?'Sidolyft i kabel':maskin?['Sidolyft med hantlar','machlateral','maskinsidolyft']:'Sidolyft med hantlar';if(ord(/arnold/))return 'Arnoldpress';if(ord(/pike/))return 'Pike push-ups';
+  if(ord(/svend/))return ['Pec deck','','svend'];if(ord(/landmine|bradford|cuban/))return null;if(ord(/push press/))return ['Militärpress','ohp','pushpress'];
+  if(ord(/shoulder press|overhead press|military|militar|axelpress| ohp |neck press|(standing|seated|staende|sittande).*press|press (staende|sittande)/)&&!ord(/chest|brost|bench press|bankpress/)){if(smith)return ['Militärpress','ohp','smithpress'];if(maskin)return 'Axelpress i maskin';if(hantel)return 'Axelpress med hantlar';if(ord(/kettlebell/)||kabel)return null;return sitt?['Militärpress','ohp','sittpress']:'Militärpress'}
+  /* Bröst */
+  if(ord(/pushup|armhav/)){if(ord(/diamond|diamant/))return 'Diamantarmhävningar';if(ord(/ wall |vagg/))return ['Armhävningar mot bänk','wallpushup','vaggpush'];if(ord(/close|narrow|smal/))return ['Diamantarmhävningar','pushup','smalpush'];if(knae)return ['Armhävningar mot bänk','pushupknee','pushknee'];if(ner||ord(/feet|fotterna/))return 'Armhävningar med fötterna upphöjda';if(lut||ord(/bank|bench/))return 'Armhävningar mot bänk';return 'Armhävningar'}
+  if(ord(/ dips?/))return ord(/bench|bank/)?'Dips mot bänk':'Dips';
+  if(ord(/pec deck|butterfly|machine.*fl(y|ies)|fl(y|ye|yes|ies) .*(machine|maskin)/))return 'Pec deck';if(ord(/cross ?over|kabelkryss/)||kabel&&ord(/fl(y|ye|yes|ies) /))return 'Kabelflyes';if(ord(/fl(y|ye|yes|ies) /))return lut?['Flyes med hantlar','fly','lutflyes']:ner?null:'Flyes med hantlar';
+  if(ord(/press/)){if(ord(/floor press|golvpress/))return stang?['Golvpress med hantlar','floorpressbar','golvstang']:'Golvpress med hantlar';if(kabel)return ord(/chest|brost/)?['Kabelflyes','','kabelpress']:null;
+    if(smith)return ord(/bench|bank|chest|incline|lutande/)?ord(/close|smal/)?'Bänkpress med smalt grepp':lut?'Lutande bänkpress':'Bänkpress':null;if(maskin&&ord(/chest|brost|bench|incline|lutande/))return lut?'Lutande bröstpress i maskin':'Bröstpress i maskin';if(maskin)return null;
+    if(ner&&ord(/bench|bank|press/))return ['Bänkpress',hantel?'declbenchdb':'declbench','decline'];if(hantel||ord(/ hex press/))return lut?'Lutande hantelpress':'Hantelpress på bänk';if(ord(/close|narrow|smal/)&&ord(/bench|bank/))return 'Bänkpress med smalt grepp';if(ord(/bench|bank/)||stang&&lut)return lut?'Lutande bänkpress':'Bänkpress';if(ord(/chest press|brostpress/))return lut?'Lutande bröstpress i maskin':'Bröstpress i maskin'}
+  return null}
+let kandaNamn=null;
+/* Appens egna namn (övningsbanken, rörlighet, vardagsrörelse) har redan granskade figurer och tolkas inte om. */
+function arKand(name){if(!kandaNamn)kandaNamn=new Set([...EXDB.map(e=>e.n),...Object.keys(HOWTO),...MOVES.map(m=>m.t),...MOBILITY.flatMap(m=>m.items.map(i=>i[0]))].map(n=>String(n).toLowerCase().trim()));return kandaNamn.has(String(name||'').toLowerCase().trim())}
+/* Egen övning → {n,f,t}. Användarens val går före tolkningen. */
+function exLik(name){const own=(S.settings.exFig||{})[name];if(typeof own==='string'&&(!own||arKand(own)))return own?{n:own,own:1}:{n:'',f:'',own:1};return arKand(name)?null:ovLik(name)}
+const likNamn=name=>{const l=exLik(name);return l&&l.n||''};
 /* ---------- Så gör du: korta textbeskrivningar som komplement till animationerna ---------- */
 const HOWTO={
  /* Rörlighet */
@@ -2428,12 +2615,241 @@ const HOWTO_BY_ANIM={
  reach:'Sträck ut kroppen lugnt och följ andningen.',
  armcircle:'Rör axlar och nacke långsamt och mjukt i stora cirklar.'
 };
+/* Engelsk "Så gör du". Samma nycklar som HOWTO: övningens svenska namn i banken. */
+const HOWTO_EN={
+ 'Katt–ko':'Get on all fours with your hands under your shoulders and knees under your hips. Breathe in, arch your back and look ahead (cow). Breathe out and round your whole back upwards, chin to chest (cat).',
+ "World's greatest stretch":'Take a long lunge and place both hands on the floor inside your front foot. Lower your elbow towards the floor, then rotate the same arm up towards the ceiling and follow your hand with your eyes. Switch sides.',
+ 'Höftrotation 90/90':'Sit on the floor with both legs bent at 90 degrees, one in front of you and one out to the side behind you. Sit tall and lean slightly over the front leg. Then drop both knees over to the other side without using your hands.',
+ 'Bröstryggsrotation på knä':'Get on all fours and place one hand behind your head. Bring your elbow down towards the opposite hand, then rotate it up towards the ceiling as far as you can. Your hips stay still while your upper back rotates.',
+ 'Djup knäböj, håll':'Place your feet slightly wider than your hips and sink as deep as you can with your heels on the floor. Push your knees apart with your elbows and keep your chest up. Hold on to something if you lose balance.',
+ 'Framåtfällning, mjuka knän':'Stand with your feet hip-width apart and fold forward from the hips. Bend your knees slightly and let your head and arms hang heavy. Roll up slowly, one vertebra at a time.',
+ 'Axelcirklar med pinne':'Hold a stick, band or towel in front of you with a wide grip. Take it over your head and back towards your glutes with straight arms, then return. Widen your grip if you get stuck.',
+ 'Höftböjarstretch i utfall':'Place one knee on the floor and the other foot in front. Squeeze the glute on the kneeling side and push your hips forward until you feel a stretch at the front of the hip. Avoid arching your back.',
+ 'Bröstöppnare i dörrkarm':'Place your forearm against a door frame with your elbow at shoulder height. Take a small step forward and turn your chest away from the arm until you feel a stretch in your chest. Switch arms.',
+ 'Nackrullning':'Lower your chin to your chest and slowly roll your head in a half circle from shoulder to shoulder. Keep your shoulders low and the movement smooth, without jerking.',
+ 'Barnets position':'Sit on your heels with your knees apart and fold your upper body towards the floor. Reach your arms far forward, rest your forehead on the floor and breathe into your back.',
+ 'Hamstring på rygg med band':'Lie on your back and loop a band or towel around one foot. Pull the straight leg towards the ceiling until you feel a stretch in the back of your thigh. The other leg stays on the floor.',
+ 'Solhälsning A':'Reach your arms up and fold forward towards the floor. Step or jump back to a plank and lower yourself to the floor. Lift your chest into cobra, then push back into downward dog. Step forward and stand up with your arms towards the ceiling.',
+ 'Krigaren II':'Stand with your feet wide, the front foot pointing straight ahead and the back foot turned slightly in. Bend the front knee right over the foot and stretch your arms out to the sides at shoulder height. Look out over your front hand.',
+ 'Triangeln':'Stand with your feet wide, both legs straight and the front foot pointing straight ahead. Lean your upper body sideways over the front leg. Rest the lower hand on your shin and reach the upper hand towards the ceiling.',
+ 'Duvan':'Place one shin across in front of you and stretch the other leg straight back. Sit tall, or fold over the front leg for more stretch. If you feel it in your knee, bring the foot closer to your hip.',
+ 'Bron':'Lie on your back with your knees bent and feet on the floor. Push through your heels and lift your hips until your body is straight from knees to shoulders. Hold and squeeze your glutes.',
+ 'Liggande vridning':'Lie on your back and pull one knee up. Drop the knee across your body towards the floor on the opposite side and stretch your arm out the other way. Try to keep both shoulders on the floor.',
+ 'Avslappning':'Lie on your back with your arms and legs relaxed. Close your eyes and breathe calmly. Let go of tension in your jaw, shoulders and hands.',
+ 'Kosackböj':'Stand with your feet very wide and toes slightly out. Sit down to one side on the bent leg and keep the other leg straight, toes towards the ceiling. The heel of the bent leg stays on the floor. Stand up and do the same on the other side.',
+ 'Grodan':'Get on all fours and spread your knees as far as you can, with your shins parallel and feet turned out. Lower yourself onto your forearms and gently rock your hips back towards your heels.',
+ 'Vadstretch mot vägg':'Place your hands on a wall and take a long step back with one leg. Keep the back leg straight and the heel on the floor, and lean towards the wall until you feel a stretch in your calf.',
+ 'Couch stretch':'Place one knee close to a wall or sofa with your shin running up along it. Put the other foot in front of you. Raise your upper body and squeeze your glute until you feel a stretch at the front of your thigh and hip. Put something soft under your knee.',
+ 'Fotledscirklar':'Lift one foot off the floor and draw big, slow circles with your toes in both directions. Hold on to something for balance and switch feet.',
+ 'Vadstretch, rakt knä':'Stand with your hands against a wall and one leg straight behind you. Keep the heel on the floor. Lean forward until you feel a stretch high up in your calf.',
+ 'Vadstretch, böjt knä':'Like a normal calf stretch, but bend the back knee and keep the heel on the floor. You feel this stretch lower down in the calf and near the Achilles tendon.',
+ 'Framsida lår stående':'Stand on one leg and hold on to something. Grab your foot and pull the heel towards your glutes. Keep your knees together and push your hips slightly forward.',
+ 'Hamstring på trappsteg':'Place your heel on a step with your leg straight and toes up. Fold forward from the hips with a straight back until you feel a stretch in the back of your thigh.',
+ 'Höftböjare i utfall':'Place one knee on the floor and the other foot in front. Squeeze the glute on the kneeling side and push your hips forward until you feel a stretch at the front of the hip. Avoid arching your back.',
+ 'Bakåtgång':'Walk backwards with short steps. Land on the ball of your foot and push off so that your knee straightens. On a treadmill: low speed, a slight incline, and hold on.',
+ 'Tibialislyft mot vägg':'Lean your back against a wall with your feet a bit in front of you. Lift your toes towards your shins as high as you can and lower slowly. The further out your feet are, the harder it gets.',
+ 'Patrick step':'Stand on one leg on a low step, with the other leg straight and the heel in front. Bend the standing knee forward over your toes and lower until the heel touches the floor in front of the step. Stand up and repeat.',
+ 'Split squat med knät över tårna':'Stand in a short split stance with your back foot on its toes. Lower yourself straight down and let the front knee travel over your toes, as far as feels good. Hold on to something for balance.',
+ 'Tåhävning med raka ben på trappsteg':'Stand with the balls of your feet on a step and your heels hanging off. Lower your heels as far as you can, then rise onto your toes as high as you can. Go slowly and keep your knees straight.',
+ 'Elephant walk':'Fold forward and place your hands on the floor or on a step. Bend and straighten your knees alternately, one at a time, so that you feel it in the back of your thighs.',
+ 'Bäckenbottenknip, långa':'Squeeze as if you were holding in both pee and gas, and lift slightly inwards and upwards. Hold for 5–10 seconds while breathing normally, then relax for just as long.',
+ 'Bäckenbottenknip, snabba':'Squeeze quickly and firmly, then let go completely right after. Do 10 in a row and rest a little between rounds.',
+ 'Dead bug':'Lie on your back with your arms towards the ceiling and knees at 90 degrees. Press your lower back into the floor. Slowly extend the opposite arm and leg towards the floor and bring them back. Switch sides.',
+ 'Höftlyft på golvet':'Lie on your back with your knees bent and feet on the floor. Push through your heels and lift your hips until your body is straight from knees to shoulders. Squeeze your glutes at the top and lower slowly.',
+ 'Bird dog':'Get on all fours and brace your core. Extend the opposite arm and leg until they are in line with your back. Keep your hips still, return and switch sides.',
+ 'Sidoplanka på knä':'Lie on your side with your forearm under your shoulder and knees bent. Lift your hips so that your body is straight from knees to head, and hold.',
+ 'Djupandning i ryggläge':'Lie on your back with your knees bent and one hand on your belly. Breathe in calmly through your nose so that your belly and lower ribs expand. Breathe out slowly, a little longer than you breathed in.',
+ 'Knäböj med skivstång':'Rest the bar on your upper back and stand shoulder-width apart with your toes slightly out. Bend your hips and knees at the same time and sit down until your thighs are at least parallel to the floor. Push up through your whole foot with your chest up.',
+ 'Frontböj':'Rest the bar on the front of your shoulders with your elbows high. Sit straight down with an upright torso and push yourself back up.',
+ 'Gobletknäböj':'Hold a dumbbell or kettlebell vertically against your chest. Sit deep between your knees with your elbows inside them, and push up with your chest up.',
+ 'Knäböj, kroppsvikt':'Stand hip-width apart. Sit back as if onto a chair, as deep as feels good, and stand up again. Your heels stay on the floor and your knees can travel over your toes.',
+ 'Benpress':'Place your feet hip-width apart in the middle of the platform. Lower until your knees are at about 90 degrees, then push without fully locking your knees. Keep your back against the pad.',
+ 'Hack squat':'Stand with your back against the pad and feet hip-width apart on the platform. Lower yourself deep with control and push up through your whole foot.',
+ 'Knäböj i smithmaskin':'Rest the bar on your upper back and place your feet slightly in front of your body. Lower until your thighs are parallel to the floor and push up.',
+ 'Pistol squat mot bänk':'Stand on one leg in front of a bench with the other leg stretched out in front. Slowly sit down on the bench and stand up on the same leg.',
+ 'Upphopp':'Do a quick quarter squat and jump straight up with your arms. Land softly on the balls of your feet with bent knees and go straight into the next jump.',
+ 'Benspark':'Sit in the machine with the pad in front of your ankles. Straighten your legs fully and lower slowly.',
+ 'Väggsittning':'Lean your back against a wall and slide down until your knees are at about 90 degrees. Hold with the weight on your heels.',
+ 'Bulgarisk utfallsböj':'Place the top of your back foot on a bench and your front foot a bit ahead. Lower straight down until your back knee almost touches the floor and push up through the front leg.',
+ 'Gående utfall':'Take a long step forward and lower your back knee towards the floor. Push off and step straight into the next step with the other leg.',
+ 'Bakåtutfall':'Step back with one leg and lower your back knee towards the floor. Push back to the start with the front leg and switch sides.',
+ 'Step-up på bänk':'Place one whole foot on a bench or box. Step up by pushing with that leg, not the one on the floor, and lower with control.',
+ 'Marklyft':'Stand with the bar over the middle of your feet and grip just outside your legs. Flat back, chest up. Push the floor away and stand up with the bar close to your body. Lower it the same way.',
+ 'Rumänska marklyft':'Hold the bar in front of your thighs with soft knees. Push your hips back and let the bar slide along your legs until you feel a stretch in your hamstrings. Stand up by driving your hips forward. Keep your back flat throughout.',
+ 'Rumänska marklyft med hantlar':'Hold the dumbbells in front of your thighs with soft knees. Push your hips back and let the dumbbells slide along your legs until you feel a stretch in your hamstrings. Stand up by driving your hips forward.',
+ 'Enbens rumänska marklyft':'Stand on one leg with a soft knee. Hinge forward from the hip and extend the free leg behind you in line with your body. Stand up again and keep your hips square to the floor.',
+ 'Good morning':'Rest the bar on your back and keep your knees soft. Hinge forward with a straight back until you feel a stretch in your hamstrings, then stand up again.',
+ 'Kettlebellsving med hantel':'Stand wide and hold the dumbbell with both hands. Hinge at the hips and swing it back between your legs. Drive your hips forward explosively so the dumbbell floats up to chest height. Your hips do the work, not your arms.',
+ 'Liggande lårcurl':'Lie face down with the pad behind your ankles. Bend your knees and pull your heels towards your glutes, then lower slowly. Keep your hips against the pad.',
+ 'Sittande lårcurl':'Sit with the pad behind your ankles and the thigh pad down. Pull your heels down and back as far as you can and return slowly.',
+ 'Nordic hamstring curl':'Kneel with your feet locked in place. Lean forward slowly with a straight body as far as you can and catch yourself with your hands. Use your hands to get back up.',
+ 'Lårcurl med handduk på golvet':'Lie on your back with your heels on a towel on a slippery floor. Lift your hips and pull your heels towards your glutes, then slide out again with your hips up.',
+ 'Hip thrust med skivstång':'Rest your upper back against a bench with the bar over your hips, ideally with a pad. Push through your heels until your body is straight from knees to shoulders and squeeze your glutes at the top.',
+ 'Hip thrust med hantel':'Rest your upper back against a bench and hold a dumbbell on your hips. Push your hips up until your body is straight and squeeze your glutes at the top.',
+ 'Enbens höftlyft':'Lie on your back with one foot on the floor and the other leg pulled up. Push your hips up with the working leg and keep your pelvis level.',
+ 'Abduktormaskin':'Sit with the pads on the outside of your knees. Push your legs apart as far as you can and return slowly.',
+ 'Sidliggande benlyft':'Lie on your side with your legs straight. Lift the top leg up and slightly back with your toes pointing slightly down, then lower slowly.',
+ 'Kickback i kabel':'Attach the cuff around your ankle and hold on to the machine. Kick your leg straight back while squeezing your glute, without arching your back, and return slowly.',
+ 'Adduktormaskin':'Sit with the pads on the inside of your knees. Squeeze your legs together and return slowly.',
+ 'Copenhagen-planka':'Lie on your side with the foot or knee of the top leg on a bench. Lift your hips so that your body is straight, and hold. You feel it on the inside of your thigh.',
+ 'Stående tåhävningar':'Stand with the balls of your feet on an edge. Lower your heels far down and rise onto your toes as high as you can. Hold for a second at the top.',
+ 'Sittande tåhävningar':'Sit with the balls of your feet on an edge and the weight on your knees. Lower your heels far down and push up onto your toes.',
+ 'Enbens tåhävning med hantel':'Stand on one leg on an edge with the dumbbell in the same hand. Hold on to something with the other hand. Lower your heel far down and rise onto your toes.',
+ 'Tåpress i benpress':'Place the balls of your feet on the lower edge of the platform with your legs straight. Push the platform with your toes and lower slowly.',
+ 'Bänkpress':'Lie with your shoulder blades together and feet on the floor. Grip slightly wider than your shoulders. Lower the bar to your lower chest and press up.',
+ 'Lutande bänkpress':'Lie on a bench set to 30–45 degrees. Lower the bar to your upper chest and press straight up.',
+ 'Hantelpress på bänk':'Lie on a bench with a dumbbell in each hand at your chest. Press up until your arms are straight and lower with control.',
+ 'Lutande hantelpress':'Lie on an incline bench with the dumbbells at your chest. Press up and slightly inwards, then lower with control.',
+ 'Golvpress med hantlar':'Lie on the floor with your knees bent. Lower the dumbbells until your upper arms touch the floor and press up.',
+ 'Armhävningar':'Place your hands slightly wider than your shoulders and keep your body straight from head to heels. Lower your chest towards the floor and push up.',
+ 'Armhävningar med fötterna upphöjda':'Place your feet on a bench and do push-ups. Keep your core tight so your hips do not sag.',
+ 'Armhävningar mot bänk':'Place your hands on a bench or the edge of a table and walk your feet back. Lower your chest towards the edge with a straight body and push away.',
+ 'Dips':'Hold yourself up on parallel bars with straight arms. Lean slightly forward and lower until your upper arms are parallel to the floor. Push back up.',
+ 'Lutande bröstpress i maskin':'Adjust the seat so the handles are level with your upper chest. Press up and forward until your arms are almost straight and return with control.',
+ 'Bröstpress i maskin':'Adjust the seat so the handles are at chest height. Press forward until your arms are almost straight and return with control.',
+ 'Flyes med hantlar':'Lie on a bench with the dumbbells above your chest and elbows slightly bent. Open your arms in an arc out to the sides until you feel a stretch in your chest, then bring them back together.',
+ 'Kabelflyes':'Stand between the cables and take one step forward. Bring your hands together in front of your chest in an arc and open again with control.',
+ 'Pec deck':'Sit with your arms against the pads or handles at shoulder height. Bring your arms together in front of your chest and open slowly.',
+ 'Pullover med hantel':'Lie across or along a bench and hold a dumbbell with both hands above your chest. Lower it in an arc behind your head with slightly bent arms and pull it back.',
+ 'Chins':'Hang with an underhand grip, shoulder-width apart. Pull yourself up until your chin is over the bar and lower all the way down.',
+ 'Pull-ups':'Hang with an overhand grip, slightly wider than your shoulders. Pull your elbows down towards your sides until your chin is over the bar, and lower all the way down.',
+ 'Latsdrag':'Grip the bar wide and lean back slightly. Pull it down to your upper chest with your elbows towards your sides and return with control.',
+ 'Latsdrag med smalt grepp':'Use a narrow handle. Pull it down to your chest with your elbows close to your body and return with control.',
+ 'Skivstångsrodd':'Hinge forward with a straight back and soft knees. Pull the bar to your navel and squeeze your shoulder blades together. Lower with control.',
+ 'Enarms hantelrodd':'Support one hand and knee on a bench. Pull the dumbbell towards your hip with your elbow close to your body and lower slowly.',
+ 'Sittande kabelrodd':'Sit with your legs straight or knees slightly bent and your back straight. Pull the handle to your stomach, squeeze your shoulder blades together and return.',
+ 'T-bar-rodd':'Stand astride the bar and hinge forward with a straight back. Pull the handle to your chest and lower with control.',
+ 'Rodd i maskin med bröststöd':'Lean your chest against the pad. Pull the handles back, squeeze your shoulder blades together and return.',
+ 'Inverterad rodd under bord eller stång':'Hang under a bar or a sturdy table with a straight body and your heels on the floor. Pull your chest up to the edge and lower.',
+ 'Bröststödd hantelrodd':'Lie face down on an incline bench with a dumbbell in each hand. Pull the dumbbells up to your sides and lower.',
+ 'Pulldown med raka armar':'Stand at the cable with a bar or rope and straight arms. Pull down in an arc to your thighs with your arms almost straight and return slowly.',
+ 'Ryggresningar':'Place your hips against the pad of the back extension bench. Hinge forward and rise until your body is straight, without arching backwards.',
+ 'Superman':'Lie face down with your arms forward. Lift your arms, chest and legs a few centimetres off the floor, hold for a moment and lower.',
+ 'Shrugs med hantlar':'Stand with a dumbbell in each hand and straight arms. Pull your shoulders straight up towards your ears, hold for a second and lower.',
+ 'Shrugs med skivstång':'Hold the bar in front of your thighs with straight arms. Pull your shoulders straight up, hold and lower.',
+ 'Militärpress':'Stand with the bar on the front of your shoulders. Brace your core and glutes and press the bar straight up overhead. Lower with control.',
+ 'Axelpress med hantlar':'Sit or stand with the dumbbells at your shoulders. Press up until your arms are straight and lower with control.',
+ 'Arnoldpress':'Start with the dumbbells in front of your face and your palms towards you. Rotate your hands outwards as you press up, and rotate back on the way down.',
+ 'Axelpress i maskin':'Adjust the seat so the handles are at shoulder height. Press up and lower with control.',
+ 'Pike push-ups':'Get into an upside-down V with your hips high. Bend your arms and lower your head towards the floor between your hands, then push up.',
+ 'Sidolyft med hantlar':'Stand with the dumbbells at your sides. Lift your arms out to shoulder height with slightly bent elbows and lower slowly.',
+ 'Sidolyft i kabel':'Stand side-on to the cable and grab the handle with the far hand. Lift your arm out to shoulder height and lower slowly.',
+ 'Framlyft':'Lift the dumbbells or plate straight in front of you to shoulder height with almost straight arms and lower slowly.',
+ 'Face pull':'Attach a rope at face height. Pull it towards your face with your elbows high and out, and rotate your hands outwards so you finish in a double biceps pose.',
+ 'Omvända flyes med hantlar':'Hinge forward with a straight back and lift the dumbbells out to the sides with slightly bent elbows. Squeeze your shoulder blades together at the top.',
+ 'Omvänd pec deck':'Sit with your chest against the pad and grab the handles. Bring your arms back and out to the sides, then return.',
+ 'Skivstångscurl':'Stand with the bar in an underhand grip. Bend your arms and lift the bar towards your shoulders with your elbows still at your sides. Lower slowly.',
+ 'Hantelcurl':'Hold the dumbbells with your palms facing forward. Bend your arms and lift towards your shoulders with still elbows, then lower slowly.',
+ 'Hammercurl':'Hold the dumbbells with your thumbs up, like holding a hammer. Bend your arms and lift, then lower slowly.',
+ 'Lutande hantelcurl':'Sit on a bench set to 45–60 degrees and let your arms hang straight down. Curl up without moving your elbows forward.',
+ 'Kabelcurl':'Stand at the cable with a bar or rope on the low pulley. Curl up and lower slowly.',
+ 'Scottcurl i maskin':'Rest your upper arms on the pad. Curl up and lower all the way down, slowly.',
+ 'Koncentrationscurl':'Sit with your elbow against the inside of your thigh. Curl the dumbbell up towards your shoulder and lower slowly.',
+ 'Triceps pressdown med rep':'Stand at the cable with the rope at chest height and elbows at your sides. Press down and pull the rope ends apart at the bottom.',
+ 'Triceps pressdown med stång':'Stand at the cable with the bar at chest height and elbows at your sides. Press down until your arms are straight.',
+ 'Liggande tricepspress':'Lie on a bench with the bar or dumbbells straight above you. Bend only your elbows and lower the weight towards your forehead, then extend.',
+ 'Tricepspress över huvudet med hantel':'Hold one dumbbell with both hands straight overhead. Lower it behind your head by bending your elbows and extend again.',
+ 'Tricep kickback':'Hinge forward with your upper arm along your body and your elbow at 90 degrees. Extend your arm back until it is straight and bend it again.',
+ 'Tricepspress över huvudet i kabel':'Turn your back to the cable and hold the rope behind your head. Extend your arms forward and up, then bend them again.',
+ 'Bänkpress med smalt grepp':'Like a bench press, but with your grip about shoulder-width and your elbows close to your body.',
+ 'Diamantarmhävningar':'Place your hands together under your chest so your thumbs and index fingers form a diamond. Lower your chest towards your hands and push up.',
+ 'Dips mot bänk':'Place your hands on a bench behind you and your feet in front. Lower your hips towards the floor by bending your elbows and push up.',
+ 'Handledscurl':'Rest your forearms on your thighs with your palms up. Let the weight roll down into your fingers and curl up with your wrists.',
+ 'Omvänd curl':'Hold the bar or dumbbells with an overhand grip. Curl up with your elbows still and lower slowly.',
+ 'Planka':'Rest on your forearms and toes with your elbows under your shoulders. Keep your body straight from head to heels and brace your core and glutes.',
+ 'Sidoplanka':'Lie on your side with your forearm under your shoulder and legs straight. Lift your hips so that your body is straight, and hold.',
+ 'Hängande benlyft':'Hang from a bar. Lift your legs, straight or bent, towards your chest without swinging, and lower slowly.',
+ 'Kabelcrunch på knä':'Kneel at the cable with the rope at your head. Curl your upper body down towards your knees with your abs and rise slowly.',
+ 'Pallof press':'Stand side-on to a cable or band at chest height. Press the handle straight out and resist the rotation. Hold and return.',
+ 'Utrullning med ab wheel':'Kneel with the wheel in front of you. Roll out as far as you can without arching your back and pull back with your abs.',
+ 'Russian twist':'Sit with your knees bent and lean back with a straight back. Rotate your upper body from side to side, with a weight if you like.',
+ 'Crunch':'Lie on your back with your knees bent. Curl your shoulders off the floor with your abs and lower slowly. Do not pull on your neck.',
+ 'Mountain climbers':'Get into a push-up position. Drive your knees alternately towards your chest at a fast pace with still hips.',
+ 'Hollow hold':'Lie on your back and press your lower back into the floor. Lift your arms, shoulders and straight legs off the floor and hold.',
+ "Farmer's walk":'Carry a heavy weight in each hand with straight arms. Walk tall with your shoulders down and your core braced.',
+ 'Suitcase carry':'Carry a heavy weight in one hand and walk with a straight, upright body without leaning to the side. Switch hands.',
+ 'Step-down med upphöjd häl':'Stand on a box on one leg with your heel on a small wedge or plate. Slowly lower the other heel towards the floor and stand up again. The knee travels over your toes.',
+ 'Reverse Nordic':'Kneel with a straight body. Slowly lean back as far as you can with straight hips and come up again. You feel it in the front of your thighs.',
+ 'Sissy squat med stöd':'Hold on to something and rise onto your toes. Bend your knees forward and lean back so your body is straight from knees to head. Come up again.',
+ 'Cossack squat':'Stand with your feet very wide and toes slightly out. Sit down to one side on the bent leg and keep the other leg straight, toes towards the ceiling. Stand up and do the same on the other side.',
+ 'Burpees':'Place your hands on the floor, jump back to a plank and add a push-up if you like. Jump your feet forward again and finish with a jump, arms up.',
+ 'Thrusters med hantlar':'Hold the dumbbells at your shoulders and do a squat. Drive up explosively and use the momentum to press the dumbbells overhead.'
+};
+/* Engelska beskrivningar för egna övningar. Samma nycklar som LIK_TXT. */
+const LIK_TXT_EN={
+ sitcurl:'Sit upright with a dumbbell in each hand and your arms at your sides. Bend your arms and lift towards your shoulders with still elbows, then lower slowly.',
+ sithammer:'Sit upright with a dumbbell in each hand and your thumbs up. Bend your arms and lift with still elbows, then lower slowly.',
+ rephammer:'Stand at the cable with the rope on the low pulley and your thumbs up. Curl up with still elbows and lower slowly.',
+ maskincurl:'Rest your upper arms on the pad and grab the handles. Curl up and lower all the way down, slowly.',
+ spider:'Lie face down on an incline bench and let your arms hang straight down. Curl up with still upper arms and lower slowly.',
+ decline:'Lie on a decline bench with your legs secured. Lower the weight to your lower chest and press up.',
+ lutflyes:'Lie on an incline bench with the dumbbells above your chest and elbows slightly bent. Open your arms in an arc until you feel a stretch in your chest, then bring them back together.',
+ golvstang:'Lie on the floor with the bar above your chest. Lower until your upper arms touch the floor and press up.',
+ kabelpress:'Stand between the cables, one step forward, with the handles at chest height. Press straight ahead until your arms are almost straight and return with control.',
+ pushknee:'Get on your hands and knees with your body straight from knees to head. Lower your chest towards the floor and push up.',
+ smalpush:'Place your hands shoulder-width apart and keep your body straight. Lower your chest with your elbows close to your sides and push up.',
+ vaggpush:'Stand a short distance from a wall with your hands against it. Lower your chest towards the wall with a straight body and push away.',
+ hantelknaboj:'Stand shoulder-width apart with a dumbbell in each hand at your sides. Sit down with your chest up and push up through your whole foot.',
+ sumoknaboj:'Stand wide with your toes out. Sit straight down with your knees in line with your toes and push up through your whole foot.',
+ boxsquat:'Stand in front of a box or bench. Sit back until you touch it and stand up again without relaxing.',
+ split:'Stand in a long split stance with your feet still. Lower your back knee straight down towards the floor and push up through the front leg.',
+ framutfall:'Take a long step forward and lower your back knee towards the floor. Push back to the start with the front leg and switch sides.',
+ sidoutfall:'Take a big step to the side and sit down on that leg with the other leg straight. Push back to the start and switch sides.',
+ sumomark:'Stand wide with your toes out and grip inside your knees. Flat back, chest up. Push the floor away and stand up with the bar close to your body.',
+ trapbar:'Stand in the middle of the bar and grab the handles at your sides. Flat back, chest up. Push the floor away and stand up, then lower the same way.',
+ rackpull:'Like a deadlift, but the bar starts at knee height on supports. Flat back, chest up, stand up and lower with control.',
+ staendelarcurl:'Stand in the machine with the pad behind your ankle. Bend your knee and pull your heel towards your glutes with still hips, then lower slowly.',
+ pullthrough:'Stand with your back to the cable and the rope between your legs. Push your hips back with a straight back until you feel a stretch in your hamstrings, then stand up by driving your hips forward.',
+ kabelabd:'Attach the cuff to your outer ankle and stand side-on to the cable. Lift your leg straight out to the side without leaning, and return slowly.',
+ rodd:'Hinge forward with a straight back and a dumbbell in each hand. Pull the dumbbells towards your hips, squeeze your shoulder blades together and lower with control.',
+ kabelrodd:'Stand or sit at the cable with a straight back. Pull the handle to your stomach with your elbow close to your body, squeeze your shoulder blades together and return.',
+ smithrodd:'Hinge forward with a straight back in front of the Smith machine. Pull the bar to your navel, squeeze your shoulder blades together and lower with control.',
+ maskinrodd:'Sit in the machine with a straight back and your chest up. Pull the handles back, squeeze your shoulder blades together and return.',
+ sealrow:'Lie face down on the bench with the weight below you. Pull the weight up to the bench, squeeze your shoulder blades together and lower with control.',
+ upprattrodd:'Stand with the weight in front of your thighs. Pull it straight up along your body, elbows first, to chest height and lower slowly.',
+ shrug:'Stand with straight arms. Pull your shoulders straight up towards your ears, hold for a second and lower.',
+ smithpress:'Sit or stand under the bar with your hands just outside your shoulders. Press straight up until your arms are straight and lower with control.',
+ sittpress:'Sit with a straight back and the bar at your shoulders. Brace your core, press straight up overhead and lower with control.',
+ pushpress:'Stand with the bar on the front of your shoulders. Bend your knees slightly, straighten your legs quickly and use the momentum to press the bar overhead.',
+ maskinsidolyft:'Sit in the machine with the pads against your upper arms. Lift your elbows out to the sides to shoulder height and lower slowly.',
+ kabelrevfly:'Stand at the cables holding the handles crossed at shoulder height. Bring your arms out to the sides and back with slightly bent elbows, and return slowly.',
+ lutrevfly:'Lie face down on an incline bench. Lift the dumbbells out to the sides with slightly bent elbows, squeeze your shoulder blades together and lower slowly.',
+ pullapart:'Hold a band in front of your chest with straight arms. Pull it apart until it touches your chest and return slowly.',
+ kabelkick:'Hinge forward at the cable with your upper arm along your body. Extend your arm back until it is straight and bend it again.',
+ frenchpress:'Hold the weight straight overhead. Lower it behind your head by bending your elbows and extend again.',
+ tricepsmaskin:'Sit in the machine with still upper arms. Extend your arms fully and return with control.',
+ omvandhandled:'Rest your forearms on your thighs with your palms down. Lift the backs of your hands with your wrists and lower slowly.',
+ liggben:'Lie on your back with your hands at your sides and legs straight. Lift your legs until they point at the ceiling and lower slowly without letting your lower back leave the floor.',
+ staupp:'Lie on your back with your knees bent. Curl your whole upper body up to sitting with your abs and lower slowly.',
+ omvcrunch:'Lie on your back with your knees bent. Pull your knees to your chest and lift your hips off the floor with your abs, then lower slowly.',
+ cykel:'Lie on your back with your hands by your head. Bring your elbow to the opposite knee while the other leg extends, and switch sides calmly.',
+ maskincrunch:'Sit in the machine and grab the handles. Curl your upper body with your abs and return slowly.',
+ sidbend:'Stand tall with a dumbbell in one hand. Lean to that side with a straight body and rise again using the side of your abs. Switch sides.',
+ woodchop:'Stand side-on to the cable and grab the handle with both hands. Pull diagonally across your body with almost straight arms and return with control.',
+ renegade:'Get into a plank with your hands on two dumbbells. Pull one dumbbell at a time to your hip without rotating your body.',
+ vup:'Lie on your back with straight arms and legs. Lift your arms and legs at the same time so your hands meet your feet, then lower slowly.',
+ flutter:'Lie on your back with your lower back against the floor. Lift your straight legs a little off the floor and move them up and down alternately.',
+ svend:'Squeeze a plate between your palms in front of your chest. Extend your arms straight ahead and return without losing the pressure.',
+ revhyper:'Lie face down over the bench with your legs hanging. Lift your legs until your body is straight and lower slowly.',
+ donkey:'Get on all fours and brace your core. Push one heel up towards the ceiling with a bent knee, without arching your back, and lower slowly.',
+ clam:'Lie on your side with your knees bent and feet together. Lift the top knee without letting your hip roll back, and lower slowly.',
+ hang:'Hang from a bar with straight arms. Let your shoulders relax, breathe calmly and hold.',
+ hund:'Stand on your hands and feet with your hips high, like an upside-down V. Push the floor away and let your heels sink towards the floor.',
+ kobra:'Lie face down with your hands under your shoulders. Push your chest up with your hips on the floor and breathe calmly.',
+ armcirk:'Stand tall and move your arms in big, calm circles. Change direction halfway through.',
+ hamstretch:'Fold forward from the hips with soft knees and let your upper body hang. Feel the stretch in the back of your thighs.'
+};
+/* Valt språk kommer från konstanten EN, som sätts innan huvudskriptet. Saknas den gäller svenska. */
+const enSprak=()=>typeof EN!=='undefined'&&!!EN;
+/* Namnet som visas. Sparade data och nycklar använder alltid det svenska namnet. Egna namn översätts inte. */
+function exNamn(name){const n=String(name??'');if(!enSprak())return n;return n.split(' / ').map(x=>Object.prototype.hasOwnProperty.call(EX_EN,x)?EX_EN[x]:x).join(' / ')}
 function howTo(name){
-  const n=String(name||'').trim(); if(!n)return '';
-  if(HOWTO[n])return HOWTO[n];
-  const lo=n.toLowerCase(); const hit=Object.keys(HOWTO).find(k=>k.toLowerCase()===lo); if(hit)return HOWTO[hit];
-  if(exAnimKey(n)==='tbar')return HOWTO['T-bar-rodd'];
-  const k=animKeyRaw(n); return k&&HOWTO_BY_ANIM[k]||'';
+  const n=String(name||'').trim();if(!n)return '';
+  const T=k=>enSprak()&&HOWTO_EN[k]||HOWTO[k]||'';if(HOWTO[n])return T(n);
+  const lo=n.toLowerCase(),hit=Object.keys(HOWTO).find(k=>k.toLowerCase()===lo);if(hit)return T(hit);
+  const l=exLik(n);if(l)return l.t||T(l.n);
+  if(!arKand(n))return '';
+  const k=animKeyRaw(n);return k&&HOWTO_BY_ANIM[k]||''
 }
 
 const ANIM_RUN=new Set();
@@ -4387,23 +4803,24 @@ const pmOfLog=l=>passMuscles(l&&(l.wobj||wById(l.wid)));
 const NECK_RE=/neck raise|wrestl|neck harness|neck flex|neck ext|neck curl|nacklyft|nackböj/i;
 function exMuscleCands(t){const c=[],add=m=>{if(!c.includes(m))c.push(m)};
   if(NECK_RE.test(t))add('neck');
-  const pullish=/pull|\brows?\b|chin|\blats?\b/.test(t);
-  if(/tricep|\bdips?\b|diamond|skull|kick.?back|press.?down|push.?down|overhead.*extension|french press/.test(t)||(/close.?grip/.test(t)&&/bench|press|push.?up/.test(t)&&!pullish))add('triceps');
+  const pullish=/pull|\brows?\b|\bchin|\blats?\b/.test(t);
+  if(/tricep|\bdips?\b|diamond|skull|tricep.*kick.?back|(?<!glute |leg |donkey )kick.?back|press.?down|push.?down|overhead.*extension|french press/.test(t)||(/close.?grip/.test(t)&&/bench|press|push.?up/.test(t)&&!pullish))add('triceps');
   if(/wrist|forearm|reverse curl|farmer|plate pinch|gripper/.test(t))add('forearms');
-  if(/curl/.test(t)&&!/leg|hamstring|wrist|nordic/.test(t))add('biceps');
-  if(/upright row|arnold|military|shoulder press|lateral|delt|hex.*press|standing.*dumbbell press|overhead press|front raise|face pull/.test(t))add('shoulders');
+  if(/curl/.test(t)&&!/leg|hamstring|wrist|nordic|lårcurl|handled|jefferson/.test(t))add('biceps');
+  if(/upright row|arnold|military|shoulder press|lateral(?! lunge)|delt|standing.*dumbbell press|overhead press|front raise|face pull/.test(t))add('shoulders');
   if(/romanian|stiff.?leg|\brdl\b|good morning|leg curl|hamstring/.test(t))add('hamstrings');
   if(/deadlift|hyper.?ext/.test(t)){add('hamstrings');add('back')}
-  if(/pull.?down|\brows?\b|pull.?up|chin|pull.?over|pendlay|\blat\b/.test(t)&&!/upright row/.test(t))add('back');
+  if(/pull.?down|\brows?\b|pull.?up|\bchin|pull.?over|pendlay|\blat\b/.test(t)&&!/upright row/.test(t))add('back');
   if(/shrug/.test(t))add('traps');
-  if(/bench|chest|\bfly|flye|\bpec|push.?up|\bdip/.test(t))add('chest');
-  if(/crunch|sit.?up|plank|hip raise|leg raise|leg pull|knee raise|toe touch|floor touch|russian twist|\bab\b|v.?up|woodchop/.test(t))add('abs');
+  if(/bench|chest|\bfly|flye|\bpec|push.?up|\bdip/.test(t)&&!/(reverse|rear|omvänd).*(fly|pec)|chest.?supported/.test(t))add('chest');
+  if(/crunch|sit.?up|plank|hip raise|leg raise|leg pull|knee raise|toe touch|floor touch|russian twist|\bab\b|v.?up|woodchop/.test(t)&&!/side.?lying/.test(t))add('abs');
   if(/hip thrust|glute|kickback.*cable|bridge/.test(t)&&!NECK_RE.test(t))add('glutes');
   if(/calf|calves/.test(t))add('calves');
   if(/squat|lunge|leg press|leg extension|step.?up|split squat/.test(t))add('quads');
   return c}
 function exMuscle(name,variation,pm){const e=EXDB.find(x=>x.n===name);if(e)return FINE_OF_M[e.m]||null;
-  const c=exMuscleCands((String(name||'')+' '+String(variation||'')).toLowerCase());if(!c.length)return null;
+  const c=exMuscleCands((String(name||'')+' '+String(variation||'')).toLowerCase());
+  const lk=exLik(name),le=lk&&EXDB.find(x=>x.n===lk.n);if(le&&(lk.own||!c.length))return FINE_OF_M[le.m]||null;if(!c.length)return null;
   if(pm&&pm.size){const hit=c.find(m=>pm.has(m));if(hit)return hit}return c[0]}
 function subGroupOf(n,variation,pm){
   const f=exMuscle(n,variation,pm);if(f==='traps')return 'Trapezius';if(f==='forearms')return 'Underarmar';if(f==='neck')return 'Nacke';
@@ -4583,7 +5000,7 @@ let sheetCtx=null;
 /* Ritar om samma ark och behåller scrollläget (openSheet nollställer det, vilket bara är rätt för nya ark). */
 function rerenderSheet(){if(!sheetCtx)return;const sh=$('#sheet'),y=sh.scrollTop,ctx=JSON.stringify(sheetCtx);renderSheetCtx();
   if(sheetCtx&&JSON.stringify(sheetCtx)===ctx&&sh.classList.contains('open'))sh.scrollTop=y}
-function renderSheetCtx(){if(!sheetCtx)return;if(sheetCtx.t==='swap')return swapS?renderSwapSheet():null;if(sheetCtx.t==='slog')return SE&&SE.ts===sheetCtx.ts?renderSE():showStrengthLog(sheetCtx.ts);if(sheetCtx.t==='active'&&active)renderActive();else if(sheetCtx.t==='w')showWorkout(sheetCtx.id);else if(sheetCtx.t==='ex')showExercise(sheetCtx.name)}
+function renderSheetCtx(){if(!sheetCtx)return;if(sheetCtx.t==='swap')return swapS?renderSwapSheet():null;if(sheetCtx.t==='slog')return SE&&SE.ts===sheetCtx.ts?renderSE():showStrengthLog(sheetCtx.ts);if(sheetCtx.t==='active'&&active)renderActive();else if(sheetCtx.t==='w')showWorkout(sheetCtx.id);else if(sheetCtx.t==='ex')showExercise(sheetCtx.name);else if(sheetCtx.t==='mina')showMinaOvn();else if(sheetCtx.t==='fig')renderFig()}
 function toggleAvoid(name,on,btn){
   if(!on)fastBort(name);
   /* Kom ihåg vilken övningsrad som klickades och var den låg på skärmen, så att man står kvar vid den efter omritningen. */
@@ -4744,12 +5161,45 @@ function viewFind(){
 
 /* ---- Övningar ---- */
 const EQ_SV={g:'Gym',h:'Hantlar',k:'Kroppsvikt'},LV_SV={1:'Lätt att lära',2:'Medel',3:'Avancerad'};
+/* ---------- Mina övningar: namnen i det egna programmet och i loggen som inte är appens egna ----------
+   Här kan man gå igenom hur appen har tolkat dem och välja en annan övnings figur och text (settings.exFig). */
+function egnaOvn(){const seen=new Set(),out=[];const add=n=>{n=String(n||'').trim();const k=fold(n);if(!k||seen.has(k)||arKand(n))return;seen.add(k);out.push(n)};
+  WORKOUTS.forEach(w=>(w.x||[]).forEach(e=>splitSup(e[0]).forEach(add)));S.log.filter(isStrLog).forEach(l=>flatEx(l).forEach(e=>splitSup(e.n).forEach(add)));return out.sort((a,b)=>a.localeCompare(b,'sv'))}
+let figS=null;
+function figRow(n){const l=exLik(n),k=exAnimKey(n),own=l&&l.own;
+  return `<button class="li exrow" type="button" data-figval="${esc(n)}">${animSVG(k,72)||'<span class="noanim" aria-hidden="true"></span>'}<div class="grow"><strong>${esc(exNamn(n))}</strong><div class="small muted">${own?(l.n?'Du valde: '+esc(exNamn(l.n)):'Du valde: ingen figur'):k?(l.t?'Egen beskrivning':'Visas som: '+esc(exNamn(l.n))):howTo(n)?'Text men ingen figur':'Ingen figur eller text'}</div></div><span class="chev" aria-hidden="true">›</span></button>`}
+function showMinaOvn(){sheetCtx={t:'mina'};const L=egnaOvn(),utan=L.filter(n=>!exAnimKey(n)&&!((exLik(n)||{}).own)),med=L.filter(n=>!utan.includes(n));
+  openSheet(`<header class="top"><div><div class="date">${pl(L.length,'övning','övningar')}</div><h1 class="h1sm">Mina övningar</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack"><p class="small muted" style="margin:0">Så här har appen tolkat övningarna i ditt program. Är en figur fel trycker du på övningen och väljer rätt. Det som stämmer kan du lämna.</p>
+    ${utan.length?`<section class="card"><h3>Utan figur (${utan.length})</h3><div class="list">${utan.map(figRow).join('')}</div></section>`:''}
+    ${med.length?`<section class="card"><h3>Med figur (${med.length})</h3><div class="list">${med.map(figRow).join('')}</div></section>`:''}
+    <button class="btn ghost" type="button" data-figkopia>Kopiera listan</button></div>`)}
+/* Listan som text: namn och vad appen visar. */
+function minaText(){return egnaOvn().map(n=>{const l=exLik(n),k=exAnimKey(n);return `${n} → ${k?(l.n||k):'ingen figur'}${l&&l.own?' (eget val)':''}`}).join('\n')}
+function openFig(n){figS={n,q:'',back:sheetCtx,y:$('#sheet').classList.contains('open')?$('#sheet').scrollTop:0};sheetCtx={t:'fig'};document.querySelector('.sticky')?.remove();renderFig()}
+function figBack(){const F=figS;figS=null;if(!F||!F.back)return closeSheet();sheetCtx=F.back;renderSheetCtx();$('#sheet').scrollTop=F.y}
+/* Förslag: det appen gissar, sedan samma rörelse och samma muskel. Sökningen fungerar på svenska och engelska. */
+function figHits(){const q=figS.q.trim(),alla=[...EXDB.map(e=>e.n),...new Set(MOBILITY.flatMap(m=>m.items.map(i=>i[0])))].filter((n,i,a)=>a.indexOf(n)===i&&exAnimKey(n));
+  if(q)return alla.map((n,i)=>({n,i,s:sokOvn(n,q)})).filter(x=>x.s).sort((a,b)=>b.s-a.s||a.i-b.i).map(x=>x.n).slice(0,20);
+  const g=(ovLik(figS.n)||{}).n,k=animKeyRaw(figS.n),m=muscleOf(figS.n);return [...new Set([...(g?[g]:[]),...alla.filter(n=>k&&animKeyRaw(n)===k),...alla.filter(n=>m&&muscleOf(n)===m)])].filter(n=>alla.includes(n)).slice(0,12)}
+function figListHTML(){const H=figHits();return H.length?`<div class="list">${H.map(n=>`<button class="li exrow" type="button" data-figpick="${esc(n)}">${animSVG(exAnimKey(n),56)}<div class="grow"><strong>${esc(exNamn(n))}</strong>${EX_EN[n]&&EX_EN[n]!==n?`<div class="small muted">${esc(enSprak()?n:EX_EN[n])}</div>`:''}</div></button>`).join('')}</div>`:'<p class="small muted" style="margin:0">Ingen övning matchar.</p>'}
+function renderFig(){if(!figS)return;const n=figS.n,k=exAnimKey(n),h=howTo(n),own=typeof (S.settings.exFig||{})[n]==='string';
+  openSheet(`<header class="top"><div><div class="date">Figur och beskrivning</div><h1 class="h1sm">${esc(n)}</h1></div><button class="btn ghost sm" type="button" data-figback>Tillbaka</button></header>
+   <div class="stack"><section class="card stack"><div style="display:flex;justify-content:center">${k?animSVG(k,150):'<p class="small muted" style="margin:0">Ingen figur visas nu.</p>'}</div>${h?`<p class="small" style="margin:0">${esc(h)}</p>`:''}</section>
+    <h3 style="margin:0">Välj den övning som liknar mest</h3>
+    <input id="figQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Sök på svenska eller engelska" aria-label="Sök övning" value="${esc(figS.q)}">
+    <section class="card" id="figList">${figListHTML()}</section>
+    <button class="btn ghost" type="button" data-figpick="">Visa ingen figur</button>
+    ${own?'<button class="btn ghost" type="button" data-figauto>Låt appen välja</button>':''}</div>`);
+  const i=$('#figQ');i.oninput=()=>{figS.q=i.value;const l=$('#figList');l.innerHTML=figListHTML();bind(l)}}
+function figSpara(v){const n=figS&&figS.n;if(!n)return;const st=S.settings,F={...(st.exFig||{})};if(v===null)delete F[n];else F[n]=v;st.exFig=F;markDirty('settings');figBack();toast(v===null?'Appen väljer figur igen':v?'Sparat – visas som '+exNamn(v):'Sparat – ingen figur visas')}
 function viewExList(){
-  const q=exQ.toLowerCase();
-  const res=EXDB.filter(e=>(!exGroup||MUSCLE_GROUP[e.m]===exGroup)&&(!q||e.n.toLowerCase().includes(q)));
-  return `<input type="search" id="exQ" placeholder="Sök övning" value="${esc(exQ)}" aria-label="Sök övning">
+  const q=exQ.trim(),eg=q||exGroup?0:egnaOvn().length;
+  const res=EXDB.filter(e=>!exGroup||MUSCLE_GROUP[e.m]===exGroup).map((e,i)=>({e,i,s:sokOvn(e.n,q)})).filter(x=>x.s).sort((a,b)=>b.s-a.s||a.i-b.i).map(x=>x.e);
+  return `<input type="search" id="exQ" placeholder="Sök på svenska eller engelska" value="${esc(exQ)}" aria-label="Sök övning">
    <div class="chips wrap" role="group" aria-label="Muskelgrupp">${['','Ben','Bröst','Rygg','Axlar','Armar','Vader','Bål'].map(g=>`<button class="chip" type="button" data-exg="${g}" aria-pressed="${exGroup===g}">${g||'Alla'}</button>`).join('')}</div>
-   <section class="card"><div class="small muted num" style="margin-bottom:4px">${pl(res.length,'övning','övningar')} · tryck för instruktioner</div><div class="list">${res.map(e=>`<button class="li exrow" type="button" data-ex="${esc(e.n)}">${animSVG(exAnimKey(e.n),56)||'<span class="noanim" aria-hidden="true"></span>'}<div class="grow"><strong>${esc(e.n)}</strong>${isAvoided(e.n)?' <span class="pill line">Undviks</span>':''}<div class="small muted">${esc(MUSCLE_GROUP[e.m])} · ${[...e.eq].map(c=>EQ_SV[c]).join(', ')}</div></div><span class="chev" aria-hidden="true">›</span></button>`).join('')||'<p class="small muted">Ingen övning matchar.</p>'}</div></section>`;
+   ${eg?`<section class="card stack"><h3>Mina övningar</h3><p class="small muted" style="margin:0">${pl(eg,'övning','övningar')} i ditt program och din logg. Gå igenom dem och välj rätt figur om någon är fel.</p><button class="btn" type="button" data-mina>Gå igenom mina övningar</button></section>`:''}
+   <section class="card"><div class="small muted num" style="margin-bottom:4px">${pl(res.length,'övning','övningar')} · tryck för instruktioner</div><div class="list">${res.map(e=>`<button class="li exrow" type="button" data-ex="${esc(e.n)}">${animSVG(exAnimKey(e.n),56)||'<span class="noanim" aria-hidden="true"></span>'}<div class="grow"><strong>${esc(exNamn(e.n))}</strong>${isAvoided(e.n)?' <span class="pill line">Undviks</span>':''}<div class="small muted">${esc(MUSCLE_GROUP[e.m])} · ${[...e.eq].map(c=>EQ_SV[c]).join(', ')}</div></div><span class="chev" aria-hidden="true">›</span></button>`).join('')||'<p class="small muted">Ingen övning matchar.</p>'}</div></section>`;
 }
 function exStats(name){const pts=[];let last=null,n=0;
   S.log.filter(isStrLog).forEach(l=>flatEx(l).forEach(e=>{if(!String(e.n).split(' / ').includes(name))return;n++;const kg=Math.max(0,...(e.sets||[]).map(s=>+s[0]||0));if(kg)pts.push({d:l.date,y:kg});last={d:l.date,sets:e.sets}}));
@@ -4757,11 +5207,12 @@ function exStats(name){const pts=[];let last=null,n=0;
 function showExercise(name){
   sheetCtx={t:'ex',name};
   const e=EXDB.find(x=>x.n===name),k=exAnimKey(name),h=howTo(name),s=exStats(name);
-  const facts=e?[['Muskelgrupp',MUSCLE_GROUP[e.m]],['Utrustning',[...e.eq].map(c=>EQ_SV[c]).join(', ')],['Nivå',LV_SV[e.lv]||''],['Typ',e.c?'Basövning (flera leder)':'Isolering (en muskel)'],e.st.length?['Belastar',e.st.join(', ')]:null].filter(Boolean):[];
-  openSheet(`<header class="top"><div><div class="date">${esc(e?MUSCLE_GROUP[e.m]:'Övning')}</div><h1 class="h1sm">${esc(name)}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+  const facts=e?[!enSprak()&&EX_EN[name]&&EX_EN[name]!==name?['På engelska',EX_EN[name]]:null,['Muskelgrupp',MUSCLE_GROUP[e.m]],['Utrustning',[...e.eq].map(c=>EQ_SV[c]).join(', ')],['Nivå',LV_SV[e.lv]||''],['Typ',e.c?'Basövning (flera leder)':'Isolering (en muskel)'],e.st.length?['Belastar',e.st.join(', ')]:null].filter(Boolean):[];
+  openSheet(`<header class="top"><div><div class="date">${esc(e?MUSCLE_GROUP[e.m]:'Övning')}</div><h1 class="h1sm">${esc(exNamn(name))}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack">${k?`<div class="card" style="display:flex;justify-content:center">${animSVG(k,190)}</div>`:''}
     ${h?`<section class="card stack"><h3>Så gör du</h3><p style="margin:0">${esc(h)}</p></section>`:''}
     ${facts.length?`<section class="card"><dl class="facts">${facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></section>`:''}
+    ${arKand(name)?'':`<div><button class="btn ghost" type="button" data-figval="${esc(name)}">${k?'Fel figur? Välj rätt':'Välj figur'}</button></div>`}
     <div>${borttagen(name)?'<p class="small muted">Övningen finns inte längre i appen. Dina loggade set är kvar.</p>':isAvoided(name)?`<button class="btn ghost" type="button" data-unavoid="${esc(name)}">Ta med övningen igen</button><p class="small muted">Du undviker den här övningen. Den byts ut i pass och väljs inte när appen bygger pass.</p>`:`<button class="btn ghost" type="button" data-avoid="${esc(name)}">Undvik den här övningen</button>`}</div>
     ${s.n?`<section class="card stack"><h3>Din historik</h3><p class="small" style="margin:0">Loggad ${s.n} ${s.n===1?'gång':'gånger'}${s.pts.length?` · tyngst ${Math.max(...s.pts.map(p=>p.y)).toLocaleString('sv-SE')} kg${perH(hantlar(name))}`:''}${s.last?` · senast ${esc(shortDate(s.last.d))}: ${esc((s.last.sets||[]).filter(x=>x[0]||x[1]).map(x=>setTxt(x,1)).join(', '))}`:''}</p>${s.pts.length>1?lineChart([{pts:s.pts,c:'var(--c-s)',area:1}],'kg'):''}</section>`:''}
    </div>`);
@@ -5287,7 +5738,7 @@ function ciHistoryCard(){const H=(S.settings.checkins||[]).slice().reverse();if(
 
 /* ---------- Sheets: pass, löpning, rörlighet, inställningar ---------- */
 function openSheet(html,after){const s=$('#sheet');$('#sheetBody').innerHTML=html;s.classList.add('open');s.scrollTop=0;s.scrollLeft=0;try{window.scrollTo(0,window.scrollY)}catch(e){};document.body.style.overflow='hidden';bind($('#sheetBody'));after&&after();wakeSync()}
-function closeSheet(){aiDiscard();sheetCtx=null;swapS=null;$('#sheet').classList.remove('open');document.body.style.overflow='';const st=document.querySelector('.sticky');st&&st.remove();if(!active)stopRest();wakeSync();render()}
+function closeSheet(){aiDiscard();sheetCtx=null;swapS=null;figS=null;$('#sheet').classList.remove('open');document.body.style.overflow='';const st=document.querySelector('.sticky');st&&st.remove();if(!active)stopRest();wakeSync();render()}
 function lastSetsFor(name){for(let i=S.log.length-1;i>=0;i--){const e=flatEx(S.log[i]).find(x=>x.n===name);if(e&&e.sets?.some(s=>s[0]))return e.sets}return null}
 
 let active=null; // pågående pass
@@ -5634,7 +6085,7 @@ function exerciseHTML(e,i,mode,noTempo){
    ${(()=>{const parts=String(name).split(' / '),orig=(e[10]&&e[10].orig)||[];
      if(isAdded(e)&&mode==='run')return `<div class="exacts addacts"><button class="btn ghost sm" type="button" data-addset="${i}">+ Set</button><button class="btn ghost sm" type="button" data-addrm="${i}">Ta bort</button><span class="pill">Tillagd</span></div>`;
      const once=(e[10]&&e[10].once)||[];
-     return `<div class="exacts">${orig.filter(o=>!once.includes(o)).map(o=>`<button class="linkbtn small muted" type="button" data-unavoid="${esc(o)}">Ångra byte (${esc(o)})</button>`).join(' ')}${(x=>x?`<details class="exmer"><summary>Ändra övningen</summary>${x}</details>`:'')(parts.filter(p=>!orig.includes(p)).map(p=>`<button class="linkbtn small muted" type="button" data-once="${esc(p)}">${parts.length>1?'Byt '+esc(p)+' bara idag':'Byt bara idag'}</button> <button class="linkbtn small muted" type="button" data-avoid="${esc(p)}">${parts.length>1?'Undvik '+esc(p)+' framöver':'Undvik framöver'}</button>${mode==='run'&&active&&activeW().p==='GEN'&&!activeW().fast?` <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|1" aria-pressed="${exPrefOf(p)>0}">${exPrefOf(p)>0?'✓ Mer av den här':'Mer av den här'}</button> <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|-1" aria-pressed="${exPrefOf(p)<0}">${exPrefOf(p)<0?'✓ Mindre av den här':'Mindre av den här'}</button>`:''}`).join(' '))}</div>`})()}
+     return `<div class="exacts">${orig.filter(o=>!once.includes(o)).map(o=>`<button class="linkbtn small muted" type="button" data-unavoid="${esc(o)}">Ångra byte (${esc(o)})</button>`).join(' ')}${(x=>x?`<details class="exmer"><summary>Ändra övningen</summary>${x}</details>`:'')(parts.filter(p=>!orig.includes(p)).map(p=>`<button class="linkbtn small muted" type="button" data-once="${esc(p)}">${parts.length>1?'Byt '+esc(p)+' bara idag':'Byt bara idag'}</button> <button class="linkbtn small muted" type="button" data-avoid="${esc(p)}">${parts.length>1?'Undvik '+esc(p)+' framöver':'Undvik framöver'}</button>${arKand(p)?'':` <button class="linkbtn small muted" type="button" data-figval="${esc(p)}">${parts.length>1?'Välj figur till '+esc(p):'Fel figur?'}</button>`}${mode==='run'&&active&&activeW().p==='GEN'&&!activeW().fast?` <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|1" aria-pressed="${exPrefOf(p)>0}">${exPrefOf(p)>0?'✓ Mer av den här':'Mer av den här'}</button> <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|-1" aria-pressed="${exPrefOf(p)<0}">${exPrefOf(p)<0?'✓ Mindre av den här':'Mindre av den här'}</button>`:''}`).join(' '))}</div>`})()}
    </div></div>${rows}${mode==='run'?exNoteHTML(name):''}</div>`;
 }
 /* ---------- 3.1 Anteckningar: per övning (ex[].note) och per pass (log.note), högst 200 tecken. Nya fält. ---------- */
@@ -5801,9 +6252,29 @@ const addOwnGroups=()=>addPanel&&addPanel.ctx==='oth'?[]:passGroups();
 const fold=x=>String(x||'').toLocaleLowerCase('sv-SE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const EX_SYN=[['larcurl','leg curl'],['knaboj','squat'],['marklyft','deadlift'],['bankpress','bench press'],['axelpress','shoulder press'],['rodd','row'],
   ['latsdrag','pull down','pulldown'],['vadpress','calf raise'],['utfall','lunge'],['sidolyft','lateral raise'],['flyes','fly'],['hip thrust','hoftlyft']];
+/* Engelskt namn för varje övning i banken och i rörligheten: visas på övningen och gör att sökningen fungerar på båda språken. */
+const EX_EN={
+ 'Knäböj med skivstång':'Barbell back squat','Frontböj':'Front squat','Gobletknäböj':'Goblet squat','Knäböj, kroppsvikt':'Bodyweight squat','Benpress':'Leg press','Hack squat':'Hack squat','Knäböj i smithmaskin':'Smith machine squat','Pistol squat mot bänk':'Pistol squat to bench','Upphopp':'Jump squat',
+ 'Benspark':'Leg extension','Väggsittning':'Wall sit','Bulgarisk utfallsböj':'Bulgarian split squat','Gående utfall':'Walking lunge','Bakåtutfall':'Reverse lunge','Step-up på bänk':'Step-up','Marklyft':'Deadlift','Rumänska marklyft':'Romanian deadlift','Rumänska marklyft med hantlar':'Dumbbell Romanian deadlift',
+ 'Enbens rumänska marklyft':'Single-leg Romanian deadlift','Good morning':'Good morning','Kettlebellsving med hantel':'Dumbbell swing','Liggande lårcurl':'Lying leg curl','Sittande lårcurl':'Seated leg curl','Nordic hamstring curl':'Nordic hamstring curl','Lårcurl med handduk på golvet':'Towel leg curl',
+ 'Hip thrust med skivstång':'Barbell hip thrust','Hip thrust med hantel':'Dumbbell hip thrust','Höftlyft på golvet':'Glute bridge','Enbens höftlyft':'Single-leg glute bridge','Abduktormaskin':'Hip abduction machine','Sidliggande benlyft':'Side-lying leg raise','Kickback i kabel':'Cable glute kickback','Adduktormaskin':'Hip adduction machine','Copenhagen-planka':'Copenhagen plank',
+ 'Stående tåhävningar':'Standing calf raise','Sittande tåhävningar':'Seated calf raise','Enbens tåhävning med hantel':'Single-leg dumbbell calf raise','Tåpress i benpress':'Leg press calf raise',
+ 'Bänkpress':'Bench press','Lutande bänkpress':'Incline bench press','Hantelpress på bänk':'Dumbbell bench press','Lutande hantelpress':'Incline dumbbell press','Golvpress med hantlar':'Dumbbell floor press','Armhävningar':'Push-up','Armhävningar med fötterna upphöjda':'Decline push-up','Armhävningar mot bänk':'Incline push-up','Dips':'Dips',
+ 'Bröstpress i maskin':'Machine chest press','Lutande bröstpress i maskin':'Incline machine chest press','Flyes med hantlar':'Dumbbell fly','Kabelflyes':'Cable fly','Pec deck':'Pec deck','Pullover med hantel':'Dumbbell pullover',
+ 'Chins':'Chin-up','Pull-ups':'Pull-up','Latsdrag':'Lat pulldown','Latsdrag med smalt grepp':'Close-grip lat pulldown','Skivstångsrodd':'Barbell row','Enarms hantelrodd':'Single-arm dumbbell row','Sittande kabelrodd':'Seated cable row','T-bar-rodd':'T-bar row','Rodd i maskin med bröststöd':'Chest-supported machine row','Inverterad rodd under bord eller stång':'Inverted row',
+ 'Bröststödd hantelrodd':'Chest-supported dumbbell row','Pulldown med raka armar':'Straight-arm pulldown','Ryggresningar':'Back extension','Superman':'Superman','Shrugs med hantlar':'Dumbbell shrug','Shrugs med skivstång':'Barbell shrug',"Farmer's walk":"Farmer's walk",
+ 'Militärpress':'Overhead press','Axelpress med hantlar':'Dumbbell shoulder press','Arnoldpress':'Arnold press','Axelpress i maskin':'Machine shoulder press','Pike push-ups':'Pike push-up','Sidolyft med hantlar':'Dumbbell lateral raise','Sidolyft i kabel':'Cable lateral raise','Framlyft':'Front raise','Face pull':'Face pull','Omvända flyes med hantlar':'Rear delt fly','Omvänd pec deck':'Reverse pec deck',
+ 'Skivstångscurl':'Barbell curl','Hantelcurl':'Dumbbell curl','Hammercurl':'Hammer curl','Lutande hantelcurl':'Incline dumbbell curl','Kabelcurl':'Cable curl','Scottcurl i maskin':'Preacher curl machine','Koncentrationscurl':'Concentration curl','Triceps pressdown med rep':'Rope tricep pushdown','Triceps pressdown med stång':'Bar tricep pushdown','Liggande tricepspress':'Skull crusher',
+ 'Tricepspress över huvudet med hantel':'Overhead dumbbell tricep extension','Tricep kickback':'Tricep kickback','Tricepspress över huvudet i kabel':'Overhead cable tricep extension','Bänkpress med smalt grepp':'Close-grip bench press','Diamantarmhävningar':'Diamond push-up','Dips mot bänk':'Bench dips','Handledscurl':'Wrist curl','Omvänd curl':'Reverse curl',
+ 'Planka':'Plank','Sidoplanka':'Side plank','Dead bug':'Dead bug','Hängande benlyft':'Hanging leg raise','Kabelcrunch på knä':'Kneeling cable crunch','Pallof press':'Pallof press','Utrullning med ab wheel':'Ab wheel rollout','Russian twist':'Russian twist','Crunch':'Crunch','Mountain climbers':'Mountain climbers','Hollow hold':'Hollow hold','Bird dog':'Bird dog','Suitcase carry':'Suitcase carry',
+ 'Bakåtgång':'Backward walk','Tibialislyft mot vägg':'Tibialis raise','Step-down med upphöjd häl':'Poliquin step-down','Patrick step':'Patrick step','Split squat med knät över tårna':'ATG split squat','Reverse Nordic':'Reverse Nordic curl','Sissy squat med stöd':'Sissy squat','Tåhävning med raka ben på trappsteg':'Straight-leg calf raise on step','Cossack squat':'Cossack squat','Couch stretch':'Couch stretch','Elephant walk':'Elephant walk','Burpees':'Burpee','Thrusters med hantlar':'Dumbbell thruster',
+ 'Katt–ko':'Cat–cow',"World's greatest stretch":"World's greatest stretch",'Höftrotation 90/90':'90/90 hip rotation','Bröstryggsrotation på knä':'Kneeling thoracic rotation','Djup knäböj, håll':'Deep squat hold','Framåtfällning, mjuka knän':'Forward fold, soft knees','Axelcirklar med pinne':'Shoulder circles with stick','Höftböjarstretch i utfall':'Hip flexor lunge stretch','Bröstöppnare i dörrkarm':'Doorway chest stretch','Nackrullning':'Neck rolls',
+ 'Barnets position':"Child's pose",'Hamstring på rygg med band':'Lying hamstring stretch with band','Solhälsning A':'Sun salutation A','Krigaren II':'Warrior II','Triangeln':'Triangle pose','Duvan':'Pigeon pose','Bron':'Bridge','Liggande vridning':'Supine twist','Avslappning':'Relaxation','Kosackböj':'Cossack squat hold','Grodan':'Frog stretch','Vadstretch mot vägg':'Wall calf stretch','Fotledscirklar':'Ankle circles',
+ 'Vadstretch, rakt knä':'Calf stretch, straight knee','Vadstretch, böjt knä':'Calf stretch, bent knee','Framsida lår stående':'Standing quad stretch','Hamstring på trappsteg':'Hamstring stretch on step','Höftböjare i utfall':'Hip flexor stretch','Bäckenbottenknip, långa':'Pelvic floor squeeze, long','Bäckenbottenknip, snabba':'Pelvic floor squeeze, quick','Sidoplanka på knä':'Kneeling side plank','Djupandning i ryggläge':'Belly breathing lying down'
+};
 const exHayCache=new Map();
 function exHay(n){let h=exHayCache.get(n);if(h)return h;const f=fold(n),c=f.replace(/ /g,'');h=f;
-  EX_SYN.forEach(g=>{if(g.some(a=>f.includes(a)||c.includes(a.replace(/ /g,''))))h+=' '+g.join(' ')});h+=' '+c;exHayCache.set(n,h);return h}
+  EX_SYN.forEach(g=>{if(g.some(a=>f.includes(a)||c.includes(a.replace(/ /g,''))))h+=' '+g.join(' ')});if(EX_EN[n])h+=' '+fold(EX_EN[n]);h+=' '+c;exHayCache.set(n,h);return h}
 /* Rankning: poäng per matchat sökord (början av ett ord, eller inuti ett ord för ord med minst 4 tecken). Utrustningsord
    (maskin, kabel, hantel, stång …) ger bonus men krävs inte. Tidigare loggade övningar och samma muskel får en knuff uppåt. */
 const EQ_SYN=[['maskin','machine'],['kabel','kabelmaskin','cable'],['hantel','hantlar','dumbbell'],['stang','skivstang','barbell'],['smith']];
@@ -5814,10 +6285,12 @@ function exScore(n,Q){const h=exHay(n),toks=h.split(' ');let m=0,hit=0,e=0;
   Q.core.forEach(w=>{const v=tokMatch(toks,h,w);if(v){m+=v;hit++}});Q.eq.forEach(g=>{if(g.some(w=>tokMatch(toks,h,w)))e++});
   if(Q.core.length?!hit:!e)return 0;const f=fold(n);
   return m*4+(Q.core.length&&hit===Q.core.length?3:0)+e*1.5+(f===Q.full?3:f.startsWith(Q.full)?1.5:0)}
+/* Sökning i listor: exakt text eller alla sökord, på svenska eller engelska. Tolkas sökningen som en viss övning kommer den först. */
+function sokOvn(n,q){const f=fold(q);if(!f)return 1;const h=exHay(n),toks=h.split(' '),l=ovLik(q),W=f.split(' ');return l&&l.n===n?4:fold(n).startsWith(f)?3:h.includes(f)?2:W.every(w=>toks.some(x=>x.startsWith(w)))?1:0}
 function exMatch(n,q){const Q=exQuery(q);return !Q.full||exScore(n,Q)>0}
-function rankEx(q,o){o=o||{};const Q=exQuery(q),{cnt,names}=exNamePool(),seen=new Set(),out=[];if(!Q.full)return out;
-  names.forEach((n,i)=>{const k=fold(n);if(!k||seen.has(k))return;seen.add(k);if(o.skip&&o.skip(n,k))return;const sc=exScore(n,Q);if(!sc)return;
-    const c=cnt[n]||0,b=o.fine&&exMuscle(n,'',o.pm)===o.fine?1.5:o.grp&&muscleOf(n,'',o.pm)===o.grp?.75:0;out.push({n,c,i,s:sc+(c?2+Math.min(2,c/5):0)+b})});
+function rankEx(q,o){o=o||{};const Q=exQuery(q),{cnt,names}=exNamePool(),seen=new Set(),out=[],lq=ovLik(q);if(!Q.full)return out;
+  names.forEach((n,i)=>{const k=fold(n);if(!k||seen.has(k))return;seen.add(k);if(o.skip&&o.skip(n,k))return;const sc=exScore(n,Q)||(lq&&lq.n===n?4:0);if(!sc)return;
+    const c=cnt[n]||0,b=(lq&&lq.n===n?6:0)+(o.fine&&exMuscle(n,'',o.pm)===o.fine?1.5:o.grp&&muscleOf(n,'',o.pm)===o.grp?.75:0);out.push({n,c,i,s:sc+(c?2+Math.min(2,c/5):0)+b})});
   return out.sort((a,b)=>b.s-a.s||b.c-a.c||a.i-b.i)}
 /* Alla kända övningsnamn: loggade (med antal), övningsdatabasen och biblioteket. */
 function exNamePool(){const cnt={};S.log.filter(isStrLog).forEach(l=>flatEx(l).forEach(e=>splitSup(e.n).forEach(n=>{n=n.trim();if(n)cnt[n]=(cnt[n]||0)+1})));
@@ -7765,6 +8238,12 @@ function bind(root){
   root.querySelectorAll('[data-avgrp]').forEach(b=>b.onclick=()=>toggleGroup(b.dataset.avgrp));
   root.querySelectorAll('[data-mobpeek]').forEach(b=>b.onclick=()=>{showMobility(b.dataset.mobpeek)});
   root.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>showExercise(b.dataset.ex));
+  root.querySelectorAll('[data-mina]').forEach(b=>b.onclick=showMinaOvn);
+  root.querySelectorAll('[data-figval]').forEach(b=>b.onclick=()=>openFig(b.dataset.figval));
+  root.querySelectorAll('[data-figback]').forEach(b=>b.onclick=figBack);
+  root.querySelectorAll('[data-figpick]').forEach(b=>b.onclick=()=>figSpara(b.dataset.figpick));
+  root.querySelectorAll('[data-figauto]').forEach(b=>b.onclick=()=>figSpara(null));
+  root.querySelectorAll('[data-figkopia]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(minaText());toast('Listan är kopierad')}catch(e){toast('Kunde inte kopiera')}});
   root.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const l=S.log.find(x=>String(x.ts)===b.dataset.again);if(!l)return;const w=l.wobj?JSON.parse(JSON.stringify(l.wobj)):wById(l.wid);if(!w)return;regW(w);showWorkout(w.i)});
   {const eq=root.querySelector('#exQ');if(eq){eq.oninput=()=>{exQ=eq.value;const pos=eq.selectionStart;render();const n=$('#exQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}}}
   root.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startWorkout(b.dataset.start));

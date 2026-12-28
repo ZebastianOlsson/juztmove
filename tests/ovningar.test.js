@@ -31,9 +31,22 @@ const { chromium } = require('playwright');
     /* Vanliga engelska namnvarianter i egna program ska få rätt figur, eller ingen alls hellre än fel. */
     Object.entries({ 'Seated Hammer Curl': 'seatcurl', 'Seated Dumbbell Curl': 'seatcurl', 'Seated Cable Curl': 'cablecurl', 'Seated Barbell Curl': 'curlbar', 'Seated Concentration Curl': 'conccurl', 'Standing Hammer Curl': 'curl', 'Seated Leg Curl': 'seatedcurl', 'Seated Hamstring Curl': 'seatedcurl', 'Sittande lårcurl': 'seatedcurl', 'Lying Leg Curl': 'legcurl',
       'Seated Dumbbell Press': 'dbohp', 'Seated DB Press': 'dbohp', 'Flat Dumbbell Press': 'dbbench', 'Push Press': 'ohp', 'Smith Machine Shoulder Press': 'ohp', 'Smith Machine Bench Press': 'bench', 'Incline Smith Machine Press': 'inclbench', 'Hammer Strength Chest Press': 'chestpress', 'Hammer Strength Row': 'machrow', 'Smith Machine Row': 'barrow', 'Landmine Row': 'tbar', 'Seal Row': 'chestrow',
-      'Dumbbell Romanian Deadlift': 'hinge', 'BB Romanian Deadlift': 'rdlbar', 'Split Squat': 'lunge', 'Bent Over Lateral Raise': 'revfly', 'Dumbbell Tricep Extension': 'overhead', 'Seated Leg Extension': 'legext', 'Hip Abduction Machine': 'abductor', 'Hanging Leg Raise': 'legraise', 'Lying Leg Raise': null, 'Side Bend': null, 'Renegade Row': null })
+      'Dumbbell Romanian Deadlift': 'hinge', 'BB Romanian Deadlift': 'rdlbar', 'Split Squat': 'lunge', 'Bent Over Lateral Raise': 'revfly', 'Dumbbell Tricep Extension': 'overhead', 'Seated Leg Extension': 'legext', 'Hip Abduction Machine': 'abductor', 'Hanging Leg Raise': 'legraise', 'Lying Leg Raise': 'lyingleg', 'Side Bend': 'sidebend', 'Renegade Row': null,
+      'Dumbbell Arnold Press': 'dbohp', 'Upright Row': 'uprightrow', 'Single Leg Press': 'legpress', 'Smith Machine Incline Press': 'inclbench', 'Reverse Cable Fly': 'revcable', 'Bänkpress med hantlar': 'dbbench', 'Sittande hantelpress': 'dbohp', 'Vadpress': 'calf', 'Fransk press': 'overhead', 'Tricepspress i kabel': 'pressdown', 'Benböj': 'squatbar', 'Räckhäv': 'pullup', 'Bicepscurl med skivstång': 'curlbar', 'Lårcurl i maskin': 'legcurl', 'Okänd press med sak': null, 'Hittepåövning': null })
       .forEach(([n, k]) => ok(exAnimKey(n) === k, `${n} ska ge ${k}, fick ${exAnimKey(n)}`));
-    ok(/Armbågarna stilla/.test(howTo('Seated Hammer Curl')), 'sittande hammercurl får curltexten');
+    ok(/tummarna uppåt/.test(howTo('Seated Hammer Curl')), 'sittande hammercurl får hammercurltexten');
+    /* Samma övning på svenska och engelska: figur, text och muskelgrupp följs åt. */
+    EXDB.forEach(e => { const en = EX_EN[e.n], l = en && ovLik(en); ok(l && l.n === e.n && (arKand(en) || (exAnimKey(en) === exAnimKey(e.n) && howTo(en) === howTo(e.n))), `${en} ger samma figur och text som ${e.n}`); ok((ovLik(e.n) || {}).n === e.n, `${e.n} tolkas som sig själv`);
+      ok(sokOvn(e.n, en || '') >= 2, `sökning på ${en} hittar ${e.n}`) });
+    const src = ovTolka.toString(); [...src.matchAll(/\['([^']+)','([^']*)'(?:,'([^']*)')?\]/g)].forEach(m => ok(arKand(m[1]) && (!m[2] || ANIMS[m[2]]) && (!m[3] || LIK_TXT[m[3]]), `regeln för ${m[1]} pekar på figur och text som finns`));
+    Object.keys(ANIMS).forEach(k => [0, .5, 1].forEach(t => { drawFigure(svg, k, t); if (/NaN|undefined/.test(svg.innerHTML)) ok(false, `figuren ${k} ritas`) }));
+    ok(['Smith Machine Squat', 'Machine Fly', 'Smith Machine Bench Press'].map(n => muscleOf(n)).join() === 'Ben,Bröst,Bröst', 'maskinövningar räknas till rätt muskelgrupp'); ok(muscleOf('Lårcurl') === 'Ben' && muscleOf('Reverse Fly') === 'Axlar', 'lårcurl är ben, reverse fly är axlar');
+    Object.keys(HOWTO).forEach(k => ok(HOWTO_EN[k] && EX_EN[k] && !/[åäö]/i.test(HOWTO_EN[k] + EX_EN[k]), `engelskt namn och engelsk text: ${k}`)); ok(Object.keys(HOWTO_EN).every(k => HOWTO[k]), 'inga lösa engelska texter');
+    ok(Object.keys(LIK_TXT).sort().join() === Object.keys(LIK_TXT_EN).sort().join() && !/[åäö]/i.test(Object.values(LIK_TXT_EN).join()), 'egna övningar har engelska texter');
+    ok(exNamn('Bänkpress') === 'Bänkpress', 'svenska namn utan valt språk'); window.EN = true; LIK_CACHE.clear();
+    ok(exNamn('Bänkpress / Mitt namn') === 'Bench press / Mitt namn' && howTo('Bänkpress') === HOWTO_EN['Bänkpress'] && howTo('Bench Press') === HOWTO_EN['Bänkpress'] && howTo('Seated Hammer Curl') === LIK_TXT_EN.sithammer, 'engelska visas när språket är engelska'); delete window.EN; LIK_CACHE.clear();
+    /* Eget val av figur */
+    S.settings.exFig = { 'Hittepåövning': 'Hammercurl', 'Side Bend': '' }; ok(exAnimKey('Hittepåövning') === 'curl' && howTo('Hittepåövning') === HOWTO['Hammercurl'] && muscleOf('Hittepåövning') === 'Armar', 'valet styr figur, text och muskelgrupp'); ok(exAnimKey('Side Bend') === null, 'ingen figur om man valt det'); S.settings.exFig = {};
     EXDB.forEach(e => { if (!howTo(e.n)) ok(false, `text saknas: ${e.n}`) });
     return out });
   R.push([!errs.length, 'inga JS-fel ' + errs.join(' | ')]);
