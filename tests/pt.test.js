@@ -28,6 +28,23 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     ok(!net.aiCalls.length, 'inga andra AI-anrop när AI-hjälpen är av');
     slut(errs, 'samtycke'); await ctx.close() }
 
+  /* 1b. Mål och svar på ett förslag */
+  for (const lang of ['sv', 'en']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, lang, goals: ['styrka', 'vikt'], goal: 'styrka', ptSpar: { on: true, consentAt: 1 } } });
+    const S0 = () => p.evaluate(() => JSON.stringify([S.settings.goals, S.settings.mobMal, S.settings.strMal, S.settings.minutes])), rader = () => p.evaluate(() => ptV.rader.map(x => x.id + ':' + x.v).join()), svara = async t => { await p.fill('#ptSvar', t); await p.click('[data-ptjustera]'); await p.waitForTimeout(250) };
+    net.pt = { andringar: [{ id: 'mal_pa', varde: 'halsa' }, { id: 'rormal', varde: 'hoft' }, { id: 'styrkemal', varde: 'behall' }, { id: 'langd', varde: '30' }] }; const fore = await S0();
+    await fraga(p, 'Rörligare höfter, bättre hälsa, behålla styrkan, 30 minuter'); ok(!/vikt/.test(JSON.stringify(net.ptCalls[0].underlag.nu)), lang + ': målet vikt skickas inte'); ok(await rader() === 'mal_pa:halsa,styrkemal:behall,rormal:hoft,langd:30', lang + ': alla nya mål går att föreslå ' + await rader());
+    ok(await p.locator('[data-ptai]').count() === 1 && /AI/.test(await p.textContent('[data-ptai]')), lang + ': det står att PT är en AI'); await shot(p, '3b-forslag-' + lang);
+    const k = await p.evaluate(() => ptV.rader.findIndex(x => x.id === 'styrkemal')); await p.click(`[data-ptrad="${k}"]`); net.pt = { andringar: [{ id: 'mal_pa', varde: 'halsa' }, { id: 'rormal', varde: 'rygg' }, { id: 'langd', varde: '45' }] };
+    await svara('Hellre ryggen, och strunta i tiden. Ja, gör det!'); const U = net.ptCalls[1].underlag; ok(U.forslag.join('|') === 'mal_pa: halsa|rormal: hoft|langd: 30' && U.tidigare.length === 1 && /^Hellre/.test(U.text), lang + ': svaret skickas med förslaget, utan det som är avstängt');
+    ok(await rader() === 'mal_pa:halsa,rormal:rygg' && await S0() === fore, lang + ': nytt förslag, inget ändrat fast svaret säger ja'); ok(net.texter.length === 2 && /Hellre ryggen/.test(await vy(p)) && !await p.inputValue('#ptSvar'), lang + ': båda texterna syns'); await shot(p, '3c-svar-' + lang);
+    await svara('ja gör det'); ok(await S0() === fore && await rader() === 'mal_pa:halsa,rormal:rygg' && await p.isVisible('[data-ptjust] .aimsg'), lang + ': ja i text ändrar inget, knappen pekas ut');
+    net.pt = { andringar: [] }; await svara('hm'); ok(await rader() === 'mal_pa:halsa,rormal:rygg' && await p.inputValue('#ptSvar') === 'hm', lang + ': oklart svar behåller förslaget');
+    await p.click('[data-ptgor]'); await p.waitForTimeout(100); ok(await S0() === JSON.stringify([['styrka', 'vikt', 'halsa'], 'rorligare', null, 45]).replace('null', 'null') && await p.evaluate(() => S.settings.mobOmr) === 'rygg', lang + ': ändras med knappen ' + await S0());
+    await p.click('[data-ptangra]'); ok(await p.evaluate(() => S.settings.goals.join() === 'styrka,vikt' && !S.settings.mobMal), lang + ': går att ångra');
+    await p.evaluate(() => { S.settings.goals = ['styrka', 'vikt', 'halsa'] }); net.pt = { andringar: [{ id: 'mal_pa', varde: 'kondition' }, { id: 'langd', varde: '30' }] }; await fraga(p, 'kondition 30'); ok(await rader() === 'langd:30' && await p.evaluate(() => ptV.nej.length === 1), lang + ': tre mål är fullt, det sägs');
+    net.pt = { andringar: [{ id: 'mal_pa', varde: 'kondition' }, { id: 'mal_av', varde: 'styrka' }] }; await svara('ta bort styrka'); await p.click('[data-ptgor]'); await p.waitForTimeout(100); ok(await p.evaluate(() => S.settings.goals.join()) === 'vikt,halsa,kondition', lang + ': byte av mål');
+    net.pt = { andringar: [{ id: 'mal_pa', varde: 'balans' }] }; await fraga(p, 'balans'); await p.click('[data-ptom]'); ok(await p.evaluate(() => S.settings.goals.length === 3 && !ptV), lang + ': Nej ändrar inget'); slut(errs, 'mål och svar ' + lang); await ctx.close() }
+
   /* 2. Förslag, godkänn och ångra */
   for (const scheme of ['light', 'dark']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, ptSpar: { on: true, consentAt: 1 }, issues: ['axel'], vanor: [{ id: 'gront', fran: '2026-12-01' }] }, kost: { v: 1, ater: 'allt', undvik: ['laktos'], tal: [], gram: false, vikt: null, ts: 5, nytt: 'behåll' }, scheme });
     net.pt = { andringar: [{ id: 'vecka', varde: 'msmsmrm' }, { id: 'styrka', varde: '5' }, { id: 'langd', varde: '30' }, { id: 'niva', varde: '2' }, { id: 'kost', varde: 'veg' }, { id: 'mat_bort', varde: 'gluten' }, { id: 'besvar_pa', varde: 'knä' }, { id: 'tid10k', varde: '52' }, { id: 'okand', varde: 'x' }], kan_inte: ['Kalorier går inte att räkna i appen.', 'Du borde träna 9 gånger.'] };
@@ -39,10 +56,10 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     const R = await p.evaluate(() => ptV.rader.map(x => x.id).join());
     ok(R === 'vecka,langd,besvar_pa,kost,mat_bort', `${scheme}: bara giltiga ändringar som är nya (${R})`);
     const t = await vy(p);
-    ok(/styrka tisdag, torsdag · löpning lördag/.test(t) && /45 min → 30 min/.test(t) && /Kalorier går inte/.test(t) && !/9 gånger/.test(t), `${scheme}: före och efter visas, påhittade siffror visas inte`);
+    ok(/styrka tisdag, torsdag · löpning lördag/.test(t) && /Nu: 45 min\s*Nytt: 30 min/.test(t) && /Kalorier går inte/.test(t) && !/9 gånger/.test(t), `${scheme}: före och efter visas, påhittade siffror visas inte`);
     ok(await p.evaluate(() => JSON.stringify(S.settings)) === fore, `${scheme}: inget ändras före godkännandet`);
     await shot(p, '3-forslag-' + scheme);
-    await p.click('[data-ptrad="2"]'); ok(/Ändra 4 saker/.test(await p.textContent('[data-ptgor]')), `${scheme}: knappen räknar det som är valt`);
+    await p.click('[data-ptrad="2"]'); ok(/Ja, ändra 4 saker/.test(await p.textContent('[data-ptgor]')), `${scheme}: knappen räknar det som är valt`);
     await p.click('[data-ptgor]'); await p.waitForTimeout(100);
     const e = await p.evaluate(() => ({ st: S.settings, v: ptVecka(), k: KOST, tx: aiTxt.pt || '' }));
     ok(e.v === 'msmsmrm' && e.st.strength === 2 && e.st.cardio === 1 && e.st.minutes === 30 && e.st.issues.join() === 'axel', `${scheme}: veckan ligger på rätt dagar och det bortvalda ändras inte (${e.v})`);
@@ -58,7 +75,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
 
   /* 3. Varje ändring i listan går att visa och utföra */
   { const { PT_ANDR } = await import('../supabase/functions/ai/uppgifter.ts');
-    const V = { vecka: 'srmsmrm', styrka: '2', lopning: '3', langd: '20', niva: '3', utrustning: 'hantlar', mal: 'muskler,kondition', upplagg: 'fast', vila: 'kort', lopmal: 'langre', lopniva: '5k', lopplats: 'ute', tid5k: '27', tid10k: '55', comeback: 'pa', besvar_pa: 'knä', besvar_av: 'axel', muskel_bort: 'Vader', muskel_med: 'Bål', ovning_bort: 'Bänkpress', ovning_med: 'Benpress', rorlighet: 'lang', backenbotten: 'pa', vardag: 'av', steg: '6000', pauser: '9', idag: 'r', lugn: '7:sjuk', lugn_slut: 'ja', kost: 'vegan', mat_bort: 'agg', mat_ok: 'laktos', vana_pa: 'salt', vana_av: 'gront', tema: 'dark', ljud: 'pa' };
+    const V = { vecka: 'srmsmrm', styrka: '2', lopning: '3', langd: '20', niva: '3', utrustning: 'hantlar', mal: 'muskler,kondition', program: 'grund', upplagg: 'fast', vila: 'kort', lopmal: 'langre', lopniva: '5k', lopplats: 'ute', tid5k: '27', tid10k: '55', comeback: 'pa', besvar_pa: 'knä', besvar_av: 'axel', muskel_bort: 'Vader', muskel_med: 'Bål', ovning_bort: 'Bänkpress', ovning_med: 'Benpress', rorlighet: 'lang', backenbotten: 'pa', vardag: 'av', steg: '6000', pauser: '9', idag: 'r', lugn: '7:sjuk', lugn_slut: 'ja', kost: 'vegan', mat_bort: 'agg', mat_ok: 'laktos', vana_pa: 'salt', vana_av: 'gront', tema: 'dark', ljud: 'pa' };
     const S0 = { ...PA, issues: ['axel'], avoidGroups: ['Bål'], avoid: ['Benpress'], vanor: [{ id: 'gront', fran: '2026-12-01' }] };
     for (const lang of ['sv', 'en']) { const { ctx, page: p, errs } = await open({ settings: { ...S0, lang }, kost: { v: 1, ater: 'allt', undvik: ['laktos'], tal: [], ts: 5 }, locale: lang === 'en' ? 'en-GB' : 'sv-SE' });
       if (lang === 'en') { await p.evaluate(() => { localStorage.setItem('rs-lang', 'en'); location.reload() }); await p.waitForTimeout(800) }
@@ -80,6 +97,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     net.pt = { andringar: [{ id: 'styrka', varde: '6' }, { id: 'vana_pa', varde: 'dryck' }] };
     await fraga(p, 'Sex styrkepass och mer vatten'); ok(/högst sju pass/.test(await vy(p)) && /högst två kostvanor/.test(await vy(p)) && await p.$('#ptTxt'), 'för många pass och vanor förklaras, texten är kvar');
     net.pt = {}; await fraga(p, 'blå'); ok(/gick inte att göra om texten/.test(await vy(p)) && await p.inputValue('#ptTxt') === 'blå', 'otolkbart: lugn rad och texten kvar');
+    net.pt = { andringar: [{ id: 'niva', varde: await p.evaluate(() => String(S.settings.level)) }] }; await fraga(p, 'nivån jag har'); ok(/redan inställt/.test(await vy(p)) && !/gick inte att göra om/.test(await vy(p)), 'gäller det redan sägs det, inte att texten var oklar');
     const igar = await p.evaluate(() => dkey(addDays(new Date(), -1)));
     net.pt = { andringar: [{ id: 'langd', varde: '30' }, { id: 'tid5k', varde: '28' }], logg: { text: 'sprang 5 km på 99 min', datum: igar }, feedback: true };
     net.ai = u => u === 'tolka_logg' ? { body: { resultat: { typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: null, ovningar: [] } } } : null;
@@ -92,6 +110,31 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await p.click('[data-ptvidare="feedback"]'); ok(/Knappen hoppar/.test(await p.inputValue('#fbTxt')), 'feedback ur texten följer med till Tyck till');
     for (const [n, svar, re] of [['kvot', { status: 429, body: { fel: 'kvot_slut' } }, /nya finns på måndag/], ['gammal server', { status: 400, body: { fel: 'okand_uppgift' } }, /går inte att nå/], ['inget nät', { abort: true }, /Ingen anslutning/]]) { net.pt = null; net.ai = svar; await p.evaluate(() => closeSheet()); await fraga(p, 'text'); ok(re.test(await vy(p)) && await p.inputValue('#ptTxt') === 'text', n + ': lugn rad, texten kvar') }
     slut(errs, 'gränser'); await ctx.close() }
+
+  /* 4b. Svar på frågor och byte av styrkeupplägg */
+  { const dag = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE'), T = n => Date.now() - n * 864e5;
+    const log = [[40, 60], [26, 62.5], [12, 65], [5, 70]].map(([n, kg]) => ({ type: 'styrka', date: dag(n), ts: T(n), title: 'Hela', min: 40, note: 'hemlig anteckning', ex: [{ n: 'Bänkpress', sets: [[String(kg), '8']], t: ['8'] }] })).concat([[20, 5, 6], [6, 6.5, 7]].map(([n, km, rpe]) => ({ type: 'löpning', date: dag(n), ts: T(n), rid: 'r-lugn', min: 35, km, rpe, pain: 6, area: 'Knä', title: 'Lugnt' }))).sort((a, b) => a.ts - b.ts);
+    for (const lang of ['sv', 'en']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, lang }, log, locale: lang === 'en' ? 'en-GB' : 'sv-SE' });
+      if (lang === 'en') { await p.evaluate(() => { localStorage.setItem('rs-lang', 'en'); location.reload() }); await p.waitForTimeout(800) }
+      const en = lang === 'en', sv = en ? 'It is going well. Your heaviest weight has gone from 60 to 70 kg.' : 'Det går framåt. I bänkpress har du gått från 60 kg till 70 kg, och längsta löppasset är 6,5 km.';
+      net.pt = { svar: sv }; await fraga(p, en ? 'How am I doing?' : 'Hur går det för mig?'); const nu = net.ptCalls[0].underlag.nu.join('\n');
+      ok(/fakta: .*60 kg .*70 kg/.test(nu) && /Längsta löppasset: 6[.,]5 km/.test(nu) && /Senaste 4 veckorna: 5 pass/.test(nu), lang + ': siffror ur loggen följer med ' + nu); ok(!/hemlig|knä|smärt|Ont/i.test(nu) && net.ptCalls[0].underlag.nu.length <= 40 && net.ptCalls[0].underlag.nu.every(x => x.length <= 200), lang + ': inga anteckningar eller besvär följer med');
+      ok((await vy(p)).includes(sv) && await p.locator('[data-ptgor]').count() === 0 && !/Inget ändras|Nothing changes|Du kan ångra|undo it/.test(await vy(p)), lang + ': svaret visas utan ändringar'); if (en) ok(!/[åäö]/i.test(await vy(p)), 'en: svarssidan på engelska ' + await vy(p)); await shot(p, 'svar-' + lang);
+      await p.click('[data-ptny]'); ok(await p.inputValue('#ptTxt') === '', lang + ': tomt fält efter svaret');
+      { const fore = await p.evaluate(() => JSON.stringify([S.settings.cardio, S.settings.strength, S.settings.uppl || null]));
+        net.pt = { svar: en ? "It is going well. I'm changing the schedule to more runs. I have added a run. The schedule is now updated." : 'Det går bra. Jag ändrar schemat till fler löppass. Nu har jag lagt till ett löppass. Schemat är nu ändrat.', andringar: [{ id: 'program', varde: 'over' }] };
+        await fraga(p, 'Hur går det och byt till Volym'); const t = await vy(p);
+        ok((en ? /going well/ : /Det går bra/).test(t) && !/Jag ändrar|jag lagt|nu ändrat|changing the|have added|now updated/i.test(t), lang + ': svaret påstår aldrig att något redan är ändrat');
+        ok((en ? /Nothing has changed yet/ : /Inget är ändrat än/).test(t) && await p.locator('[data-ptgor]').count() === 1, lang + ': svaret säger att förslaget väntar på ett ja');
+        ok(fore === await p.evaluate(() => JSON.stringify([S.settings.cardio, S.settings.strength, S.settings.uppl || null])), lang + ': inget är ändrat före Ja, ändra');
+        await p.locator('[data-ptom]').click(); ok(fore === await p.evaluate(() => JSON.stringify([S.settings.cardio, S.settings.strength, S.settings.uppl || null])) && await p.evaluate(() => ptV === null), lang + ': Nej, ändra inget lämnar allt som det var');
+        ok(await p.evaluate(() => ['Bänkpressen har ökat från 60 till 62.5 kg.', 'Jag ser inga löppass än.', 'Vikten har ändrats sedan 2/12.', 'I can see 3 runs.'].every(x => ptUtanGjort(x) === x)), lang + ': vanliga svar lämnas orörda'); }
+      net.pt = { svar: 'Du är 43 % starkare.' }; await fraga(p, 'Hur mycket starkare är jag?'); ok(!/43/.test(await vy(p)) && (en ? /couldn't answer/ : /inte svara säkert/).test(await vy(p)), lang + ': påhittad siffra visas inte');
+      net.pt = { svar: en ? 'It is going well.' : 'Det går bra.', andringar: [{ id: 'program', varde: 'over' }, { id: 'upplagg', varde: 'fast' }] }; await fraga(p, 'Byt till Volym'); ok(await p.evaluate(() => ptV.rader.map(x => x.id).join()) === 'program' && await p.locator('[data-ptsvar]').count() === 1, lang + ': byte av upplägg och svar i samma text'); await p.evaluate(() => { const v = ptV.svar; ptV.svar = ''; render(); window.__v = v }); await shot(p, 'byt-' + lang); await p.evaluate(() => { ptV.svar = window.__v; render() });
+      ok(await p.textContent('[data-ptgor]') === (en ? 'Yes, change it' : 'Ja, ändra') && await p.textContent('[data-ptom]') === (en ? 'No, change nothing' : 'Nej, ändra inget') && await p.locator('[data-ptrad]').count() === 0, lang + ': en enda ändring är en ja- eller nejfråga utan reglage'); if (en) ok(!/[åäö]|veckan/i.test((await vy(p)).replace('Byt till Volym', '')), 'en: förslaget på engelska ' + await vy(p));
+      const l0 = await p.evaluate(() => JSON.stringify(S.log)); await p.click('[data-ptgor]'); await p.waitForTimeout(150); ok(await p.evaluate(() => upplId() === 'over' && S.settings.strength === 4 && S.settings.cardio === 2) && await p.evaluate(() => JSON.stringify(S.log)) === l0, lang + ': Volym gäller, loggen och löppassen är kvar ' + await p.evaluate(() => JSON.stringify([S.settings.strength, S.settings.cardio])));
+      await p.evaluate(() => { ptV = null; ptAngra(ptSenast()[0].at) }); ok(await p.evaluate(() => !upplId() && S.settings.strength === 3), lang + ': bytet går att ångra');
+      slut(errs, 'svar ' + lang); await ctx.close() } }
 
   /* 5. Tyck till */
   for (const scheme of ['light', 'dark']) { const { ctx, page: p, net, errs } = await open({ settings: BASE, scheme });

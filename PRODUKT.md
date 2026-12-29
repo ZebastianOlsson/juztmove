@@ -71,17 +71,31 @@ Gäller allt som byggs med AI framöver.
 - Ett godkänt byte ("byt alltid") gäller när passet visas. Programmet i biblioteket skrivs aldrig om.
 - Texterna säger vad som brukar bli, aldrig vad som missats. Lugna perioder räknas inte med.
 
+### Mål
+- Alla mål ligger under Inställningar → Mål: upp till tre huvudmål i ordning (`settings.goals`) och ett mål för varje del. De visas inte en gång till under Styrka eller Löpning.
+- Styrka: Öka (förval) eller Behåll (`settings.strMal='behall'`). Behåll föreslår aldrig mer vikt eller fler reps, och de stora övningarna får ett set mindre när passet visas (`AW`). Programmet och de sparade passen skrivs inte om.
+- Hur man ökar är valet mellan nya övningar varje gång och samma övningar varje vecka. Vikterna ska öka i båda. Växlar antalet reps räknas vikten om, och klarades alla reps blir den närmaste steg ovanför. Den får aldrig sjunka av avrundning.
+- Rörlighet: Hålla igång eller Bli rörligare (`settings.mobMal`), med ett område (`settings.mobOmr`). Då kommer rutiner för området två dagar av tre, och ett valfritt förslag visas även på träningsdagar.
+- Gå ned i vikt (`vikt`) och Bättre hälsa (`halsa`) styr fördelningen mellan styrka och löpning och kostråden. Inga kalorier, ingen målvikt. Gå ned i vikt finns inte under graviditet eller efter förlossning.
+- Under målen föreslås en ändring i taget, till exempel ett rörelseförslag varje dag. Inget slås på utan ett tryck.
+- PT kan lägga till och ta bort alla mål (`mal_pa`, `mal_av`), men får aldrig veta att någon har målen `rorlig`, `vikt` eller `halsa` (`GOAL_NYA`), och behåller dem när den föreslår en hel lista.
+
 ### Löpmål och plan
 - Användaren väljer löpmål (`settings.runGoal`: behålla, snabbare, orka längre, eller inget). Utan mål väljer appen pass som förut. Nybörjarspåret har ingen plan.
 - Planen går i block om fyra veckor, tre som ökar och en lättare. Veckan räknas ur loggen, så ett uppehåll flyttar inte fram planen och inget räknas som missat.
-- Högst ett hårt pass i veckan. Långpasset blir högst 10 % längre än det längsta passet de senaste 30 dagarna. Undantag: den som är ny och inte har loggat något startar på 45 min (10 km) eller 30 min (5 km) de första 30 dagarna.
+- Högst ett hårt pass i veckan. Långpasset blir högst 10 % längre än det längsta passet de senaste 30 dagarna. Samma gräns (räknat i km) gäller alla löppass appen föreslår, med och utan löpmål, men inte nybörjarspåret. Hur mycket man sprungit under en vecka bromsar inte. Undantag: den som är ny och inte har loggat något startar på 45 min (10 km) eller 30 min (5 km) de första 30 dagarna.
+- På dagens löppass väljer man Löpband eller Ute. Bytet gäller bara idag (`days.runDay`) och ändrar aldrig `settings.runPref`. Passet är detsamma tills man själv anpassar det: Kortare, Lugnt pass, Intervaller eller Längre. Kortet har bara knapparna Starta passet och Ändra. Platsen är en liten text som man trycker på för att fälla upp valet, allt annat ligger under Ändra (anpassa överst, logga utan timer under Fler val). Anpassningen är frivillig, Längre följer taket på 10 % och nybörjarspåret kan bara kortas (räknas då inte mot nästa steg).
 - Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass ändrar aldrig farten, varken upp eller ner. Känns de för tunga föreslås lägre fart i timern.
-- Nybörjarspåret (gång/jogg): ett steg i taget. Känns det för tungt sänks joggfarten (`settings.nybJog`, lägst 5,5 km/h), aldrig 10 km-farten. Veckans planerade pass får aldrig backa ett steg på grund av veckotaket. 10 km-fart och beräknade tider visas inte för nybörjare.
+- Nybörjarspåret (gång/jogg): ett steg i taget. Känns det för tungt sänks joggfarten (`settings.nybJog`, lägst 5,5 km/h), aldrig 10 km-farten. 10 km-fart och beräknade tider visas inte för nybörjare.
+- Nybörjarspåret har tio steg och varje steg ska klaras två gånger med ansträngning högst 6/10. Två pass i rad på minst 8/10 ger ett steg tillbaka. `settings.runStep` är numret i passets id, inte platsen i listan, så att sparade värden alltid betyder samma pass. Nya steg får nya nummer.
 - Kom igång: målen följer de delar man valt. Utan styrka visas inget målsteg, utan löpning visas inte "Bättre kondition". Schemat börjar på dagens veckodag när frågorna är klara. Mindre viktiga frågor ligger under Fler val.
 - Nya besökare möts av en välkomstsida med Skapa konto. Enheter där någon varit inloggad (`rs-konto`) får inloggningen.
 - Ny medlem på en vilodag får knappen Starta första passet nu. Dagen byter plats med det första passet i schemat.
 - Förslag på löppass: högst tre i veckan för nybörjare, två för gravida och nyförlösta. Användaren kan höja själv.
 - Nybörjare i styrka med varierade pass har samma stora övningar per pass de första fyra veckorna. Små övningar växlar.
+- Bål och vader ska finnas med minst en gång i veckan i alla styrkescheman, även vid 30 minuter. Benpassen (annars helkroppspassen) avslutas med två korta set.
+- Efter minst sju dagar utan pass välkomnar Idag användaren, med val om ett lättare pass, att börja om veckan eller att köra som vanligt (stänger rutan). Aldrig något om vad som missats.
+- Morgonrörlighet och Efter skrivbordet slutar med en till två minuters styrka för nacke och axlar, med gummiband om man har ett, annars mot vägg.
 - Ändra-rutan visar först Byt pass, Flytta passet till i morgon och Vila idag. Allt annat ligger under Fler val.
 - Avstämningen kommer en gång i veckan om inget annat är valt. Framsteg jämför med samma veckodag förra veckan, aldrig en halv vecka med en hel.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
@@ -92,9 +106,9 @@ Gäller allt som byggs med AI framöver.
 - Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
 
 ### PT
-- Man skriver fritt om träning, mat eller annat, och får ett förslag. Ingen chatt: en text, ett svar. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.
+- Man skriver fritt om träning, mat eller annat, och får ett förslag. Ett förslag går att svara på med egna ord, och då kommer ett nytt helt förslag i stället. Det är ingen öppen chatt. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.
 - AI:n väljer bara ur en fast lista med ändringar som appen redan kan göra (`PT_ANDR` på servern, `PT_A` i appen, ska alltid ha samma nycklar). Appen kontrollerar varje rad och skriver själv före och efter.
-- Inget ändras innan man godkänt det. Varje rad går att välja bort, och de fem senaste ändringarna går att ångra. Det man själv ändrat sedan dess rörs inte.
+- Inget ändras utan ett tryck på knappen Ja, ändra. Det gäller även efter ett svar i text, även om svaret är "ja" eller "gör det". Varje rad går att välja bort, och de fem senaste ändringarna går att ångra. Det man själv ändrat sedan dess rörs inte.
 - Med texten följer upplägget och övningsnamn, aldrig sparade kostval, kostvanor, besvär eller hälsovärden. Ändringar av maten sparas i kostraden, aldrig i inställningarna.
 - Två samtycken, båda av från början: att AI läser texten (krävs), och att texten sparas för att utveckla appen (frivilligt, PT fungerar lika bra utan). Slutar man spara raderas texterna direkt.
 - I programläget ändrar PT aldrig programmet. Det som inte går att göra sägs i en rad.
@@ -112,11 +126,16 @@ Gäller allt som byggs med AI framöver.
 
 ### Upplägg att välja mellan
 - Fem färdiga upplägg, skrivna för appen: Start, Tung, Volym, Hybrid och Mix (`UPPL`, `UPPL_PASS`). Man väljer under Plan → Schema, i Kom igång eller under Inställningar → Styrka. Inget är förvalt.
-- Start, Tung och Hybrid har samma pass varje vecka. Volym har två fasta och två varierade pass. Mix väljer nya övningar varje gång och blandar tunga set, tempo och många reps i samma pass.
+- Start, Tung och Hybrid har samma pass varje vecka. Volym har två fasta och två varierade pass. Mix väljer nya övningar varje gång.
+- Mix körs i perioder. En uppdelning av kroppen (`MIX_SPLIT`, tre eller fyra pass) ligger kvar i tolv pass, ungefär en månad, och byts sedan: bröst ligger med biceps i en period, med axlar och triceps i nästa och bara med axlar i den tredje. Varje varv i perioden har ett eget repsschema (`MIX_REPS`).
+- Varje pass i Mix har sju eller åtta övningar, oftast fyra set, korta vilor (30–75 s) och eget tempo i två till fyra övningar, aldrig i alla. Pyramid, dropset och superset hör till vissa varv. Platsen räknas ur `settings.splitIdx`, inget nytt sparas. Kortas passet tas övningar från den muskelgrupp som har flest.
 - En övning som inte passar utrustningen, ett besvär eller det man valt bort byts mot en med samma rörelse.
 - Ett byte rör aldrig loggen, vikterna eller platsen i ett eget program. Det man hade sparas i `settings.uppl.fore`, så att det går att gå tillbaka.
 - Styrka och löpning väljs var för sig. Ett byte av styrkeupplägg rör aldrig löpdagar, löpmål eller löpplan. Hybrid lägger till två löppass bara för den som inte har löpning i schemat.
-- Mix behåller de styrkedagar man redan har och växlar även set, reps och tempo.
+- I Kom igång väljer man först mellan Anpassat efter dina svar (appen bygger passen) och ett färdigt upplägg. Hur ofta övningarna ska bytas visas bara för Anpassat: Nya övningar varje gång (`varierat`) eller Samma övningar varje vecka (`fast`).
+- Stämmer inte antalet styrkedagar med upplägget frågar Kom igång om man vill behålla sina dagar (förvalt, passen går runt) eller ändra till upplägget. Mix frågar aldrig.
+- Passlängden gäller även färdiga upplägg (`settings.uppl.min`). För långa pass kortas: de sista, mindre övningarna bort först ner till fyra, sedan färre set, sist ner till tre övningar. De stora lyften är alltid kvar. Den som saknar `min` (valde upplägg innan detta fanns) har hela passen tills hen själv väljer en tid.
+- Mix behåller de styrkedagar man redan har. Passen går runt oavsett hur många dagar det är.
 - Ett inläst program kan tas bort under Inställningar. Pass man själv har lagt in, loggar, vikter och rekord ligger kvar. Är en övning bara loggad under ett annat namn föreslås vikten därifrån, sänkt med tio procent.
 - Upplägg skrivs från grunden. Innehåll ur ett inläst program används inte som förlaga och läggs aldrig i koden.
 
@@ -138,6 +157,8 @@ Gäller allt som byggs med AI framöver.
 - Allt innehåll i vanor och idéer är märkt per ämne. En ny idé måste märkas, och `tests/kost.test.js` prövar alla kombinationer mot fristående ordlistor.
 - En vald vana som krockar med ett nytt kostval ligger kvar, med frågan om att välja en annan.
 - Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop. Det man själv skriver om mat på PT-sidan läses av AI:n, och det står i appen.
+- PT:n svarar kort på frågor om användarens egen träning. Appen räknar fram siffrorna (`ptFakta`) och skickar dem med. Svaret visas bara om varje siffra i det finns i det som skickades, annars säger appen att den inte kan svara säkert. Besvär, smärta, matval, hälsovärden och anteckningar skickas aldrig med som underlag till svaret. PT:n kan också byta mellan de färdiga styrkeuppläggen.
+- PT:n ändrar aldrig något själv. Allt visas som förslag och gäller först när användaren trycker på Ja, ändra (eller sparar passet eller målet). Svaret får aldrig låta som att något redan är ändrat: `ptUtanGjort` tar bort sådana meningar, och finns det ett förslag står det "Inget är ändrat än".
 - Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme.
 - Under dagens kostvanor på sidan Kost står kostråden: korta punkter under en rubrik som säger vad de bygger på. ”Kostråd baserade på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Kostråd baserade på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda längst ner på sidan. Överst går dagens kostvanor att bocka av, samma som på Idag.
 - Protein i gram räknas på målet (1,6 gram per kilo för muskler och styrka, 1,4 för kondition, 1,2 för form) och på vikten man skrivit in, annars vikten från hälsobesöket. Högst 100 kilo räknas, och ligger ett njurvärde utanför referensen visas inga gram. Vikten från hälsobesöket sparas inte någon annanstans.
