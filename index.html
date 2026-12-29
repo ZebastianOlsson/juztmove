@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='5b291045f8';
+const BUILD='public', VERSION='4ff86463a2';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -3169,11 +3169,11 @@ const TEMPLATES={
    Raderna i UPPL_PASS: [övning eller [filter, reservfilter], set, reps, T]. T = tempo, som växlar mellan passen.
    Fasta pass (fast) följer samma väg som Samma pass varje vecka, de andra väljer nya övningar varje gång. Nycklarna sparas i loggen, byt aldrig namn på dem. */
 const UPPL={
- kom:{n:(EN?"Start lifting":'Börja styrketräna'),dagar:2,lv:1,kort:(EN?"Two full-body sessions a week with the same exercises.":'Två helkroppspass i veckan med samma övningar.'),vem:(EN?"For you if you’re new to strength training.":'För dig som är ny på styrketräning.'),oka:(EN?"Same sessions every week. When you manage every rep, the app raises the weight or the target a little.":'Samma pass varje vecka. När du klarar alla reps ökar appen vikten eller målet lite.')},
- grund:{n:(EN?"Strong in the big lifts":'Stark i baslyften'),dagar:3,lv:2,kort:(EN?"Three sessions with a few big lifts and heavy weights.":'Tre pass med få, stora lyft och tunga vikter.'),vem:(EN?"For you if you want to get stronger in the squat, bench press and deadlift.":'För dig som vill bli starkare i knäböj, bänkpress och marklyft.'),oka:(EN?"Same sessions every week. When you complete all reps, the weight goes up.":'Samma pass varje vecka. När du klarar alla reps ökar vikten.')},
- over:{n:(EN?"Build muscle":'Bygg muskler'),dagar:4,lv:2,kort:(EN?"Two sessions for the upper body and two for the lower body.":'Två pass för överkroppen och två för underkroppen.'),vem:(EN?"For you if you want to build muscle.":'För dig som vill bygga muskler.'),oka:(EN?"Two sessions are the same every week, so you can see the weights go up. In the other two the exercises change.":'Två pass är desamma varje vecka, så att du ser vikterna öka. I de andra två växlar övningarna.')},
- lop:{n:(EN?"Strong and fit":'Stark och uthållig'),dagar:2,lop:2,plan:['s','m','r','s','m','r','m'],lv:1,kort:(EN?"Two full-body sessions a week that fit together with running.":'Två helkroppspass i veckan som går ihop med löpning.'),vem:(EN?"For you if you also run.":'För dig som också löper.'),oka:(EN?"The weights go up when you complete all reps. The running follows your running goal.":'Vikterna ökar när du klarar alla reps. Löpningen följer ditt löpmål.')},
- vari:{n:(EN?"Never the same session":'Aldrig samma pass'),dagar:4,fria:1,lv:2,kort:(EN?"New exercises from session to session. Heavy sets with few reps, light sets with many reps and slow tempos in the same session.":'Nya övningar från pass till pass. Tunga set med få reps, lätta set med många reps och långsamma tempon i samma pass.'),vem:(EN?"For you if you like variety. This is how Zebastian trains.":'För dig som vill ha omväxling. Så tränar Zebastian själv.'),oka:(EN?"Exercises, sets, reps and tempo change every time. Each session has one heavy lift, one exercise at a slow tempo and lighter exercises with many reps.":'Övningar, set, reps och tempo växlar varje gång. Varje pass har ett tungt lyft, en övning i långsamt tempo och lättare övningar med många reps.')}};
+ kom:{n:(EN?"Start":'Start'),dagar:2,lv:1,kort:(EN?"Two full-body sessions a week with the same exercises.":'Två helkroppspass i veckan med samma övningar.'),vem:(EN?"For you if you’re new to strength training.":'För dig som är ny på styrketräning.'),oka:(EN?"Same sessions every week. When you manage every rep, the app raises the weight or the target a little.":'Samma pass varje vecka. När du klarar alla reps ökar appen vikten eller målet lite.')},
+ grund:{n:(EN?"Heavy":'Tung'),dagar:3,lv:2,kort:(EN?"Three sessions with a few big lifts and heavy weights.":'Tre pass med få, stora lyft och tunga vikter.'),vem:(EN?"For you if you want to get stronger in the squat, bench press and deadlift.":'För dig som vill bli starkare i knäböj, bänkpress och marklyft.'),oka:(EN?"Same sessions every week. When you complete all reps, the weight goes up.":'Samma pass varje vecka. När du klarar alla reps ökar vikten.')},
+ over:{n:(EN?"Volume":'Volym'),dagar:4,lv:2,kort:(EN?"Two sessions for the upper body and two for the lower body.":'Två pass för överkroppen och två för underkroppen.'),vem:(EN?"For you if you want to build muscle.":'För dig som vill bygga muskler.'),oka:(EN?"Two sessions are the same every week, so you can see the weights go up. In the other two the exercises change.":'Två pass är desamma varje vecka, så att du ser vikterna öka. I de andra två växlar övningarna.')},
+ lop:{n:(EN?"Hybrid":'Hybrid'),dagar:2,lop:2,plan:['s','m','r','s','m','r','m'],lv:1,kort:(EN?"Two full-body sessions a week that fit together with running.":'Två helkroppspass i veckan som går ihop med löpning.'),vem:(EN?"For you if you also run.":'För dig som också löper.'),oka:(EN?"The weights go up when you complete all reps. The running follows your running goal.":'Vikterna ökar när du klarar alla reps. Löpningen följer ditt löpmål.')},
+ vari:{n:(EN?"Mix":'Mix'),dagar:4,fria:1,lv:2,kort:(EN?"New exercises from session to session. Heavy sets with few reps, light sets with many reps and slow tempos in the same session.":'Nya övningar från pass till pass. Tunga set med få reps, lätta set med många reps och långsamma tempon i samma pass.'),vem:(EN?"For you if you like variety.":'För dig som vill ha omväxling.'),oka:(EN?"Exercises, sets, reps and tempo change every time. Each session has one heavy lift, one exercise at a slow tempo and lighter exercises with many reps.":'Övningar, set, reps och tempo växlar varje gång. Varje pass har ett tungt lyft, en övning i långsamt tempo och lättare övningar med många reps.')}};
 const UPPL_TEMPO=['4:2:1:2','3:1:1:1','4:0:1:1'];
 const UPPL_PASS={
  'Hela kroppen 1':{u:'kom',fast:1,x:[['Benpress',2,'10'],['Bröstpress i maskin',2,'10'],['Sittande kabelrodd',2,'10'],['Rumänska marklyft med hantlar',2,'10'],['Planka',2,'30 s']]},
@@ -5287,7 +5287,7 @@ function passRow(w0,o={}){const w=AW(w0)||w0;
    Visar bara det som finns i schemat. Statistiken ligger under Framsteg. */
 /* Vem som har gjort passen som ingår i appen: löpning, rörlighet och styrkepass ur appens mallar.
    Står aldrig vid inlästa program eller pass som AI:n har satt ihop. */
-const UPPL_AV='Zebastian';
+const UPPL_AV='JuztMove';
 const upplAv=()=>`<div class="small muted" data-av style="margin-top:6px">${EN?`Training plan by ${UPPL_AV}`:`Upplägg av ${UPPL_AV}`}</div>`;
 const egetPass=w=>!!w&&w.p==='GEN'&&!w.ai;
 const FORM={s:[(EN?"Strength":'Styrka'),'styrka'],r:[(EN?"Running":'Löpning'),'löpning'],m:[(EN?"Mobility":'Rörlighet'),'rörlighet']};

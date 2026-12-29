@@ -107,16 +107,16 @@ Gäller allt som byggs med AI framöver.
 ### Schemat under Plan
 - Plan → Schema visar all träning användaren har valt: veckan dag för dag, nästa vecka och ett kort per träningsform (styrka, löpning, rörlighet) med nästa pass och planen. En form som inte finns i schemat visas inte. De senaste fyra veckorna per träningsform ligger under Framsteg.
 - Kommande pass är samma som på Idag (`comingPass()`). Kommande löppass kommer ur planen när ett löpmål är valt, annars är bara det närmaste känt.
-- Passen som ingår i appen (löpning, rörlighet och styrkepass ur appens mallar) är framtagna av Zebastian och har raden ”Upplägg av Zebastian” (`upplAv()`). Pass som AI:n satt ihop får inte raden. Program som ligger i en användares eget konto står som ”Ditt eget program. Syns bara i ditt konto.”, och användaren kan döpa om dem (`settings.progNamn`). Filen i kontot skrivs aldrig om.
+- Passen som ingår i appen (löpning, rörlighet och styrkepass ur appens mallar) har raden ”Upplägg av JuztMove” (`upplAv()`, namnet i `UPPL_AV`). Inget personnamn ska stå i appen. Pass som AI:n satt ihop får inte raden. Program som ligger i en användares eget konto står som ”Ditt eget program. Syns bara i ditt konto.”, och användaren kan döpa om dem (`settings.progNamn`). Filen i kontot skrivs aldrig om.
 - Dagar utan logg lämnas tomma. Siffrorna säger vad som gjorts, aldrig vad som missats.
 
 ### Upplägg att välja mellan
-- Fem färdiga upplägg, skrivna för appen: Börja styrketräna, Stark i baslyften, Bygg muskler, Stark och uthållig och Aldrig samma pass (`UPPL`, `UPPL_PASS`). Man väljer under Plan → Schema, i Kom igång eller under Inställningar → Styrka. Inget är förvalt.
-- Börja styrketräna, Stark i baslyften och Stark och uthållig har samma pass varje vecka. Bygg muskler har två fasta och två varierade pass. Aldrig samma pass väljer nya övningar varje gång och blandar tunga set, tempo och många reps i samma pass.
+- Fem färdiga upplägg, skrivna för appen: Start, Tung, Volym, Hybrid och Mix (`UPPL`, `UPPL_PASS`). Man väljer under Plan → Schema, i Kom igång eller under Inställningar → Styrka. Inget är förvalt.
+- Start, Tung och Hybrid har samma pass varje vecka. Volym har två fasta och två varierade pass. Mix väljer nya övningar varje gång och blandar tunga set, tempo och många reps i samma pass.
 - En övning som inte passar utrustningen, ett besvär eller det man valt bort byts mot en med samma rörelse.
 - Ett byte rör aldrig loggen, vikterna eller platsen i ett eget program. Det man hade sparas i `settings.uppl.fore`, så att det går att gå tillbaka.
-- Styrka och löpning väljs var för sig. Ett byte av styrkeupplägg rör aldrig löpdagar, löpmål eller löpplan. Stark och uthållig lägger till två löppass bara för den som inte har löpning i schemat.
-- Aldrig samma pass behåller de styrkedagar man redan har och växlar även set, reps och tempo.
+- Styrka och löpning väljs var för sig. Ett byte av styrkeupplägg rör aldrig löpdagar, löpmål eller löpplan. Hybrid lägger till två löppass bara för den som inte har löpning i schemat.
+- Mix behåller de styrkedagar man redan har och växlar även set, reps och tempo.
 - Ett inläst program kan tas bort under Inställningar. Pass man själv har lagt in, loggar, vikter och rekord ligger kvar. Är en övning bara loggad under ett annat namn föreslås vikten därifrån, sänkt med tio procent.
 - Upplägg skrivs från grunden. Innehåll ur ett inläst program används inte som förlaga och läggs aldrig i koden.
 
