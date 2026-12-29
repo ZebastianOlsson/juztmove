@@ -84,7 +84,7 @@ Gäller allt som byggs med AI framöver.
 - Förslag på löppass: högst tre i veckan för nybörjare, två för gravida och nyförlösta. Användaren kan höja själv.
 - Nybörjare i styrka med varierade pass har samma stora övningar per pass de första fyra veckorna. Små övningar växlar.
 - Bål och vader ska finnas med minst en gång i veckan i alla styrkescheman, även vid 30 minuter. Benpassen (annars helkroppspassen) avslutas med två korta set.
-- Efter minst sju dagar utan pass välkomnar Idag användaren, med val om ett lättare pass eller att börja om veckan. Aldrig något om vad som missats.
+- Efter minst sju dagar utan pass välkomnar Idag användaren, med val om ett lättare pass, att börja om veckan eller att köra som vanligt (stänger rutan). Aldrig något om vad som missats.
 - Morgonrörlighet och Efter skrivbordet slutar med en till två minuters styrka för nacke och axlar, med gummiband om man har ett, annars mot vägg.
 - Ändra-rutan visar först Byt pass, Flytta passet till i morgon och Vila idag. Allt annat ligger under Fler val.
 - Avstämningen kommer en gång i veckan om inget annat är valt. Framsteg jämför med samma veckodag förra veckan, aldrig en halv vecka med en hel.

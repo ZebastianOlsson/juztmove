@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='a3d891ccbb';
+const BUILD='public', VERSION='4cd0793b22';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -4517,7 +4517,7 @@ function viewToday(){
    ${kRow()}
    <div class="stack">
    ${weekStrip()}
-   ${wait&&wait.days>=7&&S.log.length&&!pauseNow()&&(plan==='s'||plan==='r')?valkommen(d):wait&&!pauseNow()&&(plan==='s'||plan==='r')?`<div class="note waitnote" role="status"><strong>${EN?`Your session has been waiting since ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`:`Ditt pass har väntat sedan ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`}</strong>${EN?` Do it today, postpone it or skip it – the schedule continues from there.`:` Kör det idag, skjut upp det eller hoppa över – schemat fortsätter därifrån.`}<div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-skipwait>${EN?`Skip it`:`Hoppa över det`}</button></div></div>`:''}
+   ${wait&&wait.days>=7&&S.log.length&&!pauseNow()&&(plan==='s'||plan==='r')?(S.settings.valkNej===seqInit().res?'':valkommen(d)):wait&&!pauseNow()&&(plan==='s'||plan==='r')?`<div class="note waitnote" role="status"><strong>${EN?`Your session has been waiting since ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`:`Ditt pass har väntat sedan ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`}</strong>${EN?` Do it today, postpone it or skip it – the schedule continues from there.`:` Kör det idag, skjut upp det eller hoppa över – schemat fortsätter därifrån.`}<div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-skipwait>${EN?`Skip it`:`Hoppa över det`}</button></div></div>`:''}
    ${(()=>{const pa=S.settings.painAlert;if(!pa||daysBetween(pa.date,today())>10)return '';return `<section class="card stack backupcard"><h3>${EN?`${tesc(tx(pa.area||'').toLowerCase())} pain (${pa.score}/10)`:`Ont i ${tesc(tx(pa.area||'').toLowerCase())} (${pa.score}/10)`}</h3><p class="small" style="margin:0">${EN?`You have reported pain: ${tesc(tx(pa.area||'').toLowerCase())}. Your sessions stay the same, but on upcoming leg sessions and runs you can choose a gentler alternative.`:`Du har angett ont i ${tesc(tx(pa.area||'').toLowerCase())}. Passen är som vanligt, men på kommande benpass och löppass kan du välja ett skonsammare alternativ.`}</p><div><button class="btn ghost sm" type="button" data-painok>${EN?`It feels fine now`:`Det känns bra nu`}</button></div></section>`})()}
    ${backupDue()?backupCard():syncStaleNote()}
    ${vardagAsk()}${fastFraga()}
@@ -4535,11 +4535,12 @@ function viewToday(){
 /* Dagsläget i en mening: uttrycker dagens golv (dayFloor) – reglerna ändras inte här. Aldrig något om vad som missats. */
 const NUM_SV=[(EN?"Zero":'Noll'),(EN?"One":'En'),(EN?"Two":'Två'),(EN?"Three":'Tre'),(EN?"Four":'Fyra'),(EN?"Five":'Fem'),(EN?"Six":'Sex'),(EN?"Seven":'Sju'),(EN?"Eight":'Åtta')];
 /* Efter minst en vecka utan pass: välkomst i stället för raden om att passet väntar. Inget om vad som missats.
-   Lättare pass = samma som Lättare idag (days.low). Börja om veckan flyttar kön till veckans första pass, loggen och vikterna rörs inte. */
+   Lättare pass = samma som Lättare idag (days.low). Börja om veckan flyttar kön till veckans första pass, loggen och vikterna rörs inte.
+   Kör som vanligt stänger rutan för det här uppehållet (settings.valkNej = dagen kön senast stämdes av) och ändrar inget annat. */
 const veckoStart=()=>Math.max(0,weekTemplate().findIndex(x=>x==='s'||x==='r'));
 function valkommen(d){const bytt=((seqInit().pos%7)+7)%7!==veckoStart();
   return `<section class="card stack" id="valkommen" role="status"><h3>${EN?`Welcome back!`:`Välkommen tillbaka!`}</h3><p style="margin:0">${d.low?(EN?"Today's session is easier. Take it at your own pace.":'Passet är lättare idag. Ta det i din egen takt.'):(EN?"The training you've done still counts. Start with an easier session if you like, and we'll go from there.":'Det du har tränat finns kvar. Börja gärna med ett lättare pass, så tar vi det därifrån.')}</p>
-   <div class="row">${d.low?'':(EN?"<button class=\"btn\" type=\"button\" data-low>Make the session easier</button>":'<button class="btn" type="button" data-low>Gör passet lättare</button>')}${bytt?(EN?"<button class=\"btn ghost\" type=\"button\" data-omvecka>Restart the week</button>":'<button class="btn ghost" type="button" data-omvecka>Börja om veckan</button>'):''}</div></section>`}
+   <div class="row">${d.low?'':(EN?"<button class=\"btn\" type=\"button\" data-low>Make the session easier</button>":'<button class="btn" type="button" data-low>Gör passet lättare</button>')}${bytt?(EN?"<button class=\"btn ghost\" type=\"button\" data-omvecka>Restart the week</button>":'<button class="btn ghost" type="button" data-omvecka>Börja om veckan</button>'):''}<button class="btn ghost" type="button" data-valknej>${d.low?(EN?"Close":'Stäng'):(EN?"Carry on as normal":'Kör som vanligt')}</button></div></section>`}
 function borjaOm(){const y=dkey(addDays(new Date(),-1));swap=null;if(day().plan)setPlan(today(),null);
   if(seqChange('Började om veckan efter ett uppehåll',q=>{q.pos=veckoStart();q.res=y;q.doneType='m'})){render();toast(`${EN?`The week restarts – today: ${passLabel(0)}`:`Veckan börjar om – idag: ${passLabel(0)}`}`)}}
 function dayLine(k){const f=dayFloor(k),pz=pauseNow();
@@ -8812,6 +8813,7 @@ function bind(root){
     if(!resolveDay('skip')){S.settings.seqUndo=null;return render()}markDirty('settings');render();toast(`${EN?`Skipped – tomorrow: ${passLabel(1)}`:`Hoppade över – imorgon: ${passLabel(1)}`}`)});
   root.querySelectorAll('[data-skipundo]').forEach(b=>b.onclick=()=>{swap=null;const pu=progSkipToday(),ru=runSkipToday();if(pu&&pu.rest)undoNextInstead(true);if(ru&&ru.rest)undoRunNext();if(undoSkip()){render();toast((EN?"Undone – today’s session is back":'Ångrat – dagens pass är tillbaka'))}else if((pu&&pu.rest)||(ru&&ru.rest))render()});
   root.querySelectorAll('[data-omvecka]').forEach(b=>b.onclick=borjaOm);
+  root.querySelectorAll('[data-valknej]').forEach(b=>b.onclick=()=>{S.settings.valkNej=seqInit().res;markDirty('settings');render()});
   root.querySelectorAll('[data-skipwait]').forEach(b=>b.onclick=()=>{swap=null;if(!waitingInfo())return;const y=dkey(addDays(new Date(),-1));
     if(resolveDay('skip',y)){render();toast(`${EN?`Skipped the waiting session – today: ${passLabel(0)}`:`Hoppade över det väntande passet – idag: ${passLabel(0)}`}`)}});
   root.querySelectorAll('[data-resolve]').forEach(b=>b.onclick=()=>{resolveDay('m');render();toast((EN?"The day is ticked off":'Dagen är avbockad'))});
