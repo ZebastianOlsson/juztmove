@@ -33,7 +33,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
       await p.click('[data-uppl="grund"] summary'); await bild(p, 'passen-' + scheme); await p.click('[data-upplvalj="grund"]'); await p.waitForTimeout(200);
       const R = await p.evaluate(() => { const w = genCurrent(); return { s: S.settings.strength, id: upplId(), fokus: w.focus, fast: w.fast, kg: fastSteg(w.x[0]).kgs[0], lp: S.settings.lastProg, log: S.log.length, gen: genMode() } });
       ok(R.id === 'grund' && R.s === 3 && R.fokus === 'Stark grund 1' && R.fast && R.gen, 'upplägget gäller ' + JSON.stringify(R)); ok(parseFloat(R.kg) > 80, 'vikten följer med från tidigare pass ' + R.kg); ok(R.lp === 'd12' && R.log === 1, 'logg och plats orörda');
-      await hel(p, '#view', 'plan efter val'); await bild(p, 'valt-' + scheme); await p.evaluate(() => go('idag')); await hel(p, '#view', 'idag');
+      await hel(p, '#view', 'plan efter val'); await bild(p, 'valt-' + scheme); await p.getByText('Visa passet').first().click(); await p.waitForTimeout(150); ok(/Ditt upplägg · Stark grund/.test(await hel(p, '#sheet', 'passet')), 'passet visar upplägget'); await p.evaluate(() => closeSheet()); await p.evaluate(() => go('idag')); await hel(p, '#view', 'idag');
       await p.evaluate(() => go('jag')); await hel(p, '#view', 'inställningar'); ok(await p.locator('[data-setcard="upplagg"],[data-set="upplagg"]').count() === 0, 'dubbla val visas inte');
       await p.evaluate(() => showUppl()); await p.click('[data-upplvalj="vari"]'); await p.waitForTimeout(150); ok(await p.evaluate(() => upplId() === 'vari' && !genCurrent().fast && genCurrent().x.some(e => e[4])), 'byte till Variation');
       await p.evaluate(() => showUppl()); await p.click('[data-upplsluta]'); await p.waitForTimeout(150);

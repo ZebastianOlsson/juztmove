@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='202cb2e654';
+const BUILD='public', VERSION='037955f5e3';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -3210,7 +3210,7 @@ function upplPass(focus){const P=UPPL_PASS[focus],used=new Set(),recent=recentGe
     return [e.n,'',`${sets} × ${re}`,'straight',T&&!e.t?tempo:'',vila,'',0,sets,Array(sets).fill(String(re))]}).filter(Boolean);
   /* Utan redskap och med besvär kan flera rader falla bort. Då fylls passet på med bål och höft, så att det blir fyra övningar. */
   for(const f of ['core','hinge:glutes','core','lunge'])if(x.length<Math.min(4,P.x.length)){const e=pickEx(f,used,recent);if(e){used.add(e.n);E.push(e);const b=basePrescription(e);x.push([e.n,'',`${b.sets} × ${b.reps[0]}`,'straight','',e.p==='core'?'30 s':'60 s','',0,b.sets,b.reps])}}
-  return {i:'gen-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:'GEN',t:focus,g:[...new Set(E.map(e=>MUSCLE_GROUP[e.m]))],x,theme:'raka',focus,up:P.u}}
+  return {i:'gen-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:'GEN',t:focus,g:[...new Set(E.map(e=>MUSCLE_GROUP[e.m]))],x,theme:'raka',focus}}
 /* Ungefärlig passlängd för upplägget, avrundad till fem minuter. */
 const upplMin=id=>{const F=upplFok(id);return Math.max(5,Math.round(F.reduce((a,f)=>a+estMinutes(upplPass(f)),0)/F.length/5)*5)};
 function upplNolla(){const st=S.settings;st.splitIdx=0;st.genCur=null;st.genOrig=null;st.genPeek={};st.genAhead=null;sugCache=null;sugIdx=0}
@@ -6348,7 +6348,7 @@ function noteRecent(only){const from=dkey(addDays(new Date(),-60)),seen=new Set(
   return out}
 function showWorkout(id){
   const w=AW(WBYID[id]);if(!w)return;genSeenMark(WBYID[id]);sheetCtx={t:'w',id};const st=S.settings,DD=doneDates(),last=DD.get(String(w.i).replace(/-latt$/,''));
-  const path=w.ai?(w.ai.kalla==='beskrivning'?(EN?"Built from your description":'Byggt efter din beskrivning'):w.ai.kalla==='schema'?(EN?"Your schedule · built with AI help":'Ditt schema · byggt med AI-hjälp'):(EN?"Own session":'Eget pass')):w.fast?(EN?"Your schedule · same sessions every week":'Ditt schema · samma pass varje vecka'):w.p==='GEN'?`${EN?`Own session${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`}`:`${progN(w.p)}${w.s?' · split '+w.s:''}${w.wk!=null?(EN?" · week ":' · vecka ')+w.wk+(EN?" · day ":' · dag ')+w.d:''}`;
+  const path=w.ai?(w.ai.kalla==='beskrivning'?(EN?"Built from your description":'Byggt efter din beskrivning'):w.ai.kalla==='schema'?(EN?"Your schedule · built with AI help":'Ditt schema · byggt med AI-hjälp'):(EN?"Own session":'Eget pass')):w.p==='GEN'&&UPPL_PASS[w.focus]?`${EN?`Your plan · ${UPPL[UPPL_PASS[w.focus].u].n}`:`Ditt upplägg · ${UPPL[UPPL_PASS[w.focus].u].n}`}`:w.fast?(EN?"Your schedule · same sessions every week":'Ditt schema · samma pass varje vecka'):w.p==='GEN'?`${EN?`Own session${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`}`:`${progN(w.p)}${w.s?' · split '+w.s:''}${w.wk!=null?(EN?" · week ":' · vecka ')+w.wk+(EN?" · day ":' · dag ')+w.d:''}`;
   const isNext=w.p==='DP'&&st.mode==='program'&&DP_SEQ.length&&String(w.i).replace(/-latt$/,'')===programNext().i;
   const note=w.p==='DP'&&st.mode==='program'&&!isNext?(EN?"This isn’t the next session in the programme. If you do it anyway, your place in the programme stays.":'Det här är inte nästa pass i programmet. Kör du det ändå ligger din plats i programmet kvar.'):'';
   openSheet(`<header class="top"><div><div class="date">${ordTxt(tx(path))}</div><h1 class="h1sm">${tesc(wTitle(w))}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
