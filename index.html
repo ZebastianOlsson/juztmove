@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='e43485e4a5';
+const BUILD='public', VERSION='42a847d10b';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -4823,10 +4823,10 @@ function showDayEdit(){const t=today(),T=plannedFor(new Date()),done=seqInit().r
   const forst=[run&&!rs?runAnpHTML():'',ch.length?opt('data-editback',(EN?"Back to the schedule":'Tillbaka till schemat'),ch.join(' · ')):'',
     strength?opt('data-editswap',(EN?"Change session":'Byt pass'),genMode()?`${EN?`Another focus today · the schedule stays at ${cur}`:`Annat fokus idag · schemat står kvar på ${cur}`}`:`${EN?`Any session from the library · the programme stays at ${cur}`:`Valfritt pass från biblioteket · programmet står kvar på ${cur}`}`):canRunNext?opt('data-runnext',(EN?"Change session":'Byt pass'),nextTxt):'',
     pass?opt('data-editrest',(EN?"Move the session to tomorrow":'Flytta passet till i morgon'),restTxt):'',pass?opt('data-editskip',(EN?"Rest today":'Vila idag'),waitTxt):'',
-    rl?opt(`data-runlog="${rl.id}"`,(EN?"Log without the timer":'Logga utan timer'),(EN?"Already done your run? Enter time and distance.":'Har du redan sprungit? Fyll i tid och distans.')):'',
     pass?'':CH.filter(C=>C!=='m').map(C=>opt(`data-choose="${C}"`,chooseLab[C],chooseTxt(C))).join(''),
     done||pass?'':opt('data-editskip="m"',(EN?"Skip mobility today":'Hoppa över rörligheten idag'),simulate(skipSim,()=>`${EN?`Today: rest · the schedule moves on · Tomorrow: ${dayLab(1)}`:`Idag: vila · schemat går vidare · Imorgon: ${dayLab(1)}`}`))].join('');
-  const fler=[run?opt('data-nextrun',(EN?"Another suggestion":'Annat förslag'),(EN?"Go to the next suggestion. The plan stays the same.":'Bläddra till nästa förslag. Planen ändras inte.')):'',pass?CH.map(C=>opt(`data-choose="${C}"`,chooseLab[C],chooseTxt(C))).join(''):'',
+  const fler=[rl?opt(`data-runlog="${rl.id}"`,(EN?"Log without the timer":'Logga utan timer'),(EN?"Already done your run? Enter time and distance.":'Har du redan sprungit? Fyll i tid och distans.')):'',
+    run?opt('data-nextrun',(EN?"Another suggestion":'Annat förslag'),(EN?"Go to the next suggestion. The plan stays the same.":'Bläddra till nästa förslag. Planen ändras inte.')):'',pass?CH.map(C=>opt(`data-choose="${C}"`,chooseLab[C],chooseTxt(C))).join(''):'',
     canNext?opt('data-aheadnext',(EN?"Do the next session today – this one waits":'Kör nästa pass idag – det här passet väntar'),aheadTxt):'',
     canNext?opt('data-nextinstead',(EN?"Skip this session completely":'Hoppa över det här passet helt'),nextTxt):'',
     canNext?opt('data-skiprest="s"',(EN?"Skip the session – rest today":'Hoppa över passet – vila idag'),skipRestTxt):canRunNext?opt('data-skiprest="r"',(EN?"Skip the run – rest today":'Hoppa över löppasset – vila idag'),skipRestTxt):'',

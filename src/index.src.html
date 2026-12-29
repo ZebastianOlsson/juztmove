@@ -4818,10 +4818,10 @@ function showDayEdit(){const t=today(),T=plannedFor(new Date()),done=seqInit().r
   const forst=[run&&!rs?runAnpHTML():'',ch.length?opt('data-editback','Tillbaka till schemat',ch.join(' · ')):'',
     strength?opt('data-editswap','Byt pass',genMode()?`Annat fokus idag · schemat står kvar på ${cur}`:`Valfritt pass från biblioteket · programmet står kvar på ${cur}`):canRunNext?opt('data-runnext','Byt pass',nextTxt):'',
     pass?opt('data-editrest','Flytta passet till i morgon',restTxt):'',pass?opt('data-editskip','Vila idag',waitTxt):'',
-    rl?opt(`data-runlog="${rl.id}"`,'Logga utan timer','Har du redan sprungit? Fyll i tid och distans.'):'',
     pass?'':CH.filter(C=>C!=='m').map(C=>opt(`data-choose="${C}"`,chooseLab[C],chooseTxt(C))).join(''),
     done||pass?'':opt('data-editskip="m"','Hoppa över rörligheten idag',simulate(skipSim,()=>`Idag: vila · schemat går vidare · Imorgon: ${dayLab(1)}`))].join('');
-  const fler=[run?opt('data-nextrun','Annat förslag','Bläddra till nästa förslag. Planen ändras inte.'):'',pass?CH.map(C=>opt(`data-choose="${C}"`,chooseLab[C],chooseTxt(C))).join(''):'',
+  const fler=[rl?opt(`data-runlog="${rl.id}"`,'Logga utan timer','Har du redan sprungit? Fyll i tid och distans.'):'',
+    run?opt('data-nextrun','Annat förslag','Bläddra till nästa förslag. Planen ändras inte.'):'',pass?CH.map(C=>opt(`data-choose="${C}"`,chooseLab[C],chooseTxt(C))).join(''):'',
     canNext?opt('data-aheadnext','Kör nästa pass idag – det här passet väntar',aheadTxt):'',
     canNext?opt('data-nextinstead','Hoppa över det här passet helt',nextTxt):'',
     canNext?opt('data-skiprest="s"','Hoppa över passet – vila idag',skipRestTxt):canRunNext?opt('data-skiprest="r"','Hoppa över löppasset – vila idag',skipRestTxt):'',
