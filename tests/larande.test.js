@@ -102,7 +102,7 @@ const bytt = d => pass(d, [A, 'Marklyft', { n: C, swapOf: B }]);
       ok(!errs.length, 'avstämning: inga JS-fel ' + errs.join('|'));
       const t = await start([]); await t.page.evaluate(() => go('jag')); await t.page.click('details[data-sec="l"] summary');
       ok(/Inget tydligt mönster än/.test(await t.page.textContent('details[data-sec="l"]')), 'tom logg: lugnt tomt läge');
-      for (const x of ['idag', 'vecka', 'bibliotek', 'framsteg', 'jag']) { await t.page.evaluate(x => go(x), x); ok(!/Sidan kunde inte visas/.test(await t.page.textContent('#view')), x + ' ritas') } ok(!t.errs.length, 'tomt: inga JS-fel ' + t.errs.join('|'));
+      for (const x of ['idag', 'kost', 'vecka', 'bibliotek', 'framsteg', 'jag']) { await t.page.evaluate(x => go(x), x); ok(!/Sidan kunde inte visas/.test(await t.page.textContent('#view')), x + ' ritas') } ok(!t.errs.length, 'tomt: inga JS-fel ' + t.errs.join('|'));
       const m = await start([bytt(20), bytt(13), bytt(3)], {}, { scheme: 'dark' }); await m.page.evaluate(() => go('jag')); await m.page.click('details[data-sec="l"] summary'); await m.page.waitForTimeout(100); await bild(m.page, 'jag-morkt');
     })(),
   ]);

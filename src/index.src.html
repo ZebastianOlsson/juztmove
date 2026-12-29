@@ -116,7 +116,7 @@ h3{font-size:18px}
 .kpunkter{list-style:none;margin:6px 0 0;padding:0}.kpunkter li{border-top:1px solid var(--line)}.kpunkter li:first-child{border-top:0}
 .kpunkter summary{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:11px 0;min-height:44px;font-size:16px;line-height:1.35;color:var(--ink)}.kpunkter summary::-webkit-details-marker,.kval>summary::-webkit-details-marker{display:none}
 .kpunkter summary::before{content:'';flex:none;width:9px;height:9px;margin-top:7px;border-radius:50%;background:var(--spot)}.kpunkter summary::after{content:'▾';margin-left:auto;color:var(--muted)}.kpunkter details[open]>summary::after{content:'▴'}.kpunkter details>.stack{padding:0 0 14px 21px;gap:6px}
-.kbas h4{margin:0;font:700 17px/1.25 var(--display);letter-spacing:-.02em}.kbas+.kbas{margin-top:10px}
+.kbas>h3{line-height:1.2;margin-bottom:3px}.kvalkort{padding-top:4px;padding-bottom:4px}.kvalkort .kval:first-child{border-top:0}
 .kval{border-top:1px solid var(--line)}.kval>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;color:var(--ink);font-size:15px}.kval>summary .grow{flex:1}.kval>summary .d{display:block}.kval>summary::after{content:'▾';color:var(--muted)}.kval[open]>summary::after{content:'▴'}.kval>.stack{padding-bottom:14px}
 .kostrad{padding-top:12px;border-top:1px solid var(--line)}
 .hand{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
@@ -353,7 +353,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .sets .ok[aria-pressed="true"]{color:var(--accent-ink)}.sets .ok[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
 .sets .ok:focus-visible{outline:none}.sets .ok:focus-visible::before{outline:2px solid var(--ink);outline-offset:2px}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:640px;padding:0 6px}
+.tabs .in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:640px;padding:0 6px}
 .tab{background:none;border:0;padding:6px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;min-height:56px}
 .tab::before{content:'';width:5px;height:5px;border-radius:50%;background:transparent}
 .tab svg{width:24px;height:24px}
@@ -569,6 +569,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 .tabs .in{pointer-events:auto;max-width:480px;padding:6px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.16)}
 .tab{border-radius:999px;padding:7px 2px;min-height:54px;justify-content:center}.tab::before{display:none}.tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{background:var(--k-d);color:var(--k-ink)}
+@media (max-width:374px){.tab{font-size:10px}.tabs .in{padding:6px 4px}}
 .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -581,6 +582,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <div class="timer" id="restTimer" role="timer" aria-live="off"><span>Vila</span><strong id="restLeft">0:45</strong><button id="restSub" type="button" aria-label="15 sekunder kortare">−15 s</button><button id="restAdd" type="button" aria-label="15 sekunder längre">+15 s</button><button id="restStop" type="button">Klar</button></div>
 <nav class="tabs" aria-label="Huvudmeny"><div class="in">
   <button class="tab" data-tab="idag" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Idag</button>
+  <button class="tab" data-tab="kost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3v18M4.5 3v4.5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.3 3 17 3z"/></svg>Kost</button>
   <button class="tab" data-tab="vecka" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Vecka</button>
   <button class="tab" data-tab="bibliotek" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/></svg>Pass</button>
   <button class="tab" data-tab="framsteg" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Framsteg</button>
@@ -3925,7 +3927,7 @@ function render(){ordClose();
   const v=$('#view');
   try{
     autoAdvance();
-    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState?'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>':'')+({idag:viewToday,vecka:viewWeek,bibliotek:viewLibrary,framsteg:viewProgress,jag:viewJag})[tab]();
+    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState?'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>':'')+({idag:viewToday,vecka:viewWeek,bibliotek:viewLibrary,framsteg:viewProgress,jag:viewJag,kost:viewKost})[tab]();
     if(tab==='idag'&&dayOff===0){markDoneSeen();setTimeout(aiGenPrep,0)}
     bind(v);
     celeCheck();
@@ -6997,7 +6999,6 @@ function viewJag(){
    ${setSec('v','Vardagsmotion',vSum,daily)}
    ${setSec('k','Om dig & kroppen',kSum,body)}
    ${setSec('l','Det här har appen märkt',larSum(),larHTML())}
-   ${setSec('kost','Kost',esc(kostSum()),kostHTML())}
    ${halsaPa()?setSec('h','Min hälsa',esc(hSum()),halsaHTML()):''}
    ${BUILD==='public'&&SB&&sbCfg()?setSec('c','Min krets',!SBUSER?'Kräver inloggning':K.rows&&K.rows.length?kMine().map(k=>k.namn).join(' · '):'Dela om dagen är hel med några få',kretsHTML()):''}
    ${setSec('sp','Språk',EN?'English':'Svenska',`${langVal()}<p class="small muted" style="margin:0">Gäller hela appen. Det du själv har skrivit ändras inte.</p>`)}
@@ -7712,7 +7713,7 @@ function kostLas(body){const v=kostLokal(),uid=S.uid||null,b=kostRen(body),l=v&&
 async function kostSkicka(){if(!SBUSER||!KOST||!kostOsparad||(S.uid&&S.uid!==SBUSER.id))return;const ts=KOST.ts;
   try{await sbFetch('/rest/v1/user_docs',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{user_id:SBUSER.id,doc:'kost',body:KOST,updated_at:new Date().toISOString()}])});if(KOST&&KOST.ts===ts){kostOsparad=false;kostLagra()}}catch(e){}}
 let kostTimer=null;
-function kostSatt(fn){const k=JSON.parse(JSON.stringify(kostNu()));fn(k);k.ts=Date.now();KOST=k;kostOsparad=true;kostLagra();clearTimeout(kostTimer);kostTimer=setTimeout(kostSkicka,600);showSettings()}
+function kostSatt(fn){const k=JSON.parse(JSON.stringify(kostNu()));fn(k);k.ts=Date.now();KOST=k;kostOsparad=true;kostLagra();clearTimeout(kostTimer);kostTimer=setTimeout(kostSkicka,600);kostRita()}
 addEventListener('online',()=>{if(kostOsparad)kostSkicka()});
 async function kostUt(){clearTimeout(kostTimer);await kostSkicka();if(!kostOsparad){try{localStorage.removeItem(KOSTK)}catch(e){}}KOST=null;kostOsparad=false}
 
@@ -7798,7 +7799,7 @@ function kostForDig(){const B=kostStopp(),P={},F={},A=halsaPa()&&HALSA&&HALSA.us
     .map(({v})=>({id:v.id,t:v.t,d:v.d(B),w:typeof v.w==='string'?v.w:v.w[(omr.find(o=>v.w[o.id])||{id:''}).id],v:v.v||'',for:F[v.id]}));
   return A||KOST||vanorNu().length?{val,omr,rad,matt,ur}:null}
 const kostFor=L=>{const r=L.filter(x=>x==='råden').length,k=L.filter(x=>x!=='råden');return [k.length?'Därför: '+(k.length>1?k.slice(0,-1).join(', ')+' och '+k[k.length-1]:k[0]):'',r?(k.length?'nämns också i dina råd':'Nämns i dina råd'):''].filter(Boolean).join(', ')};
-/* ---------- Kostrekommendationer: korta punkter överst under Jag → Kost ----------
+/* ---------- Kostrekommendationer: korta punkter överst på sidan Kost ----------
    Två listor som var och en säger vad de bygger på: senaste hälsobesöket (kräver Min hälsa) och målet (alla). En punkt är en kort uppmaning
    med en mängd där det finns en, och öppnas för hur och varför. Samma råd står aldrig i båda listorna. Mängderna följer kostråd och sammanställd forskning. */
 const K_KORT={
@@ -7858,11 +7859,11 @@ const kostPunkt=(x,nu)=>`<li><details data-kpunkt="${x.id}" ${kostOpp.has(x.id)?
 const kostOpp=new Set();
 function kostRekHTML(){const R=kostRek(),nu=vanorNu().map(x=>x.id),L=(l)=>`<ul class="kpunkter">${l.map(x=>kostPunkt(x,nu)).join('')}</ul>`,malen=goalsOf().map(g=>GOAL_SV[g]);if(runGoal())malen.push(runGoalName());
   const nar=R.us?[/^(undersökning|check-?up)$/i.test(R.us.titel||'')?'':R.us.titel,hDatum(R.us.datum)].filter(Boolean).join(', '):'',vfalt=`<label class="f">Din vikt (kg)<input type="text" inputmode="decimal" autocomplete="off" data-kvikt value="${kostNu().vikt?esc(kgTxt(kostNu().vikt)):''}" placeholder="t.ex. 75"></label>`;
-  return `<div class="stack" data-krek><h3>Kostrekommendationer</h3>
-   ${R.us&&(R.halsa.length||R.D&&R.D.matt)?`<section class="kbas" data-kbas="halsa"><h4>Baserat på ditt senaste hälsobesök</h4>${nar?`<div class="small muted">${esc(nar)}</div>`:''}
+  return `<div class="stack" data-krek>
+   ${R.us&&(R.halsa.length||R.D&&R.D.matt)?`<section class="card kbas" data-kbas="halsa"><h3>Kostråd baserade på ditt senaste hälsobesök</h3>${nar?`<div class="small muted">${esc(nar)}</div>`:''}
      ${R.halsa.length?L(R.halsa):'<p class="small" style="margin:0">De värden som maten påverkar mest ligger inom referensen, så här räcker råden för ditt mål.</p>'}
      ${R.D&&R.D.omr.length?'<button class="linkbtn small tall" type="button" data-kfordigopp>Se värdena bakom råden</button>':''}</section>`:''}
-   <section class="kbas" data-kbas="mal"><h4>${malen.length>1?'Baserat på dina mål':'Baserat på ditt mål'}</h4><div class="small muted">${esc(malen.map(tx).join(', '))}</div>
+   <section class="card kbas" data-kbas="mal"><h3>${malen.length>1?'Kostråd baserade på dina mål':'Kostråd baserade på ditt mål'}</h3><div class="small muted">${esc(malen.map(tx).join(', '))}</div>
      ${L(R.mal)}
      ${R.njur?'<p class="small muted" style="margin:0">Protein i gram visas inte, eftersom ett av dina njurvärden ligger utanför referensen.</p>':''}
      ${R.gram?(R.gram.w?`<details><summary>Ändra vikten som grammen räknas på</summary>${vfalt}</details>`:`${vfalt}<p class="small muted" style="margin:0">Skriv in din vikt så räknar appen ut hur många gram protein det blir för dig.</p>`):''}</section></div>`}
@@ -7887,7 +7888,8 @@ function kostByten(){const B=kostStopp(),L=[],h=c=>B.has(c);
   if(h('m'))L.push(['Mjölk',!h('y')&&!h('b')?'berikad sojadryck':'en annan berikad växtdryck som passar dig']);else if(h('l'))L.push(['Mjölk och yoghurt','laktosfri mjölk och yoghurt']);
   if(h('k'))L.push(['Köttfärs',!h('b')?'linser eller bönor':!h('y')?'smulad fast tofu':'en liten portion sköljda linser på burk']);
   if(h('b')&&!h('y'))L.push(['Bönor','fast tofu']);if(h('n'))L.push(['Nötter','pumpafrön eller solrosfrön']);return L}
-function showKostIdeer(ny){if(ny){const t=new Date().getHours();kostVisa={mal:t<10?'f':t>=14&&t<16||t>=21?'m':'l',fran:0}}
+const kostStund=()=>{const t=new Date().getHours();return t<10?'f':t>=14&&t<16||t>=21?'m':'l'};
+function showKostIdeer(ny){if(ny)kostVisa={mal:kostStund(),fran:0};
   const A=kostIdeer(kostVisa.mal),n=Math.min(4,A.length),L=Array.from({length:n},(_,i)=>A[(kostVisa.fran+i)%A.length]),Y=kostByten(),V=vanorNu().map(x=>kostVana(VANA(x.id)).t);
   openSheet(`<header class="top"><div><div class="date">Kost</div><h1>Måltidsidéer</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack"><div class="chips wrap">${Object.entries(K_MAL).map(([k,t])=>`<button class="chip" type="button" data-kostmal="${k}" aria-pressed="${kostVisa.mal===k}">${t}</button>`).join('')}</div>
@@ -7897,37 +7899,40 @@ function showKostIdeer(ny){if(ny){const t=new Date().getHours();kostVisa={mal:t<
    ${Y.length?`<section class="card stack"><h3>Byt så här</h3><div data-kostbyten>${Y.map(([a,b])=>`<div class="hand"><strong>${esc(a)}</strong><div class="small muted">Ta ${esc(b)}.</div></div>`).join('')}</div></section>`:''}
    <p class="small muted" style="margin:0">Idéerna är en hjälp, inte en garanti vid allergi. Läs alltid innehållsförteckningen, särskilt på såser, buljong och kryddblandningar.</p></div>`)}
 
-/* ---------- Jag → Kost ---------- */
+/* ---------- Sidan Kost, en egen flik ---------- */
+/* Ritar om sidan och står kvar på samma ställe. */
+function kostRita(){const y=window.scrollY;if(document.querySelector('#sheet.open'))closeSheet();if(tab!=='kost')return go('kost');render();try{window.scrollTo(0,y)}catch(e){}}
 function kostValt(){const k=kostNu(),u=K_UNDVIK.filter(x=>k.undvik.includes(x[0])).map(x=>tx(x[1]));if(k.ater==='allt'&&!u.length)return 'Allt, undviker inget';return [tx(K_ATER.find(x=>x[0]===k.ater)[1]),u.length?'undviker '+u.join(', '):''].filter(Boolean).join(' · ')}
-function kostSum(){const k=kostNu(),u=K_UNDVIK.filter(x=>k.undvik.includes(x[0])).map(x=>x[0]==='fodmap'?'FODMAP':x[1].toLowerCase()),n=vanorNu().length;
-  return [k.ater!=='allt'?K_ATER.find(x=>x[0]===k.ater)[1]:'',u.length?'undviker '+(u.length>2?u.length+' saker':u.join(' och ')):'',n?pl(n,'kostvana','kostvanor'):''].filter(Boolean).join(' · ')||'Kostråd för dig, specialkost och måltidsidéer'}
 /* Står en kost i råden från en undersökning, men inte bland valen, frågar appen. Inget väljs av sig självt. */
 function kostTips(){if(!halsaPa()||!HALSA||!HALSA.us.length)return null;const k=kostNu(),t=(halsaSenaste().rad||[]).map(r=>r.t).join(' ');
   return /fodmap/i.test(t)&&!k.undvik.includes('fodmap')&&!k.nejFodmap?'fodmap':null}
-function kostHTML(){const k=kostNu(),val=vanorVal(),nu=vanorNu(),chip=(d,v,t,on)=>`<button class="chip" type="button" data-${d}="${v}" aria-pressed="${on}">${esc(t)}</button>`,tips=kostTips();
+function viewKost(){const k=kostNu(),val=vanorVal(),nu=vanorNu(),chip=(d,v,t,on)=>`<button class="chip" type="button" data-${d}="${v}" aria-pressed="${on}">${esc(t)}</button>`,tips=kostTips(),mal=kostStund();
   const V=[...val,...nu.map(x=>VANA(x.id)).filter(v=>!val.includes(v))];
-  return `${tips?`<div class="note"><strong>FODMAP nämns i råden från din undersökning.</strong> Vill du att kostförslagen tar hänsyn till det?<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-kund="fodmap">Ja, lägg till</button><button class="btn ghost sm" type="button" data-ktipsnej>Nej tack</button></div></div>`:''}
+  return `<header class="top"><div><div class="date">Råd och idéer för dig</div><h1>Kost</h1></div></header>
+  <div class="stack" data-kostsida>${tips?`<div class="note"><strong>FODMAP nämns i råden från din undersökning.</strong> Vill du att kostförslagen tar hänsyn till det?<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-kund="fodmap">Ja, lägg till</button><button class="btn ghost sm" type="button" data-ktipsnej>Nej tack</button></div></div>`:''}
    ${kostRekHTML()}
-   <div><button class="btn ghost sm" type="button" data-kostide>Visa måltidsidéer</button></div>
-   <details class="kval" data-kdel="kost" ${kostOpp.has('kost')?'open':''}><summary><span class="grow">Det jag äter och undviker<span class="small muted d">${esc(kostValt())}</span></span></summary><div class="stack">
+   <section class="card stack" data-kostforslag><h3>${({f:'Idéer till frukosten',l:'Idéer till lunch och middag',m:'Idéer till mellanmålet'})[mal]}</h3>
+    <div>${kostIdeer(mal).slice(0,3).map(i=>`<div class="hand"><strong>${esc(i.t)}</strong><div class="small muted">${esc(i.d)}</div></div>`).join('')}</div>
+    <div><button class="btn ghost sm" type="button" data-kostide>Fler måltidsidéer</button></div></section>
+   <section class="card kvalkort"><details class="kval" data-kdel="kost" ${kostOpp.has('kost')?'open':''}><summary><span class="grow">Det jag äter och undviker<span class="small muted d">${esc(kostValt())}</span></span></summary><div class="stack">
    <div class="setfield"><div class="lab">Jag äter</div><div class="chips wrap">${K_ATER.map(([v,t])=>chip('kater',v,t,k.ater===v)).join('')}</div></div>
    <div class="setfield"><div class="lab">Jag undviker</div><div class="chips wrap">${K_UNDVIK.map(([v,t])=>chip('kund',v,t,k.undvik.includes(v))).join('')}</div>${k.undvik.includes('fodmap')?'':'<p class="small muted" style="margin:0">FODMAP är vissa kolhydrater, till exempel i vete, lök och bönor, som kan ge magbesvär.</p>'}</div>
    ${k.undvik.includes('fodmap')?`<div class="setfield"><div class="lab">Det här tål jag ändå</div><div class="chips wrap">${K_TAL.filter(x=>x[0]!=='laktos'||!k.undvik.includes('laktos')).map(([v,t])=>chip('ktal',v,t,k.tal.includes(v))).join('')}</div><p class="small muted" style="margin:0">FODMAP-kost är tänkt att vara sträng bara i några veckor. Lägg till det du märker att du tål, så öppnas fler förslag.</p></div>`:''}
    </div></details><details class="kval" data-kdel="vanor" ${kostOpp.has('vanor')?'open':''}><summary><span class="grow">Kostvanor på Idag<span class="small muted d">${nu.length?esc(nu.map(x=>kostVana(VANA(x.id)).t).join(', ')):'Välj en eller två att bocka av'}</span></span></summary><div class="stack"><div class="setfield"><div class="lab">Kostvanor – välj en eller två</div><div class="chips wrap">${V.map(v=>chip('hvana',v.id,kostVana(v).t,nu.some(x=>x.id===v.id))).join('')}</div><p class="small muted" style="margin:0">De visas på Idag och bockas av med ett tryck. De påverkar inte om dagen räknas som hel.</p></div>
    ${nu.filter(x=>VANA(x.id).nar&&kostVana(VANA(x.id)).ok).map(x=>`<div class="setfield"><div class="lab">När passar ”${esc(kostVana(VANA(x.id)).t)}” bäst?</div><div class="chips wrap">${Object.entries(K_NAR).map(([v,t])=>chip('knar',x.id+':'+v,t,x.nar===v)).join('')}</div></div>`).join('')}
-   </div></details>
-   <p class="small muted" style="margin:0">Kostvalen är privata${SBUSER?' och sparas i ditt konto':''}. De följer inte med i säkerhetskopian, statistiken eller kretsen och skickas inte till AI-tjänsten.</p>`}
-function kostOppna(del){if(del)kostOpp.add(del);setOpen.add('kost');closeSheet();go('jag');setTimeout(()=>{const d=document.querySelector('details[data-sec="kost"]');if(d)d.scrollIntoView({block:'start'})},80)}
+   </div></details></section>
+   <p class="small muted" style="margin:0">Kostvalen är privata${SBUSER?' och sparas i ditt konto':''}. De följer inte med i säkerhetskopian, statistiken eller kretsen och skickas inte till AI-tjänsten.</p></div>`}
+function kostOppna(del){if(del)kostOpp.add(del);closeSheet();go('kost');if(del)setTimeout(()=>{const d=document.querySelector(`[data-kdel="${del}"]`);if(d)d.scrollIntoView({block:'start'})},80)}
 function bindKost(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b)),vax=(L,v)=>L.includes(v)?L.filter(x=>x!==v):[...L,v];
   on('[data-vana]',b=>vanaToggle(b.dataset.vana));
-  on('[data-hvana]',b=>{const id=b.dataset.hvana,har=vanorNu().some(x=>x.id===id);if(!vanaSet(id,!har)){toast('Högst två kostvanor åt gången');return}showSettings()});
-  on('[data-knar]',b=>{const [id,nar]=b.dataset.knar.split(':');vanaNar(id,nar);showSettings()});
+  on('[data-hvana]',b=>{const id=b.dataset.hvana,har=vanorNu().some(x=>x.id===id);if(!vanaSet(id,!har)){toast('Högst två kostvanor åt gången');return}kostRita()});
+  on('[data-knar]',b=>{const [id,nar]=b.dataset.knar.split(':');vanaNar(id,nar);kostRita()});
   on('[data-kater]',b=>kostSatt(k=>{k.ater=b.dataset.kater}));on('[data-kund]',b=>kostSatt(k=>{k.undvik=vax(k.undvik,b.dataset.kund)}));
   on('[data-ktal]',b=>kostSatt(k=>{k.tal=vax(k.tal,b.dataset.ktal)}));on('[data-ktipsnej]',()=>kostSatt(k=>{k.nejFodmap=true}));
   on('[data-kpunkt],[data-kdel]',d=>{const k=d.dataset.kpunkt||d.dataset.kdel;d.open?kostOpp.add(k):kostOpp.delete(k)},'ontoggle');
   on('[data-kvikt]',x=>{const v=parseFloat(String(x.value).replace(',','.'));if(x.value.trim()&&!(v>=30&&v<=250)){toast('Skriv vikten i kilo, till exempel 75');return}kostSatt(k=>{k.vikt=x.value.trim()?Math.round(v*10)/10:null})},'onchange');
   on('[data-kostide]',()=>showKostIdeer(true));on('[data-kostoppna]',b=>kostOppna(b.dataset.kostoppna));on('[data-kfordigopp]',()=>showKostForDig());
-  on('[data-kvalvana]',b=>{if(!vanaSet(b.dataset.kvalvana,true)){toast('Högst två kostvanor åt gången – ta bort en under Kost först');return}toast('Vanan finns nu på Idag');showSettings()});
+  on('[data-kvalvana]',b=>{if(!vanaSet(b.dataset.kvalvana,true)){toast('Högst två kostvanor åt gången – ta bort en under Kost först');return}toast('Vanan finns nu på Idag');kostRita()});
   on('[data-kostmal]',b=>{kostVisa={mal:b.dataset.kostmal,fran:0};showKostIdeer()});on('[data-kostfler]',()=>{kostVisa.fran+=4;showKostIdeer()})}
 
 /* ======================================================================

@@ -104,13 +104,13 @@ Gäller allt som byggs med AI framöver.
 - Delen är avstängd som förval (`settings.halsaPa`) och ska inte öppnas för andra innan det är prövat om den räknas som medicinteknisk produkt.
 
 ### Kost
-- En eller två kostvanor som bockas av på Idag. Ingen matdagbok, inga kalorier, inga viktmål, och vanorna påverkar inte om dagen räknas som hel. Finns för alla under Jag → Kost.
+- En eller två kostvanor som bockas av på Idag. Ingen matdagbok, inga kalorier, inga viktmål, och vanorna påverkar inte om dagen räknas som hel. Kost är en egen flik bredvid Idag och finns för alla.
 - Användaren väljer hur hen äter och vad hen undviker. Fasta regler i appen filtrerar vanor, exempel och måltidsidéer. AI får bara välja bland vanor som redan passar.
 - Allt innehåll i vanor och idéer är märkt per ämne. En ny idé måste märkas, och `tests/kost.test.js` prövar alla kombinationer mot fristående ordlistor.
 - En vald vana som krockar med ett nytt kostval ligger kvar, med frågan om att välja en annan.
 - Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop.
 - Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme.
-- Överst under Jag → Kost står Kostrekommendationer: korta punkter under en rubrik som säger vad de bygger på. ”Baserat på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Baserat på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda under listorna.
+- Överst på sidan Kost står kostråden: korta punkter under en rubrik som säger vad de bygger på. ”Kostråd baserade på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Kostråd baserade på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda längst ner på sidan, inte under Jag.
 - Protein i gram räknas på målet (1,6 gram per kilo för muskler och styrka, 1,4 för kondition, 1,2 för form) och på vikten man skrivit in, annars vikten från hälsobesöket. Högst 100 kilo räknas, och ligger ett njurvärde utanför referensen visas inga gram. Vikten från hälsobesöket sparas inte någon annanstans.
 - Allt räknas fram i appen med fasta regler. Inget skickas till AI-tjänsten och inget sparas förrän ett råd görs till kostvana. På Idag visas ett råd om dagen när hälsobesöket har gett råd.
 - Ett råd om att undvika något får aldrig ge ett val att äta mer av det. Nya matval läggs bara till när de har stöd i kostråd eller sammanställd forskning.

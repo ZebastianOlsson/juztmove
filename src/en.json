@@ -1,5 +1,13 @@
 {
 "text": {
+"Kostråd baserade på dina mål": "Food advice based on your goals",
+"Kostråd baserade på ditt mål": "Food advice based on your goal",
+"Kostråd baserade på ditt senaste hälsobesök": "Food advice based on your latest health check",
+"Fler måltidsidéer": "More meal ideas",
+"Idéer till mellanmålet": "Snack ideas",
+"Idéer till lunch och middag": "Ideas for lunch and dinner",
+"Idéer till frukosten": "Ideas for breakfast",
+"Råd och idéer för dig": "Advice and ideas for you",
 "De här ligger utanför sin referens i din senaste mätning. Under varje värde står det du kan göra åt det med maten.": "These are outside their reference range in your latest check. Under each value is what you can do about it with food.",
 "Allt, undviker inget": "Everything, nothing to avoid",
 "Öka proteinet till frukosten, sikta på {0} gram": "Have more protein at breakfast, aim for {0} grams",
@@ -3441,6 +3449,7 @@
 "på kvällen": "in the evening"
 },
 "statisk": {
+"Kost": "Food",
 "Vila": "Rest",
 "15 sekunder kortare": "15 seconds shorter",
 "15 sekunder längre": "15 seconds longer",

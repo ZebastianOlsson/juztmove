@@ -100,7 +100,7 @@ function serve() {
   await page.screenshot({ path: path.join(process.env.SHOT_DIR || '/tmp', 'steg-gang.png') });
   // Gammal data utan steg
   await page.evaluate(() => { closeSheet(); S.log.push({ type: 'löpning', date: today(), title: 'Gammalt', min: 30, ts: 1 }) });
-  for (const tb of ['idag', 'vecka', 'framsteg', 'jag']) { await page.click(`.tab[data-tab="${tb}"]`); await page.waitForTimeout(120); ok(!/kunde inte visas/.test(await page.textContent('#view')), 'flik ' + tb + ' med gammal data') }
+  for (const tb of ['idag', 'kost', 'vecka', 'framsteg', 'jag']) { await page.click(`.tab[data-tab="${tb}"]`); await page.waitForTimeout(120); ok(!/kunde inte visas/.test(await page.textContent('#view')), 'flik ' + tb + ' med gammal data') }
 
   let fail = 0;
   for (const [c, m] of out) { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ }

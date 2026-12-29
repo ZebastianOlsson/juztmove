@@ -316,7 +316,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     const AIK = ['ai', 'stats', 'statsId', 'aiOffer'];
     const snap = () => page.evaluate(K => JSON.stringify({ s: Object.fromEntries(K.map(k => [k, S.settings[k]])), onb: S.settings.onb, th: S.settings.theme, l: S.log }), AIK);
     const snap0 = await snap();
-    for (const t of ['idag', 'vecka', 'bibliotek', 'framsteg', 'jag', 'idag']) { await page.evaluate(t => go(t), t); await page.waitForTimeout(120) }
+    for (const t of ['idag', 'kost', 'vecka', 'bibliotek', 'framsteg', 'jag', 'idag']) { await page.evaluate(t => go(t), t); await page.waitForTimeout(120) }
     const snap1 = await snap();
     const s = await page.evaluate(() => S.settings);
         ok(snap0 === snap1 && !('ai' in s) && !('stats' in s) && !('statsId' in s) && !('aiOffer' in s), `befintlig användare (${scheme}): inget ändras i inställningar eller loggar`);

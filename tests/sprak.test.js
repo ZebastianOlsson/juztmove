@@ -27,7 +27,7 @@ const svenskt = page => page.evaluate(() => {
   { const { page: p, errs, ctx } = await open({ settings: { ...BASE, lang: 'en' }, log: LOG });
     ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'engelska: sidans språk är en');
     const kolla = async namn => { const s = await svenskt(p); ok(!s.length, `engelska: ${namn} utan svensk text ${JSON.stringify(s.slice(0, 4))}`) };
-    for (const t of ['idag', 'vecka', 'bibliotek', 'framsteg', 'jag']) { await p.evaluate(t => { go(t); document.querySelectorAll('details').forEach(d => d.open = true) }, t); await p.waitForTimeout(150); await kolla(t) }
+    for (const t of ['idag', 'kost', 'vecka', 'bibliotek', 'framsteg', 'jag']) { await p.evaluate(t => { go(t); document.querySelectorAll('details').forEach(d => d.open = true) }, t); await p.waitForTimeout(150); await kolla(t) }
     for (const f of ['showDayEdit()', 'showSwap()', 'showAnchors()', 'showWhy()', 'showEvents()', 'showKostIdeer()', 'showMinaOvn()', "showExercise('Knäböj med skivstång')", 'showRunLog(RUNS[1])', 'showOtherLog(today())'])
       { await p.evaluate(f => { closeSheet(); (0, eval)(f) }, f); await p.waitForTimeout(100); await kolla(f) }
     await p.evaluate(() => { closeSheet(); go('idag'); startWorkout(genCurrent().i) }); await p.waitForTimeout(250); await kolla('pågående pass');

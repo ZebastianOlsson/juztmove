@@ -456,7 +456,7 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     const { ctx, page, net, errs } = await open({ scheme, settings: old, log: OLD_LOG, lib: LIB });
     const snap = () => page.evaluate(() => JSON.stringify({ m: S.settings.mode, lp: S.settings.lastProg, g: S.settings.goals, mal: 'mal' in S.settings, ai: 'ai' in S.settings, l: S.log }));
     const s0 = await snap();
-    for (const t of ['idag', 'vecka', 'bibliotek', 'framsteg', 'jag', 'idag']) { await page.evaluate(t => go(t), t); await page.waitForTimeout(100) }
+    for (const t of ['idag', 'kost', 'vecka', 'bibliotek', 'framsteg', 'jag', 'idag']) { await page.evaluate(t => go(t), t); await page.waitForTimeout(100) }
     ok(s0 === await snap() && net.aiCalls.length === 0, `befintlig användare med eget program (${scheme}): inget ändras, inga anrop`);
     allErrs.push(...errs); await ctx.close();
   }
