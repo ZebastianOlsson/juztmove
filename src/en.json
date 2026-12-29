@@ -571,6 +571,8 @@
 "Ny här? Skapa ett konto": "New here? Create an account",
 "Glömt lösenordet?": "Forgot password?",
 "Lösenord{0}": "Password{0}",
+"Visa lösenordet": "Show password",
+"Dölj lösenordet": "Hide password",
 "Vill du testa först? Du kan använda appen utan konto – då sparas allt bara på den här telefonen och du kan logga in senare.": "Want to try it first? You can use the app without an account – everything is then saved on this phone only, and you can log in later.",
 "Fortsätt utan konto": "Continue without an account",
 "Ingen kontakt med nätet – försök igen när du är uppkopplad": "No internet connection – try again when you are online",

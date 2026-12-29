@@ -256,6 +256,11 @@ details.card>summary{cursor:pointer;list-style:none}
 .prealert{background:var(--run);color:var(--on-run);border-radius:10px;padding:10px;font-weight:600;font-size:18px}
 .nextbox{font-size:15px;color:var(--muted)}.nextbox strong{color:var(--ink)}
 input[type=email],input[type=password]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;font-size:16px}
+/* Lösenordsfält med öga som visar eller döljer det man skrivit */
+.pwf{position:relative;display:block;margin-top:4px}.pwf input{min-height:44px;padding-right:50px}
+.pwf input::-ms-reveal{display:none}
+.pwoga{position:absolute;right:0;top:50%;transform:translateY(-50%);width:46px;height:44px;padding:0;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.pwoga:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.pwoga .st{display:none}.pwoga.pa{color:var(--ink)}.pwoga.pa .st{display:inline}
 .backupcard{background:var(--accent-soft);border-color:var(--accent-soft)}
 .sticky .confirm{flex:1;display:flex;flex-direction:column;gap:8px}.sticky .confirm .cmsg{font-weight:600}.sticky .confirm .row{flex-wrap:nowrap}.sticky .confirm .btn{flex:1}
 #syncStatus{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -609,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='7eab594688';
+const BUILD='public', VERSION='2cc24b81c5';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1178,6 +1183,11 @@ function showWelcome(){valkommenSedd=true;
     <p class="muted" style="margin:0">${EN?`Create an account, answer a few quick questions and get a schedule.`:`Skapa ett konto, svara på några snabba frågor och få ett schema.`}</p>
     <button class="linkbtn tall" type="button" data-lgskip style="align-self:center">${EN?`Try without an account`:`Testa utan konto`}</button></div></div>`);
   stickyBar((EN?"<button class=\"btn ghost\" type=\"button\" data-lgmode=\"login\">Log in</button><button class=\"btn big\" style=\"flex:1\" type=\"button\" data-lgmode=\"signup\">Create account</button>":'<button class="btn ghost" type="button" data-lgmode="login">Logga in</button><button class="btn big" style="flex:1" type="button" data-lgmode="signup">Skapa konto</button>'))}
+/* Lösenordsfält med öga. Lösenordet är dolt från början och döljs igen när man skickar in. */
+const pwFalt=(id,ac,v)=>`<span class="pwf"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(v||'')}"><button class="pwoga" type="button" data-pwvisa="${id}" aria-label="${EN?`Show password`:`Visa lösenordet`}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C4.6 8 8 6 12 6s7.4 2 9.5 6c-2.1 4-5.5 6-9.5 6s-7.4-2-9.5-6z"/><circle cx="12" cy="12" r="3"/><path class="st" d="M4 20 20 4"/></svg></button></span>`;
+function pwVisa(id,visa){const f=$('#'+id),b=$(`[data-pwvisa="${id}"]`);if(!f||!b)return;const a=f.selectionStart,z=f.selectionEnd;
+  f.type=visa?'text':'password';b.classList.toggle('pa',visa);b.setAttribute('aria-label',visa?(EN?"Hide password":'Dölj lösenordet'):(EN?"Show password":'Visa lösenordet'));
+  if(document.activeElement===f)try{f.setSelectionRange(a,z)}catch(e){}}
 function showLogin(){
   const st=loginState,su=st.mode==='signup';
   if(st.mode==='newpw')return showNewPw();
@@ -1189,7 +1199,7 @@ function showLogin(){
       ${st.info?`<p class="note" role="status" style="margin:0">${tesc(st.info)}</p>`:''}
       <p style="margin:0">${su?(EN?"Create an account and your training is saved to the cloud and follows you to new phones.":'Skapa ett konto så sparas din träning i molnet och följer med till nya telefoner.'):(EN?"Log in to load your training and save everything to the cloud.":'Logga in så hämtas din träning och allt sparas i molnet.')}</p>
       <label class="f" for="lgEmail">${EN?`Email`:`E-post`}<input id="lgEmail" type="email" inputmode="email" autocomplete="email" value="${esc(st.email)}" placeholder="${EN?`name@example.com`:`namn@exempel.se`}"></label>
-      <label class="f" for="lgPw">${EN?`Password${su?(EN?" (at least 6 characters)":' (minst 6 tecken)'):''}`:`Lösenord${su?(EN?" (at least 6 characters)":' (minst 6 tecken)'):''}`}<input id="lgPw" type="password" autocomplete="${su?'new-password':'current-password'}" value="${esc(st.pw||'')}"></label>
+      <div><label class="f" for="lgPw">${EN?`Password${su?(EN?" (at least 6 characters)":' (minst 6 tecken)'):''}`:`Lösenord${su?(EN?" (at least 6 characters)":' (minst 6 tecken)'):''}`}</label>${pwFalt('lgPw',su?'new-password':'current-password',st.pw)}</div>
       <button class="btn" type="button" data-lggo>${su?(EN?"Create account":'Skapa konto'):(EN?"Log in":'Logga in')}</button>
       <button class="linkbtn" type="button" data-lgmode="${su?'login':'signup'}">${su?(EN?"Already have an account? Log in":'Har du redan ett konto? Logga in'):(EN?"New here? Create an account":'Ny här? Skapa ett konto')}</button>
       ${su?'':(EN?"<button class=\"linkbtn small muted\" type=\"button\" data-lgforgot>Forgot password?</button>":'<button class="linkbtn small muted" type="button" data-lgforgot>Glömt lösenordet?</button>')}
@@ -1205,7 +1215,7 @@ async function lgGo(){if(lgBusy)return;
   const email=($('#lgEmail').value||'').trim(),password=$('#lgPw').value||'';loginState.email=email;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast((EN?"Enter a valid email address":'Skriv en giltig e-postadress'));return}
   if(password.length<6){toast((EN?"Your password must be at least 6 characters":'Lösenordet måste vara minst 6 tecken'));return}
-  lgBusy=true;const btn=$('[data-lggo]'),bt=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent=loginState.mode==='signup'?(EN?"Creating account …":'Skapar konto …'):(EN?"Logging in …":'Loggar in …')}
+  pwVisa('lgPw',false);lgBusy=true;const btn=$('[data-lggo]'),bt=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent=loginState.mode==='signup'?(EN?"Creating account …":'Skapar konto …'):(EN?"Logging in …":'Loggar in …')}
   try{
     if(loginState.mode==='signup'){const j=await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{lang:lang()}})},false);
       if(!j||!j.access_token){toast((EN?"Check your email and confirm your account, then log in here":'Kolla mejlen och bekräfta kontot, logga sedan in här'));loginState.mode='login';showLogin();return}sbStore(j)}
@@ -1218,9 +1228,10 @@ async function lgForgot(){const email=($('#lgEmail').value||'').trim();if(!/^[^@
   try{await sbFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email})},false)}catch(e){toast(lgErr(e.message));return}
   toast((EN?"Check your email – tap the link to choose a new password":'Kolla mejlen – tryck på länken för att välja nytt lösenord'))}
 function showNewPw(){openSheet(`<header class="top"><div><div class="date">JuztMove</div><h1>${EN?`New password`:`Nytt lösenord`}</h1></div></header>
-  <div class="stack login"><section class="card stack"><label class="f" for="npw">${EN?`New password (at least 6 characters)`:`Nytt lösenord (minst 6 tecken)`}<input id="npw" type="password" autocomplete="new-password"></label>
+  <div class="stack login"><section class="card stack"><div><label class="f" for="npw">${EN?`New password (at least 6 characters)`:`Nytt lösenord (minst 6 tecken)`}</label>${pwFalt('npw','new-password')}</div>
   <button class="btn" type="button" data-npw>${EN?`Save password`:`Spara lösenord`}</button></section></div>`)}
 async function saveNewPw(){const pw=$('#npw').value||'';if(pw.length<6){toast((EN?"At least 6 characters":'Minst 6 tecken'));return}
+  pwVisa('npw',false);
   try{await sbFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw})})}catch(e){toast(lgErr(e.message));return}
   loginState.mode='login';closeSheet();toast((EN?"Your password has been changed – use it when you log in to the app":'Lösenordet är bytt – använd det när du loggar in i appen'));afterLogin()}
 function afterLogin(){if(loginState.mode==='newpw')return;if(S.settings.onb)setTimeout(draftBoot,0);if(!S.settings.onb&&!$('#sheet').classList.contains('open'))setTimeout(()=>{if(!S.settings.onb&&!$('#sheet').classList.contains('open'))showOnboarding()},600)}
@@ -8549,6 +8560,8 @@ function bind(root){
   root.querySelectorAll('[data-lgmode]').forEach(b=>b.onclick=()=>{loginState.email=($('#lgEmail')?.value||'').trim();loginState.pw=$('#lgPw')?.value||'';loginState.mode=b.dataset.lgmode;showLogin()});
   root.querySelectorAll('[data-lgforgot]').forEach(b=>b.onclick=lgForgot);
   root.querySelectorAll('[data-npw]').forEach(b=>b.onclick=saveNewPw);
+  /* mousedown stoppas så att fältet behåller markören och tangentbordet ligger kvar. */
+  root.querySelectorAll('[data-pwvisa]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();const id=b.dataset.pwvisa;pwVisa(id,$('#'+id).type==='password')}});
   {const pw=root.querySelector('#lgPw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')lgGo()}}
   root.querySelectorAll('[data-lgskip]').forEach(b=>b.onclick=()=>{S.settings.skipLogin=true;lsSave();closeSheet();if(!S.settings.onb)showOnboarding()});
   root.querySelectorAll('[data-login]').forEach(b=>b.onclick=()=>{loginState={mode:'login',email:(SBUSER&&SBUSER.email)||loginState.email||''};showLogin()});

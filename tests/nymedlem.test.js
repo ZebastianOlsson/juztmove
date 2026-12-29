@@ -24,6 +24,24 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     (async () => { // Nytt lösenord innan frågorna är besvarade
       const { page: p } = await open({ login: false, hash: '#access_token=eyJ.test.token&refresh_token=r1&expires_in=3600&type=recovery' }); await p.waitForTimeout(900);
       ok(await p.locator('#npw').count() === 1, 'nytt lösenord täcks inte av frågorna'); await p.context().close() })(),
+    ...['sv-SE', 'en-GB'].map(async locale => { // Ögat i lösenordsrutan: logga in, skapa konto
+      const en = locale !== 'sv-SE', { page: p, ctx, errs } = await open({ login: false, locale }), typ = () => p.getAttribute('#lgPw', 'type'); let typVidSvar = '';
+      await ctx.route(/auth\/v1\/token/, async r => { if (r.request().method() === 'OPTIONS') return r.fallback(); typVidSvar = await typ(); return r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*' }, json: { msg: 'invalid login credentials' } }) });
+      for (const m of ['login', 'signup']) {
+        await p.locator(`[data-lgmode="${m}"]`).first().click(); await p.fill('#lgPw', 'Hemligt1');
+        const o = p.locator('[data-pwvisa]'), namn = () => o.getAttribute('aria-label', { timeout: 2000 }).catch(() => null);
+        ok(await typ() === 'password' && await namn() === (en ? 'Show password' : 'Visa lösenordet'), `öga ${m} ${locale}: dolt från början`);
+        ok(await p.locator('label[for="lgPw"]').innerText() === (en ? 'Password' : 'Lösenord') + (m === 'login' ? '' : en ? ' (at least 6 characters)' : ' (minst 6 tecken)'), `öga ${m} ${locale}: etiketten på rätt språk`);
+        if (!await o.count()) continue;
+        await p.focus('#lgPw'); await o.click(); ok(await typ() === 'text' && await p.inputValue('#lgPw') === 'Hemligt1' && await namn() === (en ? 'Hide password' : 'Dölj lösenordet'), `öga ${m} ${locale}: visar det man skrivit`);
+        ok(await p.evaluate(() => document.activeElement.id === 'lgPw'), `öga ${m} ${locale}: tangentbordet ligger kvar`);
+        const b = await o.boundingBox(); ok(b.width >= 44 && b.height >= 44, `öga ${m} ${locale}: går att träffa ${b.width}×${b.height}`);
+        await o.click(); ok(await typ() === 'password' && await p.inputValue('#lgPw') === 'Hemligt1', `öga ${m} ${locale}: döljer igen`) }
+      await p.locator('[data-lgmode="login"]').first().click(); await p.fill('#lgEmail', 'ny@example.com'); await p.fill('#lgPw', 'Hemligt1'); if (await p.locator('[data-pwvisa]').count()) await p.click('[data-pwvisa]');
+      await p.click('[data-lggo]'); await p.waitForTimeout(400); ok(typVidSvar === 'password', `öga ${locale}: döljs när man loggar in`); ok(!errs.length, 'öga: inga JS-fel ' + errs.join('|')); await ctx.close() }),
+    (async () => { // Ögat när man väljer nytt lösenord
+      const { page: p } = await open({ login: false, locale: 'en-GB', hash: '#access_token=eyJ.test.token&refresh_token=r1&expires_in=3600&type=recovery' }); await p.waitForTimeout(900); await p.fill('#npw', 'Hemligt1');
+      const o = p.locator('[data-pwvisa]'), finns = await o.count() === 1; if (finns) await o.click(); ok(finns && await p.getAttribute('#npw', 'type') === 'text', 'öga: nytt lösenord går att visa'); ok(await p.locator('label[for="npw"]').innerText() === 'New password (at least 6 characters)', 'öga: nytt lösenord, etiketten på engelska'); await p.context().close() })(),
     (async () => { // Målen följer det man valt
       const { page: p, errs } = await open({ settings: { onb: null } });
       const R = await p.evaluate(() => { const ut = {}, kor = (d, n) => { S.settings.onb = null; showOnboarding(); OB.i = OB_STEPS.indexOf('delar'); renderOB(); d.forEach(x => document.querySelector(`[data-ob="delar"][data-val="${x}"]`).click());
