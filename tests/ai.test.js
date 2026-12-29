@@ -2,6 +2,7 @@
 // Supabase och serverfunktionen "ai" är mockade. Kör: python src/build.py && node tests/ai.test.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const { ptOppna, ptSkriv, PT_SVAR } = require('./ai-harness');
 const ROOT = path.join(__dirname, '..');
 const SHOTS = process.env.AI_SHOTS || '';
 
@@ -27,7 +28,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
 
   /* Ny sida med mockad Supabase. net.ai styr serverfunktionens svar. */
   async function open({ scheme = 'light', login = true, settings = OLD_SETTINGS, log = [], local = null } = {}) {
-    const net = { ai: null, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
+    const net = { ptTyp: 'logg', ptCalls: [], ai: null, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
     const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -40,6 +41,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
       const q = r.request(), u = q.url(), m = q.method();
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       if (/\/functions\/v1\/ai/.test(u)) {
+        { const b = JSON.parse(q.postData() || '{}'); if (b.uppgift === 'pt') { net.ptCalls.push(b); return r.fulfill({ headers: CORS, json: PT_SVAR(net, b.underlag).body }) } }
         net.aiCalls.push({ body: JSON.parse(q.postData() || '{}'), auth: q.headers()['authorization'] || '' });
         { const c = net.aiCalls[net.aiCalls.length - 1], b = c.body || {}; if (b.uppgift === 'forklara' || (b.uppgift === 'bygg_pass' && b.underlag && !b.underlag.text)) net.bg.push(c); else net.userCalls.push(c) }
         const a = typeof net.ai === 'function' ? net.ai() : net.ai;
@@ -71,7 +73,9 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
   {
     const { ctx, page, net, errs } = await open({ login: false, local: { settings: OLD_SETTINGS, days: {}, log: OLD_LOG } });
     await page.evaluate(() => showOtherLog(today()));
-    ok(!(await page.$('#aiTxt')) && !(await page.$('.aioffer')), 'utloggad: inget AI-fält och inget erbjudande i Annan träning');
+    ok(!(await page.$('#sheetBody textarea')), 'utloggad: inget AI-fält i Annan träning');
+    await page.evaluate(() => { closeSheet(); go('pt') });
+    ok(!(await page.$('#ptTxt')) && !(await page.$('[data-ptstart]')) && /behöver vara inloggad/.test(await page.textContent('#view')), 'utloggad: PT-sidan ber en logga in');
     await page.evaluate(() => { closeSheet(); go('jag') }); await page.waitForTimeout(150);
     ok(net.aiCalls.length === 0 && net.ev.length === 0, 'utloggad: inga anrop till AI-tjänsten och ingen statistik');
     allErrs.push(...errs); await ctx.close();
@@ -82,16 +86,11 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     const { ctx, page, net, errs } = await open();
     ok(await page.evaluate(() => !S.settings.ai && !S.settings.stats), 'förvalt: AI-hjälp och statistik är av');
     await page.evaluate(() => showOtherLog(today())); await page.waitForTimeout(100);
-    ok(!(await page.$('#aiTxt')), 'utan samtycke: inget fritextfält i Annan träning');
-    ok(!!(await page.$('.aioffer')) && /Nytt: logga med egna ord/.test(await sheetText(page)), 'första gången: ett erbjudande att slå på AI-hjälp');
-    ok(/skickas det du skriver och relevanta delar av din träningslogg/.test(await sheetText(page)), 'erbjudandet förklarar vad som skickas');
-    await shot(page, 'erbjudande-ljust');
-    await page.click('[data-aino]'); await page.waitForTimeout(100);
-    ok(!(await page.$('.aioffer')) && !!(await page.$('#othMin')), '"Inte nu" tar bort erbjudandet, formuläret finns kvar');
-    await page.evaluate(() => { closeSheet(); showOtherLog(today()) });
-    ok(!(await page.$('.aioffer')) && !(await page.$('#aiTxt')), 'erbjudandet visas bara en gång');
-    await page.evaluate(() => { closeSheet(); dayOff = -1; render() }); await page.waitForTimeout(100);
-    ok(!(await page.$('#aiTxt')) && !(await page.$('.aioffer')), 'utan samtycke: inget AI-fält på tidigare dagar');
+    ok(!(await page.$('#sheetBody [data-aitxt]')), 'inget fritextfält för AI i Annan träning');
+    await page.evaluate(() => { closeSheet(); go('pt') });
+    ok(!(await page.$('#ptTxt')) && await page.$$eval('[data-ptval]', L => L.length === 2 && L.every(x => !x.checked)), 'PT utan samtycke: två val, båda av, och inget textfält');
+    await page.evaluate(() => { dayOff = -1; go('idag') }); await page.waitForTimeout(100);
+    ok(!(await page.$('#view [data-aitxt]')), 'inget AI-fält på tidigare dagar');
     // Aktivitet som annars ger händelser
     await page.evaluate(() => { dayOff = 0; render(); logMove('trappa', true); setKand; addLog({ type: 'annat', date: today(), activity: 'cykel', title: 'Cykel', min: 20 }) });
     await page.evaluate(() => { try { localStorage.removeItem('rs-ev-day') } catch (e) { } return evFlush() });
@@ -102,7 +101,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     // Inställningar: AI-hjälp under Jag
     await page.evaluate(() => { go('jag'); setOpen.add('ai'); render() }); await page.waitForTimeout(150);
     const jag = await page.evaluate(() => document.querySelector('details[data-sec="ai"]').textContent.replace(/\s+/g, ' '));
-    ok(/AI-hjälp/.test(jag) && /ingenting sparas i din logg eller ditt program förrän du har sett förslaget/i.test(jag) && /stänga av AI-hjälpen när som helst/.test(jag), 'Jag → AI-hjälp förklarar i klartext');
+    ok(/AI-hjälp/.test(jag) && /ingenting ändras eller sparas förrän du har godkänt förslaget/i.test(jag) && /stänga av när som helst/.test(jag), 'Jag → AI-hjälp förklarar i klartext');
     ok(/Hjälp till att göra appen bättre/.test(jag) && /Se vad som skickas/.test(jag), 'egen rad för anonym statistik och "Se vad som skickas"');
     ok(await page.evaluate(() => !document.querySelector('[data-settog="ai"]').checked && !document.querySelector('[data-settog="stats"]').checked), 'båda reglagen är av');
     await page.click('[data-settog="ai"]'); await page.waitForTimeout(300);
@@ -120,14 +119,12 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     const { ctx, page, net, errs } = await open({ settings: { ...OLD_SETTINGS, ai: { on: true, consentAt: 1 }, aiOffer: 'ja' } });
     await page.evaluate(() => { setPlan(today(), 'r'); render() });
     const before = await page.evaluate(() => ({ n: S.log.length, res: seqInit().res, ok: dayFloor(today()).ok }));
-    await page.click('.addother[data-otherlog]'); await page.waitForTimeout(150);
-    ok(!!(await page.$('#aiTxt')), 'Annan träning: fältet "Beskriv vad du gjorde" finns överst');
-    ok(/sprang 5 km på 28 min, kändes tungt/.test(await page.getAttribute('#aiTxt', 'placeholder')) && /bänk 3×8 på 80, rodd 3×10 på 60/.test(await page.getAttribute('#aiTxt', 'placeholder')), 'exempeltext som platshållare');
-    ok(await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('aiTxt')).fontSize) >= 16), 'fältet har minst 16 px text');
-    await page.fill('#aiTxt', 'sprang 5 km på 28 min, kändes tungt');
+    await page.evaluate(ptOppna);
+    ok(await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('ptTxt')).fontSize) >= 16), 'fältet har minst 16 px text');
+    
     await shot(page, 'annan-ai-ljust');
     net.ai = { body: { resultat: RUN, kvot: { anvant: 4, max: 40 } } };
-    await page.click('[data-aitolka]'); await page.waitForTimeout(400);
+    await ptSkriv(page, 'sprang 5 km på 28 min, kändes tungt'); await page.waitForTimeout(400);
     const call = net.userCalls[0];
     ok(call && call.body.uppgift === 'tolka_logg' && call.body.underlag.text === 'sprang 5 km på 28 min, kändes tungt' && /^\d{4}-\d{2}-\d{2}$/.test(call.body.underlag.datum) && Array.isArray(call.body.underlag.ovningar), 'anropet: uppgift, text, datum och övningsnamn');
     ok(call && Object.keys(call.body.underlag).sort().join() === 'datum,ovningar,text' && !JSON.stringify(call.body).includes(USER.email) && !JSON.stringify(call.body).includes(USER.id), 'inget e-post eller användar-id i underlaget');
@@ -143,7 +140,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     const after = await page.evaluate(() => ({ res: seqInit().res, ok: dayFloor(today()).ok, did: day().did }));
     ok(before.res !== after.res && after.res === await page.evaluate(() => today()) && after.did === 'r', 'kön flyttar fram: dagens löppass räknas som gjort');
     ok(!before.ok && after.ok, 'golvet: dagen blir hel');
-    ok(await page.evaluate(() => !aiTxt[today()]), 'texten rensas först när förslaget sparats');
+    ok(await page.evaluate(() => !aiTxt.pt && !ptV), 'texten rensas först när förslaget sparats');
     ok(await page.evaluate(() => /4 av 40/.test(aiKvotTxt())), 'kvoten från svaret sparas');
     allErrs.push(...errs); await ctx.close();
   }
@@ -156,8 +153,8 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     net.ai = { body: { resultat: { typ: 'styrka', titel: 'Bänk och rodd', minuter: 45, km: null, anstrangning: null, kandes: null,
       ovningar: [{ namn: 'Bänkpress', egna_ord: 'bänk', set: 3, reps: 8, vikt: 80 }, { namn: null, egna_ord: 'rodd', set: 3, reps: 10, vikt: 60 }, { namn: 'Påhittad maskin', egna_ord: 'kabelflyes', set: 2, reps: 12, vikt: 15 }] }, kvot: { anvant: 1, max: 40 } } };
     await page.evaluate(() => showOtherLog(today()));
-    await page.fill('#aiTxt', 'bänk 3×8 på 80, rodd 3×10 på 60');
-    await page.click('[data-aitolka]'); await page.waitForTimeout(400);
+    
+    await ptSkriv(page, 'bänk 3×8 på 80, rodd 3×10 på 60'); await page.waitForTimeout(400);
     const u = net.userCalls[0] && net.userCalls[0].body.underlag;
     ok(u && u.ovningar.includes('Bänkpress') && u.ovningar.some(n => /rodd/i.test(n)) && u.ovningar.length < 60, `bara övningsnamn som liknar texten skickas (${u && u.ovningar.length} namn)`);
     ok(await page.$('[data-sesave]') && /Tolkat från din text/.test(await sheetText(page)) && /Nytt pass/.test(await sheetText(page)), 'förslaget öppnas i redigeringsvyn för styrkepass');
@@ -181,16 +178,16 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     // Förkastat förslag: texten finns kvar
     net.ai = { body: { resultat: RUN, kvot: { anvant: 2, max: 40 } } };
     await page.evaluate(() => { closeSheet(); showOtherLog(today()) });
-    await page.fill('#aiTxt', 'sprang 28 min');
+    
     net.ai = { body: { resultat: { ...RUN, minuter: 28, km: 5 }, kvot: { anvant: 2, max: 40 } } };
-    await page.click('[data-aitolka]'); await page.waitForTimeout(400);
+    await ptSkriv(page, 'sprang 28 min'); await page.waitForTimeout(400);
     ok(await page.inputValue('#runMin') === '28' && await page.inputValue('#runKm') === '' && /fill/.test(await page.getAttribute('#runKm', 'class')) && await page.getAttribute('#runKm', 'placeholder') === 'fyll i', 'km (5) står inte i texten: tomt och "fyll i"');
     const n0 = await page.evaluate(() => S.log.length);
     await page.click('.sticky [data-close]'); await page.waitForTimeout(200);
     ok(await page.evaluate(n => S.log.length === n, n0) && !(await sheetOpen(page)), 'Avbryt: inget sparas');
     ok(await page.evaluate(() => evLoad('rs-ev').some(e => e.h === 'ai_forslag' && e.f1 === 'forkastat' && e.f2 === 'lopning')), 'händelse: AI-förslag förkastat');
-    await page.evaluate(() => showOtherLog(today()));
-    ok(await page.inputValue('#aiTxt') === 'sprang 28 min', 'texten finns kvar när arket öppnas igen');
+    await page.evaluate(ptOppna);
+    ok(await page.inputValue('#ptTxt') === 'sprang 28 min', 'texten finns kvar hos PT:n');
     allErrs.push(...errs); await ctx.close();
   }
 
@@ -198,22 +195,22 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
   {
     const { ctx, page, net, errs } = await open({ settings: { ...OLD_SETTINGS, ai: { on: true, consentAt: 1 }, aiOffer: 'ja' } });
     const cases = [
-      ['kvot slut', { status: 429, body: { fel: 'kvot_slut', kvot: { anvant: 40, max: 40 } } }, /Veckans tolkningar är slut/],
+      ['kvot slut', { status: 429, body: { fel: 'kvot_slut', kvot: { anvant: 40, max: 40 } } }, /Veckans AI-anrop är slut/],
       ['serverfel', { status: 502, body: { fel: 'serverfel' } }, /fungerade inte just nu/],
       ['inget nät', { abort: true }, /Ingen anslutning/],
       ['funktionen saknas (404)', { status: 404, raw: 'Function not found' }, /går inte att nå just nu/],
-      ['otolkbart', { body: { resultat: { typ: 'otolkbart', titel: '', minuter: null, km: null, anstrangning: null, kandes: null, ovningar: [] } } }, /gick inte att tolka som träning/],
+      ['otolkbart', { body: { resultat: { typ: 'otolkbart', titel: '', minuter: null, km: null, anstrangning: null, kandes: null, ovningar: [] } } }, /gick inte att läsa ut vilket pass/],
       ['trasigt svar', { raw: '<html>fel</html>' }, /fungerade inte just nu/],
     ];
     const txt = 'simmade 1000 m, en halvtimme';
     for (const [name, resp, re] of cases) {
       await page.evaluate(() => { closeSheet(); showOtherLog(today()) });
-      await page.fill('#aiTxt', txt); net.ai = resp;
+       net.ai = resp;
       const n0 = await page.evaluate(() => S.log.length);
-      await page.click('[data-aitolka]'); await page.waitForTimeout(350);
+      await ptSkriv(page, txt); await page.waitForTimeout(350);
       const msg = (await page.textContent('.aimsg')) || '';
-      ok(re.test(msg) && await page.inputValue('#aiTxt') === txt && !!(await page.$('#othMin')) && await sheetOpen(page) && await page.evaluate(n => S.log.length === n, n0) && !(await page.$('[data-aitolka][disabled]')),
-        `${name}: lugn rad ("${msg.trim()}"), texten och formuläret finns kvar`);
+      ok(re.test(msg) && await page.inputValue('#ptTxt') === txt && !(await sheetOpen(page)) && await page.evaluate(n => S.log.length === n, n0) && !(await page.$('[data-ptfraga][disabled]')),
+        `${name}: lugn rad ("${msg.trim()}"), texten finns kvar`);
     }
     await shot(page, 'fel-ljust');
     ok(await page.evaluate(() => /40 av 40/.test(aiKvotTxt())), 'kvot slut syns i kvoten');
@@ -225,8 +222,8 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     ok(JSON.stringify(titles) === JSON.stringify(['Intervaller', 'Tempopass', 'Löppass', 'Kvällsrunda']), `titel för löppass ur texten (${titles.join(', ')})`);
     // Intervaller: titel och ändrad känsla
     net.ai = { body: { resultat: { typ: 'lopning', titel: 'Löppass', minuter: 41, km: 6.2, anstrangning: null, kandes: 'tungt', ovningar: [] } } };
-    await page.evaluate(() => { closeSheet(); showOtherLog(today()) }); await page.fill('#aiTxt', 'Sprang 6.2km intervaller med lite gång i backe som avslut på 41 min, kändes tungt');
-    await page.click('[data-aitolka]'); await page.waitForTimeout(350);
+    await page.evaluate(() => { closeSheet(); showOtherLog(today()) }); 
+    await ptSkriv(page, 'Sprang 6.2km intervaller med lite gång i backe som avslut på 41 min, kändes tungt'); await page.waitForTimeout(350);
     ok(await page.textContent('#sheetBody h1') === 'Intervaller' && await page.inputValue('#runKm') === '6,2' && await page.inputValue('#runMin') === '41', 'intervallpass: titeln blir "Intervaller", 6,2 km och 41 min');
     await page.click('[data-aikand="lagom"]');
     ok(await page.getAttribute('[data-aikand="lagom"]', 'aria-pressed') === 'true' && await page.getAttribute('[data-aikand="tungt"]', 'aria-pressed') === 'false', 'känslan går att ändra');
@@ -235,9 +232,9 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     ok(LI.title === 'Intervaller' && LI.kand === 'lagom' && LI.viaAndrad === true && LI.km === 6.2, 'sparas med titel, ändrad känsla och markeras som ändrat');
     // Annan träning: förslaget öppnas i arket för annan träning
     net.ai = { body: { resultat: { typ: 'annat', titel: 'Simning', minuter: 30, km: 1, anstrangning: null, kandes: 'lagom', ovningar: [] } } };
-    await page.evaluate(() => { closeSheet(); showOtherLog(today()) }); await page.fill('#aiTxt', txt);
-    await page.click('[data-aitolka]'); await page.waitForTimeout(350);
-    ok(await page.evaluate(() => oth && oth.draft && oth.act === 'simning') && await page.inputValue('#othMin') === '30' && /Tolkat från din text/.test(await sheetText(page)) && !(await page.$('#aiTxt')), 'annat: förslaget fylls i arket Annan träning (simning, 30 min)');
+    await page.evaluate(() => { closeSheet(); showOtherLog(today()) }); 
+    await ptSkriv(page, txt); await page.waitForTimeout(350);
+    ok(await page.evaluate(() => oth && oth.draft && oth.act === 'simning') && await page.inputValue('#othMin') === '30' && /Tolkat från din text/.test(await sheetText(page)) , 'annat: förslaget fylls i arket Annan träning (simning, 30 min)');
     await page.click('[data-othsave]'); await page.waitForTimeout(200);
     const L = await page.evaluate(() => S.log[S.log.length - 1]);
     ok(L.type === 'annat' && L.activity === 'simning' && L.min === 30 && L.via === 'tolkning' && L.viaAndrad === false && L.kand === 'lagom', 'annat sparas via addLog, oförändrat');
@@ -248,10 +245,10 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
   {
     const { ctx, page, net, errs } = await open({ settings: { ...OLD_SETTINGS, ai: { on: true, consentAt: 1 }, aiOffer: 'ja' } });
     await page.evaluate(() => { dayOff = -2; render() }); await page.waitForTimeout(150);
-    ok(!!(await page.$('#aiTxt')), 'tidigare dagar: fältet finns under "Lägg till ett pass"');
+    net.ptDatum = await page.evaluate(() => dkey(addDays(new Date(), -2)));
     net.ai = { body: { resultat: { typ: 'rorlighet', titel: 'Rörlighet', minuter: 10, km: null, anstrangning: null, kandes: null, ovningar: [] } } };
-    await page.fill('#aiTxt', 'rörlighet höfter 10 min'); await page.click('[data-aitolka]'); await page.waitForTimeout(350);
-    ok(net.userCalls[0].body.underlag.datum === await page.evaluate(() => dkey(addDays(new Date(), -2))), 'datumet är den valda dagen');
+     await ptSkriv(page, 'rörlighet höfter 10 min'); await page.waitForTimeout(350);
+    ok(net.userCalls[0].body.underlag.datum === await page.evaluate(() => dkey(addDays(new Date(), -2))), 'datumet är dagen texten handlar om');
     ok(await page.inputValue('#qlMin') === '10' && /Tolkat från din text/.test(await sheetText(page)), 'rörlighet: förslaget fylls i snabbloggen');
     await page.click('[data-qlsave]'); await page.waitForTimeout(200);
     const r = await page.evaluate(() => { const k = dkey(addDays(new Date(), -2)), L = S.log[S.log.length - 1]; return { L, ok: dayFloor(k).ok, mob: day(k).mob } });

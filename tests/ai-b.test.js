@@ -2,7 +2,7 @@
 // Kör: python src/build.py && node tests/ai-b.test.js
 const path = require('path');
 const { chromium } = require('playwright');
-const { serve, makeOpen, USER } = require('./ai-harness');
+const { serve, makeOpen, USER, ptOppna, ptSkriv } = require('./ai-harness');
 const SHOTS = process.env.AI_SHOTS || '';
 const STEP = +(process.env.AI_STEP || 9);
 
@@ -45,11 +45,11 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     const g0 = await page.evaluate(() => { const w = genCurrent(); return { ai: !!w.ai, p: w.p, n: w.x.length } });
     ok(!g0.ai && g0.p === 'GEN' && g0.n > 0, `utan AI (${scheme}): dagens pass byggs av generatorn`);
     await page.evaluate(() => showSwap()); await page.waitForTimeout(100);
-    ok(!(await page.$('[data-aitxt="pass"]')) && !(await page.$('.aioffer')), `utan AI (${scheme}): inget fält i Byt pass`);
+    ok(!(await page.$('#sheetBody textarea')), `utan AI (${scheme}): inget fält i Byt pass`);
     await page.evaluate(() => { closeSheet(); go('jag'); setOpen.add('s'); setOpen.add('r'); render() }); await page.waitForTimeout(100);
-    ok(!(await page.$('[data-aibox="mal"]')), `utan AI (${scheme}): inget målfält under Jag`);
+    ok(!(await page.$('[data-malkort]')), `utan AI (${scheme}): inget målfält under Jag`);
     await page.evaluate(() => { go('bibliotek'); passTab = 'find'; render() }).catch(() => {}); await page.waitForTimeout(100);
-    ok(!(await page.$('[data-aitxt="pass"]')), `utan AI (${scheme}): inget fält under Hitta pass`);
+    ok(!(await page.$('#view [data-aitxt]')), `utan AI (${scheme}): inget fält under Hitta pass`);
     ok(net.aiCalls.length === 0, `utan AI (${scheme}): inga anrop`);
     ok(await page.evaluate(() => !('mal' in S.settings)), `utan AI (${scheme}): inga nya fält i inställningarna`);
     allErrs.push(...errs); await ctx.close();
@@ -59,11 +59,10 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
   {
     const { ctx, page, net, errs } = await open({ settings: AI_ON });
     await page.evaluate(() => { go('jag'); setOpen.add('s'); render() }); await page.waitForTimeout(100);
-    ok(await page.$('details[data-sec="s"] [data-aitxt="mal"]'), 'Jag → Styrka: fältet "Beskriv ditt mål med egna ord"');
-    ok(/klara 10 km under 50 min i maj/.test(await page.getAttribute('details[data-sec="s"] [data-aitxt="mal"]', 'placeholder')), 'målfältet har exempel');
-    await page.fill('details[data-sec="s"] [data-aitxt="mal"]', 'klara 10 km under 50 min i maj');
+    ok(!(await page.$('[data-malkort]')) && !(await page.$('details[data-sec="s"] textarea')), 'Inställningar → Styrka: inget fält, målet skrivs hos PT:n');
+    
     net.ai = (upp, U) => upp === 'tolka_mal' ? { body: { resultat: { tolkbart: true, prioritet: ['lopning_fart', 'lopning_distans'], mal_datum: '2027-05-31', mening: 'Du vill klara 10 km under 50 minuter i maj.' }, kvot: { anvant: 1, max: 40 } } } : null;
-    await page.click('details[data-sec="s"] [data-aigo="mal"]'); await page.waitForTimeout(400);
+    net.ptTyp = 'mal'; await ptSkriv(page, 'klara 10 km under 50 min i maj'); await page.waitForTimeout(400);
     const call = net.userCalls[0];
     ok(call && call.body.uppgift === 'tolka_mal' && call.body.underlag.text === 'klara 10 km under 50 min i maj' && Object.keys(call.body.underlag).sort().join() === 'datum,text', 'tolka_mal: bara text och datum skickas');
     ok(/Så här tolkar appen ditt mål/.test(await sheetText(page)) && await page.inputValue('#malMening') === 'Du vill klara 10 km under 50 minuter i maj.' && await page.inputValue('#malDatum') === '2027-05-31', 'tolkningen visas för godkännande');
@@ -75,16 +74,20 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     ok(mal && mal.text === 'klara 10 km under 50 min i maj' && mal.tolkat.prioritet.join() === 'lopning_fart,lopning_distans,kondition' && mal.tolkat.mal_datum === '2027-05-31' && mal.at > 0, 'målet sparas som settings.mal = {text, tolkat, at} med ändringen');
     ok(await page.evaluate(() => evLoad('rs-ev').some(e => e.h === 'ai_forslag' && e.f1 === 'andrat' && e.f2 === 'mal')), 'händelse: målförslag godkänt ändrat');
     ok(await page.evaluate(() => goalsOf().length >= 1), 'det vanliga målvalet finns kvar');
-    ok(/Du vill klara 10 km/.test(await page.textContent('details[data-sec="s"] [data-aibox="mal"]')), 'målet visas under Jag');
+    ok(await page.evaluate(() => !aiTxt.pt && !ptV), 'texten rensas när målet är sparat');
+    await page.evaluate(() => { go('jag'); setOpen.add('s'); render() });
+    ok(/Du vill klara 10 km/.test(await page.textContent('details[data-sec="s"] [data-malkort]')), 'målet visas under Inställningar');
+    await page.click('details[data-sec="s"] [data-ptmal]');
+    ok(await page.inputValue('#ptTxt') === 'klara 10 km under 50 min i maj', 'Ändra öppnar PT:n med målets text');
     // Siffra som inte står i texten: meningen ersätts med användarens egna ord
-    await page.evaluate(() => { S.settings.mal = null; malEdit = false; render() });
-    await page.fill('details[data-sec="s"] [data-aitxt="mal"]', 'starkare rygg och bättre hållning');
+    await page.evaluate(() => { S.settings.mal = null; render() });
+    
     net.ai = { body: { resultat: { tolkbart: true, prioritet: ['rygg', 'hallning'], mal_datum: null, mening: 'Du vill lyfta 100 kg i marklyft.' } } };
-    await page.click('details[data-sec="s"] [data-aigo="mal"]'); await page.waitForTimeout(400);
+    net.ptTyp = 'mal'; await ptSkriv(page, 'starkare rygg och bättre hållning'); await page.waitForTimeout(400);
     ok(await page.inputValue('#malMening') === 'starkare rygg och bättre hållning', 'en siffra som inte står i texten visas aldrig – meningen blir dina egna ord');
     await page.click('.sticky [data-close]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => !S.settings.mal && evLoad('rs-ev').some(e => e.h === 'ai_forslag' && e.f1 === 'forkastat' && e.f2 === 'mal')), 'Avbryt: inget sparas, händelse förkastat');
-    ok(await page.inputValue('details[data-sec="s"] [data-aitxt="mal"]') === 'starkare rygg och bättre hållning', 'texten finns kvar efter Avbryt');
+    ok(await page.inputValue('#ptTxt') === 'starkare rygg och bättre hållning', 'texten finns kvar efter Avbryt');
     allErrs.push(...errs); await ctx.close();
   }
 
@@ -93,10 +96,10 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     const { ctx, page, net, errs } = await open({ scheme, settings: { ...AI_ON, mal: { text: 'starkare ben', tolkat: { prioritet: ['ben'], mal_datum: null, mening: 'Du vill få starkare ben.' }, at: 1 } }, log: OLD_LOG });
     const before = await page.evaluate(() => { const w = genCurrent(); return { id: w.i, split: S.settings.splitIdx || 0, seq: JSON.stringify(seqInit()) } });
     await page.evaluate(() => showSwap()); await page.waitForTimeout(100);
-    ok(!!(await page.$('[data-aitxt="pass"]')) && /Beskriv passet du vill ha/.test(await sheetText(page)), `Byt pass (${scheme}): fältet "Beskriv passet du vill ha"`);
+    ok(!(await page.$('#sheetBody textarea')), `Byt pass (${scheme}): inget AI-fält, passet beskrivs hos PT:n`);
     net.ai = (upp, U) => upp === 'bygg_pass' ? passSvar(U) : null;
-    await page.fill('[data-aitxt="pass"]', 'ben, 30 min, gym');
-    await page.click('[data-aigo="pass"]'); await page.waitForTimeout(500);
+    
+    net.ptTyp = 'pass'; await ptSkriv(page, 'ben, 30 min, gym'); await page.waitForTimeout(500);
     const U = net.userCalls[0] && net.userCalls[0].body.underlag;
     ok(U && U.text === 'ben, 30 min, gym' && U.minuter === 30 && U.niva === 2 && U.ovningar.length > 20 && U.upplagg.includes('3×10') && U.vila.includes('60 s'), 'bygg_pass: text, längd, nivå, tillåtna övningar och upplägg skickas');
     ok(U && U.mal === 'Du vill få starkare ben.' && U.mal_prio.join() === 'ben' && Array.isArray(U.senaste7) && Array.isArray(U.kanslor), 'bygg_pass: tolkat mål och appens egna uträkningar skickas');
@@ -135,8 +138,8 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     ];
     for (const [name, f] of cases) {
       net.ai = (upp, U) => upp === 'bygg_pass' ? f(U) : null;
-      await page.evaluate(() => { closeSheet(); showSwap() }); await page.fill('[data-aitxt="pass"]', 'ben, 30 min, gym');
-      await page.click('[data-aigo="pass"]'); await page.waitForTimeout(450);
+      await page.evaluate(() => { closeSheet(); showSwap() }); 
+      net.ptTyp = 'pass'; await ptSkriv(page, 'ben, 30 min, gym'); await page.waitForTimeout(450);
       const r = await page.evaluate(() => { const t = document.getElementById('sheetBody').textContent; return { gen: /Eget pass/.test(t), ai: /Byggt efter din beskrivning|Därför ser det ut så här/.test(t), msg: (document.querySelector('.aimsg') || {}).textContent || '' } });
       ok(r.gen && !r.ai && !r.msg.trim(), `${name}: underkänns, generatorns pass visas tyst`);
     }
@@ -144,9 +147,9 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     ok(await page.evaluate(() => { const U = aiPassUnderlag('ben', null, 30); return aiPassRows({ tolkbart: true, grupper: [], darfor: 'x', ovningar: [{ namn: 'Bänkpress', upplagg: '3×10', vila: '9 min', tempo: null }, { namn: 'Benpress', upplagg: '3×10', vila: '60 s', tempo: null }] }, U, []) === null }), 'vila utanför listan underkänns');
     // Otolkbart: lugn rad, texten kvar
     net.ai = { body: { resultat: { tolkbart: false, titel: '', fokus: '', grupper: [], ovningar: [], darfor: '' } } };
-    await page.evaluate(() => { closeSheet(); showSwap() }); await page.fill('[data-aitxt="pass"]', 'blå');
-    await page.click('[data-aigo="pass"]'); await page.waitForTimeout(400);
-    ok(/gick inte att göra ett pass av/.test(await page.textContent('.aimsg')) && await page.inputValue('[data-aitxt="pass"]') === 'blå', 'otolkbar beskrivning: lugn rad, texten finns kvar');
+    await page.evaluate(() => { closeSheet(); showSwap() }); 
+    net.ptTyp = 'pass'; await ptSkriv(page, 'blå'); await page.waitForTimeout(400);
+    ok(/gick inte att göra ett pass av/.test(await page.textContent('.aimsg')) && await page.inputValue('#ptTxt') === 'blå', 'otolkbar beskrivning: lugn rad, texten finns kvar');
     allErrs.push(...errs); await ctx.close();
   }
 
@@ -157,13 +160,13 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     for (const [name, resp, re] of [['kvot slut', { status: 429, body: { fel: 'kvot_slut', kvot: { anvant: 40, max: 40 } } }, /slut – nya finns på måndag/],
       ['serverfel', { status: 502, body: { fel: 'serverfel' } }, /fungerade inte just nu/], ['inget nät', { abort: true }, /Ingen anslutning/], ['funktionen saknas', { status: 404, raw: 'x' }, /går inte att nå/]]) {
       net.ai = resp;
-      await page.evaluate(() => { closeSheet(); showSwap() }); await page.fill('[data-aitxt="pass"]', 'ben 30 min');
-      await page.click('[data-aigo="pass"]'); await page.waitForTimeout(350);
-      ok(re.test(await page.textContent('.aimsg')) && await page.inputValue('[data-aitxt="pass"]') === 'ben 30 min' && !!(await page.$('[data-swgen]')) && await page.evaluate(g => genCurrent().i === g, g0), `${name}: lugn rad, texten och de vanliga valen finns kvar`);
+      await page.evaluate(() => { closeSheet(); showSwap() }); 
+      net.ptTyp = 'pass'; await ptSkriv(page, 'ben 30 min'); await page.waitForTimeout(350);
+      ok(re.test(await page.textContent('.aimsg')) && await page.inputValue('#ptTxt') === 'ben 30 min' && await page.evaluate(g => genCurrent().i === g, g0), `${name}: lugn rad, texten finns kvar`);
       await page.evaluate(() => { closeSheet(); go('jag'); setOpen.add('s'); render() });
-      await page.fill('details[data-sec="s"] [data-aitxt="mal"]', 'starkare rygg');
-      await page.click('details[data-sec="s"] [data-aigo="mal"]'); await page.waitForTimeout(350);
-      ok(re.test(await page.textContent('details[data-sec="s"] .aimsg')) && await page.evaluate(() => !S.settings.mal), `${name}: målet – lugn rad, inget sparas`);
+      
+      net.ptTyp = 'mal'; await ptSkriv(page, 'starkare rygg'); await page.waitForTimeout(350);
+      ok(re.test(await page.textContent('.aimsg')) && await page.evaluate(() => !S.settings.mal), `${name}: målet – lugn rad, inget sparas`);
       await page.evaluate(() => go('idag'));
     }
     await shot(page, 'b1-fel-ljust');
@@ -174,11 +177,11 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
   {
     const { ctx, page, net, errs } = await open({ scheme: 'dark', settings: { ...AI_ON, mode: 'program', lastProg: 'dp-a' }, lib: LIB });
     await page.evaluate(() => { go('bibliotek'); passTab = 'find'; render() }).catch(() => {}); await page.waitForTimeout(150);
-    ok(!!(await page.$('[data-aitxt="pass"]')), 'Pass → Hitta pass: fältet finns');
+    ok(!(await page.$('#view [data-aitxt]')), 'Hitta pass: inget AI-fält');
     let U = null;
     net.ai = (upp, u) => { U = u; const a = u.ovningar.find(o => o.n === 'Bänkpress'), b = u.ovningar.find(o => o.n === 'Egen maskinpress'), c = u.ovningar.find(o => o.n === 'Hantelflyes' || o.g === 'Bröst' && !o.tempo && o.n !== 'Bänkpress');
       return { body: { resultat: { tolkbart: true, titel: 'Bröstpass', fokus: 'Bröst', grupper: ['Bröst'], ovningar: [{ namn: a.n, upplagg: '3×8', vila: '90 s', tempo: a.tempo }, { namn: b.n, upplagg: '3×12', vila: '60 s', tempo: b.tempo }, { namn: c.n, upplagg: '3×12', vila: '60 s', tempo: null }], darfor: 'Bröst, som du bad om.' } } } };
-    await page.fill('[data-aitxt="pass"]', 'bröst 20 min'); await page.click('[data-aigo="pass"]'); await page.waitForTimeout(500);
+     net.ptTyp = 'pass'; await ptSkriv(page, 'bröst 20 min'); await page.waitForTimeout(500);
     ok(U && U.ovningar.find(o => o.n === 'Bänkpress').tempo === '3:1:1:0' && U.ovningar.find(o => o.n === 'Egen maskinpress') && U.ovningar.filter(o => o.tempo).length === 2, 'programmets övningar och tempo skickas, banken utan tempo');
     const w = await page.evaluate(() => Object.values(WBYID).find(w => w.ai));
     ok(w && w.x[0][4] === '3:1:1:0' && w.x[2][4] === '' && /Byggt efter din beskrivning/.test(await sheetText(page)), 'tempo följer bara med från programmet');
@@ -386,7 +389,7 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     for (const scheme of ['light', 'dark']) {
       const { ctx, page, net, errs } = await open({ scheme, settings: { ...AI_ON, mode: 'program', lastProg: 'dp-a' }, lib: LIB, log: OLD_LOG, ai: (upp) => upp === 'tolka_program' ? SVAR : null });
       const png = Buffer.from((await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1200; const g = c.getContext('2d'); g.fillStyle = '#eee'; g.fillRect(0, 0, 2400, 1200); g.fillStyle = '#111'; g.font = '80px sans-serif'; g.fillText('Bench press 4x8', 100, 200); return c.toDataURL('image/png') })).split(',')[1], 'base64');
-      const upload = async () => { await page.evaluate(() => { closeSheet(); go('bibliotek'); passTab = 'plan'; render() }); await page.setInputFiles('[data-aiimg]', { name: 'program.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(900) };
+      const upload = async () => { await page.evaluate(() => { closeSheet(); S.settings.pt = { on: true, consentAt: 1 }; ptV = null; go('pt') }); await page.setInputFiles('[data-aiimg]', { name: 'program.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(900) };
       const s0 = await page.evaluate(() => JSON.stringify({ lp: S.settings.lastProg, m: S.settings.mode, seq: DP_SEQ.map(w => w.i) }));
       await page.waitForTimeout(300); net.bg.length = 0; net.aiCalls.length = 0; net.userCalls.length = 0;
       await upload();
@@ -435,13 +438,13 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
       for (const [name, resp, re] of [['oläsbar bild', { body: { resultat: { lasbart: false, pass: [] } } }, /gick inte att läsa något träningspass/], ['kvot slut', { status: 429, body: { fel: 'kvot_slut', kvot: { anvant: 40, max: 40 } } }, /slut – nya finns på måndag/],
         ['serverfel', { status: 502, body: { fel: 'serverfel' } }, /fungerade inte just nu/], ['inget nät', { abort: true }, /Ingen anslutning/]]) {
         net.ai = (upp) => upp === 'tolka_program' ? resp : null;
-        await page.evaluate(() => { closeSheet(); go('bibliotek'); passTab = 'plan'; render() });
+        await page.evaluate(() => { closeSheet(); S.settings.pt = { on: true, consentAt: 1 }; go('pt') });
         await page.setInputFiles('[data-aiimg]', { name: 'x.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(600);
-        ok(re.test(await page.textContent('[data-aiimgbox] .aimsg')) && !(await page.evaluate(() => $('#sheet').classList.contains('open'))) && net.libWrites.length === 0, `bild, ${name}: lugn rad, inget sparas`);
+        ok(re.test(await page.evaluate(() => [...document.querySelectorAll('.aimsg:not([hidden])')].map(x => x.textContent).join(' '))) && !(await page.evaluate(() => $('#sheet').classList.contains('open'))) && net.libWrites.length === 0, `bild, ${name}: lugn rad, inget sparas`);
       }
       // Schemaläget utan bibliotek fortsätter som förut efter första inlästa passet
       net.ai = (upp) => upp === 'tolka_program' ? SVAR : null;
-      await page.evaluate(() => { S.settings.mode = 'program'; closeSheet(); go('bibliotek'); passTab = 'plan'; render() });
+      await page.evaluate(() => { S.settings.mode = 'program'; closeSheet(); go('pt') });
       const gen0 = await page.evaluate(() => S.settings.mode === 'program' && !WORKOUTS.length);
       await page.setInputFiles('[data-aiimg]', { name: 'x.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(600);
       await page.fill('[data-imgf="0:1:set"]', '3'); await page.click('[data-imgsave]'); await page.waitForTimeout(400);

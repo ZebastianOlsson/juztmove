@@ -12,10 +12,13 @@ function serve() {
   });
   return new Promise(r => srv.listen(0, () => r(srv)));
 }
+/* Svar på uppgiften pt: net.ptTyp ('logg', 'pass' eller 'mal') skickar hela texten vidare till den tolkningen, net.pt lägger till fält. */
+const PT_SVAR = (net, U) => { const t = net.ptTyp, x = { andringar: [], logg: null, pass: null, mal: null, feedback: false, kan_inte: [] };
+  if (t === 'logg') x.logg = { text: U.text, datum: net.ptDatum || U.datum }; else if (t) x[t] = U.text; return { body: { resultat: net.pt ? { ...x, ...net.pt } : x } } };
 /* net.ai: svar från serverfunktionen – objekt eller funktion (uppgift, underlag) => {status, body, raw, abort}. */
 function makeOpen(browser, url) {
   return async function open({ locale = 'sv-SE', scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null, ai = null, halsa = null, kost = null, hash = '' } = {}) {
-    const net = { halsa, halsaWrites: [], kost, kostWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
+    const net = { halsa, halsaWrites: [], kost, kostWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0, ptTyp: null, pt: null, ptCalls: [], texter: [], rest: [], fb: [], fbSvar: null, fbLista: [], utv: false };
     const ctx = await browser.newContext({ locale, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -29,6 +32,7 @@ function makeOpen(browser, url) {
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       if (/\/functions\/v1\/ai/.test(u)) {
         const body = JSON.parse(q.postData() || '{}');
+        if (body.uppgift === 'pt' && (net.ptTyp || net.pt)) { net.ptCalls.push(body); return r.fulfill({ headers: CORS, json: PT_SVAR(net, body.underlag).body }) }
         net.aiCalls.push({ body, auth: q.headers()['authorization'] || '' });
         { const c = net.aiCalls[net.aiCalls.length - 1], b = c.body || {}; if (b.uppgift === 'forklara' || (b.uppgift === 'bygg_pass' && b.underlag && !b.underlag.text)) net.bg.push(c); else net.userCalls.push(c) }
         const a = typeof net.ai === 'function' ? net.ai(body.uppgift, body.underlag) : net.ai;
@@ -36,6 +40,12 @@ function makeOpen(browser, url) {
         if (a.abort) return r.abort('internetdisconnected');
         return r.fulfill({ status: a.status || 200, headers: CORS, contentType: 'application/json', body: a.raw != null ? a.raw : JSON.stringify(a.body) });
       }
+      if (/\/functions\/v1\/feedback/.test(u)) { net.fb.push(JSON.parse(q.postData() || '{}')); const a = net.fbSvar || { status: 200, body: { ok: true } }; return a.abort ? r.abort('internetdisconnected') : r.fulfill({ status: a.status, headers: CORS, json: a.body }); }
+      if (/\/rest\/v1\/(pt_texter|feedback|feedback_bild)\b/.test(u)) { net.rest.push(m + ' ' + u.replace(/^.*\/rest\/v1\//, ''));
+        if (m === 'POST') net.texter.push(...JSON.parse(q.postData() || '[]')); if (m === 'DELETE' && /pt_texter/.test(u)) net.texter = [];
+        if (m !== 'GET') return r.fulfill({ status: 204, headers: CORS, body: '' });
+        return r.fulfill({ headers: CORS, json: /feedback_bild/.test(u) ? [{ data: '/9j/AAAA' }] : /pt_texter/.test(u) ? net.texter.map((x, i) => ({ id: 't' + i, text: x.text, skapad: new Date().toISOString() })) : net.fbLista }); }
+      if (/rpc\/ar_utvecklare/.test(u)) return r.fulfill({ headers: CORS, json: net.utv });
       if (/\/rest\/v1\/handelser/.test(u)) { net.ev.push({ headers: q.headers(), body: JSON.parse(q.postData() || '[]') }); return r.fulfill({ status: 201, headers: CORS, body: '' }); }
       if (/\/rest\/v1\/ai_anvandning/.test(u)) return r.fulfill({ headers: CORS, json: [{ antal: net.quota }] });
       if (/\/auth\/v1\/user/.test(u)) return r.fulfill({ headers: CORS, json: USER });
@@ -56,4 +66,7 @@ function makeOpen(browser, url) {
     return { ctx, page, net, errs };
   };
 }
-module.exports = { serve, makeOpen, USER, CORS, ROOT };
+/* Öppnar PT-sidan (med samtycke), skriver texten och ber om förslag. */
+const ptOppna = () => { S.settings.pt = S.settings.pt || { on: true, consentAt: 1 }; ptV = null; closeSheet(); go('pt') };
+async function ptSkriv(page, text) { await page.evaluate(ptOppna); await page.fill('#ptTxt', text); await page.click('[data-ptfraga]') }
+module.exports = { ptOppna, ptSkriv, PT_SVAR, serve, makeOpen, USER, CORS, ROOT };

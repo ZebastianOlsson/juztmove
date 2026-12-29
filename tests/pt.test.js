@@ -1,0 +1,137 @@
+// Tester för PT-sidan och Tyck till: samtycke, förslag, godkännande, ångra, sparade texter, feedback och utvecklarens lista. All data är påhittad.
+// Kör: python src/build.py && node tests/pt.test.js   (SKARM=mapp sparar skärmbilder)
+const { chromium } = require('playwright');
+const { serve, makeOpen, USER } = require('./ai-harness');
+const BASE = { onb: { preset: true }, strength: 3, cardio: 2, stepGoal: 8000, moveGoal: 6, theme: 'auto', sound: false, mode: 'gen', level: 2, equip: 'gym', minutes: 45, goals: ['styrka'], goal: 'styrka', vardag: 'lite', vardagVald: 1, runLevel: '10k', runPref: 'band', v10: 12, issues: [] };
+const PA = { ...BASE, pt: { on: true, consentAt: 1 } };
+const out = [], ok = (c, m) => out.push([!!c, m]);
+(async () => {
+  const srv = await serve(), browser = await chromium.launch(), open = makeOpen(browser, `http://localhost:${srv.address().port}/`);
+  const shot = async (p, n) => { if (process.env.SKARM) await p.screenshot({ path: `${process.env.SKARM}/${n}.png` }) };
+  const fraga = async (p, t) => { await p.evaluate(() => { ptV = null; go('pt') }); await p.fill('#ptTxt', t); await p.click('[data-ptfraga]'); await p.waitForTimeout(250) };
+  const vy = p => p.evaluate(() => document.querySelector('#view').textContent.replace(/\s+/g, ' '));
+  const slut = (errs, n) => ok(!errs.length, n + ': inga JS-fel ' + errs.join('|'));
+
+  /* 1. Samtycket */
+  { const { ctx, page: p, net, errs } = await open({ settings: BASE });
+    net.ptTyp = null; net.pt = { andringar: [{ id: 'langd', varde: '30' }] };
+    await p.click('.tab[data-tab="pt"]');
+    ok(await p.$$eval('[data-ptval]', L => L.length === 2 && L.every(x => !x.checked)) && await p.isDisabled('[data-ptstart]'), 'första gången: två val, båda av, Fortsätt går inte att trycka');
+    await shot(p, '1-samtycke');
+    await p.click('[data-ptval="b"]'); ok(await p.isDisabled('[data-ptstart]'), 'bara att spara räcker inte');
+    await p.click('[data-ptval="b"]'); await p.click('[data-ptval="a"]'); await p.click('[data-ptstart]');
+    ok(await p.evaluate(() => S.settings.pt.on && S.settings.pt.consentAt > 0 && !S.settings.ptSpar && !(S.settings.ai && S.settings.ai.on)), 'PT godkänd: eget samtycke, texterna sparas inte och AI-hjälpen är oförändrad');
+    await shot(p, '2-skriv');
+    await fraga(p, 'Jag har bara 30 minuter');
+    ok(net.ptCalls.length === 1 && !net.texter.length, 'utan godkännande sparas ingen text');
+    ok(Object.keys(net.ptCalls[0].underlag).sort().join() === 'datum,nu,ovningar,text,veckodag' && !JSON.stringify(net.ptCalls[0]).includes(USER.email), 'bara text, dag, upplägg och övningsnamn skickas');
+    ok(!net.aiCalls.length, 'inga andra AI-anrop när AI-hjälpen är av');
+    slut(errs, 'samtycke'); await ctx.close() }
+
+  /* 2. Förslag, godkänn och ångra */
+  for (const scheme of ['light', 'dark']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, ptSpar: { on: true, consentAt: 1 }, issues: ['axel'], vanor: [{ id: 'gront', fran: '2026-12-01' }] }, kost: { v: 1, ater: 'allt', undvik: ['laktos'], tal: [], gram: false, vikt: null, ts: 5, nytt: 'behåll' }, scheme });
+    net.pt = { andringar: [{ id: 'vecka', varde: 'msmsmrm' }, { id: 'styrka', varde: '5' }, { id: 'langd', varde: '30' }, { id: 'niva', varde: '2' }, { id: 'kost', varde: 'veg' }, { id: 'mat_bort', varde: 'gluten' }, { id: 'besvar_pa', varde: 'knä' }, { id: 'tid10k', varde: '52' }, { id: 'okand', varde: 'x' }], kan_inte: ['Kalorier går inte att räkna i appen.', 'Du borde träna 9 gånger.'] };
+    const fore = await p.evaluate(() => JSON.stringify(S.settings));
+    await fraga(p, 'Hinner bara träna tisdag och torsdag, springa på lördag, max 30 min. Har slutat äta kött och gluten. Ont i knät.');
+    const U = JSON.stringify(net.ptCalls[0].underlag.nu);
+    ok(!/laktos|axel|gront|kost|besv/.test(U) && /vecka: [srm]{7}/.test(U), `${scheme}: matval, kostvanor och besvär följer inte med till AI:n`);
+    ok(net.texter.length === 1 && net.texter[0].text.startsWith('Hinner'), `${scheme}: texten sparas när det är godkänt`);
+    const R = await p.evaluate(() => ptV.rader.map(x => x.id).join());
+    ok(R === 'vecka,langd,besvar_pa,kost,mat_bort', `${scheme}: bara giltiga ändringar som är nya (${R})`);
+    const t = await vy(p);
+    ok(/styrka tisdag, torsdag · löpning lördag/.test(t) && /45 min → 30 min/.test(t) && /Kalorier går inte/.test(t) && !/9 gånger/.test(t), `${scheme}: före och efter visas, påhittade siffror visas inte`);
+    ok(await p.evaluate(() => JSON.stringify(S.settings)) === fore, `${scheme}: inget ändras före godkännandet`);
+    await shot(p, '3-forslag-' + scheme);
+    await p.click('[data-ptrad="2"]'); ok(/Ändra 4 saker/.test(await p.textContent('[data-ptgor]')), `${scheme}: knappen räknar det som är valt`);
+    await p.click('[data-ptgor]'); await p.waitForTimeout(100);
+    const e = await p.evaluate(() => ({ st: S.settings, v: ptVecka(), k: KOST, tx: aiTxt.pt || '' }));
+    ok(e.v === 'msmsmrm' && e.st.strength === 2 && e.st.cardio === 1 && e.st.minutes === 30 && e.st.issues.join() === 'axel', `${scheme}: veckan ligger på rätt dagar och det bortvalda ändras inte (${e.v})`);
+    ok(e.k.ater === 'veg' && e.k.undvik.join() === 'laktos,gluten' && e.k.nytt === 'behåll' && !e.tx, `${scheme}: kosten ändrad, okända fält kvar, texten tömd`);
+    ok(!/veg|gluten|kost|mat_/.test(JSON.stringify(e.st.ptHist)), `${scheme}: matval hamnar aldrig i inställningarna`);
+    ok(/Senast ändrat/.test(await vy(p)) && /Vegetariskt/.test(await vy(p)) && await p.evaluate(() => tab === 'pt'), `${scheme}: Senast ändrat visar allt, och man är kvar på PT`);
+    await p.evaluate(() => { document.querySelector('.toast').classList.remove('on') }); await shot(p, '4-klart-' + scheme);
+    await p.evaluate(() => { S.settings.minutes = 60; render() }); await p.click('[data-ptangra]'); await p.waitForTimeout(100);
+    const a = await p.evaluate(() => ({ s: S.settings.strength, c: S.settings.cardio, m: S.settings.minutes, w: S.settings.weekPlan, k: KOST.ater + KOST.undvik.join(), t: document.querySelector('#toast').textContent }));
+    ok(a.s === 3 && a.c === 2 && !a.w && a.k === 'alltlaktos' && a.m === 60 && /sedan dess är kvar/.test(a.t), `${scheme}: ångra lägger tillbaka allt utom det man själv ändrat sedan`);
+    ok(await p.evaluate(f => { const a = JSON.parse(f), H = ['ptHist', 'seq', 'seqLog', 'genCur', 'minutes', 'genPeek', 'genOrig', 'splitIdx']; return Object.keys(a).filter(k => !H.includes(k) && !jeq(a[k], S.settings[k] ?? null)).join() }, fore) === '', `${scheme}: övriga inställningar är som före`);
+    slut(errs, 'förslag ' + scheme); await ctx.close() }
+
+  /* 3. Varje ändring i listan går att visa och utföra */
+  { const { PT_ANDR } = await import('../supabase/functions/ai/uppgifter.ts');
+    const V = { vecka: 'srmsmrm', styrka: '2', lopning: '3', langd: '20', niva: '3', utrustning: 'hantlar', mal: 'muskler,kondition', upplagg: 'fast', vila: 'kort', lopmal: 'langre', lopniva: '5k', lopplats: 'ute', tid5k: '27', tid10k: '55', comeback: 'pa', besvar_pa: 'knä', besvar_av: 'axel', muskel_bort: 'Vader', muskel_med: 'Bål', ovning_bort: 'Bänkpress', ovning_med: 'Benpress', rorlighet: 'lang', backenbotten: 'pa', vardag: 'av', steg: '6000', pauser: '9', idag: 'r', lugn: '7:sjuk', lugn_slut: 'ja', kost: 'vegan', mat_bort: 'agg', mat_ok: 'laktos', vana_pa: 'salt', vana_av: 'gront', tema: 'dark', ljud: 'pa' };
+    const S0 = { ...PA, issues: ['axel'], avoidGroups: ['Bål'], avoid: ['Benpress'], vanor: [{ id: 'gront', fran: '2026-12-01' }] };
+    for (const lang of ['sv', 'en']) { const { ctx, page: p, errs } = await open({ settings: { ...S0, lang }, kost: { v: 1, ater: 'allt', undvik: ['laktos'], tal: [], ts: 5 }, locale: lang === 'en' ? 'en-GB' : 'sv-SE' });
+      if (lang === 'en') { await p.evaluate(() => { localStorage.setItem('rs-lang', 'en'); location.reload() }); await p.waitForTimeout(800) }
+      ok(await p.evaluate(K => K.slice().sort().join() === Object.keys(PT_A).sort().join(), Object.keys(PT_ANDR)), `${lang}: appen och servern har samma lista`);
+      const fel = await p.evaluate(async V => { const F = [], bas = JSON.stringify(S.settings), kb = JSON.stringify(kostNu()), d0 = JSON.stringify(S.days), sista = {};
+        for (const [id, v] of Object.entries(V)) { S.settings = JSON.parse(bas); KOST = JSON.parse(kb); S.days = JSON.parse(d0); swap = null;
+          if (id === 'idag') { const q = seqInit(); q.res = null; S.settings.weekPlan = [...'smsmsmr']; setPlan(today(), 's') } if (id === 'lugn_slut') S.settings.pause = { from: today(), until: today(), reason: 'resa' };
+          const x = ptRad(id, v); if (!x || !x.t || !x.f && x.f !== '' || !x.n || x.s || x.nej) { F.push(id + ' visas inte ' + JSON.stringify(x)); continue }
+          sista[id] = [x.t, x.f, x.n].join(' | '); ptV = { text: 'x', rader: [{ id, v, pa: true }], nej: [], extra: {} }; ptGor(); const y = ptRad(id, v); if (!y.s && id !== 'lugn') F.push(id + ' blev inte gjord ' + JSON.stringify(y)); if (id === 'lugn' && !pauseNow()) F.push('lugn');
+          const at = ptSenast()[0]; if (!at) F.push(id + ' saknas i senast'); else ptAngra(at.at); const z = ptRad(id, v); if (z.s) F.push(id + ' ångrades inte') }
+        closeSheet(); return { F, sista } }, V);
+      ok(!fel.F.length, `${lang}: alla ${Object.keys(V).length} ändringar visas, görs och går att ångra ${fel.F.join(' ; ')}`);
+      if (lang === 'en') ok(!/[åäö]/i.test(JSON.stringify(Object.values(fel.sista))), 'en: ändringarna visas på engelska ' + Object.values(fel.sista).filter(x => /[åäö]/i.test(x)).join(' ; '));
+      if (process.env.VISA) console.log(fel.sista);
+      slut(errs, 'listan ' + lang); await ctx.close() } }
+
+  /* 4. Gränser: för många pass, för många vanor, program, flera saker i samma text, feedback */
+  { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, vanor: [{ id: 'gront', fran: '2026-12-01' }, { id: 'salt', fran: '2026-12-01' }] } });
+    net.pt = { andringar: [{ id: 'styrka', varde: '6' }, { id: 'vana_pa', varde: 'dryck' }] };
+    await fraga(p, 'Sex styrkepass och mer vatten'); ok(/högst sju pass/.test(await vy(p)) && /högst två kostvanor/.test(await vy(p)) && await p.$('#ptTxt'), 'för många pass och vanor förklaras, texten är kvar');
+    net.pt = {}; await fraga(p, 'blå'); ok(/gick inte att göra om texten/.test(await vy(p)) && await p.inputValue('#ptTxt') === 'blå', 'otolkbart: lugn rad och texten kvar');
+    const igar = await p.evaluate(() => dkey(addDays(new Date(), -1)));
+    net.pt = { andringar: [{ id: 'langd', varde: '30' }], logg: { text: 'sprang 5 km på 99 min', datum: igar }, feedback: true };
+    net.ai = u => u === 'tolka_logg' ? { body: { resultat: { typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: null, ovningar: [] } } } : null;
+    await fraga(p, 'Sprang 5 km på 28 min i går. Vill ha pass på 30 min. Knappen hoppar i appen.');
+    ok(await p.$$eval('[data-ptvidare]', L => L.map(x => x.dataset.ptvidare).join()) === 'logg,feedback', 'flera saker i samma text får var sin ruta'); await shot(p, '5-flera');
+    await p.click('[data-ptgor]'); await p.waitForTimeout(100); await p.click('[data-ptvidare="logg"]'); await p.waitForTimeout(300);
+    ok(net.userCalls[0].body.underlag.datum === igar && /28 min/.test(net.userCalls[0].body.underlag.text) && await p.inputValue('#runMin') === '28', 'passet öppnas för granskning på rätt dag, och en påhittad siffra i utdraget används inte');
+    await p.click('[data-aisaverun]'); await p.waitForTimeout(200);
+    await p.evaluate(() => { closeSheet(); go('pt') }); ok(await p.$$eval('[data-ptvidare]', L => L.map(x => x.dataset.ptvidare).join()) === 'feedback', 'det sparade passet är borta ur listan');
+    await p.click('[data-ptvidare="feedback"]'); ok(/Knappen hoppar/.test(await p.inputValue('#fbTxt')), 'feedback ur texten följer med till Tyck till');
+    for (const [n, svar, re] of [['kvot', { status: 429, body: { fel: 'kvot_slut' } }, /nya finns på måndag/], ['gammal server', { status: 400, body: { fel: 'okand_uppgift' } }, /går inte att nå/], ['inget nät', { abort: true }, /Ingen anslutning/]]) { net.pt = null; net.ai = svar; await p.evaluate(() => closeSheet()); await fraga(p, 'text'); ok(re.test(await vy(p)) && await p.inputValue('#ptTxt') === 'text', n + ': lugn rad, texten kvar') }
+    slut(errs, 'gränser'); await ctx.close() }
+
+  /* 5. Tyck till */
+  for (const scheme of ['light', 'dark']) { const { ctx, page: p, net, errs } = await open({ settings: BASE, scheme });
+    await p.evaluate(() => go('pt')); await p.click('[data-tyck]'); ok(await p.isDisabled('[data-fbskicka]'), scheme + ': tom feedback går inte att skicka');
+    await p.fill('#fbTxt', 'Siffrorna hamnar utanför rutan.');
+    const png = Buffer.from((await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 2600; const g = c.getContext('2d'); g.fillStyle = '#93DDB9'; g.fillRect(0, 0, 1200, 2600); return c.toDataURL('image/png') })).split(',')[1], 'base64');
+    await p.setInputFiles('[data-fbbild]', { name: 'x.png', mimeType: 'image/png', buffer: png }); await p.waitForSelector('.fbbild img');
+    ok(await p.isDisabled('[data-fbskicka]') && !(await p.isChecked('[data-fbok]')) && await p.inputValue('#fbTxt') === 'Siffrorna hamnar utanför rutan.', scheme + ': med bild krävs ett eget godkännande, texten är kvar');
+    await p.click('[data-fbok]'); await shot(p, '6-tyck-' + scheme);
+    net.fbSvar = { status: 502, body: { fel: 'serverfel' } }; await p.click('[data-fbskicka]'); await p.waitForTimeout(200);
+    ok(/Texten finns kvar/.test(await p.textContent('#sheetBody')) && await p.$('.fbbild img'), scheme + ': fel vid skickandet, allt finns kvar');
+    net.fbSvar = null; await p.click('[data-fbskicka]'); await p.waitForTimeout(200); const f = net.fb[1];
+    ok(f && f.typ === 'fel' && f.bilder.length === 1 && f.bilder[0].startsWith('/9j/') && f.bilder[0].length < 700000 && Object.keys(f).sort().join() === 'bilder,enhet,text,typ,version' && !JSON.stringify(f).includes(USER.email), scheme + ': skickas med text, bild, version och typ av telefon');
+    ok(!net.aiCalls.length && !net.ptCalls.length && await p.evaluate(() => !arkHar('#fbTxt')), scheme + ': går aldrig till AI:n, arket stängs');
+    slut(errs, 'tyck till ' + scheme); await ctx.close() }
+
+  /* 6. Inställningar, listan och utvecklaren */
+  const nu = new Date().toISOString(), RAD = [{ id: 'a1', user_id: USER.id, typ: 'fel', text: 'Mitt <b>fel</b>', version: 'v1', enhet: 'iPhone', skapad: nu }, { id: 'a2', user_id: 'annan', typ: 'ide', text: 'Någon annans idé', version: 'v1', enhet: 'Android', skapad: nu }];
+  { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, ptSpar: { on: true, consentAt: 1 } } }); net.fbLista = RAD.slice(0, 1); net.texter = [{ text: 'x' }];
+    await p.evaluate(() => { go('jag'); setOpen.add('ai'); setOpen.add('fb'); render() });
+    await p.click('[data-settog="ptSpar"]'); await p.waitForTimeout(200); ok(!net.texter.length && net.rest.some(x => x.startsWith('DELETE pt_texter?user_id=eq.' + USER.id)) && await p.evaluate(() => S.settings.ptSpar.on === false && ptPa()), 'slutar man spara raderas texterna direkt, PT:n fungerar som förut');
+    await p.click('[data-settog="pt"]'); await p.waitForTimeout(100); await p.evaluate(() => go('pt')); ok(await p.$('[data-ptstart]'), 'stänger man av PT:n frågar den igen');
+    await p.evaluate(() => go('jag')); await p.click('[data-fblista]'); await p.waitForTimeout(250);
+    ok(/Det du har skickat/.test(await p.textContent('#sheetBody')) && /Mitt <b>fel/.test(await p.textContent('#fbLista')) && !/Sparade PT-texter/.test(await p.textContent('#fbLista')), 'man ser sin egen feedback, och text visas som text');
+    await p.click('[data-fbradera]'); await p.waitForTimeout(150); ok(net.rest.some(x => x === 'DELETE feedback?id=eq.a1') && /tomt än så länge/.test(await p.textContent('#fbLista')), 'och kan radera den');
+    slut(errs, 'inställningar'); await ctx.close() }
+  { const { ctx, page: p, net, errs } = await open({ settings: BASE, hash: '#feedback' }); net.utv = true; net.fbLista = RAD; net.texter = [{ text: 'Sparad PT-text' }];
+    ok(await p.$('#fbLista'), '#feedback öppnar listan'); await p.evaluate(() => showFeedback()); await p.waitForTimeout(250); const t = await p.textContent('#sheetBody');
+    ok(/Någon annans idé/.test(t) && /från en användare/.test(t) && /Sparad PT-text/.test(t) && await p.$$eval('[data-fbradera]', L => L.length) === 1, 'utvecklaren ser all feedback och sparade texter, men raderar bara sin egen');
+    await p.click('[data-fbvisa="a2"]'); await p.waitForTimeout(150); ok(await p.$('#fbLista img.aiimg'), 'bilder hämtas när man ber om dem'); await shot(p, '7-lista');
+    slut(errs, 'utvecklaren'); await ctx.close() }
+
+  /* 7. Bredd, textstorlek och engelska */
+  { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, lang: 'en' }, locale: 'en-GB' }); await p.evaluate(() => { if (!EN) { localStorage.setItem('rs-lang', 'en'); location.reload() } }); await p.waitForTimeout(700);
+    net.pt = { andringar: [{ id: 'vecka', varde: 'msmsmrm' }, { id: 'kost', varde: 'veg' }, { id: 'lugn', varde: '7:sjuk' }], feedback: true }; const T = [];
+    for (const w of [390, 320]) { await p.setViewportSize({ width: w, height: 800 }); await p.evaluate(() => { ptV = null; go('pt') }); T.push(await vy(p)); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && parseFloat(getComputedStyle(document.querySelector('#ptTxt')).fontSize) >= 16), w + ' px: skrivsidan ryms, 16 px i fältet');
+      await fraga(p, 'Only Tuesday and Thursday'); T.push(await vy(p)); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ' px: förslaget ryms') }
+    ok(net.ptCalls[0].sprak === 'en', 'engelska: AI:n svarar på engelska'); await shot(p, '8-engelska');
+    await p.evaluate(() => { S.settings.pt.on = false; render() }); T.push(await vy(p)); await p.evaluate(() => showTyck()); T.push(await p.textContent('#sheetBody'));
+    ok(!/[åäö]/i.test(T.join(' ')), 'engelska: ingen svensk text ' + (T.join(' ').match(/\S*[åäö]\S*/gi) || []).join()); slut(errs, 'engelska'); await ctx.close() }
+  await browser.close(); srv.close();
+  const fel = out.filter(r => !r[0]); fel.forEach(r => console.log('FEL ' + r[1])); console.log(`${out.length - fel.length} av ${out.length} godkända`); process.exit(fel.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1) });

@@ -87,9 +87,22 @@ Gäller allt som byggs med AI framöver.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
 
 ### Menyn längst ner
-- Fem knappar: Idag, Kost, Plan, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
-- Det man ska göra ligger överst på sidan: Starta passet på Idag, dagens kostvanor på Kost, veckan på Plan. Detaljer går att fälla ut.
+- Sex knappar: Idag, Kost, Plan, PT, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
+- Det man ska göra ligger överst på sidan: Starta passet på Idag, dagens kostvanor på Kost, veckan på Plan, skrivrutan på PT. Detaljer går att fälla ut.
 - Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
+
+### PT
+- Man skriver fritt om träning, mat eller annat, och får ett förslag. Ingen chatt: en text, ett svar. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.
+- AI:n väljer bara ur en fast lista med ändringar som appen redan kan göra (`PT_ANDR` på servern, `PT_A` i appen, ska alltid ha samma nycklar). Appen kontrollerar varje rad och skriver själv före och efter.
+- Inget ändras innan man godkänt det. Varje rad går att välja bort, och de fem senaste ändringarna går att ångra. Det man själv ändrat sedan dess rörs inte.
+- Med texten följer upplägget och övningsnamn, aldrig sparade kostval, kostvanor, besvär eller hälsovärden. Ändringar av maten sparas i kostraden, aldrig i inställningarna.
+- Två samtycken, båda av från början: att AI läser texten (krävs), och att texten sparas för att utveckla appen (frivilligt, PT fungerar lika bra utan). Slutar man spara raderas texterna direkt.
+- I programläget ändrar PT aldrig programmet. Det som inte går att göra sägs i en rad.
+
+### Tyck till om appen
+- Feedback skickas till den som utvecklar appen, aldrig till AI:n. Högst tre bilder, som kräver ett eget godkännande.
+- Ett mejl säger att feedback har kommit, vilken typ och var den går att läsa. Texten och bilderna står aldrig i mejlet.
+- Man ser och raderar sin egen feedback under Inställningar. Feedback och sparade PT-texter raderas efter 12 månader.
 
 ### Schemat under Plan
 - Plan → Schema visar all träning användaren har valt: veckan dag för dag, nästa vecka och ett kort per träningsform (styrka, löpning, rörlighet) med nästa pass och planen. En form som inte finns i schemat visas inte. De senaste fyra veckorna per träningsform ligger under Framsteg.
@@ -113,7 +126,7 @@ Gäller allt som byggs med AI framöver.
 - Användaren väljer hur hen äter och vad hen undviker. Fasta regler i appen filtrerar vanor, exempel och måltidsidéer. AI får bara välja bland vanor som redan passar.
 - Allt innehåll i vanor och idéer är märkt per ämne. En ny idé måste märkas, och `tests/kost.test.js` prövar alla kombinationer mot fristående ordlistor.
 - En vald vana som krockar med ett nytt kostval ligger kvar, med frågan om att välja en annan.
-- Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop.
+- Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop. Det man själv skriver om mat på PT-sidan läses av AI:n, och det står i appen.
 - Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme.
 - Under dagens kostvanor på sidan Kost står kostråden: korta punkter under en rubrik som säger vad de bygger på. ”Kostråd baserade på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Kostråd baserade på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda längst ner på sidan. Överst går dagens kostvanor att bocka av, samma som på Idag.
 - Protein i gram räknas på målet (1,6 gram per kilo för muskler och styrka, 1,4 för kondition, 1,2 för form) och på vikten man skrivit in, annars vikten från hälsobesöket. Högst 100 kilo räknas, och ligger ett njurvärde utanför referensen visas inga gram. Vikten från hälsobesöket sparas inte någon annanstans.

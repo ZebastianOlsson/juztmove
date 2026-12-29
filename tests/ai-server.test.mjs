@@ -2,7 +2,7 @@
 // Kör: node tests/ai-server.test.mjs   (Node 22.18 eller senare läser .ts direkt)
 import { valideraUnderlag, valideraTolkning, arUppgift, tillatOrigin, veckaFor, TOLKA_SCHEMA, UPPGIFTER,
   valideraMalUnderlag, valideraMal, valideraPassUnderlag, valideraPass, PASS_SCHEMA, MAL_SCHEMA,
-  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA, valideraProgramUnderlag, valideraProgram, PROGRAM_SCHEMA, innehall, arSprak, systemFor } from '../supabase/functions/ai/uppgifter.ts';
+  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA, valideraProgramUnderlag, valideraProgram, PROGRAM_SCHEMA, innehall, arSprak, systemFor, PT_ANDR } from '../supabase/functions/ai/uppgifter.ts';
 
 const out = [], ok = (c, m) => out.push([!!c, m]);
 const bra = () => ({ typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: 'tungt', ovningar: [] });
@@ -157,6 +157,17 @@ const fo = { varden: [{ namn: 'Testvärde A', varde: '4,25 x', ref: '', grupp: '
 ok(H2.underlag(fo, H2.maxTecken).ok && !H2.underlag({ ...fo, varden: [] }, H2.maxTecken).ok && !H2.underlag({ ...fo, andringar: [] }, H2.maxTecken).ok, 'förslag: kräver värden eller råd, och ändringar att välja bland');
 const fsv = H2.svar({ fokus: [{ omrade: 'fetter', darfor: 'a' }, { omrade: 'hittepa', darfor: 'b' }], andringar: [{ id: 'vana_fisk', fokus: 'fetter', darfor: 'c' }, { id: 'vana_fisk', fokus: 'fetter', darfor: 'c' }, { id: 'egen', fokus: 'fetter', darfor: 'd' }] }, fo);
 ok(fsv.ok && fsv.v.fokus.length === 1 && fsv.v.andringar.length === 1, 'förslag: bara kända fokusområden och ändringar ur listan');
+
+// pt: fri text blir ändringar ur en fast lista
+const PT = UPPGIFTER.pt, ptU = { text: 'Bara tisdag och torsdag framöver', datum: '2026-12-29', veckodag: 'tisdag', nu: ['Styrkepass per vecka: 3'], ovningar: ['Knäböj'] };
+const ptS = (o = {}) => ({ andringar: [], logg: null, pass: null, mal: null, feedback: false, kan_inte: [], ...o });
+ok(arUppgift('pt') && PT.kostnad === 1 && PT.underlag(ptU, PT.maxTecken).ok, 'pt: uppgiften finns och tar emot underlaget');
+ok(!PT.underlag({ ...ptU, kost: 'veg' }, PT.maxTecken).ok && !PT.underlag({ ...ptU, text: ' ' }, PT.maxTecken).ok && !PT.underlag({ ...ptU, text: 'x'.repeat(1001) }, PT.maxTecken).ok && !PT.underlag({ ...ptU, veckodag: 'tuesday' }, PT.maxTecken).ok, 'pt: extra fält, tom eller för lång text nekas');
+const ptV = PT.svar(ptS({ andringar: [{ id: 'vecka', varde: 'msmsmmm' }, { id: 'vecka', varde: 'xxxxxxx' }, { id: 'radera', varde: 'allt' }, { id: 'langd', varde: '35' }, { id: 'toString', varde: 'x' }, { id: 'ovning_bort', varde: 'Knäböj' }, { id: 'ovning_bort', varde: 'Påhittad' }, { id: 'kost', varde: 'veg' }] }), ptU);
+ok(ptV.ok && ptV.v.andringar.map(a => a.id).join() === 'vecka,ovning_bort,kost', 'pt: bara kända id, giltiga värden och övningar ur underlaget');
+ok(PT.svar(ptS({ logg: { text: 'sprang 5 km', datum: '2026-12-28' } }), ptU).v.logg && !PT.svar(ptS({ logg: { text: 'sprang 5 km', datum: '2026-12-30' } }), ptU).v.logg, 'pt: ett pass kan inte loggas i framtiden');
+ok(PT.svar(ptS({ kan_inte: ['Kontakta en läkare.', 'Kalorier går inte att räkna i appen.'] }), ptU).v.kan_inte.length === 1, 'pt: vårdråd stoppas');
+ok(!PT.svar({ andringar: [] }, ptU).ok && Object.keys(PT_ANDR).every(k => PT.system.includes('- ' + k + ':')), 'pt: fel form nekas och alla ändringar beskrivs för modellen');
 
 // språk: engelska läggs till sist i instruktionen, svenska är oförändrat
 ok(arSprak(undefined) && arSprak('sv') && arSprak('en') && !arSprak('de') && !arSprak(1), 'språk: bara sv och en');
