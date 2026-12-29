@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='662028d0f4';
+const BUILD='public', VERSION='89c28d4eb3';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -7937,7 +7937,7 @@ function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).fil
   /* Utdrag ur texten får inte innehålla siffror som användaren inte skrivit. */
   const ut=t=>t&&[...aiNums(t)].every(n=>N.has(n))?t:text;
   const l=r.logg&&/^\d{4}-\d{2}-\d{2}$/.test(r.logg.datum||'')&&r.logg.datum<=today()&&r.logg.datum>=dkey(addDays(new Date(),-60))?{text:ut(r.logg.text),k:r.logg.datum}:null;
-  return {text,redan,svar,rader:R,nej:[...new Set(nej)].slice(0,4),extra:{...(l?{logg:l}:{}),...(r.pass?{pass:ut(r.pass).slice(0,500)}:{}),...(r.mal?{mal:ut(r.mal).slice(0,300)}:{}),...(r.feedback?{feedback:text}:{})}}}
+  return {text,redan,svar,rader:R,nej:[...new Set(nej)].slice(0,4),extra:{...(l?{logg:l}:{}),...(r.pass?{pass:ut(r.pass).slice(0,500)}:{}),...(r.mal&&!(/\d/.test(r.mal)===false&&R.some(x=>/^(mal_pa|styrkemal|rormal)$/.test(x.id)))?{mal:ut(r.mal).slice(0,300)}:{}),...(r.feedback?{feedback:text}:{})}}}
 /* Svar på ett förslag: AI:n får det du skrev först, det som är påslaget i förslaget och svaret, och lägger fram ett nytt helt förslag. Inget ändras. */
 let ptSvarTxt='';
 async function ptJustera(){if(aiBusy||!ptV)return;const V=ptV,text=ptSvarTxt.trim();if(!text){aiMsgs.pt=(EN?"First write what should be different.":'Skriv först vad som ska vara annorlunda.');return ptRita()}
@@ -7947,6 +7947,8 @@ async function ptJustera(){if(aiBusy||!ptV)return;const V=ptV,text=ptSvarTxt.tri
   aiBusy=null;if(ptV!==V)return;if(fel){aiMsgs.pt=AI_FEL_P[fel]||AI_FEL_P.serverfel;return ptRita()}
   ptSpara(text);const N=ptTolka(r,alla);
   if(!N.rader.length&&!N.svar&&!Object.keys(N.extra).length){aiMsgs.pt=N.nej.length?N.nej.join(' ')+(EN?" The suggestion is unchanged.":' Förslaget är som förut.'):(EN?"Your reply could not be turned into a new suggestion. The suggestion is unchanged.":'Det gick inte att göra ett nytt förslag av svaret. Förslaget är som förut.');return ptRita()}
+  /* Samma förslag igen, till exempel efter ett ja i text: bara knappen ändrar något. */
+  if(!N.svar&&N.rader.length===L.length&&N.rader.every(x=>L.some(y=>y.id===x.id&&y.v===x.v))&&!Object.keys(N.extra).length){ptSvarTxt='';aiMsgs.pt=(EN?"The suggestion is the same. Press the Yes button if you want it.":'Förslaget är detsamma. Tryck på Ja, ändra om du vill ha det så.');return ptRita()}
   ptSvarTxt='';ptV={...N,text:V.text,trad:[...T,text],rader:N.rader.length?N.rader:V.rader,extra:{...V.extra,...N.extra},nytt:N.rader.length>0};render();try{window.scrollTo(0,0)}catch(e){}}
 const ptTom=()=>!ptV||(!ptV.svar&&!ptV.rader.length&&!Object.keys(ptV.extra).length);
 /* Ritar om sidan utan att flytta den. */
