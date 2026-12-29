@@ -3161,15 +3161,14 @@ const TEMPLATES={
 };
 /* ---------- Upplägg att välja mellan ----------
    Skrivna för appen. settings.uppl = {id, v, fran, fore}: valt upplägg, version, startdatum och det man hade innan. Saknas = inget valt.
-   Raderna i UPPL_PASS: [övning eller [filter, reservfilter], set, reps, T]. T = tempo, som växlar mellan passen.
+   Raderna i UPPL_PASS: [övning eller [filter, reservfilter], set, reps]. I Mix kommer set, reps, tempo och vila från stilen (MIX_STIL).
    Fasta pass (fast) följer samma väg som Samma pass varje vecka, de andra väljer nya övningar varje gång. Nycklarna sparas i loggen, byt aldrig namn på dem. */
 const UPPL={
  kom:{n:'Start',dagar:2,lv:1,kort:'Två helkroppspass i veckan med samma övningar.',vem:'För dig som är ny på styrketräning.',oka:'Samma pass varje vecka. När du klarar alla reps ökar appen vikten eller målet lite.'},
  grund:{n:'Tung',dagar:3,lv:2,kort:'Tre pass med få, stora lyft och tunga vikter.',vem:'För dig som vill bli starkare i knäböj, bänkpress och marklyft.',oka:'Samma pass varje vecka. När du klarar alla reps ökar vikten.'},
  over:{n:'Volym',dagar:4,lv:2,kort:'Två pass för överkroppen och två för underkroppen.',vem:'För dig som vill bygga muskler.',oka:'Två pass är desamma varje vecka, så att du ser vikterna öka. I de andra två växlar övningarna.'},
  lop:{n:'Hybrid',dagar:2,lop:2,plan:['s','m','r','s','m','r','m'],lv:1,kort:'Två helkroppspass i veckan som går ihop med löpning.',vem:'För dig som också löper.',oka:'Vikterna ökar när du klarar alla reps. Löpningen följer ditt löpmål.'},
- vari:{n:'Mix',dagar:4,fria:1,lv:2,kort:'Nya övningar från pass till pass. Tunga set med få reps, lätta set med många reps och långsamma tempon i samma pass.',vem:'För dig som vill ha omväxling.',oka:'Övningar, set, reps och tempo växlar varje gång. Varje pass har ett tungt lyft, en övning i långsamt tempo och lättare övningar med många reps.'}};
-const UPPL_TEMPO=['4:2:1:2','3:1:1:1','4:0:1:1'];
+ vari:{n:'Mix',dagar:4,fria:1,lv:2,kort:'En eller två muskelgrupper per pass, sju eller åtta övningar och nya övningar varje gång. Stilen växlar mellan tungt, många reps, långsamt tempo och blandat.',vem:'För dig som vill ha omväxling.',oka:'Varje gång du kommer tillbaka till ett pass byter det stil: tungt, många reps, långsamt tempo och blandat. Appen föreslår vikter efter det du har gjort förut.'}};
 const UPPL_PASS={
  'Hela kroppen 1':{u:'kom',fast:1,x:[['Benpress',2,'10'],['Bröstpress i maskin',2,'10'],['Sittande kabelrodd',2,'10'],['Rumänska marklyft med hantlar',2,'10'],['Planka',2,'30 s']]},
  'Hela kroppen 2':{u:'kom',fast:1,x:[['Gobletknäböj',2,'10'],['Latsdrag',2,'10'],['Lutande hantelpress',2,'10'],['Liggande lårcurl',2,'10'],['Dead bug',2,'10']]},
@@ -3182,32 +3181,43 @@ const UPPL_PASS={
  'Underkropp 2':{u:'over',x:[[['n:Benpress|n:Hack squat|n:Knäböj med skivstång|n:Knäböj i smithmaskin|n:Gobletknäböj','squat:quads'],4,'8'],[['n:Hip thrust med skivstång|n:Marklyft|n:Rumänska marklyft|n:Hip thrust med hantel','hinge:hams|hinge:glutes'],4,'8'],[['lunge'],3,'10'],[['iso:hams'],3,'12'],[['calf'],3,'15'],[['core'],3,'12']]},
  'Helkropp 1':{u:'lop',fast:1,x:[['Knäböj med skivstång',3,'6'],['Bänkpress',3,'6'],['Sittande kabelrodd',3,'10'],['Liggande lårcurl',2,'10'],['Planka',3,'45 s']]},
  'Helkropp 2':{u:'lop',fast:1,x:[['Rumänska marklyft',3,'8'],['Lutande hantelpress',3,'8'],['Latsdrag',3,'10'],['Bakåtutfall',2,'10'],['Stående tåhävningar',3,'15']]},
- 'Press och armar':{u:'vari',x:[[['n:Bänkpress|n:Lutande bänkpress|n:Hantelpress på bänk','push-h:chest'],4,'5'],[['n:Latsdrag|n:Sittande kabelrodd|n:Rodd i maskin med bröststöd|n:Enarms hantelrodd|n:Latsdrag med smalt grepp','pull-h'],3,'8','T'],[['push-v'],3,'10'],[['pull-h'],3,'12'],[['iso:shoulders|iso:rear'],2,'20'],[['iso:biceps'],2,'12'],[['iso:triceps'],2,'20']]},
- 'Ben och vader':{u:'vari',x:[[['n:Knäböj med skivstång|n:Hack squat|n:Benpress|n:Knäböj i smithmaskin|n:Bulgarisk utfallsböj','squat:quads'],4,'5'],[['n:Rumänska marklyft|n:Rumänska marklyft med hantlar|n:Enbens rumänska marklyft','hinge'],3,'8','T'],[['lunge'],3,'10'],[['iso:hams'],2,'20'],[['calf'],3,'15'],[['core'],3,'12']]},
- 'Rygg och bröst':{u:'vari',x:[[['n:Skivstångsrodd|n:T-bar-rodd|n:Chins|n:Bröststödd hantelrodd','pull-h'],4,'6'],[['n:Hantelpress på bänk|n:Lutande hantelpress|n:Bröstpress i maskin|n:Lutande bröstpress i maskin','push-h:chest'],3,'8','T'],[['pull-v','pull-h'],3,'10'],[['iso:chest','push-h:chest'],3,'15'],[['iso:rear|iso:shoulders'],2,'20'],[['iso:triceps'],2,'12'],[['iso:biceps'],2,'20']]},
- 'Rumpa och lår':{u:'vari',x:[[['n:Marklyft|n:Hip thrust med skivstång|n:Hip thrust med hantel','hinge'],4,'6'],[['n:Gobletknäböj|n:Benpress|n:Hack squat|n:Knäböj i smithmaskin','squat:quads'],3,'8','T'],[['hinge:glutes','lunge'],3,'12'],[['iso:quads','lunge'],2,'20'],[['calf'],3,'12'],[['core'],3,'15']]}
+ 'Bröst och biceps':{u:'vari',x:[[['n:Bänkpress|n:Lutande bänkpress|n:Hantelpress på bänk|n:Bröstpress i maskin','push-h:chest']],[['push-h:chest']],[['iso:chest','push-h:chest']],[['push-h:chest']],[['iso:chest','push-h:chest']],[['iso:biceps']],[['iso:biceps']],[['iso:biceps']]]},
+ 'Rygg':{u:'vari',x:[[['pull-v','pull-h']],[['pull-h']],[['pull-v','pull-h']],[['pull-h']],[['iso:back','pull-h']],[['iso:rear','pull-h']],[['core']],[['core']]]},
+ 'Axlar och triceps':{u:'vari',x:[[['push-v']],[['iso:shoulders']],[['push-v','iso:shoulders']],[['iso:rear']],[['iso:shoulders','iso:rear']],[['iso:triceps']],[['iso:triceps']],[['iso:triceps']]]},
+ 'Ben och rumpa':{u:'vari',x:[[['n:Knäböj med skivstång|n:Hack squat|n:Benpress|n:Knäböj i smithmaskin|n:Frontböj','squat:quads']],[['n:Rumänska marklyft|n:Rumänska marklyft med hantlar|n:Marklyft','hinge']],[['lunge','squat:quads']],[['hinge:glutes','hinge']],[['n:Benspark','iso:quads']],[['iso:hams']],[['iso:glutes|iso:add']],[['calf']]]}
 };
-/* I det varierade upplägget växlar även set och reps mellan gångerna. Nyckeln är radens grundvärde. */
-const UPPL_REPS={'4×5':[[4,'5'],[5,'5'],[4,'6']],'4×6':[[4,'6'],[5,'5'],[4,'5']],'3×8':[[3,'8'],[3,'10'],[4,'6']],'3×10':[[3,'10'],[4,'8'],[3,'12']],'3×12':[[3,'12'],[3,'10'],[2,'15']],'3×15':[[3,'15'],[3,'12'],[2,'20']],'2×20':[[2,'20'],[3,'15'],[2,'25']],'2×12':[[2,'12'],[3,'10'],[2,'15']]};
+/* Stilarna i Mix. Varje pass byter stil för varje gång det körs, i den här ordningen. b = stora övningar, i = små, var för sig i den ordning
+   de kommer: [set, reps, tempo]. vb och vi = vila. par = de två sista små övningarna körs som superset. */
+const MIX_STIL=[
+ {n:'Tungt',b:[[4,'5'],[4,'6'],[3,'8']],i:[[3,'8'],[3,'10'],[3,'12']],vb:'90 s',vi:'60 s'},
+ {n:'Många reps',b:[[3,'15'],[3,'20'],[3,'12']],i:[[3,'20'],[3,'15'],[3,'20']],vb:'60 s',vi:'45 s'},
+ {n:'Långsamt tempo',b:[[3,'6','4:2:1:2'],[3,'8','4:0:1:1'],[3,'8','3:1:1:1']],i:[[3,'10','3:1:1:1'],[3,'15'],[3,'12']],vb:'60 s',vi:'45 s'},
+ {n:'Blandat',b:[[4,'6'],[3,'20'],[3,'6','4:2:1:2'],[3,'12']],i:[[3,'15'],[3,'8','3:1:1:1'],[3,'20'],[3,'10']],vb:'60 s',vi:'45 s',par:1}];
+const mixStil=f=>S.log.filter(l=>l.type==='styrka'&&l.wobj&&l.wobj.focus===f&&l.wobj.p==='GEN').length%MIX_STIL.length;
+/* Passnamn i Mix som har bytts ut. Ett sparat förslag med ett gammalt namn byggs om. */
+const UPPL_GAMLA=['Press och armar','Ben och vader','Rygg och bröst','Rumpa och lår'];
 const upplFok=id=>Object.keys(UPPL_PASS).filter(f=>UPPL_PASS[f].u===id);
 /* Valt upplägg. Gäller bara när appen lägger passen, inte när man följer ett eget program. */
 const upplId=()=>{const u=S.settings.uppl;return u&&UPPL[u.id]&&(S.settings.mode==='gen'||!WORKOUTS.length)?u.id:''};
 /* Är passet för ett visst fokus detsamma varje vecka? */
 const fastFor=f=>upplId()?!!(UPPL_PASS[f]||{}).fast:fastOn();
-function upplPass(focus){const P=UPPL_PASS[focus],used=new Set(),recent=recentGenNames(4),E=[],tempo=UPPL_TEMPO[Math.floor(Math.random()*UPPL_TEMPO.length)],iss=effIssues();
+function upplPass(focus){const P=UPPL_PASS[focus],used=new Set(),recent=recentGenNames(4),E=[],M=P.u==='vari'?MIX_STIL[mixStil(focus)]:null,iss=effIssues();let nb=0,ni=0;
   const ok=e=>e&&equipOk(e)&&!used.has(e.n)&&!isAvoided(e.n)&&!groupAvoided(e.n)&&!e.st.some(t=>iss.includes(t));
   const lik=e=>e.p==='iso'?`iso:${e.m}`:e.p==='hinge'||e.p==='squat'||e.p==='push-h'?`${e.p}:${e.m}`:e.p==='pull-v'?'pull-v|pull-h':e.p;
-  const x=P.x.map(([o,sets,rep,T])=>{let e=null;if(P.u==='vari'){const A=UPPL_REPS[`${sets}×${rep}`];if(A)[sets,rep]=A[Math.floor(Math.random()*A.length)]}
+  const x=P.x.map(([o,sets,rep])=>{let e=null,tempo='';
     if(Array.isArray(o)){for(const f of o)if(!e)e=pickEx(f,used,recent)}
     else{const d=EXDB.find(q=>q.n===o);e=ok(d)?d:pickFast(lik(d),used,new Set())||pickFast(d.p,used,new Set())}
     if(!e)return null;used.add(e.n);E.push(e);
+    if(M)[sets,rep,tempo='']=e.p==='core'?[3,'15']:e.c?M.b[nb++%M.b.length]:M.i[ni++%M.i.length];
     /* Övningar på tid och med kroppsvikt får egna mål, eftersom fem tunga reps inte går att köra utan vikt. */
     const s=/ s$/.test(rep),kropp=e.eq==='k'||S.settings.equip==='kropp';const re=!!e.t!==s?basePrescription(e).reps[0]:!s&&kropp&&+rep<10?'10':rep;
-    const vila=e.t||e.p==='core'?'30 s':!e.c?'60 s':+re<=6?'2 min':'90 s';
-    return [e.n,'',`${sets} × ${re}`,'straight',T&&!e.t?tempo:'',vila,'',0,sets,Array(sets).fill(String(re))]}).filter(Boolean);
+    const vila=e.t||e.p==='core'?'30 s':M?(e.c?M.vb:M.vi):!e.c?'60 s':+re<=6?'2 min':'90 s';
+    return [e.n,'',`${sets} × ${re}`,'straight',!e.t&&re===rep?tempo:'',vila,'',0,sets,Array(sets).fill(String(re))]}).filter(Boolean);
+  if(M&&M.par){const k=x.length-2,a=x[k],b=x[k+1],ea=E[k],eb=E[k+1];if(k>1&&[ea,eb].every(e=>!e.c&&!e.t&&e.p!=='core')){const n=Math.min(a[8],b[8]);
+    x.splice(k,2,[a[0]+' / '+b[0],'',`${n} × ${a[9][0]}/${b[9][0]}`,'superset','','60 s','Kör övningarna direkt efter varandra och vila sedan.',0,n,Array(n).fill(a[9][0]+'/'+b[9][0])])}}
   /* Utan redskap och med besvär kan flera rader falla bort. Då fylls passet på med bål och höft, så att det blir fyra övningar. */
   for(const f of ['core','hinge:glutes','core','lunge'])if(x.length<Math.min(4,P.x.length)){const e=pickEx(f,used,recent);if(e){used.add(e.n);E.push(e);const b=basePrescription(e);x.push([e.n,'',`${b.sets} × ${b.reps[0]}`,'straight','',e.p==='core'?'30 s':'60 s','',0,b.sets,b.reps])}}
-  return {i:'gen-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:'GEN',t:focus,g:[...new Set(E.map(e=>MUSCLE_GROUP[e.m]))],x,theme:'raka',focus}}
+  return {i:'gen-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:'GEN',t:focus,g:[...new Set(E.map(e=>MUSCLE_GROUP[e.m]))],x,theme:'raka',focus,...(M?{stil:M.n}:{})}}
 /* Ungefärlig passlängd för upplägget, avrundad till fem minuter. */
 const upplMin=id=>{const F=upplFok(id);return Math.max(5,Math.round(F.reduce((a,f)=>a+estMinutes(upplPass(f)),0)/F.length/5)*5)};
 function upplNolla(){const st=S.settings;st.splitIdx=0;st.genCur=null;st.genOrig=null;st.genPeek={};st.genAhead=null;sugCache=null;sugIdx=0}
@@ -3548,7 +3558,7 @@ function genPeek(idx,focus){const st=S.settings;st.genPeek=st.genPeek||{};const 
   else if(pk.fast){const n=fastFarsk(pk);if(n!==pk){st.genPeek={...st.genPeek,[k]:n};markDirty('settings')}}
   regW(st.genPeek[k]);return st.genPeek[k]}
 function genCurrent(focus){
-  const st=S.settings;
+  const st=S.settings;if(st.genCur&&UPPL_GAMLA.includes(st.genCur.focus))st.genCur=null;
   if(!st.genCur||(focus&&st.genCur.focus!==focus)){const f=focus||nextFocus(),k=String(st.splitIdx||0),pk=st.genPeek&&st.genPeek[k];
     st.genCur=pk&&pk.focus===f&&!!pk.fast===fastFor(f)?pk:genFor(f);
     if(st.genPeek)st.genPeek=Object.fromEntries(Object.entries(st.genPeek).filter(([x])=>+x>+k));markDirty('settings')}
@@ -5335,7 +5345,7 @@ function upplKort(){const id=upplId();if(!planForms().includes('s')&&!id)return 
   if(!id)return `<section class="card stack" data-upplkort><h3>Färdiga styrkeupplägg</h3><p class="small muted" style="margin:0">${genMode()?'Appen bygger dina styrkepass. Vill du hellre följa ett upplägg finns det fem att välja mellan.':'Du följer ditt eget program. Det finns också fem upplägg att välja mellan.'}</p><div><button class="btn ghost sm" type="button" data-uppllista>Se uppläggen</button></div></section>`;
   const U=UPPL[id];return `<section class="card stack" data-upplkort><span class="small muted">Ditt styrkeupplägg</span><div><h2>${U.n}</h2>${upplAv()}</div><p style="margin:0">${U.kort}</p>
    <div><button class="btn ghost sm" type="button" data-uppllista>Byt upplägg</button></div></section>`}
-function upplRader(id){return upplFok(id).map(f=>{const P=UPPL_PASS[f];return `<div><strong class="small">${tesc(f)}</strong><div class="small muted">${P.fast?upplPass(f).x.map(e=>`${tesc(exNamn(e[0]))} ${esc(e[2])}`).join(' · '):P.x.map(([o,n,rep,T])=>`${n} × ${esc(rep)}${T?' i långsamt tempo':''}`).join(' · ')+(id==='vari'?'. Övningar, set, reps och tempo växlar.':'. Övningarna växlar.')}</div></div>`}).join('')}
+function upplRader(id){return upplFok(id).map(f=>{const P=UPPL_PASS[f];return `<div><strong class="small">${tesc(f)}</strong><div class="small muted">${P.fast||id==='vari'?(id==='vari'?'Till exempel ':'')+upplPass(f).x.map(e=>`${tesc(exNamn(e[0]))} ${esc(e[2])}`).join(' · '):P.x.map(([o,n,rep])=>`${n} × ${esc(rep)}`).join(' · ')+'. Övningarna växlar.'}</div></div>`}).join('')}
 function showUppl(){const nu=upplId(),st=S.settings,rad=nu?'':upplRad({level:st.level||2,goals:goalsOf(),strength:st.strength,cardio:st.cardio});sheetCtx=null;
   const L=Object.keys(UPPL).sort((a,b)=>(b===nu)-(a===nu)||(b===rad)-(a===rad));
   openSheet(`<header class="top"><div><h1 class="h1sm">Välj styrkeupplägg</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
@@ -6361,7 +6371,7 @@ function noteRecent(only){const from=dkey(addDays(new Date(),-60)),seen=new Set(
   return out}
 function showWorkout(id){
   const w=AW(WBYID[id]);if(!w)return;genSeenMark(WBYID[id]);sheetCtx={t:'w',id};const st=S.settings,DD=doneDates(),last=DD.get(String(w.i).replace(/-latt$/,''));
-  const path=w.ai?(w.ai.kalla==='beskrivning'?'Byggt efter din beskrivning':w.ai.kalla==='schema'?'Ditt schema · byggt med AI-hjälp':'Eget pass'):w.p==='GEN'&&UPPL_PASS[w.focus]?`Ditt upplägg · ${UPPL[UPPL_PASS[w.focus].u].n}`:w.fast?'Ditt schema · samma pass varje vecka':w.p==='GEN'?`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`${progN(w.p)}${w.s?' · split '+w.s:''}${w.wk!=null?' · vecka '+w.wk+' · dag '+w.d:''}`;
+  const path=w.ai?(w.ai.kalla==='beskrivning'?'Byggt efter din beskrivning':w.ai.kalla==='schema'?'Ditt schema · byggt med AI-hjälp':'Eget pass'):w.p==='GEN'&&UPPL_PASS[w.focus]?`Ditt upplägg · ${UPPL[UPPL_PASS[w.focus].u].n}${w.stil?' · '+tesc(w.stil):''}`:w.fast?'Ditt schema · samma pass varje vecka':w.p==='GEN'?`Eget pass${THEMES[w.theme]?' · '+THEMES[w.theme]:''}`:`${progN(w.p)}${w.s?' · split '+w.s:''}${w.wk!=null?' · vecka '+w.wk+' · dag '+w.d:''}`;
   const isNext=w.p==='DP'&&st.mode==='program'&&DP_SEQ.length&&String(w.i).replace(/-latt$/,'')===programNext().i;
   const note=w.p==='DP'&&st.mode==='program'&&!isNext?'Det här är inte nästa pass i programmet. Kör du det ändå ligger din plats i programmet kvar.':'';
   openSheet(`<header class="top"><div><div class="date">${ordTxt(tx(path))}</div><h1 class="h1sm">${esc(wTitle(w))}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
