@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='0f4f108623';
+const BUILD='public', VERSION='d3c62e8e6e';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -7863,6 +7863,10 @@ function ptFakta(){const L=S.log.filter(l=>l.date<=today()),F=[],d=n=>dkey(addDa
   F.push(`I dag enligt schemat: ${TYP_LAB[plannedFor(new Date())]||(EN?"Rest":'Vila')}. I morgon: ${TYP_LAB[seqType(1)]||(EN?"Rest":'Vila')}.`);
   const sv=vardag()==='av'?0:stepAvg([0,1,2,3,4,5,6].map(i=>d(i)));if(sv)F.push(`Steg per dag i snitt de senaste 7 dagarna: ${Math.round(sv)}.`);return F}
 /* Svaret från AI:n blir rader att godkänna. Det som redan gäller tas bort, och det som inte går förklaras. */
+/* PT:n lägger bara fram förslag. Meningar som låter som att något redan är ändrat tas bort ur svaret. */
+const PT_GJORT=[/(^|[^a-zåäö])jag(?!\s+(kan|ser|hittar|vet|föreslår)([^a-zåäö]|$))([^a-zåäö]|$)/i,/(^|[^a-zåäö])(är|blir)\s+(nu\s+)?(ändra[dt]e?|uppdatera[dt]e?|tillag[dt]a?|inlag[dt]a?|borttag(en|et|na)|bytta?|inställ[dt]a?)([^a-zåäö]|$)/i,
+  /\bI(['’](m|ll|ve)|\s+(am|will|have|just|chang|add|updat|remov|switch|mov|set))/,/\b(is|are|has been|have been)\s+(now\s+)?(changed|updated|added|removed|switched)\b/i];
+const ptUtanGjort=t=>t.replace(/([.!?])\s+/g,'$1\n').split('\n').filter(m=>!PT_GJORT.some(x=>x.test(m))).join(' ').trim();
 function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).filter(a=>a&&PT_A[a.id]&&typeof a.varde==='string'),har=id=>A.some(a=>a.id===id),N=aiNums(text),nej=[],R=[];let redan=false;
   A.sort((a,b)=>PT_ORD.indexOf(a.id)-PT_ORD.indexOf(b.id)).forEach(a=>{const v=a.varde;
     if(har('vecka')&&(a.id==='styrka'||a.id==='lopning'))return;if(har('program')&&a.id==='upplagg')return;
@@ -7874,7 +7878,7 @@ function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).fil
   let kvar=2-vanorNu().length+R.filter(x=>x.id==='vana_av').length;R.filter(x=>x.id==='vana_pa').forEach(x=>{if(kvar-->0)return;R.splice(R.indexOf(x),1);nej.push((EN?"You can have up to two food habits. Remove one first.":'Du kan ha högst två kostvanor. Ta bort en först.'))});
   (Array.isArray(r.kan_inte)?r.kan_inte:[]).forEach(t=>{if(typeof t==='string'&&t.length<=160&&aiTextOk(t,text))nej.push(t)});
   /* Svar på en fråga: visas bara när alla siffror finns i det som skickades. */
-  const sv=typeof r.svar==='string'?r.svar.trim():null,svar=sv&&sv.length<=400&&aiTextOk(sv,ptNu().join(' ')+' '+text)?sv:'';if(sv!==null&&!svar)nej.push((EN?"I couldn't answer that with certainty. Your numbers are under Progress.":'Jag kunde inte svara säkert på det. Dina siffror finns under Framsteg.'));
+  const sv=typeof r.svar==='string'?r.svar.trim():null,svar=sv&&sv.length<=400&&aiTextOk(sv,ptNu().join(' ')+' '+text)?ptUtanGjort(sv):'';if(sv!==null&&!svar&&!R.length)nej.push((EN?"I couldn't answer that with certainty. Your numbers are under Progress.":'Jag kunde inte svara säkert på det. Dina siffror finns under Framsteg.'));
   /* Utdrag ur texten får inte innehålla siffror som användaren inte skrivit. */
   const ut=t=>t&&[...aiNums(t)].every(n=>N.has(n))?t:text;
   const l=r.logg&&/^\d{4}-\d{2}-\d{2}$/.test(r.logg.datum||'')&&r.logg.datum<=today()&&r.logg.datum>=dkey(addDays(new Date(),-60))?{text:ut(r.logg.text),k:r.logg.datum}:null;
@@ -7940,7 +7944,7 @@ function viewPT(){const H=t=>`<header class="top"><div><h1>${EN?`PT`:`PT`}</h1><
   const m=aiMsgs.pt||'',msg=`<p class="small muted aimsg" role="status" aria-live="polite" ${m?'':'hidden'}>${tesc(m)}</p>`;
   if(ptV&&!ptV.direkt){const n=ptV.rader.filter(x=>x.pa).length,X=Object.keys(ptV.extra),en1=ptV.rader.length===1;
     const bara=ptV.svar&&!ptV.rader.length&&!X.length;return H(bara?(EN?"An answer to your question.":'Svar på din fråga.'):(EN?"Nothing changes until you say yes.":'Inget ändras förrän du säger ja.'))+`<div class="stack"><section class="card"><p class="small muted" style="margin:0 0 4px">${EN?`You wrote`:`Du skrev`}</p><p style="margin:0;overflow-wrap:anywhere">”${tesc(ptV.text)}”</p></section>
-    ${ptV.svar?`<section class="card stack" data-ptsvar><h3 style="margin:0">${EN?`The PT's answer`:`PT:n svarar`}</h3><p style="margin:0;overflow-wrap:anywhere">${tesc(ptV.svar)}</p><p class="small muted" style="margin:0">${EN?`Based on what you've logged in the app.`:`Bygger på det du har loggat i appen.`}</p></section>`:''}
+    ${ptV.svar?`<section class="card stack" data-ptsvar><h3 style="margin:0">${EN?`The PT's answer`:`PT:n svarar`}</h3><p style="margin:0;overflow-wrap:anywhere">${tesc(ptV.svar)}</p><p class="small muted" style="margin:0">${EN?`Based on what you've logged in the app.`:`Bygger på det du har loggat i appen.`}</p>${ptV.rader.length?(EN?"<p class=\"small\" style=\"margin:0\"><strong>Nothing has changed yet. The suggestion is below.</strong></p>":'<p class="small" style="margin:0"><strong>Inget är ändrat än. Förslaget finns här under.</strong></p>'):''}</section>`:''}
     ${ptV.rader.length?`<section class="card"><h3 style="margin:0 0 6px">${en1?(EN?"Do you want to change this?":'Vill du ändra det här?'):(EN?"Do you want to change these things?":'Vill du ändra de här sakerna?')}</h3>${en1?'':(EN?"<p class=\"small muted\" style=\"margin:0 0 10px\">Turn off anything you don't want to change.</p>":'<p class="small muted" style="margin:0 0 10px">Stäng av det du inte vill ändra.</p>')}${ptV.rader.map((x,i)=>{const txt=`<strong>${tesc(x.t)}</strong><span class="small muted d">${EN?`Now: ${tesc(x.f)}`:`Nu: ${tesc(x.f)}`}</span><span class="small d">${EN?`New: `:`Nytt: `}<b>${tesc(x.n)}</b></span>${x.not?`<span class="small muted d">${tesc(x.not)}</span>`:''}`;
        return en1?`<div class="ptrad"><div class="pten">${txt}</div></div>`:`<label class="setrow tog ptrad"><span>${txt}</span><input type="checkbox" class="sw" data-ptrad="${i}" ${x.pa?'checked':''}></label>`}).join('')}
      <div class="row" style="margin-top:14px"><button class="btn" type="button" data-ptgor ${n?'':'disabled'}>${ptGorTxt(n)}</button><button class="btn ghost" type="button" data-ptom>${EN?`No, change nothing`:`Nej, ändra inget`}</button></div></section>`:''}

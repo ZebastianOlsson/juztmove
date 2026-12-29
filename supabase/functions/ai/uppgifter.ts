@@ -684,6 +684,7 @@ Svara bara med JSON enligt schemat. Regler:
 - svar: bara om användaren ställer en fråga om sin egen träning, sitt schema eller sin utveckling, till exempel "Hur går det för mig?" eller "Har jag blivit starkare?". Två till fyra korta meningar på svenska i du-form, högst 350 tecken, vänligt och sakligt. Börja med själva svaret.
   Bygg svaret bara på raderna i "nu". Använd bara siffror som står där, precis som de är skrivna. Räkna aldrig ut skillnader, procent, summor eller medelvärden, och räkna inte upp antal själv. Jämför med ord, till exempel "mer än" eller "lika mycket som".
   Beskriv, men ge inga råd och lova inget. Finns svaret inte i "nu" säger du vad som saknas, till exempel "Det finns inga loggade löppass än, så det går inte att säga.". Säg inget om användaren som person, kropp eller vikt.
+  Du kan aldrig ändra något själv. Det som står i andringar visas som ett förslag som användaren måste godkänna. Skriv därför aldrig i svar att du ändrar, har ändrat, lägger till eller byter något, och nämn inte förslaget där. Svara bara på frågan.
   Vill användaren ändra något är det en ändring, inte en fråga. Allmänna frågor som inte gäller användarens egen träning hör till kan_inte: "Jag kan bara svara på frågor om din egen träning.". Annars är svar null.
 - Använd aldrig siffror som inte står i texten, utom i svar (enligt regeln ovan) och i id som kräver ett helt värde (vecka, styrka, lopning).
 - Skriv inget om vård, läkare, sjukdomar, diagnoser eller behandling. Nämner användaren smärta väljer du bara en ändring om det går, och ger inga råd.
