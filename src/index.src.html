@@ -173,7 +173,7 @@ h3{font-size:18px}
 .sectitle{font-family:var(--display);font-size:18px;letter-spacing:.02em}
 .secbody{padding:0 16px 16px;gap:16px}
 .setfield{display:flex;flex-direction:column;gap:6px}.setfield .lab,.setfield>.lab{font-size:14px;font-weight:600}
-.ptrad{padding:12px 0;border-top:1px solid var(--line)}.ptrad b{color:var(--ink)}.fbbild{display:flex;flex-direction:column;align-items:center}.fbbild img{width:72px;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.pten{display:grid;gap:4px}.ptrad{padding:12px 0;border-top:1px solid var(--line)}.ptrad b{color:var(--ink)}.fbbild{display:flex;flex-direction:column;align-items:center}.fbbild img{width:72px;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.setrow>span{display:flex;flex-direction:column;gap:2px}.setrow .d{font-weight:400}
 .stepper{display:flex;align-items:center;gap:8px;flex:none}.stepper strong{min-width:52px;text-align:center}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
@@ -7747,9 +7747,9 @@ const ptMat=(v,pa)=>{const k=K_UNDVIK.find(x=>x[0]===v),h=kostNu().undvik.includ
 const ptVana=(v,pa)=>{const x=VANA(v),h=vanorNu().some(y=>y.id===v),k=x?kostVana(x):{};return {t:k.t||'',f:h?'Kostvana':'Ingen kostvana',n:pa?'Kostvana':'Ingen kostvana',s:h===pa||!x,nej:pa&&!k.ok?`Kostvanan ”${k.t}” passar inte det du äter.`:'',gor:()=>vanaSet(v,pa)}};
 const ptEnkel=(t,nu,vis,gor,nej)=>v=>({t,f:vis(nu()),n:vis(v),s:String(nu())===String(v),nej:nej?nej(v):'',gor:()=>gor(v)});
 /* Färdiga styrkeupplägg. Står först, så att en vecka eller ett antal pass i samma text gäller ovanpå upplägget. */
-const ptProgTxt=v=>UPPL[v]?`${UPPL[v].n} (${UPPL[v].fria?'eget antal pass':plP(UPPL[v].dagar)+' i veckan'})`:'Anpassat efter dina svar';
+const ptProgTxt=v=>UPPL[v]?`${UPPL[v].n} (${UPPL[v].fria?'eget antal pass':`${plP(UPPL[v].dagar)} i veckan`})`:'Anpassat efter dina svar';
 const PT_A={
- program:v=>{const nu=upplId()||'inget';return {t:'Styrkeupplägg',f:progMode()?'Ditt eget program':ptProgTxt(nu),n:v==='inget'&&upplId()&&((S.settings.uppl.fore||{}).mode==='program')&&DP_SEQ.length?'Ditt eget program':ptProgTxt(v),s:nu===v,not:'Loggen, vikterna och löpdagarna är kvar.',gor:()=>{if(v==='inget')upplSluta();else upplValj(v)}}},
+ program:v=>{const nu=upplId()||'inget';return {t:'Styrkeupplägg',f:progMode()?'Ditt eget program':ptProgTxt(nu),n:v==='inget'&&upplId()&&((S.settings.uppl.fore||{}).mode==='program')&&DP_SEQ.length?'Ditt eget program':ptProgTxt(v),s:nu===v,not:(UPPL[v]?UPPL[v].kort+' ':'')+'Loggen, vikterna och löpdagarna är kvar.',gor:()=>{if(v==='inget')upplSluta();else upplValj(v)}}},
  upplagg:ptEnkel('Styrkepassen',()=>fastOn()?'fast':'varierat',v=>v==='fast'?'Samma övningar varje vecka':variTxt(),v=>setUpplagg(v)),
  mal:v=>{const g=[...new Set(v.split(','))],nu=goalsOf(),vis=L=>L.map(x=>GOAL_SV[x]).join(', ');return {t:'Träningsmål',f:vis(nu),n:vis(g),s:jeq(nu,g),nej:g.length>1&&g.includes('balans')?'”Allt i balans” väljs ensamt.':'',
    gor:()=>{const st=S.settings;st.goals=g;st.goal=g[0];st.genCur=null;st.splitIdx=0}}},
@@ -7883,15 +7883,16 @@ function viewPT(){const H=t=>`<header class="top"><div><h1>PT</h1></div></header
    <section class="card"><label class="setrow tog"><span><strong>Spara mina texter för att förbättra appen</strong><span class="small muted d">Frivilligt. PT:n fungerar lika bra utan. Texterna kan innehålla det du skriver om skador och hälsa. De läses av den som utvecklar appen och raderas efter 12 månader.</span></span><input type="checkbox" class="sw" data-ptval="b" ${ptVal.b?'checked':''}></label></section>
    <button class="btn" type="button" data-ptstart ${ptVal.a?'':'disabled'}>Fortsätt</button><p class="small muted" style="margin:0 6px">Du kan ändra dig och radera dina texter när som helst under Inställningar.</p>${tyck}</div>`;
   const m=aiMsgs.pt||'',msg=`<p class="small muted aimsg" role="status" aria-live="polite" ${m?'':'hidden'}>${esc(m)}</p>`;
-  if(ptV&&!ptV.direkt){const n=ptV.rader.filter(x=>x.pa).length,X=Object.keys(ptV.extra);
-    const bara=ptV.svar&&!ptV.rader.length&&!X.length;return H(bara?'Svar på din fråga.':'Välj vad som ska ändras.')+`<div class="stack"><section class="card"><p class="small muted" style="margin:0 0 4px">Du skrev</p><p style="margin:0;overflow-wrap:anywhere">”${esc(ptV.text)}”</p></section>
+  if(ptV&&!ptV.direkt){const n=ptV.rader.filter(x=>x.pa).length,X=Object.keys(ptV.extra),en1=ptV.rader.length===1;
+    const bara=ptV.svar&&!ptV.rader.length&&!X.length;return H(bara?'Svar på din fråga.':'Inget ändras förrän du säger ja.')+`<div class="stack"><section class="card"><p class="small muted" style="margin:0 0 4px">Du skrev</p><p style="margin:0;overflow-wrap:anywhere">”${esc(ptV.text)}”</p></section>
     ${ptV.svar?`<section class="card stack" data-ptsvar><h3 style="margin:0">PT:n svarar</h3><p style="margin:0;overflow-wrap:anywhere">${esc(ptV.svar)}</p><p class="small muted" style="margin:0">Bygger på det du har loggat i appen.</p></section>`:''}
-    ${ptV.rader.length?`<section class="card"><h3 style="margin:0 0 6px">PT:ns förslag</h3>${ptV.rader.map((x,i)=>`<label class="setrow tog ptrad"><span><strong>${esc(x.t)}</strong><span class="small muted d">${esc(x.f)} → <b>${esc(x.n)}</b></span>${x.not?`<span class="small muted d">${esc(x.not)}</span>`:''}</span><input type="checkbox" class="sw" data-ptrad="${i}" ${x.pa?'checked':''}></label>`).join('')}
-     <div class="row" style="margin-top:14px"><button class="btn" type="button" data-ptgor ${n?'':'disabled'}>${ptGorTxt(n)}</button><button class="btn ghost" type="button" data-ptom>Skriv om</button></div></section>`:''}
+    ${ptV.rader.length?`<section class="card"><h3 style="margin:0 0 6px">${en1?'Vill du ändra det här?':'Vill du ändra de här sakerna?'}</h3>${en1?'':'<p class="small muted" style="margin:0 0 10px">Stäng av det du inte vill ändra.</p>'}${ptV.rader.map((x,i)=>{const txt=`<strong>${esc(x.t)}</strong><span class="small muted d">Nu: ${esc(x.f)}</span><span class="small d">Nytt: <b>${esc(x.n)}</b></span>${x.not?`<span class="small muted d">${esc(x.not)}</span>`:''}`;
+       return en1?`<div class="ptrad"><div class="pten">${txt}</div></div>`:`<label class="setrow tog ptrad"><span>${txt}</span><input type="checkbox" class="sw" data-ptrad="${i}" ${x.pa?'checked':''}></label>`}).join('')}
+     <div class="row" style="margin-top:14px"><button class="btn" type="button" data-ptgor ${n?'':'disabled'}>${ptGorTxt(n)}</button><button class="btn ghost" type="button" data-ptom>Nej, ändra inget</button></div></section>`:''}
     ${X.map(k=>{const v=ptV.extra[k],K=PT_KNAPP[k];return `<section class="card stack"><div><h3 style="margin:0 0 4px">${K[0]}</h3>${k==='feedback'?'':`<p class="small muted" style="margin:0">”${esc(k==='logg'?v.text:v)}”${k==='logg'?' · '+esc(wdNamn(v.k)):''}</p>`}</div><div><button class="btn ${ptV.rader.length?'ghost':''}" type="button" data-ptvidare="${k}" ${aiBusy?'disabled':''}>${aiBusy===k?K[2]:K[1]}</button></div></section>`}).join('')}
     ${ptV.nej.length?`<section class="card"><h3 style="margin:0 0 4px">Det här gick inte</h3>${ptV.nej.map(t=>`<p class="small" style="margin:4px 0 0">${esc(t)}</p>`).join('')}</section>`:''}${msg}
     ${bara?'<div><button class="btn" type="button" data-ptny>Skriv något nytt</button></div>':ptV.rader.length?'':'<div><button class="btn ghost" type="button" data-ptom>Skriv om</button></div>'}
-    ${bara?'':'<p class="small muted" style="margin:0 6px">Inget ändras förrän du trycker. Du kan ångra efteråt.</p>'}</div>`}
+    ${bara?'':'<p class="small muted" style="margin:0 6px">Du kan ångra efteråt.</p>'}</div>`}
   const bz=aiBusy,sen=ptSenast(),bild=bz==='bild',mb=aiMsgs.bild||'';
   return H('Skriv vad du vill ändra eller veta om din träning.')+`<div class="stack"><section class="card stack aibox"><label class="f" for="ptTxt">Vad vill du ändra eller veta?<textarea id="ptTxt" rows="5" maxlength="${AI_TEXT_MAX}" autocomplete="off" data-aitxt="pt" placeholder="Skriv precis som du tänker, om träning, mat eller något annat.">${esc(aiTxt.pt||'')}</textarea></label>
     <div class="row"><button class="btn" type="button" data-ptfraga ${bz?'disabled':''}>${bz&&!bild?({logg:'Läser passet…',pass:'Bygger…',mal:'Tolkar…'})[bz]||'Tänker…':'Skicka'}</button><label class="btn ghost filebtn${bz?' disabled':''}">${bild?'Läser bilden…':'Läs in bild'}<input type="file" accept="image/*" data-aiimg ${bz?'disabled':''}></label></div>${msg}
@@ -7901,7 +7902,7 @@ function viewPT(){const H=t=>`<header class="top"><div><h1>PT</h1></div></header
    ${sen.length?`<section class="card stack"><div class="lab">Senast ändrat</div>${sen.map(h=>`<div class="row between" style="flex-wrap:nowrap;align-items:center"><div class="grow">${h.r.map(([id,v])=>{const x=ptRad(id,v);return x?`<div><strong>${esc(x.t)}:</strong> ${esc(x.n)}</div>`:''}).join('')}<div class="small muted">${esc(shortDate(dkey(new Date(h.at))))}</div></div><button class="btn ghost sm" type="button" data-ptangra="${h.at}">Ångra</button></div>`).join('')}</section>`:''}
    ${tyck}</div>`}
 const wdNamn=k=>k===today()?'idag':new Date(k+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
-const ptGorTxt=n=>n?`Ändra ${pl(n,'sak','saker')}`:'Välj minst en sak';
+const ptGorTxt=n=>ptV&&ptV.rader.length===1?'Ja, ändra':n?`Ja, ändra ${pl(n,'sak','saker')}`:'Välj minst en sak';
 /* Inställningarna för PT:n, i delen AI-hjälp. */
 const ptSetHTML=()=>`${sTog('pt','Låt AI läsa det jag skriver till PT:n',ptPa(),'Förvalt av. Behövs för PT:n. Gäller även det du skriver om skador och hälsa. Ditt namn och din e-post skickas inte.')}
    ${sTog('ptSpar','Spara mina PT-texter för att förbättra appen',ptSparPa(),'Förvalt av och frivilligt. De läses av den som utvecklar appen och raderas efter 12 månader. Stänger du av raderas de direkt.')}
