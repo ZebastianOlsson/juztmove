@@ -80,6 +80,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     net.pt = { andringar: [{ id: 'styrka', varde: '6' }, { id: 'vana_pa', varde: 'dryck' }] };
     await fraga(p, 'Sex styrkepass och mer vatten'); ok(/högst sju pass/.test(await vy(p)) && /högst två kostvanor/.test(await vy(p)) && await p.$('#ptTxt'), 'för många pass och vanor förklaras, texten är kvar');
     net.pt = {}; await fraga(p, 'blå'); ok(/gick inte att göra om texten/.test(await vy(p)) && await p.inputValue('#ptTxt') === 'blå', 'otolkbart: lugn rad och texten kvar');
+    net.pt = { andringar: [{ id: 'niva', varde: await p.evaluate(() => String(S.settings.level)) }] }; await fraga(p, 'nivån jag har'); ok(/redan inställt/.test(await vy(p)) && !/gick inte att göra om/.test(await vy(p)), 'gäller det redan sägs det, inte att texten var oklar');
     const igar = await p.evaluate(() => dkey(addDays(new Date(), -1)));
     net.pt = { andringar: [{ id: 'langd', varde: '30' }, { id: 'tid5k', varde: '28' }], logg: { text: 'sprang 5 km på 99 min', datum: igar }, feedback: true };
     net.ai = u => u === 'tolka_logg' ? { body: { resultat: { typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: null, ovningar: [] } } } : null;

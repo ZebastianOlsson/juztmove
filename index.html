@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='1e9637b080';
+const BUILD='public', VERSION='a4c593300b';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -3648,7 +3648,7 @@ const RUNS_NYB=[
  {id:'r-n2',t:'Jogga 2 + gå 1 min × 6',seg:WALK(6,2,1)},{id:'r-n3',t:'Jogga 3 + gå 1 min × 5',seg:WALK(5,3,1)},
  {id:'r-n4',t:'Jogga 5 + gå 1 min × 4',seg:WALK(4,5,1)},{id:'r-n5',t:'Jogga 8 + gå 1 min × 3',seg:WALK(3,8,1)},
  {id:'r-n6',t:'Jogga 12 + gå 1 min × 2',seg:WALK(2,12,1)},{id:'r-n7',t:'Jogga 25 min utan paus',seg:[[5,'w',(EN?"Brisk walk":'Rask promenad')],[25,'s',(EN?"Jog easily all the way":'Jogga lugnt hela vägen')],[5,'c',(EN?"Easy walk":'Lugn promenad')]]}
-].map(r=>({...r,where:'alla',cat:0,track:'nyb',desc:(EN?"Jog so easily that you can talk. If you manage the session at an effort of 7/10 or lower, you take the next step next time.":'Jogga så lugnt att du kan prata. Klarar du passet med ansträngning 7/10 eller lägre tar du nästa steg nästa gång.')}));
+].map(r=>({...r,where:'alla',cat:0,track:'nyb',desc:(EN?"Jog so easily that you can talk. If you manage the session at an effort of 6/10 or lower, you take the next step next time.":'Jogga så lugnt att du kan prata. Klarar du passet med ansträngning 6/10 eller lägre tar du nästa steg nästa gång.')}));
 const RUNS_5K=[
  {id:'r-5a',t:'6 × 2 min',cat:1,desc:(EN?"A little faster than comfortable, 1.5 min easy jog in between.":'Lite snabbare än bekvämt, 1,5 min lugn jogg emellan.'),seg:[[8,'w',(EN?"Warm-up":'Uppvärmning')],...[1,2,3,4,5,6].flatMap(i=>[[2,'h',`${EN?`Faster ${i}/6`:`Snabbare ${i}/6`}`],[1.5,'j',(EN?"Easy jog":'Lugn jogg')]]),[5,'c',(EN?"Cool-down":'Nedvarvning')]]},
  {id:'r-5b',t:'5 × 3 min',cat:1,desc:(EN?"At a speed you think you could hold for 5 km, 2 min jog in between.":'I fart du tror att du klarar 5 km i, 2 min jogg emellan.'),seg:[[8,'w',(EN?"Warm-up":'Uppvärmning')],...[1,2,3,4,5].flatMap(i=>[[3,'h',`${EN?`5 km pace ${i}/5`:`5 km-fart ${i}/5`}`],[2,'j',(EN?"Easy jog":'Lugn jogg')]]),[5,'c',(EN?"Cool-down":'Nedvarvning')]]},
@@ -7552,7 +7552,7 @@ const decSv=v=>String(Math.round(v*10)/10).replace('.',DEC);
 /* Löpning: vad löpmodellen redan bestämt. Bara för dagens första förslag. */
 function aiRunFakta(r){const F=[],st=S.settings,ne=needEasy(),L=lastRun();
   F.push(`Dagens pass: ${r.t}, ca ${r.min} min, ${passTypeLabel(r).toLowerCase()}. Mål för ansträngningen: ${decSv(rpeTarget(r))}/10.`);
-  if(r.track==='nyb')F.push(`Steg ${RUNS_NYB.indexOf(r)+1} av ${RUNS_NYB.length} i gå/jogg-spåret. Klarar du passet med ansträngning 7/10 eller lägre tar du nästa steg nästa gång.`);
+  if(r.track==='nyb')F.push(`Steg ${RUNS_NYB.indexOf(r)+1} av ${RUNS_NYB.length} i gå/jogg-spåret. Klarar du passet med ansträngning 6/10 eller lägre tar du nästa steg nästa gång.`);
   if(r.cat===3)F.push('Det här är ett pass för en lättare vecka.');
   if(st.runEase)F.push('Du har valt lättare löppass just nu.');
   if(ne.loadHigh)F.push(`Belastningen senaste veckan är ${Math.round(ne.ratio*100)} % av ditt snitt, så appen valde ett lättare pass.`);
@@ -7767,11 +7767,11 @@ const ptRad=(id,v)=>{try{return PT_A[id]?PT_A[id](String(v)):null}catch(e){retur
 function ptNu(){const st=S.settings;return [`vecka: ${ptVecka()}`,`styrka: ${+st.strength||0}`,`lopning: ${+st.cardio||0}`,`langd: ${passTid()}`,`niva: ${st.level||2}`,`utrustning: ${st.equip||'gym'}`,`mal: ${goalsOf().join(',')}`,
   `upplagg: ${fastOn()?'fast':'varierat'}`,`vila: ${st.restMode||'pass'}`,`lopniva: ${st.runLevel||'10k'}`,`lopmal: ${runGoal()||'inget'}`,`lopplats: ${st.runPref||'auto'}`,`vardag: ${vardag()}`,`steg: ${+st.stepGoal||10000}`,`pauser: ${+st.moveGoal||8}`,`tema: ${st.theme||'auto'}`]}
 /* Svaret från AI:n blir rader att godkänna. Det som redan gäller tas bort, och det som inte går förklaras. */
-function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).filter(a=>a&&PT_A[a.id]&&typeof a.varde==='string'),har=id=>A.some(a=>a.id===id),N=aiNums(text),nej=[],R=[];
+function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).filter(a=>a&&PT_A[a.id]&&typeof a.varde==='string'),har=id=>A.some(a=>a.id===id),N=aiNums(text),nej=[],R=[];let redan=false;
   A.sort((a,b)=>PT_ORD.indexOf(a.id)-PT_ORD.indexOf(b.id)).forEach(a=>{const v=a.varde;
     if(har('vecka')&&(a.id==='styrka'||a.id==='lopning'))return;
     if(/^tid/.test(a.id)&&(r.logg||!aiHasNum(N,parseInt(v,10))))return;/* tiden från ett gjort pass är inte ens bästa tid */
-    const x=ptRad(a.id,v);if(!x||!x.t||x.s||R.some(y=>y.id===a.id&&(y.v===v||!/_(pa|av|bort|med|ok)$/.test(a.id))))return;if(x.nej){nej.push(x.nej);return}
+    const x=ptRad(a.id,v);if(x&&x.t&&x.s)redan=true;if(!x||!x.t||x.s||R.some(y=>y.id===a.id&&(y.v===v||!/_(pa|av|bort|med|ok)$/.test(a.id))))return;if(x.nej){nej.push(x.nej);return}
     R.push({id:a.id,v,t:x.t,f:x.f,n:x.n,not:x.not||'',mat:!!x.mat,pa:true})});
   const ny=(id,k)=>{const x=R.find(y=>y.id===id);return x?+x.v:+S.settings[k]||0};
   if(R.some(x=>x.id==='styrka'||x.id==='lopning')&&ny(/*nyckel*/'styrka','strength')+ny('lopning','cardio')>7){nej.push((EN?"The schedule can have up to seven sessions a week.":'Schemat kan ha högst sju pass i veckan.'));[/*nyckel*/'styrka','lopning'].forEach(id=>{const i=R.findIndex(x=>x.id===id);if(i>=0)R.splice(i,1)})}
@@ -7780,7 +7780,7 @@ function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).fil
   /* Utdrag ur texten får inte innehålla siffror som användaren inte skrivit. */
   const ut=t=>t&&[...aiNums(t)].every(n=>N.has(n))?t:text;
   const l=r.logg&&/^\d{4}-\d{2}-\d{2}$/.test(r.logg.datum||'')&&r.logg.datum<=today()&&r.logg.datum>=dkey(addDays(new Date(),-60))?{text:ut(r.logg.text),k:r.logg.datum}:null;
-  return {text,rader:R,nej:[...new Set(nej)].slice(0,4),extra:{...(l?{logg:l}:{}),...(r.pass?{pass:ut(r.pass).slice(0,500)}:{}),...(r.mal?{mal:ut(r.mal).slice(0,300)}:{}),...(r.feedback?{feedback:text}:{})}}}
+  return {text,redan,rader:R,nej:[...new Set(nej)].slice(0,4),extra:{...(l?{logg:l}:{}),...(r.pass?{pass:ut(r.pass).slice(0,500)}:{}),...(r.mal?{mal:ut(r.mal).slice(0,300)}:{}),...(r.feedback?{feedback:text}:{})}}}
 const ptTom=()=>!ptV||(!ptV.rader.length&&!Object.keys(ptV.extra).length);
 /* Ritar om sidan utan att flytta den. */
 function ptRita(){if(tab==='pt'&&!$('#sheet').classList.contains('open'))render()}
@@ -7791,7 +7791,7 @@ async function ptFraga(){if(aiBusy)return;const ta=$('#ptTxt');if(ta)aiTxtSet('p
   try{r=await aiCall('pt',U,PT_TIMEOUT)}catch(e){fel=(e&&e.fel)||'serverfel'}
   if(fel){aiBusy=null;aiMsgs.pt=AI_FEL_P[fel]||AI_FEL_P.serverfel;return ptRita()}
   ptSpara(text);ptV=ptTolka(r,text);aiBusy=null;
-  if(ptTom()){aiMsgs.pt=ptV.nej.length?ptV.nej.join(' '):AI_FEL_P.otolkbart;ptV=null;return ptRita()}
+  if(ptTom()){aiMsgs.pt=ptV.nej.length?ptV.nej.join(' '):ptV.redan?(EN?"That is already set, so nothing needs to change.":'Så är det redan inställt, så inget behöver ändras.'):AI_FEL_P.otolkbart;ptV=null;return ptRita()}
   const X=Object.keys(ptV.extra);
   /* Är ett pass eller mål det enda i texten går det vidare direkt till sitt eget förslag, och texten ligger kvar här tills det är sparat. */
   if(!ptV.rader.length&&X.length===1&&X[0]!=='feedback'){ptV.direkt=true;await ptVidare(X[0],true);return}
