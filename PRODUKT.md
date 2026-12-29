@@ -77,11 +77,15 @@ Gäller allt som byggs med AI framöver.
 - Högst ett hårt pass i veckan. Långpasset blir högst 10 % längre än det längsta passet de senaste 30 dagarna. Undantag: den som är ny och inte har loggat något startar på 45 min (10 km) eller 30 min (5 km) de första 30 dagarna.
 - Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass ändrar aldrig farten, varken upp eller ner. Känns de för tunga föreslås lägre fart i timern.
 - Nybörjarspåret (gång/jogg): ett steg i taget. Känns det för tungt sänks joggfarten (`settings.nybJog`, lägst 5,5 km/h), aldrig 10 km-farten. Veckans planerade pass får aldrig backa ett steg på grund av veckotaket. 10 km-fart och beräknade tider visas inte för nybörjare.
+- Nybörjarspåret har tio steg och varje steg ska klaras två gånger med ansträngning högst 6/10. Två pass i rad på minst 8/10 ger ett steg tillbaka. `settings.runStep` är numret i passets id, inte platsen i listan, så att sparade värden alltid betyder samma pass. Nya steg får nya nummer.
 - Kom igång: målen följer de delar man valt. Utan styrka visas inget målsteg, utan löpning visas inte "Bättre kondition". Schemat börjar på dagens veckodag när frågorna är klara. Mindre viktiga frågor ligger under Fler val.
 - Nya besökare möts av en välkomstsida med Skapa konto. Enheter där någon varit inloggad (`rs-konto`) får inloggningen.
 - Ny medlem på en vilodag får knappen Starta första passet nu. Dagen byter plats med det första passet i schemat.
 - Förslag på löppass: högst tre i veckan för nybörjare, två för gravida och nyförlösta. Användaren kan höja själv.
 - Nybörjare i styrka med varierade pass har samma stora övningar per pass de första fyra veckorna. Små övningar växlar.
+- Bål och vader ska finnas med minst en gång i veckan i alla styrkescheman, även vid 30 minuter. Benpassen (annars helkroppspassen) avslutas med två korta set.
+- Efter minst sju dagar utan pass välkomnar Idag användaren, med val om ett lättare pass eller att börja om veckan. Aldrig något om vad som missats.
+- Morgonrörlighet och Efter skrivbordet slutar med en till två minuters styrka för nacke och axlar, med gummiband om man har ett, annars mot vägg.
 - Ändra-rutan visar först Byt pass, Flytta passet till i morgon och Vila idag. Allt annat ligger under Fler val.
 - Avstämningen kommer en gång i veckan om inget annat är valt. Framsteg jämför med samma veckodag förra veckan, aldrig en halv vecka med en hel.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.

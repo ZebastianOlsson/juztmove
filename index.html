@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='a4c593300b';
+const BUILD='public', VERSION='67390ac152';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -622,13 +622,13 @@ const WBYID = Object.fromEntries(WORKOUTS.map(w=>[w.i,w]));
 const GROUPS = ['Ben','Bröst','Rygg','Axlar','Armar','Vader','Bål','Nacke'];
 
 const MOBILITY = [
- {id:'mob-morgon',t:'Morgonrörlighet',min:8,items:[
+ {id:'mob-morgon',t:'Morgonrörlighet',min:9,items:[
   ['Katt–ko',60,(EN?"Slowly, follow your breath.":'Långsamt, följ andningen.')],['World\'s greatest stretch',90,(EN?"45 s per side.":'45 s per sida.')],
   ['Höftrotation 90/90',90,(EN?"Switch sides every 15 seconds.":'Byt sida var 15:e sekund.')],['Bröstryggsrotation på knä',60,(EN?"30 s per side.":'30 s per sida.')],
-  ['Djup knäböj, håll',60,(EN?"Elbows against your knees.":'Armbågar mot knäna.')],['Framåtfällning, mjuka knän',60,(EN?"Let your head hang.":'Låt huvudet hänga.')],['Axelcirklar med pinne',60,(EN?"Wide grip.":'Bred fattning.')]]},
- {id:'mob-kontor',t:'Efter skrivbordet',min:6,items:[
+  ['Djup knäböj, håll',60,(EN?"Elbows against your knees.":'Armbågar mot knäna.')],['Framåtfällning, mjuka knän',60,(EN?"Let your head hang.":'Låt huvudet hänga.')],['Axelcirklar med pinne',60,(EN?"Wide grip.":'Bred fattning.')],[(EN?"Wall push-ups":'Armhävningar mot vägg'),60,(EN?"Easy pace. Short strength work for shoulders and neck.":'Lugn takt. Kort styrka för axlar och nacke.')]]},
+ {id:'mob-kontor',t:'Efter skrivbordet',min:8,items:[
   ['Höftböjarstretch i utfall',90,(EN?"45 s per side, squeeze your glutes.":'45 s per sida, spänn rumpan.')],['Bröstöppnare i dörrkarm',60,''],
-  ['Nackrullning',45,(EN?"Slowly in both directions.":'Långsamt åt båda håll.')],['Barnets position',60,(EN?"Arms far out in front.":'Armarna långt fram.')],['Hamstring på rygg med band',90,(EN?"45 s per side.":'45 s per sida.')]]},
+  ['Nackrullning',45,(EN?"Slowly in both directions.":'Långsamt åt båda håll.')],['Barnets position',60,(EN?"Arms far out in front.":'Armarna långt fram.')],['Hamstring på rygg med band',90,(EN?"45 s per side.":'45 s per sida.')],[(EN?"Wall push-ups":'Armhävningar mot vägg'),120,(EN?"Easy pace, rest when you need to. Strength for shoulders and neck.":'Lugn takt, vila när du behöver. Styrka för axlar och nacke.')]]},
  {id:'mob-yoga',t:'Yogaflöde 15',min:15,items:[
   ['Solhälsning A',180,(EN?"3 rounds at an easy pace.":'3 varv i lugnt tempo.')],['Krigaren II',120,(EN?"60 s per side.":'60 s per sida.')],['Triangeln',120,(EN?"60 s per side.":'60 s per sida.')],
   ['Duvan',180,(EN?"90 s per side.":'90 s per sida.')],['Bron',90,'3 × 30 s.'],['Liggande vridning',120,(EN?"60 s per side.":'60 s per sida.')],['Avslappning',90,'']]},
@@ -1549,7 +1549,7 @@ function rankRuns0(afterToday){
   const where=runWhere(), tr=S.settings.runLevel||'10k';
   const _ne=needEasy();
   if((S.settings.runEase||_ne.loadHigh||_ne.twoHard)&&tr!=='nyb'){const easy=tr==='5k'?['r-5d','r-5e']:where==='ute'?['r-lugn']:['r-fartlek','r-prog','r-lat'];const e=easy.map(id=>RUNS.find(r=>r.id===id));return e.concat(RUNS.filter(r=>!e.includes(r)&&(tr==='5k'?r.track==='5k':(r.where===(where==='ute'?'ute':'band')))))}
-  if(tr==='nyb'){const i=Math.min(S.settings.runStep||0,RUNS_NYB.length-1);return [RUNS_NYB[i],...RUNS_NYB.filter((_,j)=>j!==i)]}
+  if(tr==='nyb'){const i=nybPos();return [RUNS_NYB[i],...RUNS_NYB.filter((_,j)=>j!==i)]}
   if(tr==='5k'){const mon=monday(new Date());const n=S.log.filter(l=>l.type==='löpning'&&new Date(l.date)>=mon&&l.date!==today()).length;
     const cat=(n===0)===(S.settings.runStyle!=='lugnt')?1:2;const list=RUNS_5K.filter(r=>r.cat===cat);const last=[...S.log].reverse().find(l=>l.type==='löpning'&&list.some(r=>r.id===l.rid));
     const i=last?(list.findIndex(r=>r.id===last.rid)+1)%list.length:0;const f=list.slice(i).concat(list.slice(0,i));return f.concat(RUNS_5K.filter(r=>!f.includes(r)))}
@@ -2318,7 +2318,7 @@ const ANIM_VAR=[
  [/enbens.*mark|(single|one).?leg.*(deadlift|rdl)/,'sldl'],[/^rumänska marklyft$|barbell.*(romanian|rdl|stiff)|(romanian|rdl|stiff).*barbell/,'rdlbar'],[/lårcurl med handduk/,'towelcurl'],[/hip thrust.*(hantel|dumbbell)|dumbbell hip thrust/,'hipthrustdb'],[/enbens höftlyft|(single|one).?leg.*(bridge|hip lift)/,'bridge1'],
  [/ryggresning|hyperext|back ext/,'backext'],
  [/tåpress|calf press|leg press calf/,'calfpress'],[/sittande tåhäv|seated calf/,'calfseat'],[/enbens tåhäv|(single|one).?leg calf/,'calf1'],
- [/fötterna upphöjda|decline push|feet.?elevated/,'pushupfeet'],[/armhävningar? mot bänk|incline push/,'pushupbench'],[/armhävningar? mot vägg|wall push/,'wallpushup'],[/diamant|diamond/,'diamond'],[/dips mot bänk|bench dip/,'dipsbench'],
+ [/fötterna upphöjda|decline push|feet.?elevated/,'pushupfeet'],[/armhävningar? mot bänk|incline push/,'pushupbench'],[/armhävningar? mot vägg|wall push/,'wallpushup'],[/axellyft med gummiband|band lateral/,'bandlateral'],[/diamant|diamond/,'diamond'],[/dips mot bänk|bench dip/,'dipsbench'],
  [/enarms.*rodd|(one|single).?arm.*(dumbbell|db).*row|(dumbbell|db).*(one|single).?arm.*row/,'onerow'],[/bröststödd|chest.?supported.*(dumbbell|db)/,'chestrow'],[/rodd i maskin|machine.*row|chest.?supported/,'machrow'],[/\bt-bar\b|landmine row/,'tbar'],[/(incline|seal).*row/,'chestrow'],[/(smith|yates).*row/,'barrow'],[/^(?!.*(preacher|cable|barbell|bar curl|leg|lår|hamstring|nordic)).*(seated|sittande).*curl/,'seatcurl'],[/handduk i dörr/,'doorrow'],
  [/shrug.*(skivstång|barbell)|barbell shrug/,'shrugbar'],[/över huvudet i kabel|cable.*overhead.*ext|overhead.*cable/,'overheadcable'],
  [/sidoplanka på knä|side plank.*knee/,'sideplankknee'],[/bird dog/,'birddog'],[/suitcase/,'suitcase'],[/elephant/,'elephant'],[/cirklar med pinne/,'stickcircle'],[/vadstretch, böjt/,'calfstretchbent'],[/hamstring på trappsteg/,'hamstep']
@@ -2632,6 +2632,8 @@ const HOWTO={
  'Golvpress med hantlar':'Ligg på golvet med böjda knän. Sänk hantlarna tills överarmarna nuddar golvet och pressa upp.',
  'Armhävningar':'Sätt händerna lite bredare än axlarna och håll kroppen rak från huvud till häl. Sänk bröstet mot golvet och tryck upp.',
  'Armhävningar med fötterna upphöjda':'Lägg fötterna på en bänk och gör armhävningar. Håll magen spänd så att höften inte hänger.',
+ 'Armhävningar mot vägg':'Stå en armlängd från väggen med händerna i axelhöjd. Böj armarna tills näsan nästan når väggen och tryck ifrån med rak kropp.',
+ 'Axellyft med gummiband':'Stå på bandet och håll i ändarna. Lyft armarna ut åt sidan till axelhöjd med låga axlar och sänk långsamt.',
  'Armhävningar mot bänk':'Sätt händerna på en bänk eller bordskant och gå bak med fötterna. Sänk bröstet mot kanten med rak kropp och tryck ifrån.',
  'Dips':'Håll dig uppe i parallella stänger med raka armar. Luta dig lätt framåt och sänk tills överarmarna är parallella med golvet. Tryck upp igen.',
  'Lutande bröstpress i maskin':'Ställ in sitsen så att handtagen är i höjd med övre delen av bröstet. Pressa snett uppåt tills armarna är nästan raka och för tillbaka kontrollerat.',
@@ -2870,6 +2872,8 @@ const HOWTO_EN={
  'Golvpress med hantlar':'Lie on the floor with your knees bent. Lower the dumbbells until your upper arms touch the floor and press up.',
  'Armhävningar':'Place your hands slightly wider than your shoulders and keep your body straight from head to heels. Lower your chest towards the floor and push up.',
  'Armhävningar med fötterna upphöjda':'Place your feet on a bench and do push-ups. Keep your core tight so your hips do not sag.',
+ 'Armhävningar mot vägg':'Stand an arm\'s length from the wall with your hands at shoulder height. Bend your arms until your nose almost touches the wall and push away with a straight body.',
+ 'Axellyft med gummiband':'Stand on the band and hold the ends. Lift your arms out to shoulder height, keep your shoulders low and lower slowly.',
  'Armhävningar mot bänk':'Place your hands on a bench or the edge of a table and walk your feet back. Lower your chest towards the edge with a straight body and push away.',
  'Dips':'Hold yourself up on parallel bars with straight arms. Lean slightly forward and lower until your upper arms are parallel to the floor. Push back up.',
  'Lutande bröstpress i maskin':'Adjust the seat so the handles are level with your upper chest. Press up and forward until your arms are almost straight and return with control.',
@@ -3176,10 +3180,10 @@ const UPPL={
  vari:{n:(EN?"Mix":'Mix'),dagar:4,ob:(EN?"4 different sessions. Heavy, slow and high-rep work in the same session.":'4 olika pass. Tungt, långsamt och många reps i samma pass.'),fria:1,lv:2,kort:(EN?"New exercises from session to session. Heavy sets with few reps, light sets with many reps and slow tempos in the same session.":'Nya övningar från pass till pass. Tunga set med få reps, lätta set med många reps och långsamma tempon i samma pass.'),vem:(EN?"For you if you like variety.":'För dig som vill ha omväxling.'),oka:(EN?"Exercises, sets, reps and tempo change every time. Each session has one heavy lift, one exercise at a slow tempo and lighter exercises with many reps.":'Övningar, set, reps och tempo växlar varje gång. Varje pass har ett tungt lyft, en övning i långsamt tempo och lättare övningar med många reps.')}};
 const UPPL_TEMPO=['4:2:1:2','3:1:1:1','4:0:1:1'];
 const UPPL_PASS={
- 'Hela kroppen 1':{u:'kom',fast:1,x:[['Benpress',2,'10'],['Bröstpress i maskin',2,'10'],['Sittande kabelrodd',2,'10'],['Rumänska marklyft med hantlar',2,'10'],['Planka',2,'30 s']]},
+ 'Hela kroppen 1':{u:'kom',fast:1,x:[['Benpress',2,'10'],['Bröstpress i maskin',2,'10'],['Sittande kabelrodd',2,'10'],['Rumänska marklyft med hantlar',2,'10'],['Stående tåhävningar',2,'12'],['Planka',2,'30 s']]},
  'Hela kroppen 2':{u:'kom',fast:1,x:[['Gobletknäböj',2,'10'],['Latsdrag',2,'10'],['Lutande hantelpress',2,'10'],['Liggande lårcurl',2,'10'],['Dead bug',2,'10']]},
  'Baslyft 1':{u:'grund',fast:1,x:[['Knäböj med skivstång',3,'5'],['Bänkpress',3,'5'],['Skivstångsrodd',3,'8'],['Planka',3,'45 s']]},
- 'Baslyft 2':{u:'grund',fast:1,x:[['Marklyft',3,'5'],['Militärpress',3,'5'],['Latsdrag',3,'8'],['Bakåtutfall',2,'10']]},
+ 'Baslyft 2':{u:'grund',fast:1,x:[['Marklyft',3,'5'],['Militärpress',3,'5'],['Latsdrag',3,'8'],['Bakåtutfall',2,'10'],['Stående tåhävningar',2,'12']]},
  'Baslyft 3':{u:'grund',fast:1,x:[['Knäböj med skivstång',3,'5'],['Bänkpress',3,'5'],['Sittande kabelrodd',3,'8'],['Rumänska marklyft',3,'8']]},
  'Överkropp 1':{u:'over',fast:1,x:[['Bänkpress',4,'8'],['Skivstångsrodd',4,'8'],['Lutande hantelpress',2,'10'],['Axelpress med hantlar',2,'10'],['Latsdrag',3,'10'],['Sidolyft med hantlar',2,'12'],['Hantelcurl',2,'12'],['Triceps pressdown med rep',2,'12']]},
  'Underkropp 1':{u:'over',fast:1,x:[['Knäböj med skivstång',4,'8'],['Rumänska marklyft',4,'8'],['Benpress',3,'10'],['Liggande lårcurl',3,'12'],['Stående tåhävningar',3,'15'],['Kabelcrunch på knä',3,'12']]},
@@ -3201,10 +3205,11 @@ const upplId=()=>{const u=S.settings.uppl;return u&&UPPL[u.id]&&(S.settings.mode
 const fastFor=f=>upplId()?!!(UPPL_PASS[f]||{}).fast:fastOn();
 /* Passlängden som gäller: upplägget har en egen (0 = hela passet), annars den vanliga. */
 const passTid=()=>{const st=S.settings;return upplId()?+st.uppl.min||0:st.mode==='gen'||!WORKOUTS.length?+st.minutes||45:+st.maxMin||0};
-/* Kortar ett pass till passlängden: de sista, mindre övningarna först (ner till fyra), sedan färre set, sist ner till tre övningar.
+/* Kortar ett pass till passlängden: de sista, mindre övningarna först (ner till fyra, bål och vader sparas), sedan färre set, sist ner till tre övningar.
    De stora lyften ligger först i passen och är alltid kvar. */
+const balVad=n=>['core','calf'].includes((EXDB.find(q=>q.n===n)||{}).p);
 function upplKorta(x,m){const lang=()=>estMinutes({x})>m+3,set=n=>x.forEach(e=>{if(e[8]>n){e[8]=n;e[9]=e[9].slice(0,n);e[2]=`${n} × ${e[9][0]}`}});
-  if(!m)return x;while(lang()&&x.length>4)x.pop();for(const n of [3,2])if(lang())set(n);while(lang()&&x.length>3)x.pop();return x}
+  if(!m)return x;while(lang()&&x.length>4){let i=x.length-1;while(i>1&&balVad(x[i][0]))i--;x.splice(i>1?i:x.length-1,1)}for(const n of [3,2])if(lang())set(n);while(lang()&&x.length>3)x.pop();return x}
 function upplPass(focus,hela){const P=UPPL_PASS[focus],used=new Set(),recent=recentGenNames(4),E=[],tempo=UPPL_TEMPO[Math.floor(Math.random()*UPPL_TEMPO.length)],iss=effIssues();
   const ok=e=>e&&equipOk(e)&&!used.has(e.n)&&!isAvoided(e.n)&&!groupAvoided(e.n)&&!e.st.some(t=>iss.includes(t));
   const lik=e=>e.p==='iso'?`iso:${e.m}`:e.p==='hinge'||e.p==='squat'||e.p==='push-h'?`${e.p}:${e.m}`:e.p==='pull-v'?'pull-v|pull-h':e.p;
@@ -3218,7 +3223,7 @@ function upplPass(focus,hela){const P=UPPL_PASS[focus],used=new Set(),recent=rec
     return [e.n,'',`${sets} × ${re}`,'straight',T&&!e.t?tempo:'',vila,'',0,sets,Array(sets).fill(String(re))]}).filter(Boolean);
   /* Utan redskap och med besvär kan flera rader falla bort. Då fylls passet på med bål och höft, så att det blir fyra övningar. */
   for(const f of ['core','hinge:glutes','core','lunge'])if(x.length<Math.min(4,P.x.length)){const e=pickEx(f,used,recent);if(e){used.add(e.n);E.push(e);const b=basePrescription(e);x.push([e.n,'',`${b.sets} × ${b.reps[0]}`,'straight','',e.p==='core'?'30 s':'60 s','',0,b.sets,b.reps])}}
-  if(!hela)E.length=upplKorta(x,passTid()).length;
+  if(!hela){upplKorta(x,passTid());const kvar=new Set(x.map(e=>e[0]));E.splice(0,E.length,...E.filter(e=>kvar.has(e.n)))}
   return {i:'gen-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:'GEN',t:focus,g:[...new Set(E.map(e=>MUSCLE_GROUP[e.m]))],x,theme:'raka',focus}}
 /* Ungefärlig passlängd för upplägget, avrundad till fem minuter. */
 const upplMin=id=>{const F=upplFok(id);return Math.max(5,Math.round(F.reduce((a,f)=>a+estMinutes(upplPass(f)),0)/F.length/5)*5)};
@@ -3357,10 +3362,15 @@ function genWorkout0(focus,fast){
   /* Korta pass tar de första övningarna. Heter passet något med bål ska det finnas minst en bålövning även då. */
   const urval=n=>{const a=items.slice(0,n);if(n>=2&&/bål/i.test(focus)&&!a.some(e=>e.p==='core')){const c=items.find(e=>e.p==='core');if(c)a[n-1]=c}return a};
   const SPECIAL=['tib','backwalk','stretch','stepdown'];
+  /* Bål och vader varje vecka: benpassen avslutas med båda, annars helkroppspassen med en var (ett pass i veckan: båda). Två set, så att de får plats även i korta pass. */
+  const P0=splitPlan(),BEN=/^(Ben|Underkropp|Baksida|Rumpa|Knästarka)/,HEL=/helkropp/i,harBen=P0.some(f=>BEN.test(f)),hi=P0.filter(f=>HEL.test(f)).indexOf(focus);
+  const slut=(BEN.test(focus)?['calf',...(P0.some(f=>/bål/i.test(f))?[]:['core'])]:HEL.test(focus)&&!harBen?(strengthCount()<=1?['core','calf']:[hi%2===1?'calf':'core']):[])
+    .map(p=>items.find(e=>e.p===p)||(e=>{if(e)used.add(e.n);return e})(pick(p))).filter(Boolean);
+  const med=n=>{const a=urval(n);return a.concat(slut.filter(e=>!a.some(q=>q.p===e.p)))};
   /* Bygger passet med de n första övningarna. adj > 0 lägger till set, adj < 0 tar bort set (minst 2). */
   const build=(n,adj)=>{
-    let rows=urval(n).map(e=>{const p=basePrescription(e);return {e,sets:p.sets,reps:[...p.reps],scheme:'straight',tempo:'',note:''}});
-    const elig=rows.filter(r=>!r.e.t&&r.e.p!=='backwalk');
+    const bas0=urval(n);let rows=med(n).map(e=>{const p=basePrescription(e),q=bas0.includes(e)?p.sets:Math.min(2,p.sets);return {e,sets:q,reps:p.reps.slice(0,q),scheme:'straight',tempo:'',note:''}});
+    const elig=rows.filter(r=>!r.e.t&&r.e.p!=='backwalk'&&(adj>0||r.sets>2));
     for(let k=0;k<Math.abs(adj)&&elig.length;k++){const r=adj>0?elig[k%elig.length]:elig[elig.length-1-(k%elig.length)];
       if(adj>0){if(r.sets<5){r.sets++;r.reps.push(r.reps[r.reps.length-1])}}else if(r.sets>2){r.sets--;r.reps.pop()}}
     const comp=rows.filter(r=>r.e.c&&!r.e.t&&r.e.eq!=='k'&&!SPECIAL.includes(r.e.p)), iso=rows.filter(r=>!r.e.c&&!r.e.t&&r.e.p!=='core'&&r.e.eq!=='k'&&r.e.eq!=='gk'&&!SPECIAL.includes(r.e.p));
@@ -3387,10 +3397,10 @@ function genWorkout0(focus,fast){
   for(let n=Math.min(2,items.length);n<=items.length;n++){const x=build(n,0),d=off(x);if(!best||d<best.d)best={n,x,d}}
   if(!best)best={n:0,x:[],d:0};
   if(best.n&&best.d>mins*0.08){const dir=estMinutes({x:best.x})<mins?1:-1;
-    for(let k=1;k<=10;k++){const x=build(best.n,dir*k),d=off(x);if(d<best.d)best={n:best.n,x,d};else break}}
+    for(let k=1;k<=10;k++){const x=build(best.n,dir*k),d=off(x);if(d<best.d)best={n:best.n,x,d};else if(d>best.d)break}}
   /* Känslan efter tidigare pass styr: tungt → ett set mindre per övning, lätt två gånger på samma fokus → ett set mer. */
   const fa=fast?null:genAdj(focus);if(fa&&best.n){best={...best,x:build(best.n,fa.adj*best.n)}}
-  const groups=[...new Set(urval(best.n).map(e=>MUSCLE_GROUP[e.m]))];
+  const groups=[...new Set(med(best.n).map(e=>MUSCLE_GROUP[e.m]))];
   return {i:'gen-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),p:'GEN',t:focus,g:groups,x:best.x,theme,focus,...(fa?{why:fa.why,adj:fa.adj}:{})};
 }
 /* ---------- Samma pass varje vecka ----------
@@ -3647,8 +3657,23 @@ const RUNS_NYB=[
  {id:'r-n0',t:'Gå/jogga 1 + 2 min × 6',seg:WALK(6,1,2)},{id:'r-n1',t:'Gå/jogga 1 + 1,5 min × 8',seg:WALK(8,1,1.5)},
  {id:'r-n2',t:'Jogga 2 + gå 1 min × 6',seg:WALK(6,2,1)},{id:'r-n3',t:'Jogga 3 + gå 1 min × 5',seg:WALK(5,3,1)},
  {id:'r-n4',t:'Jogga 5 + gå 1 min × 4',seg:WALK(4,5,1)},{id:'r-n5',t:'Jogga 8 + gå 1 min × 3',seg:WALK(3,8,1)},
- {id:'r-n6',t:'Jogga 12 + gå 1 min × 2',seg:WALK(2,12,1)},{id:'r-n7',t:'Jogga 25 min utan paus',seg:[[5,'w',(EN?"Brisk walk":'Rask promenad')],[25,'s',(EN?"Jog easily all the way":'Jogga lugnt hela vägen')],[5,'c',(EN?"Easy walk":'Lugn promenad')]]}
-].map(r=>({...r,where:'alla',cat:0,track:'nyb',desc:(EN?"Jog so easily that you can talk. If you manage the session at an effort of 6/10 or lower, you take the next step next time.":'Jogga så lugnt att du kan prata. Klarar du passet med ansträngning 6/10 eller lägre tar du nästa steg nästa gång.')}));
+ {id:'r-n6',t:'Jogga 12 + gå 1 min × 2',seg:WALK(2,12,1)},
+ {id:'r-n8',t:(EN?"Jog 15 + walk 1 + jog 8 min":'Jogga 15 + gå 1 + jogga 8 min'),seg:[[5,'w',(EN?"Brisk walk":'Rask promenad')],[15,'h',(EN?"Jog 1/2 – at a chatty pace":'Jogga 1/2 – i pratfart')],[1,'j',(EN?"Walk":'Gå')],[8,'h',(EN?"Jog 2/2 – at a chatty pace":'Jogga 2/2 – i pratfart')],[5,'c',(EN?"Easy walk":'Lugn promenad')]]},
+ {id:'r-n9',t:(EN?"Jog 20 min without a break":'Jogga 20 min utan paus'),seg:[[5,'w',(EN?"Brisk walk":'Rask promenad')],[20,'s',(EN?"Jog easily all the way":'Jogga lugnt hela vägen')],[5,'c',(EN?"Easy walk":'Lugn promenad')]]},{id:'r-n7',t:'Jogga 25 min utan paus',seg:[[5,'w',(EN?"Brisk walk":'Rask promenad')],[25,'s',(EN?"Jog easily all the way":'Jogga lugnt hela vägen')],[5,'c',(EN?"Easy walk":'Lugn promenad')]]}
+].map(r=>({...r,where:'alla',cat:0,track:'nyb',desc:(EN?"Jog so easily that you can talk. Once you have managed the session twice at an effort of 6/10 or lower, you take the next step.":'Jogga så lugnt att du kan prata. När du har klarat passet två gånger med ansträngning 6/10 eller lägre tar du nästa steg.')}));
+/* settings.runStep sparas som förut: siffran är numret i passets id (0–7, nya steg får 8 och uppåt), inte platsen i listan. Så betyder redan sparade värden samma sak
+   när steg läggs till emellan. nybPos = platsen i RUNS_NYB. settings.runStegAt = när man kom till steget (saknas = alla loggade pass räknas). */
+const nybPos=()=>Math.max(0,RUNS_NYB.findIndex(r=>r.id==='r-n'+Math.max(0,Math.min(RUNS_NYB.length-1,+S.settings.runStep||0))));
+const nybSatt=i=>{S.settings.runStep=+RUNS_NYB[i].id.slice(3);S.settings.runStegAt=Date.now()};
+const NYB_GGR=2;
+/* Passen på det nuvarande steget sedan man kom dit, utan skonsamma varianter. */
+const nybLogg=r=>S.log.filter(l=>l.type==='löpning'&&l.rid===r.id&&!l.gentle&&(l.ts||0)>(+S.settings.runStegAt||0));
+/* Två klarade pass (högst 6/10) ger nästa steg. Två tunga i rad (minst 8/10) ger ett steg tillbaka. Annars samma steg igen. */
+function nybEfter(r){const st=S.settings,i=RUNS_NYB.indexOf(r);if(i<0||i!==nybPos())return '';const L=nybLogg(r),ok=L.filter(l=>+l.rpe<=6).length,sist=+(L[L.length-1]||{}).rpe||0;
+  if(ok>=NYB_GGR&&sist<=6){if(i>=RUNS_NYB.length-1){st.runLevel='5k';/* Lugna pass (0,75 × 10 km-farten) fortsätter i joggfarten. */st.v10=Math.round((+st.nybJog||7)/0.75*100)/100;return (EN?"25 minutes without a break, twice – you move on to the 5 km track! ":'25 minuter utan paus, två gånger – du går vidare till 5 km-spåret! ')}
+    nybSatt(i+1);return (EN?"Next time we take the next step: ":'Nästa gång tar vi nästa steg: ')+RUNS_NYB[i+1].t+'. '}
+  if(i>0&&L.length>1&&L.slice(-2).every(l=>+l.rpe>=8)){nybSatt(i-1);return (EN?"We take an easier step next time: ":'Vi tar ett lugnare steg nästa gång: ')+RUNS_NYB[i-1].t+'. '}
+  return sist<=6?(EN?"Good! Once more at the same level, then comes the next step. ":'Bra! En gång till på samma nivå, sedan kommer nästa steg. '):(EN?"We stay on the same step until it feels easier. ":'Vi stannar på samma steg tills det känns lugnare. ')}
 const RUNS_5K=[
  {id:'r-5a',t:'6 × 2 min',cat:1,desc:(EN?"A little faster than comfortable, 1.5 min easy jog in between.":'Lite snabbare än bekvämt, 1,5 min lugn jogg emellan.'),seg:[[8,'w',(EN?"Warm-up":'Uppvärmning')],...[1,2,3,4,5,6].flatMap(i=>[[2,'h',`${EN?`Faster ${i}/6`:`Snabbare ${i}/6`}`],[1.5,'j',(EN?"Easy jog":'Lugn jogg')]]),[5,'c',(EN?"Cool-down":'Nedvarvning')]]},
  {id:'r-5b',t:'5 × 3 min',cat:1,desc:(EN?"At a speed you think you could hold for 5 km, 2 min jog in between.":'I fart du tror att du klarar 5 km i, 2 min jogg emellan.'),seg:[[8,'w',(EN?"Warm-up":'Uppvärmning')],...[1,2,3,4,5].flatMap(i=>[[3,'h',`${EN?`5 km pace ${i}/5`:`5 km-fart ${i}/5`}`],[2,'j',(EN?"Easy jog":'Lugn jogg')]]),[5,'c',(EN?"Cool-down":'Nedvarvning')]]},
@@ -4377,7 +4402,7 @@ function viewAhead(){
     const rOn=!!a.r&&!!painNow()&&gentleSel('r');if(rOn)a.r=gentleRun(a.r);
     if(a.r) body=`<h2>${tesc(a.r.t)}</h2>${painNow()?gentleRowR(rOn):''}<div class="row"><span class="pill run">${tesc(passTypeLabel(a.r))}</span><span class="small muted num">${EN?`about ${a.r.min} min`:`ca ${a.r.min} min`}</span></div><p style="margin:0">${tesc(runDesc(a.r))}</p>${runOverviewHTML(a.r)}<p class="small muted" style="margin:0">${EN?`The speeds may be adjusted depending on how the earlier sessions feel.`:`Farterna kan justeras efter hur passen innan känns.`}</p>`;
     else body=`<h2>${EN?`Run`:`Löppass`}</h2><p class="small muted" style="margin:0">${EN?`Which session it will be depends on how the next few sessions go.`:`Vilket pass det blir bestäms av hur de närmaste passen går.`}</p>`;
-  } else if(a.typ==='m'){body=`<h2>${tesc(a.m.t)}</h2><p class="small muted" style="margin:0">${EN?`Recovery day${vardagFull()?(EN?": mobility, a walk and movement breaks":': rörlighet, promenad och rörelsepauser'):''}. The mobility session:`:`Återhämtningsdag${vardagFull()?(EN?": mobility, a walk and movement breaks":': rörlighet, promenad och rörelsepauser'):''}. Rörlighetspasset:`}</p>${peekList(a.m.items.map(it=>[it[0],mmss(it[1])+(it[2]?' · '+it[2]:'')]))}<button class="btn ghost" type="button" data-mobpeek="${a.m.id}">${EN?`Look through the movements`:`Titta igenom rörelserna`}</button>`}
+  } else if(a.typ==='m'){body=`<h2>${tesc(a.m.t)}</h2><p class="small muted" style="margin:0">${EN?`Recovery day${vardagFull()?(EN?": mobility, a walk and movement breaks":': rörlighet, promenad och rörelsepauser'):''}. The mobility session:`:`Återhämtningsdag${vardagFull()?(EN?": mobility, a walk and movement breaks":': rörlighet, promenad och rörelsepauser'):''}. Rörlighetspasset:`}</p>${peekList(mobMedBand(a.m).items.map(it=>[it[0],mmss(it[1])+(it[2]?' · '+it[2]:'')]))}<button class="btn ghost" type="button" data-mobpeek="${a.m.id}">${EN?`Look through the movements`:`Titta igenom rörelserna`}</button>`}
   else body=`<h2>${EN?`Rest`:`Vila`}</h2>`;
   let act='';
   if(doneToday) act=(EN?"<p class=\"small muted\" style=\"margin:0\">Today’s session is already done – this one stays on its day.</p>":'<p class="small muted" style="margin:0">Dagens pass är redan klart – det här ligger kvar till sin dag.</p>');
@@ -4497,7 +4522,7 @@ function viewToday(){
    ${kRow()}
    <div class="stack">
    ${weekStrip()}
-   ${wait&&!pauseNow()&&(plan==='s'||plan==='r')?`<div class="note waitnote" role="status"><strong>${EN?`Your session has been waiting since ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`:`Ditt pass har väntat sedan ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`}</strong>${EN?` Do it today, postpone it or skip it – the schedule continues from there.`:` Kör det idag, skjut upp det eller hoppa över – schemat fortsätter därifrån.`}<div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-skipwait>${EN?`Skip it`:`Hoppa över det`}</button></div></div>`:''}
+   ${wait&&wait.days>=7&&S.log.length&&!pauseNow()&&(plan==='s'||plan==='r')?valkommen(d):wait&&!pauseNow()&&(plan==='s'||plan==='r')?`<div class="note waitnote" role="status"><strong>${EN?`Your session has been waiting since ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`:`Ditt pass har väntat sedan ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`}</strong>${EN?` Do it today, postpone it or skip it – the schedule continues from there.`:` Kör det idag, skjut upp det eller hoppa över – schemat fortsätter därifrån.`}<div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-skipwait>${EN?`Skip it`:`Hoppa över det`}</button></div></div>`:''}
    ${(()=>{const pa=S.settings.painAlert;if(!pa||daysBetween(pa.date,today())>10)return '';return `<section class="card stack backupcard"><h3>${EN?`${tesc(tx(pa.area||'').toLowerCase())} pain (${pa.score}/10)`:`Ont i ${tesc(tx(pa.area||'').toLowerCase())} (${pa.score}/10)`}</h3><p class="small" style="margin:0">${EN?`You have reported pain: ${tesc(tx(pa.area||'').toLowerCase())}. Your sessions stay the same, but on upcoming leg sessions and runs you can choose a gentler alternative.`:`Du har angett ont i ${tesc(tx(pa.area||'').toLowerCase())}. Passen är som vanligt, men på kommande benpass och löppass kan du välja ett skonsammare alternativ.`}</p><div><button class="btn ghost sm" type="button" data-painok>${EN?`It feels fine now`:`Det känns bra nu`}</button></div></section>`})()}
    ${backupDue()?backupCard():syncStaleNote()}
    ${vardagAsk()}${fastFraga()}
@@ -4514,6 +4539,14 @@ function viewToday(){
 }
 /* Dagsläget i en mening: uttrycker dagens golv (dayFloor) – reglerna ändras inte här. Aldrig något om vad som missats. */
 const NUM_SV=[(EN?"Zero":'Noll'),(EN?"One":'En'),(EN?"Two":'Två'),(EN?"Three":'Tre'),(EN?"Four":'Fyra'),(EN?"Five":'Fem'),(EN?"Six":'Sex'),(EN?"Seven":'Sju'),(EN?"Eight":'Åtta')];
+/* Efter minst en vecka utan pass: välkomst i stället för raden om att passet väntar. Inget om vad som missats.
+   Lättare pass = samma som Lättare idag (days.low). Börja om veckan flyttar kön till veckans första pass, loggen och vikterna rörs inte. */
+const veckoStart=()=>Math.max(0,weekTemplate().findIndex(x=>x==='s'||x==='r'));
+function valkommen(d){const bytt=((seqInit().pos%7)+7)%7!==veckoStart();
+  return `<section class="card stack" id="valkommen" role="status"><h3>${EN?`Welcome back!`:`Välkommen tillbaka!`}</h3><p style="margin:0">${d.low?(EN?"Today's session is easier. Take it at your own pace.":'Passet är lättare idag. Ta det i din egen takt.'):(EN?"The training you've done still counts. Start with an easier session if you like, and we'll go from there.":'Det du har tränat finns kvar. Börja gärna med ett lättare pass, så tar vi det därifrån.')}</p>
+   <div class="row">${d.low?'':(EN?"<button class=\"btn\" type=\"button\" data-low>Make the session easier</button>":'<button class="btn" type="button" data-low>Gör passet lättare</button>')}${bytt?(EN?"<button class=\"btn ghost\" type=\"button\" data-omvecka>Restart the week</button>":'<button class="btn ghost" type="button" data-omvecka>Börja om veckan</button>'):''}</div></section>`}
+function borjaOm(){const y=dkey(addDays(new Date(),-1));swap=null;if(day().plan)setPlan(today(),null);
+  if(seqChange('Började om veckan efter ett uppehåll',q=>{q.pos=veckoStart();q.res=y;q.doneType='m'})){render();toast(`${EN?`The week restarts – today: ${passLabel(0)}`:`Veckan börjar om – idag: ${passLabel(0)}`}`)}}
 function dayLine(k){const f=dayFloor(k),pz=pauseNow();
   if(pz){const w=wdName(pz.until),till=w==='idag'?(EN?"Last quiet day today.":'Sista lugna dagen idag.'):`${EN?`Quiet period until ${w}.`:`Lugn period till på ${w}.`}`;
     if(f.ok)return (EN?"The day is complete. Feel free to rest from here.":'Dagen är hel. Vila gärna resten av dagen.');
@@ -5383,7 +5416,7 @@ function planStyrka(){const st=S.settings;
   return `<div><div class="row between small"><strong>${EN?`Split ${nx.s} of ${sp.length} · week ${nx.wk} · day ${nx.d}`:`Split ${nx.s} av ${sp.length} · vecka ${nx.wk} · dag ${nx.d}`}</strong><span class="muted num">${EN?`${n} of ${inS.length} sessions`:`${n} av ${inS.length} pass`}</span></div><div class="pbar"><span style="width:${n/inS.length*100}%"></span></div></div>
    <p class="small muted num" style="margin:0">${EN?`The whole programme: ${pi+1} of ${tot} sessions. All sessions are further down.`:`Hela programmet: ${pi+1} av ${tot} pass. Alla pass finns längre ner.`}</p>`}
 function planLop(){const st=S.settings;
-  if(st.runLevel==='nyb'){const n=RUNS_NYB.length,i=Math.min(st.runStep||0,n-1);return `<div><div class="row between small"><strong>${EN?`From walking to running`:`Från gång till löpning`}</strong><span class="muted num">${EN?`step ${i+1} of ${n}`:`steg ${i+1} av ${n}`}</span></div><div class="pbar"><span style="width:${(i+1)/n*100}%"></span></div></div>${RUNS_NYB[i+1]?`<p class="small muted" style="margin:0">${EN?`Then comes ${tesc(RUNS_NYB[i+1].t)}.`:`Sedan kommer ${tesc(RUNS_NYB[i+1].t)}.`}</p>`:''}`}
+  if(st.runLevel==='nyb'){const n=RUNS_NYB.length,i=nybPos();return `<div><div class="row between small"><strong>${EN?`From walking to running`:`Från gång till löpning`}</strong><span class="muted num">${EN?`step ${i+1} of ${n}`:`steg ${i+1} av ${n}`}</span></div><div class="pbar"><span style="width:${(i+1)/n*100}%"></span></div></div>${RUNS_NYB[i+1]?`<p class="small muted" style="margin:0">${EN?`Then comes ${tesc(RUNS_NYB[i+1].t)}.`:`Sedan kommer ${tesc(RUNS_NYB[i+1].t)}.`}</p>`:''}`}
   return runGoalHTML().replace('<details>','<details open>')||(EN?"<p class=\"small muted\" style=\"margin:0\">Runs vary depending on how the last ones felt. If you want a plan that builds up, choose a running goal under Settings.</p>":'<p class="small muted" style="margin:0">Passen varieras efter hur de senaste kändes. Vill du ha en plan som växer väljer du ett löpmål under Inställningar.</p>')}
 function viewPlan(){const F=planForms(),C=comingPass();
   return (pauseNow()?(EN?"<div class=\"note\">You are in a quiet period. The plan waits until you are back.</div>":'<div class="note">Du har en lugn period. Planen väntar tills du är tillbaka.</div>'):'')+upplKort()+F.map(t=>formCard(t,C)).join('')+(!genMode()&&F.includes('s')?programBrowser(doneDates()):'')+recentPass()}
@@ -5686,7 +5719,7 @@ function viewProgress(){
    <section class="card stack"><h3>${EN?`Training time per week`:`Träningstid per vecka`}</h3>${legend}${weekBars(weeks)}<div class="small muted" id="wkTip">${EN?`Tap a week for details. Average over the past 4 weeks: ${fmtHM(weeks.slice(-4).reduce((a,w)=>a+w.s+w.r+w.m+w.o,0)/4)||'0 min'}.`:`Tryck på en vecka för detaljer. Snitt senaste 4 veckorna: ${fmtHM(weeks.slice(-4).reduce((a,w)=>a+w.s+w.r+w.m+w.o,0)/4)||'0 min'}.`}</div></section>
    ${vardagFull()||(vardag()==='lite'&&stepHistory(14).length)?stepsCard():''}
    ${R.length?`<section class="card stack"><div class="row between"><h3>${EN?`Running`:`Löpning`}</h3><span class="pill run">${plP(PR_.length)} · ${tesc(per[1].toLowerCase())}</span></div>
-     <div class="tiles">${S.settings.runLevel==='nyb'?`<div><div class="k num">${Math.min(RUNS_NYB.length,(+S.settings.runStep||0)+1)}<span class="small muted">/${RUNS_NYB.length}</span></div><div class="small muted">${EN?`steps towards running`:`steg mot löpning`}</div></div>`:`<div><div class="k num">${S.settings.runLevel==='5k'?fiveKTime():tenKTime()}</div><div class="small muted">${EN?`estimated ${S.settings.runLevel==='5k'?'5':'10'} km`:`beräknad ${S.settings.runLevel==='5k'?'5':'10'} km`}</div></div>`}<div><div class="k num">${longest?fmtNum(+longest.km,1):'–'}</div><div class="small muted">${EN?`longest, km`:`längsta, km`}</div></div><div><div class="k num">${fastest?fmtK(+fastest.avg):'–'}</div><div class="small muted">${EN?`fastest average, km/h`:`snabbaste snitt, km/h`}</div></div></div>
+     <div class="tiles">${S.settings.runLevel==='nyb'?`<div><div class="k num">${nybPos()+1}<span class="small muted">/${RUNS_NYB.length}</span></div><div class="small muted">${EN?`steps towards running`:`steg mot löpning`}</div></div>`:`<div><div class="k num">${S.settings.runLevel==='5k'?fiveKTime():tenKTime()}</div><div class="small muted">${EN?`estimated ${S.settings.runLevel==='5k'?'5':'10'} km`:`beräknad ${S.settings.runLevel==='5k'?'5':'10'} km`}</div></div>`}<div><div class="k num">${longest?fmtNum(+longest.km,1):'–'}</div><div class="small muted">${EN?`longest, km`:`längsta, km`}</div></div><div><div class="k num">${fastest?fmtK(+fastest.avg):'–'}</div><div class="small muted">${EN?`fastest average, km/h`:`snabbaste snitt, km/h`}</div></div></div>
      <p class="small muted" style="margin:0">${S.settings.runLevel==='nyb'?'':(EN?"The estimated time is based on the speed the app plans your runs by, and it updates as you log. ":'Den beräknade tiden bygger på farten appen planerar dina pass efter, och den uppdateras när du loggar. ')}${fastest?`${EN?`Fastest session: ${tesc(fastest.title)}, ${tesc(shortDate(fastest.date))}`:`Snabbaste passet: ${tesc(fastest.title)}, ${tesc(shortDate(fastest.date))}`}`:''}</p>
      <h4>${EN?`Kilometres per week`:`Kilometer per vecka`}</h4>${kmBars(weeks)}
      ${runSpeedBlock()}</section>`:''}
@@ -6548,7 +6581,7 @@ const EX_EN={
  'Tricepspress över huvudet med hantel':'Overhead dumbbell tricep extension','Tricep kickback':'Tricep kickback','Tricepspress över huvudet i kabel':'Overhead cable tricep extension','Bänkpress med smalt grepp':'Close-grip bench press','Diamantarmhävningar':'Diamond push-up','Dips mot bänk':'Bench dips','Handledscurl':'Wrist curl','Omvänd curl':'Reverse curl',
  'Planka':'Plank','Sidoplanka':'Side plank','Dead bug':'Dead bug','Hängande benlyft':'Hanging leg raise','Kabelcrunch på knä':'Kneeling cable crunch','Pallof press':'Pallof press','Utrullning med ab wheel':'Ab wheel rollout','Russian twist':'Russian twist','Crunch':'Crunch','Mountain climbers':'Mountain climbers','Hollow hold':'Hollow hold','Bird dog':'Bird dog','Suitcase carry':'Suitcase carry',
  'Bakåtgång':'Backward walk','Tibialislyft mot vägg':'Tibialis raise','Step-down med upphöjd häl':'Poliquin step-down','Patrick step':'Patrick step','Split squat med knät över tårna':'ATG split squat','Reverse Nordic':'Reverse Nordic curl','Sissy squat med stöd':'Sissy squat','Tåhävning med raka ben på trappsteg':'Straight-leg calf raise on step','Cossack squat':'Cossack squat','Couch stretch':'Couch stretch','Elephant walk':'Elephant walk','Burpees':'Burpee','Thrusters med hantlar':'Dumbbell thruster',
- 'Katt–ko':'Cat–cow',"World's greatest stretch":"World's greatest stretch",'Höftrotation 90/90':'90/90 hip rotation','Bröstryggsrotation på knä':'Kneeling thoracic rotation','Djup knäböj, håll':'Deep squat hold','Framåtfällning, mjuka knän':'Forward fold, soft knees','Axelcirklar med pinne':'Shoulder circles with stick','Höftböjarstretch i utfall':'Hip flexor lunge stretch','Bröstöppnare i dörrkarm':'Doorway chest stretch','Nackrullning':'Neck rolls',
+ 'Armhävningar mot vägg':'Wall push-up','Axellyft med gummiband':'Band lateral raise','Katt–ko':'Cat–cow',"World's greatest stretch":"World's greatest stretch",'Höftrotation 90/90':'90/90 hip rotation','Bröstryggsrotation på knä':'Kneeling thoracic rotation','Djup knäböj, håll':'Deep squat hold','Framåtfällning, mjuka knän':'Forward fold, soft knees','Axelcirklar med pinne':'Shoulder circles with stick','Höftböjarstretch i utfall':'Hip flexor lunge stretch','Bröstöppnare i dörrkarm':'Doorway chest stretch','Nackrullning':'Neck rolls',
  'Barnets position':"Child's pose",'Hamstring på rygg med band':'Lying hamstring stretch with band','Solhälsning A':'Sun salutation A','Krigaren II':'Warrior II','Triangeln':'Triangle pose','Duvan':'Pigeon pose','Bron':'Bridge','Liggande vridning':'Supine twist','Avslappning':'Relaxation','Kosackböj':'Cossack squat hold','Grodan':'Frog stretch','Vadstretch mot vägg':'Wall calf stretch','Fotledscirklar':'Ankle circles',
  'Vadstretch, rakt knä':'Calf stretch, straight knee','Vadstretch, böjt knä':'Calf stretch, bent knee','Framsida lår stående':'Standing quad stretch','Hamstring på trappsteg':'Hamstring stretch on step','Höftböjare i utfall':'Hip flexor stretch','Bäckenbottenknip, långa':'Pelvic floor squeeze, long','Bäckenbottenknip, snabba':'Pelvic floor squeeze, quick','Sidoplanka på knä':'Kneeling side plank','Djupandning i ryggläge':'Belly breathing lying down'
 };
@@ -6865,8 +6898,7 @@ function saveRun(r){
   else if(pain>=3){warn=`${EN?`${area.toLowerCase()} pain (${pain}/10) is saved.`:`Ont i ${area.toLowerCase()} (${pain}/10) är sparat.`}`}
   else if(!pain)st.painAlert=null;
   const ne=needEasy(); if(ne.twoHard){st.runEase=1;msg+=(EN?" Two hard runs in a row – the next one will be easy.":' Två tunga pass i rad – nästa blir ett lätt pass.')}
-  if(r.track==='nyb'&&RUNS_NYB.indexOf(r)===Math.min(st.runStep||0,RUNS_NYB.length-1)&&runLog.rpe<=6){
-    if((st.runStep||0)>=RUNS_NYB.length-1){st.runLevel='5k';/* Lugna pass (0,75 × 10 km-farten) fortsätter i joggfarten. */st.v10=Math.round((+st.nybJog||7)/0.75*100)/100;msg=(EN?"25 minutes without a break – you move on to the 5 km track! ":'25 minuter utan paus – du går vidare till 5 km-spåret! ')+msg}else{st.runStep=(st.runStep||0)+1;msg=(EN?"Next time we take the next step: ":'Nästa gång tar vi nästa steg: ')+RUNS_NYB[st.runStep].t+'. '+msg}}
+  if(r.track==='nyb')msg=nybEfter(r)+msg;
   markDirty('settings');
   const nx=rankRuns(true)[0];
   openSheet(`<header class="top"><div><div class="date">${EN?`Saved`:`Sparat`}</div><h1>${EN?`Well done!`:`Bra jobbat!`}</h1></div></header>
@@ -6967,8 +6999,10 @@ function runSync(back){const s=runState;if(!s){clearInterval(runT);runT=null;ret
   if(runRunning(s)&&left<=5&&left>0&&s.pre!==pos.i&&s.durs.slice(pos.i+1).some(d=>d>0)){s.pre=pos.i;runSave();signal('pre')}}
 function runFinish(now){const s=runState,r=runR();clearInterval(runT);runT=null;const act=r?runActual(s,r,now):[],rid=s.rid;runState=null;runSave();wakeSync();signal('done');if(r)showRunLog(rid,null,act,!!s.bonus);else closeSheet()}
 let mobState=null;
+/* Den som har ett gummiband (settings.band) får axellyft i stället för armhävningar mot vägg. */
+const mobMedBand=m=>S.settings.band==='ja'&&m?{...m,items:m.items.map(it=>it[0]==='Armhävningar mot vägg'?[(EN?"Lateral raises with a band":'Axellyft med gummiband'),...it.slice(1)]:it)}:m;
 function showMobility(id){
-  const m=MOBILITY.find(x=>x.id===id)||MOBILITY[0];
+  const m=mobMedBand(MOBILITY.find(x=>x.id===id)||MOBILITY[0]);
   mobState={m,i:0,left:m.items[0][1],run:false,t:null,done:new Set(),tr:false,half:false};
   renderMob();
 }
@@ -7552,7 +7586,7 @@ const decSv=v=>String(Math.round(v*10)/10).replace('.',DEC);
 /* Löpning: vad löpmodellen redan bestämt. Bara för dagens första förslag. */
 function aiRunFakta(r){const F=[],st=S.settings,ne=needEasy(),L=lastRun();
   F.push(`Dagens pass: ${r.t}, ca ${r.min} min, ${passTypeLabel(r).toLowerCase()}. Mål för ansträngningen: ${decSv(rpeTarget(r))}/10.`);
-  if(r.track==='nyb')F.push(`Steg ${RUNS_NYB.indexOf(r)+1} av ${RUNS_NYB.length} i gå/jogg-spåret. Klarar du passet med ansträngning 6/10 eller lägre tar du nästa steg nästa gång.`);
+  if(r.track==='nyb')F.push(`Steg ${RUNS_NYB.indexOf(r)+1} av ${RUNS_NYB.length} i gå/jogg-spåret. När passet har klarats två gånger med ansträngning 6/10 eller lägre kommer nästa steg.`);
   if(r.cat===3)F.push('Det här är ett pass för en lättare vecka.');
   if(st.runEase)F.push('Du har valt lättare löppass just nu.');
   if(ne.loadHigh)F.push(`Belastningen senaste veckan är ${Math.round(ne.ratio*100)} % av ditt snitt, så appen valde ett lättare pass.`);
@@ -8763,6 +8797,7 @@ function bind(root){
     S.settings.seqUndo={date:t,pos:q.pos,res:q.res??null,doneType:q.doneType??null,plan:d.plan||null};if(d.plan)setPlan(t,null);
     if(!resolveDay('skip')){S.settings.seqUndo=null;return render()}markDirty('settings');render();toast(`${EN?`Skipped – tomorrow: ${passLabel(1)}`:`Hoppade över – imorgon: ${passLabel(1)}`}`)});
   root.querySelectorAll('[data-skipundo]').forEach(b=>b.onclick=()=>{swap=null;const pu=progSkipToday(),ru=runSkipToday();if(pu&&pu.rest)undoNextInstead(true);if(ru&&ru.rest)undoRunNext();if(undoSkip()){render();toast((EN?"Undone – today’s session is back":'Ångrat – dagens pass är tillbaka'))}else if((pu&&pu.rest)||(ru&&ru.rest))render()});
+  root.querySelectorAll('[data-omvecka]').forEach(b=>b.onclick=borjaOm);
   root.querySelectorAll('[data-skipwait]').forEach(b=>b.onclick=()=>{swap=null;if(!waitingInfo())return;const y=dkey(addDays(new Date(),-1));
     if(resolveDay('skip',y)){render();toast(`${EN?`Skipped the waiting session – today: ${passLabel(0)}`:`Hoppade över det väntande passet – idag: ${passLabel(0)}`}`)}});
   root.querySelectorAll('[data-resolve]').forEach(b=>b.onclick=()=>{resolveDay('m');render();toast((EN?"The day is ticked off":'Dagen är avbockad'))});

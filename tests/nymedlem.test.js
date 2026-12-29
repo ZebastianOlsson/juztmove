@@ -74,9 +74,8 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
       ok(R.jog === 6.5 && R.fart, 'för jobbigt: joggen sänks, inte 10 km-farten ' + JSON.stringify(R)); ok(R.golv >= 5.5, 'joggfarten har ett golv ' + R.golv); ok(/6,5/.test(R.msg), 'texten säger nya joggfarten: ' + R.msg);
       const t = await p.evaluate(() => { S.log = []; const st = S.settings; st.runStep = 0; st.nybJog = null; st.weekPlan = Array(7).fill('r'); delete st.seq; dayOff = 0; go('idag'); return document.querySelector('#view').innerText });
       ok(!/10 km-/.test(t) && /Joggfart/.test(t), 'nybörjare ser joggfart, inte 10 km-fart');
-      const N = await p.evaluate(() => [6, 7].map(x => { const st = S.settings; st.runLevel = 'nyb'; st.runStep = 0; runLog = { rpe: x, pain: 0, area: '', actual: null }; openSheet('<textarea id="runNote"></textarea>'); saveRun(RUNS_NYB[0]); return st.runStep }));
-      ok(N.join() === '1,0' && await p.evaluate(() => /6\/10 eller lägre/.test(RUNS_NYB[0].desc)), 'nästa steg vid högst 6/10, och texten säger samma sak ' + N);
-      const G = await p.evaluate(() => { const st = S.settings; st.runStep = RUNS_NYB.length - 1; st.nybJog = 7; st.v10 = 7.5; runLog = { rpe: 5, pain: 0, area: '', actual: null }; openSheet('<textarea id="runNote"></textarea>'); saveRun(RUNS_NYB[RUNS_NYB.length - 1]); return [st.runLevel, Math.round(v10Base() * 7.5) / 10] });
+      const G = await p.evaluate(() => { const st = S.settings; S.log = []; st.runLevel = 'nyb'; st.runStep = 7; delete st.runStegAt; st.nybJog = 7; st.v10 = 7.5; const spara = () => { runLog = { rpe: 5, pain: 0, area: '', actual: null }; openSheet('<textarea id="runNote"></textarea>'); saveRun(RUNS_NYB[RUNS_NYB.length - 1]) }; spara(); const efter1 = st.runLevel; st.nybJog = 7; spara(); return [st.runLevel, Math.round(v10Base() * 7.5) / 10, efter1] });
+      ok(G[2] === 'nyb', 'ett pass på 25 minuter räcker inte ' + G);
       ok(G[0] === '5k' && Math.abs(G[1] - 7) < 0.15, 'vidare till 5 km: lugnt pass i samma fart som joggen ' + G); ok(!errs.length, 'löpning: inga JS-fel ' + errs.join('|')); await p.context().close() })(),
     (async () => { // Farten: lugna pass ändrar den inte, och texten säger var den kommer från
       const { page: p } = await open({ settings: { ...BASE, runLevel: '10k', tenK: '48', v10: 12.5 } });
