@@ -609,7 +609,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='ff70783de2';
+const BUILD='public', VERSION='7eab594688';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -7626,7 +7626,7 @@ function ptNu(){const st=S.settings;return [`vecka: ${ptVecka()}`,`styrka: ${+st
 function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).filter(a=>a&&PT_A[a.id]&&typeof a.varde==='string'),har=id=>A.some(a=>a.id===id),N=aiNums(text),nej=[],R=[];
   A.sort((a,b)=>PT_ORD.indexOf(a.id)-PT_ORD.indexOf(b.id)).forEach(a=>{const v=a.varde;
     if(har('vecka')&&(a.id==='styrka'||a.id==='lopning'))return;
-    if(/^tid/.test(a.id)&&!aiHasNum(N,parseInt(v,10)))return;
+    if(/^tid/.test(a.id)&&(r.logg||!aiHasNum(N,parseInt(v,10))))return;/* tiden från ett gjort pass är inte ens bästa tid */
     const x=ptRad(a.id,v);if(!x||!x.t||x.s||R.some(y=>y.id===a.id&&(y.v===v||!/_(pa|av|bort|med|ok)$/.test(a.id))))return;if(x.nej){nej.push(x.nej);return}
     R.push({id:a.id,v,t:x.t,f:x.f,n:x.n,not:x.not||'',mat:!!x.mat,pa:true})});
   const ny=(id,k)=>{const x=R.find(y=>y.id===id);return x?+x.v:+S.settings[k]||0};
