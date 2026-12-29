@@ -116,6 +116,9 @@ Gäller allt som byggs med AI framöver.
 - En övning som inte passar utrustningen, ett besvär eller det man valt bort byts mot en med samma rörelse.
 - Ett byte rör aldrig loggen, vikterna eller platsen i ett eget program. Det man hade sparas i `settings.uppl.fore`, så att det går att gå tillbaka.
 - Styrka och löpning väljs var för sig. Ett byte av styrkeupplägg rör aldrig löpdagar, löpmål eller löpplan. Hybrid lägger till två löppass bara för den som inte har löpning i schemat.
+- I Kom igång väljer man först mellan Anpassat efter dina svar (appen bygger passen) och ett färdigt upplägg. Hur ofta övningarna ska bytas visas bara för Anpassat: Nya övningar varje gång (`varierat`) eller Samma övningar varje vecka (`fast`).
+- Stämmer inte antalet styrkedagar med upplägget frågar Kom igång om man vill behålla sina dagar (förvalt, passen går runt) eller ändra till upplägget. Mix frågar aldrig.
+- Passlängden gäller även färdiga upplägg (`settings.uppl.min`). För långa pass kortas: de sista, mindre övningarna bort först ner till fyra, sedan färre set, sist ner till tre övningar. De stora lyften är alltid kvar. Den som saknar `min` (valde upplägg innan detta fanns) har hela passen tills hen själv väljer en tid.
 - Mix behåller de styrkedagar man redan har och växlar även set, reps och tempo.
 - Ett inläst program kan tas bort under Inställningar. Pass man själv har lagt in, loggar, vikter och rekord ligger kvar. Är en övning bara loggad under ett annat namn föreslås vikten därifrån, sänkt med tio procent.
 - Upplägg skrivs från grunden. Innehåll ur ett inläst program används inte som förlaga och läggs aldrig i koden.
