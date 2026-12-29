@@ -39,6 +39,13 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
         await o.click(); ok(await typ() === 'password' && await p.inputValue('#lgPw') === 'Hemligt1', `öga ${m} ${locale}: döljer igen`) }
       await p.locator('[data-lgmode="login"]').first().click(); await p.fill('#lgEmail', 'ny@example.com'); await p.fill('#lgPw', 'Hemligt1'); if (await p.locator('[data-pwvisa]').count()) await p.click('[data-pwvisa]');
       await p.click('[data-lggo]'); await p.waitForTimeout(400); ok(typVidSvar === 'password', `öga ${locale}: döljs när man loggar in`); ok(!errs.length, 'öga: inga JS-fel ' + errs.join('|')); await ctx.close() }),
+    (async () => { // Välkomstsidans knappar följer inte med till inloggningen, och det går att växla
+      const { page: p, errs } = await open({ login: false }), h = () => p.locator('#sheetBody h1').innerText(), kvar = () => p.locator('.sticky').count();
+      ok(await kvar() === 1, 'välkomstsidan har sina knappar'); await p.click('.sticky [data-lgmode="login"]'); ok(await h() === 'Logga in' && await kvar() === 0, 'inloggningen: inga knappar kvar från välkomstsidan');
+      await p.fill('#lgEmail', 'ny@example.com'); await p.locator('#sheetBody [data-lgmode="signup"]').click(); ok(await h() === 'Skapa konto' && await p.inputValue('#lgEmail') === 'ny@example.com' && await kvar() === 0, 'växla till skapa konto');
+      await p.locator('#sheetBody [data-lgmode="login"]').click(); ok(await h() === 'Logga in' && await kvar() === 0, 'växla tillbaka till logga in'); ok(!errs.length, 'växla: inga JS-fel'); await p.context().close() })(),
+    (async () => { // Skapa konto direkt från välkomstsidan
+      const { page: p } = await open({ login: false }); await p.click('.sticky [data-lgmode="signup"]'); ok(await p.locator('#sheetBody h1').innerText() === 'Skapa konto' && await p.locator('.sticky').count() === 0, 'skapa konto: inga knappar kvar från välkomstsidan'); await p.context().close() })(),
     (async () => { // Ögat när man väljer nytt lösenord
       const { page: p } = await open({ login: false, locale: 'en-GB', hash: '#access_token=eyJ.test.token&refresh_token=r1&expires_in=3600&type=recovery' }); await p.waitForTimeout(900); await p.fill('#npw', 'Hemligt1');
       const o = p.locator('[data-pwvisa]'), finns = await o.count() === 1; if (finns) await o.click(); ok(finns && await p.getAttribute('#npw', 'type') === 'text', 'öga: nytt lösenord går att visa'); ok(await p.locator('label[for="npw"]').innerText() === 'New password (at least 6 characters)', 'öga: nytt lösenord, etiketten på engelska'); await p.context().close() })(),

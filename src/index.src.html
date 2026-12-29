@@ -1187,6 +1187,7 @@ function showLogin(){
   const st=loginState,su=st.mode==='signup';
   if(st.mode==='newpw')return showNewPw();
   if(st.mode==='valkommen')return showWelcome();
+  document.querySelector('.sticky')?.remove(); // välkomstsidans knappar
   openSheet(`<header class="top"><div><div class="date">JuztMove</div><h1>${su?'Skapa konto':'Logga in'}</h1></div>${S.settings.onb?'<button class="btn ghost sm" type="button" data-close>Stäng</button>':''}</header>
    <div class="stack login">${langVal()}
     <section class="card stack">

@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='2cc24b81c5';
+const BUILD='public', VERSION='132d48cecb';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1192,6 +1192,7 @@ function showLogin(){
   const st=loginState,su=st.mode==='signup';
   if(st.mode==='newpw')return showNewPw();
   if(st.mode==='valkommen')return showWelcome();
+  document.querySelector('.sticky')?.remove(); // välkomstsidans knappar
   openSheet(`<header class="top"><div><div class="date">JuztMove</div><h1>${su?(EN?"Create account":'Skapa konto'):(EN?"Log in":'Logga in')}</h1></div>${S.settings.onb?(EN?"<button class=\"btn ghost sm\" type=\"button\" data-close>Close</button>":'<button class="btn ghost sm" type="button" data-close>Stäng</button>'):''}</header>
    <div class="stack login">${langVal()}
     <section class="card stack">
