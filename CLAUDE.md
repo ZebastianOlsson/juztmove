@@ -17,7 +17,9 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 
 ## Grafisk profil (tema Klossar)
 - Papper #F7F6F1, svart #1D1B16. Knappar svarta i ljust läge, gula i mörkt.
-- Klara färgfält per aktivitet, samma i båda temana: styrka `--k-s` #93DDB9, löpning `--k-r` #FF9D77, rörlighet `--k-m` #BDBBFF, vardagsrörelse `--k-d` #FFD35C, vila `--k-v` #E6DFCB. Text på fälten är alltid mörk (`--k-ink`), och kortklasserna `t-s/t-r/t-m/t-d/t-v` sätter om alla variabler inne i fältet.
+- Klara färger per aktivitet: styrka `--k-s` #93DDB9, löpning `--k-r` #FF9D77, rörlighet `--k-m` #BDBBFF, vardagsrörelse `--k-d` #FFD35C, vila `--k-v` #E6DFCB. Kortklasserna `t-s/t-r/t-m/t-d/t-v` sätter om alla variabler inne i fältet.
+- Ljust läge: fältet är den klara färgen (`--k`) med mörk text och svarta knappar. Mörkt läge: fältet är en djup ton av samma färg (`--dj`) med ljus text, och den klara färgen ligger på knappen och i symbolen. Etiketter och gjorda dagar har klar färg med mörk text (`--k-ink`) i båda lägena.
+- I symbolerna är `--a1` strecket och `--a2` den ljusa delen, så att de fungerar i båda lägena.
 - Symboler: skivstången är styrka, skutten med gul punkt är löpning, bågarna är rörlighet, solen är vila. `art()` ritar den stora på dagens pass, `sym()` den lilla i etiketter. Använd aldrig en symbol för en annan aktivitet.
 - Gjorda dagar fylls med aktivitetens färg (`dayFill()`), två olika pass samma dag ger delad färg.
 - `--c-s`/`--run`/`--mob` är de mörkare varianterna för diagram, linjer och prickar på ljus yta. `--spot` för framsteg.

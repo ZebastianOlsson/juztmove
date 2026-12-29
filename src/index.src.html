@@ -5,7 +5,7 @@
 __PUBLIC_HEAD__
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14130F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#131211" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 /* Språk: svenska om inget annat är valt. Sätts före allt annat, byte laddar om sidan. Se src/i18n.py. */
@@ -19,7 +19,7 @@ if(EN){document.documentElement.lang='en';document.querySelector('link[rel="mani
   t=sessionStorage.getItem('rs-theme-force')||localStorage.getItem('rs-theme')||'auto'}catch(e){}
   window.applyTheme=function(v){var d=document.documentElement;if(v==='dark'||v==='light')d.dataset.theme=v;else delete d.dataset.theme;
     var M=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<M.length;i++){var m=M[i],dk=/dark/.test(m.getAttribute('media')||'');
-      m.setAttribute('content',v==='dark'?'#14130F':v==='light'?'#F7F6F1':(dk?'#14130F':'#F7F6F1'))}};
+      m.setAttribute('content',v==='dark'?'#131211':v==='light'?'#F7F6F1':(dk?'#131211':'#F7F6F1'))}};
   window.applyTheme(t)})();
 </script>
 <title>JuztMove</title>
@@ -42,18 +42,18 @@ if(EN){document.documentElement.lang='en';document.querySelector('link[rel="mani
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#14130F; --surface:#1D1C17; --ink:#F1EFE7; --muted:#A5A092; --line:#2F2D26;
-    --accent:#F2C14E; --accent-ink:#241A00; --accent-soft:#3A3016; --spot:#F2C14E; --spot-ink:#241A00;
-    --run:#EE8F64; --run-soft:#3A2419; --mob:#A3A6EE; --mob-soft:#26284A;
-    --good:#6FCB9B; --warn:#F59E0B; --on-run:#2A1206; --on-mob:#14163A; --on-spot:#1D1B16; --knob:#F1EFE7;
+    --bg:#131211; --surface:#23211E; --ink:#F5F2E9; --muted:#B0AB9F; --line:#3B3833;
+    --accent:#FFD35C; --accent-ink:#1D1B16; --accent-soft:#443A1E; --spot:#FFD35C; --spot-ink:#1D1B16;
+    --run:#FF9D77; --run-soft:#4A2A1E; --mob:#BDBBFF; --mob-soft:#33325A;
+    --good:#93DDB9; --warn:#F59E0B; --on-run:#1D1B16; --on-mob:#1D1B16; --on-spot:#1D1B16; --knob:#F5F2E9;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14130F; --surface:#1D1C17; --ink:#F1EFE7; --muted:#A5A092; --line:#2F2D26;
-  --accent:#F2C14E; --accent-ink:#241A00; --accent-soft:#3A3016; --spot:#F2C14E; --spot-ink:#241A00;
-  --run:#EE8F64; --run-soft:#3A2419; --mob:#A3A6EE; --mob-soft:#26284A;
-  --good:#6FCB9B; --warn:#F59E0B; --on-run:#2A1206; --on-mob:#14163A; --on-spot:#1D1B16; --knob:#F1EFE7;
+  --bg:#131211; --surface:#23211E; --ink:#F5F2E9; --muted:#B0AB9F; --line:#3B3833;
+  --accent:#FFD35C; --accent-ink:#1D1B16; --accent-soft:#443A1E; --spot:#FFD35C; --spot-ink:#1D1B16;
+  --run:#FF9D77; --run-soft:#4A2A1E; --mob:#BDBBFF; --mob-soft:#33325A;
+  --good:#93DDB9; --warn:#F59E0B; --on-run:#1D1B16; --on-mob:#1D1B16; --on-spot:#1D1B16; --knob:#F5F2E9;
     color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -202,8 +202,8 @@ h1.h1sm{font-size:24px;line-height:1.1}
 .ci-opt{justify-content:flex-start;text-align:left;width:100%}.ci-opt[aria-pressed="true"]{border-color:var(--ink);background:var(--accent-soft)}
 .ci-part{flex-wrap:wrap;gap:6px}
 :root{--c-s:#3B6E5A;--c-r:#C2552D;--c-m:#5E62B0;--c-o:#8C887D;--h0:#EEECE4;--h1:#F7E3A6;--h2:#EFC75E;--h3:#D9A21E;--h4:#9A6C08}
-:root[data-theme="dark"]{--c-s:#7DBFA4;--c-r:#EE8F64;--c-m:#A3A6EE;--c-o:#8F8B80;--h0:#26241E;--h1:#4A3D18;--h2:#7A6020;--h3:#C0952E;--h4:#F2C14E}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-s:#7DBFA4;--c-r:#EE8F64;--c-m:#A3A6EE;--c-o:#8F8B80;--h0:#26241E;--h1:#4A3D18;--h2:#7A6020;--h3:#C0952E;--h4:#F2C14E}}
+:root[data-theme="dark"]{--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}}
 h4{margin:6px 0 0;font-size:14px;font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px}
 .tiles .k{font-family:var(--display);font-size:24px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
@@ -524,13 +524,22 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 .weekhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.weekhead h2{font-size:20px;margin:0}
 .wlist{display:flex;flex-direction:column;gap:6px}
 /* ---------- Klossar: klara färgfält per aktivitet, runda former och en svävande meny ----------
-   Färgfälten är ljusa i båda temana. Därför sätts alla variabler om inne i fältet, så att text, fält och knappar alltid är mörkt på ljust. */
+   Ljust läge: klara fält (--k) med mörk text och svarta knappar. Mörkt läge: djupa fält i samma färg (--dj) med ljus text,
+   där den klara färgen i stället ligger på knappen och i symbolen. Alla variabler sätts om inne i fältet. */
 :root{--k-s:#93DDB9;--k-r:#FF9D77;--k-m:#BDBBFF;--k-d:#FFD35C;--k-v:#E6DFCB;--k-ink:#1D1B16}
-.card.t-s{--k:var(--k-s)}.card.t-r{--k:var(--k-r)}.card.t-m{--k:var(--k-m)}.card.t-d{--k:var(--k-d)}.card.t-v{--k:var(--k-v)}
-.card.t-s,.card.t-r,.card.t-m,.card.t-d,.card.t-v{color-scheme:light;background:var(--k);color:var(--k-ink);border:0;
+.card.t-s{--k:var(--k-s);--dj:#1F4D3C}.card.t-r{--k:var(--k-r);--dj:#6E3322}.card.t-m{--k:var(--k-m);--dj:#3D3B78}.card.t-d{--k:var(--k-d);--dj:#674613}.card.t-v{--k:var(--k-v);--dj:#3A3731}
+.card.t-s,.card.t-r,.card.t-m,.card.t-d,.card.t-v{color-scheme:light;--falt:var(--k);--a1:#1D1B16;--a2:#FFFFFF;background:var(--falt);color:var(--ink);border:0;
   --ink:#1D1B16;--muted:#38352C;--bg:#FFFFFF;--surface:#FFFFFF;--line:rgba(29,27,22,.26);--accent:#1D1B16;--accent-ink:#FFFFFF;--accent-soft:rgba(255,255,255,.6);
   --spot:#1D1B16;--spot-ink:#FFFFFF;--on-spot:#FFFFFF;--h0:rgba(29,27,22,.14);--h4:#6B675C;--good:#1D1B16;--warn:#1D1B16;--knob:#FFFFFF;
   --run:#1D1B16;--on-run:#FFFFFF;--run-soft:rgba(255,255,255,.6);--mob:#1D1B16;--on-mob:#FFFFFF;--mob-soft:rgba(255,255,255,.6);--c-s:#1D1B16;--c-r:#1D1B16;--c-m:#1D1B16}
+:root[data-theme="dark"] .card:is(.t-s,.t-r,.t-m,.t-d,.t-v){color-scheme:dark;--falt:var(--dj);--a1:#F5F2E9;--a2:var(--k);
+  --ink:#F5F2E9;--muted:color-mix(in srgb,var(--k) 38%,#E4E0D6);--bg:color-mix(in srgb,var(--dj) 62%,#000);--surface:color-mix(in srgb,var(--dj) 74%,#000);--line:rgba(255,255,255,.2);
+  --accent:var(--k);--accent-ink:#1D1B16;--accent-soft:rgba(255,255,255,.15);--spot:var(--k);--spot-ink:#1D1B16;--on-spot:#1D1B16;--h0:rgba(255,255,255,.16);--h4:#F5F2E9;--good:var(--k);--warn:var(--k);--knob:#F5F2E9;
+  --run:var(--k);--on-run:#1D1B16;--run-soft:rgba(255,255,255,.15);--mob:var(--k);--on-mob:#1D1B16;--mob-soft:rgba(255,255,255,.15);--c-s:var(--k);--c-r:var(--k);--c-m:var(--k)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card:is(.t-s,.t-r,.t-m,.t-d,.t-v){color-scheme:dark;--falt:var(--dj);--a1:#F5F2E9;--a2:var(--k);
+  --ink:#F5F2E9;--muted:color-mix(in srgb,var(--k) 38%,#E4E0D6);--bg:color-mix(in srgb,var(--dj) 62%,#000);--surface:color-mix(in srgb,var(--dj) 74%,#000);--line:rgba(255,255,255,.2);
+  --accent:var(--k);--accent-ink:#1D1B16;--accent-soft:rgba(255,255,255,.15);--spot:var(--k);--spot-ink:#1D1B16;--on-spot:#1D1B16;--h0:rgba(255,255,255,.16);--h4:#F5F2E9;--good:var(--k);--warn:var(--k);--knob:#F5F2E9;
+  --run:var(--k);--on-run:#1D1B16;--run-soft:rgba(255,255,255,.15);--mob:var(--k);--on-mob:#1D1B16;--mob-soft:rgba(255,255,255,.15);--c-s:var(--k);--c-r:var(--k);--c-m:var(--k)}}
 h1{font-size:42px;letter-spacing:-.045em}
 .app{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 .card.isdone{padding:16px 18px}.card.setsec{padding:0}.setsec>summary{padding:18px 20px}.secbody{padding:0 20px 20px}
@@ -541,11 +550,11 @@ h1{font-size:42px;letter-spacing:-.045em}
 .wkpill{border-color:transparent;padding:9px 14px}.circ{border-color:transparent}
 .opt{border-radius:20px}
 .addother{border:0;border-radius:28px;min-height:58px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.card.pass{border:0;background:var(--k);position:relative;overflow:hidden;padding-top:0}
+.card.pass{border:0;background:var(--falt);position:relative;overflow:hidden;padding-top:0}
 .card.pass h2{font-size:34px;letter-spacing:-.04em;line-height:1.02}
 .card.pass .btn.big{min-height:58px;border-radius:29px;font-size:17px}
-.card.pass .pill{background:rgba(255,255,255,.6)}.card.pass .pill.line{border:0;background:#FFFFFF}
-.card.pass .kind{font-weight:600;color:var(--k-ink)}.card.pass .kind::before,.t-d .tlab::before{display:none}
+.card.pass .pill{background:var(--accent-soft)}.card.pass .pill.line{border:0;background:var(--surface)}
+.card.pass .kind{font-weight:600;color:var(--ink)}.card.pass .kind::before,.t-d .tlab::before{display:none}
 .art{display:block;width:calc(100% + 40px);height:auto;margin:0 -20px -4px}
 .sym{flex:none;width:20px;height:14px}
 .pgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.pgh{text-align:center;margin-bottom:-6px}
@@ -3981,10 +3990,10 @@ function weekPill(){if(!vardagFull()){const w=weekPass();if(w.mal)return `<span 
   const n=weekOkCount();return `<span class="wkpill">Veckan <strong class="num">${n}</strong> ${n===1?'godkänd':'godkända'}</span>`}
 /* ---------- Symboler: skivstången är styrka, skutten är löpning, bågarna är rörlighet och den vilande solen är vila ---------- */
 const ART={
- s:'<g transform="translate(-20 0) rotate(-10 200 70)"><rect x="70" y="60" width="260" height="22" rx="11" fill="#1D1B16"/><rect x="104" y="12" width="40" height="118" rx="20" fill="#FF9D77"/><rect x="70" y="32" width="30" height="78" rx="15" fill="#FFD35C"/><rect x="256" y="12" width="40" height="118" rx="20" fill="#FFFFFF"/><rect x="300" y="32" width="30" height="78" rx="15" fill="#BDBBFF"/></g>',
- r:'<path d="M-14 126C14 24 78 24 104 126C126 52 186 52 206 126C226 10 292 2 318 58" fill="none" stroke="#1D1B16" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="322" cy="62" r="19" fill="#FFD35C"/>',
- m:'<g fill="none" stroke-linecap="round" stroke-width="20"><path d="M52 118A74 74 0 0 1 200 118" stroke="#1D1B16"/><path d="M84 118A42 42 0 0 1 168 118" stroke="#FFFFFF"/><path d="M230 34A42 42 0 0 0 314 34" stroke="#FF9D77"/></g><circle cx="272" cy="30" r="15" fill="#FFD35C"/>',
- v:'<path d="M118 112A61 61 0 0 1 240 112Z" fill="#FFD35C"/><rect x="40" y="108" width="278" height="13" rx="6.5" fill="#1D1B16"/>'};
+ s:'<g transform="translate(-20 0) rotate(-10 200 70)"><rect x="70" y="60" width="260" height="22" rx="11" fill="var(--a1)"/><rect x="104" y="12" width="40" height="118" rx="20" fill="#FF9D77"/><rect x="70" y="32" width="30" height="78" rx="15" fill="#FFD35C"/><rect x="256" y="12" width="40" height="118" rx="20" fill="var(--a2)"/><rect x="300" y="32" width="30" height="78" rx="15" fill="#BDBBFF"/></g>',
+ r:'<path d="M-14 126C14 24 78 24 104 126C126 52 186 52 206 126C226 10 292 2 318 58" fill="none" stroke="var(--a1)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="322" cy="62" r="19" fill="#FFD35C"/>',
+ m:'<g fill="none" stroke-linecap="round" stroke-width="20"><path d="M52 118A74 74 0 0 1 200 118" stroke="var(--a1)"/><path d="M84 118A42 42 0 0 1 168 118" stroke="var(--a2)"/><path d="M230 34A42 42 0 0 0 314 34" stroke="#FF9D77"/></g><circle cx="272" cy="30" r="15" fill="#FFD35C"/>',
+ v:'<path d="M118 112A61 61 0 0 1 240 112Z" fill="#FFD35C"/><rect x="40" y="108" width="278" height="13" rx="6.5" fill="var(--a1)"/>'};
 const art=t=>ART[t]?`<svg class="art" viewBox="0 0 358 142" aria-hidden="true">${ART[t]}</svg>`:'';
 const SYM={
  s:'<path d="M2 5v4M6 2v10M14 2v10M18 5v4M6 7h8" stroke-width="2.6"/>',
