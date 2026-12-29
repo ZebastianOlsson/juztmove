@@ -3164,29 +3164,31 @@ const TEMPLATES={
    Raderna i UPPL_PASS: [övning eller [filter, reservfilter], set, reps, T]. T = tempo, som växlar mellan passen.
    Fasta pass (fast) följer samma väg som Samma pass varje vecka, de andra väljer nya övningar varje gång. Nycklarna sparas i loggen, byt aldrig namn på dem. */
 const UPPL={
- kom:{n:'Kom igång',dagar:2,lv:1,kort:'Två helkroppspass i veckan med samma övningar.',vem:'För dig som är ny på styrketräning.',oka:'Samma pass varje vecka. När du klarar alla reps ökar appen vikten eller målet lite.'},
- grund:{n:'Stark grund',dagar:3,lv:2,kort:'Tre pass med få, stora lyft och tunga vikter.',vem:'För dig som vill bli starkare i knäböj, bänkpress och marklyft.',oka:'Samma pass varje vecka. När du klarar alla reps ökar vikten.'},
- over:{n:'Över och under',dagar:4,lv:2,kort:'Två pass för överkroppen och två för underkroppen.',vem:'För dig som vill bygga muskler.',oka:'Två pass är desamma varje vecka, så att du ser vikterna öka. I de andra två växlar övningarna.'},
- lop:{n:'Styrka och löpning',dagar:2,lop:2,plan:['s','m','r','s','m','r','m'],lv:1,kort:'Två helkroppspass och två löppass i veckan.',vem:'För dig som vill ha båda.',oka:'Vikterna ökar när du klarar alla reps. Löpningen följer ditt löpmål.'},
- vari:{n:'Variation',dagar:4,lv:2,kort:'Nya övningar från pass till pass. Tunga set med få reps, lätta set med många reps och långsamma tempon i samma pass.',vem:'För dig som vill ha omväxling.',oka:'Övningarna växlar varje gång. Varje pass har ett tungt lyft, en övning i långsamt tempo och lättare övningar med många reps.'}};
+ kom:{n:'Börja styrketräna',dagar:2,lv:1,kort:'Två helkroppspass i veckan med samma övningar.',vem:'För dig som är ny på styrketräning.',oka:'Samma pass varje vecka. När du klarar alla reps ökar appen vikten eller målet lite.'},
+ grund:{n:'Stark i baslyften',dagar:3,lv:2,kort:'Tre pass med få, stora lyft och tunga vikter.',vem:'För dig som vill bli starkare i knäböj, bänkpress och marklyft.',oka:'Samma pass varje vecka. När du klarar alla reps ökar vikten.'},
+ over:{n:'Bygg muskler',dagar:4,lv:2,kort:'Två pass för överkroppen och två för underkroppen.',vem:'För dig som vill bygga muskler.',oka:'Två pass är desamma varje vecka, så att du ser vikterna öka. I de andra två växlar övningarna.'},
+ lop:{n:'Stark och uthållig',dagar:2,lop:2,plan:['s','m','r','s','m','r','m'],lv:1,kort:'Två helkroppspass och två löppass i veckan.',vem:'För dig som vill ha båda.',oka:'Vikterna ökar när du klarar alla reps. Löpningen följer ditt löpmål.'},
+ vari:{n:'Aldrig samma pass',dagar:4,fria:1,lv:2,kort:'Nya övningar från pass till pass. Tunga set med få reps, lätta set med många reps och långsamma tempon i samma pass.',vem:'För dig som vill ha omväxling. Så tränar Zebastian själv.',oka:'Övningar, set, reps och tempo växlar varje gång. Varje pass har ett tungt lyft, en övning i långsamt tempo och lättare övningar med många reps.'}};
 const UPPL_TEMPO=['4:2:1:2','3:1:1:1','4:0:1:1'];
 const UPPL_PASS={
- 'Kom igång 1':{u:'kom',fast:1,x:[['Benpress',2,'10'],['Bröstpress i maskin',2,'10'],['Sittande kabelrodd',2,'10'],['Rumänska marklyft med hantlar',2,'10'],['Planka',2,'30 s']]},
- 'Kom igång 2':{u:'kom',fast:1,x:[['Gobletknäböj',2,'10'],['Latsdrag',2,'10'],['Lutande hantelpress',2,'10'],['Liggande lårcurl',2,'10'],['Dead bug',2,'10']]},
- 'Stark grund 1':{u:'grund',fast:1,x:[['Knäböj med skivstång',3,'5'],['Bänkpress',3,'5'],['Skivstångsrodd',3,'8'],['Planka',3,'45 s']]},
- 'Stark grund 2':{u:'grund',fast:1,x:[['Marklyft',3,'5'],['Militärpress',3,'5'],['Latsdrag',3,'8'],['Bakåtutfall',2,'10']]},
- 'Stark grund 3':{u:'grund',fast:1,x:[['Knäböj med skivstång',3,'5'],['Bänkpress',3,'5'],['Sittande kabelrodd',3,'8'],['Rumänska marklyft',3,'8']]},
+ 'Hela kroppen 1':{u:'kom',fast:1,x:[['Benpress',2,'10'],['Bröstpress i maskin',2,'10'],['Sittande kabelrodd',2,'10'],['Rumänska marklyft med hantlar',2,'10'],['Planka',2,'30 s']]},
+ 'Hela kroppen 2':{u:'kom',fast:1,x:[['Gobletknäböj',2,'10'],['Latsdrag',2,'10'],['Lutande hantelpress',2,'10'],['Liggande lårcurl',2,'10'],['Dead bug',2,'10']]},
+ 'Baslyft 1':{u:'grund',fast:1,x:[['Knäböj med skivstång',3,'5'],['Bänkpress',3,'5'],['Skivstångsrodd',3,'8'],['Planka',3,'45 s']]},
+ 'Baslyft 2':{u:'grund',fast:1,x:[['Marklyft',3,'5'],['Militärpress',3,'5'],['Latsdrag',3,'8'],['Bakåtutfall',2,'10']]},
+ 'Baslyft 3':{u:'grund',fast:1,x:[['Knäböj med skivstång',3,'5'],['Bänkpress',3,'5'],['Sittande kabelrodd',3,'8'],['Rumänska marklyft',3,'8']]},
  'Överkropp 1':{u:'over',fast:1,x:[['Bänkpress',4,'8'],['Skivstångsrodd',4,'8'],['Lutande hantelpress',2,'10'],['Axelpress med hantlar',2,'10'],['Latsdrag',3,'10'],['Sidolyft med hantlar',2,'12'],['Hantelcurl',2,'12'],['Triceps pressdown med rep',2,'12']]},
  'Underkropp 1':{u:'over',fast:1,x:[['Knäböj med skivstång',4,'8'],['Rumänska marklyft',4,'8'],['Benpress',3,'10'],['Liggande lårcurl',3,'12'],['Stående tåhävningar',3,'15'],['Kabelcrunch på knä',3,'12']]},
  'Överkropp 2':{u:'over',x:[[['push-h:chest'],4,'8'],[['pull-v'],4,'8'],[['push-h:chest','iso:chest'],2,'10'],[['push-v'],2,'10'],[['pull-h'],3,'10'],[['iso:shoulders|iso:rear'],2,'12'],[['iso:biceps'],2,'12'],[['iso:triceps'],2,'12']]},
  'Underkropp 2':{u:'over',x:[[['n:Benpress|n:Hack squat|n:Knäböj med skivstång|n:Knäböj i smithmaskin|n:Gobletknäböj','squat:quads'],4,'8'],[['n:Hip thrust med skivstång|n:Marklyft|n:Rumänska marklyft|n:Hip thrust med hantel','hinge:hams|hinge:glutes'],4,'8'],[['lunge'],3,'10'],[['iso:hams'],3,'12'],[['calf'],3,'15'],[['core'],3,'12']]},
  'Helkropp 1':{u:'lop',fast:1,x:[['Knäböj med skivstång',3,'6'],['Bänkpress',3,'6'],['Sittande kabelrodd',3,'10'],['Liggande lårcurl',2,'10'],['Planka',3,'45 s']]},
  'Helkropp 2':{u:'lop',fast:1,x:[['Rumänska marklyft',3,'8'],['Lutande hantelpress',3,'8'],['Latsdrag',3,'10'],['Bakåtutfall',2,'10'],['Stående tåhävningar',3,'15']]},
- 'Variation 1':{u:'vari',x:[[['n:Bänkpress|n:Lutande bänkpress|n:Hantelpress på bänk','push-h:chest'],4,'5'],[['n:Latsdrag|n:Sittande kabelrodd|n:Rodd i maskin med bröststöd|n:Enarms hantelrodd|n:Latsdrag med smalt grepp','pull-h'],3,'8','T'],[['push-v'],3,'10'],[['pull-h'],3,'12'],[['iso:shoulders|iso:rear'],2,'20'],[['iso:biceps'],2,'12'],[['iso:triceps'],2,'20']]},
- 'Variation 2':{u:'vari',x:[[['n:Knäböj med skivstång|n:Hack squat|n:Benpress|n:Knäböj i smithmaskin|n:Bulgarisk utfallsböj','squat:quads'],4,'5'],[['n:Rumänska marklyft|n:Rumänska marklyft med hantlar|n:Enbens rumänska marklyft','hinge'],3,'8','T'],[['lunge'],3,'10'],[['iso:hams'],2,'20'],[['calf'],3,'15'],[['core'],3,'12']]},
- 'Variation 3':{u:'vari',x:[[['n:Skivstångsrodd|n:T-bar-rodd|n:Chins|n:Bröststödd hantelrodd','pull-h'],4,'6'],[['n:Hantelpress på bänk|n:Lutande hantelpress|n:Bröstpress i maskin|n:Lutande bröstpress i maskin','push-h:chest'],3,'8','T'],[['pull-v','pull-h'],3,'10'],[['iso:chest','push-h:chest'],3,'15'],[['iso:rear|iso:shoulders'],2,'20'],[['iso:triceps'],2,'12'],[['iso:biceps'],2,'20']]},
- 'Variation 4':{u:'vari',x:[[['n:Marklyft|n:Hip thrust med skivstång|n:Hip thrust med hantel','hinge'],4,'6'],[['n:Gobletknäböj|n:Benpress|n:Hack squat|n:Knäböj i smithmaskin','squat:quads'],3,'8','T'],[['hinge:glutes','lunge'],3,'12'],[['iso:quads','lunge'],2,'20'],[['calf'],3,'12'],[['core'],3,'15']]}
+ 'Press och armar':{u:'vari',x:[[['n:Bänkpress|n:Lutande bänkpress|n:Hantelpress på bänk','push-h:chest'],4,'5'],[['n:Latsdrag|n:Sittande kabelrodd|n:Rodd i maskin med bröststöd|n:Enarms hantelrodd|n:Latsdrag med smalt grepp','pull-h'],3,'8','T'],[['push-v'],3,'10'],[['pull-h'],3,'12'],[['iso:shoulders|iso:rear'],2,'20'],[['iso:biceps'],2,'12'],[['iso:triceps'],2,'20']]},
+ 'Ben och vader':{u:'vari',x:[[['n:Knäböj med skivstång|n:Hack squat|n:Benpress|n:Knäböj i smithmaskin|n:Bulgarisk utfallsböj','squat:quads'],4,'5'],[['n:Rumänska marklyft|n:Rumänska marklyft med hantlar|n:Enbens rumänska marklyft','hinge'],3,'8','T'],[['lunge'],3,'10'],[['iso:hams'],2,'20'],[['calf'],3,'15'],[['core'],3,'12']]},
+ 'Rygg och bröst':{u:'vari',x:[[['n:Skivstångsrodd|n:T-bar-rodd|n:Chins|n:Bröststödd hantelrodd','pull-h'],4,'6'],[['n:Hantelpress på bänk|n:Lutande hantelpress|n:Bröstpress i maskin|n:Lutande bröstpress i maskin','push-h:chest'],3,'8','T'],[['pull-v','pull-h'],3,'10'],[['iso:chest','push-h:chest'],3,'15'],[['iso:rear|iso:shoulders'],2,'20'],[['iso:triceps'],2,'12'],[['iso:biceps'],2,'20']]},
+ 'Rumpa och lår':{u:'vari',x:[[['n:Marklyft|n:Hip thrust med skivstång|n:Hip thrust med hantel','hinge'],4,'6'],[['n:Gobletknäböj|n:Benpress|n:Hack squat|n:Knäböj i smithmaskin','squat:quads'],3,'8','T'],[['hinge:glutes','lunge'],3,'12'],[['iso:quads','lunge'],2,'20'],[['calf'],3,'12'],[['core'],3,'15']]}
 };
+/* I det varierade upplägget växlar även set och reps mellan gångerna. Nyckeln är radens grundvärde. */
+const UPPL_REPS={'4×5':[[4,'5'],[5,'5'],[4,'6']],'4×6':[[4,'6'],[5,'5'],[4,'5']],'3×8':[[3,'8'],[3,'10'],[4,'6']],'3×10':[[3,'10'],[4,'8'],[3,'12']],'3×12':[[3,'12'],[3,'10'],[2,'15']],'3×15':[[3,'15'],[3,'12'],[2,'20']],'2×20':[[2,'20'],[3,'15'],[2,'25']],'2×12':[[2,'12'],[3,'10'],[2,'15']]};
 const upplFok=id=>Object.keys(UPPL_PASS).filter(f=>UPPL_PASS[f].u===id);
 /* Valt upplägg. Gäller bara när appen lägger passen, inte när man följer ett eget program. */
 const upplId=()=>{const u=S.settings.uppl;return u&&UPPL[u.id]&&(S.settings.mode==='gen'||!WORKOUTS.length)?u.id:''};
@@ -3195,7 +3197,7 @@ const fastFor=f=>upplId()?!!(UPPL_PASS[f]||{}).fast:fastOn();
 function upplPass(focus){const P=UPPL_PASS[focus],used=new Set(),recent=recentGenNames(4),E=[],tempo=UPPL_TEMPO[Math.floor(Math.random()*UPPL_TEMPO.length)],iss=effIssues();
   const ok=e=>e&&equipOk(e)&&!used.has(e.n)&&!isAvoided(e.n)&&!groupAvoided(e.n)&&!e.st.some(t=>iss.includes(t));
   const lik=e=>e.p==='iso'?`iso:${e.m}`:e.p==='hinge'||e.p==='squat'||e.p==='push-h'?`${e.p}:${e.m}`:e.p==='pull-v'?'pull-v|pull-h':e.p;
-  const x=P.x.map(([o,sets,rep,T])=>{let e=null;
+  const x=P.x.map(([o,sets,rep,T])=>{let e=null;if(P.u==='vari'){const A=UPPL_REPS[`${sets}×${rep}`];if(A)[sets,rep]=A[Math.floor(Math.random()*A.length)]}
     if(Array.isArray(o)){for(const f of o)if(!e)e=pickEx(f,used,recent)}
     else{const d=EXDB.find(q=>q.n===o);e=ok(d)?d:pickFast(lik(d),used,new Set())||pickFast(d.p,used,new Set())}
     if(!e)return null;used.add(e.n);E.push(e);
@@ -3212,7 +3214,7 @@ function upplNolla(){const st=S.settings;st.splitIdx=0;st.genCur=null;st.genOrig
 /* Byter upplägg. Det man hade sparas i fore, så att det går att gå tillbaka. Loggen, de fasta passen och platsen i ett eget program rörs inte. */
 function upplValj(id){const st=S.settings,U=UPPL[id];if(!U)return;
   const fore=st.uppl&&st.uppl.fore||{strength:+st.strength||0,cardio:+st.cardio||0,weekPlan:Array.isArray(st.weekPlan)?[...st.weekPlan]:null,mode:st.mode,modeFore:st.modeFore||null,upplagg:st.upplagg||'varierat',splitIdx:st.splitIdx||0};
-  st.uppl={id,v:1,fran:today(),fore};st.mode='gen';st.upplagg='varierat';st.strength=U.dagar;st.cardio=U.lop||Math.min(+st.cardio||0,4,7-U.dagar);st.weekPlan=U.plan?[...U.plan]:null;upplNolla()}
+  st.uppl={id,v:1,fran:today(),fore};st.mode='gen';st.upplagg='varierat';if(!U.fria||!(fore.strength>=2)){st.strength=U.dagar;st.cardio=U.lop||Math.min(+st.cardio||0,4,7-U.dagar);st.weekPlan=U.plan?[...U.plan]:null}else{st.strength=fore.strength;st.cardio=fore.cardio;st.weekPlan=fore.weekPlan?[...fore.weekPlan]:null}upplNolla()}
 function upplSluta(){const st=S.settings,f=st.uppl&&st.uppl.fore;st.uppl=null;upplNolla();if(f)Object.assign(st,JSON.parse(JSON.stringify(f)))}
 /* Förslag utifrån erfarenhet, mål och löpning. */
 function upplRad(a){const g=a.goals||[];return +a.level===1?'kom':g.includes('styrka')?'grund':g.includes('muskler')?'over':+a.cardio>0&&+a.strength<=2?'lop':'vari'}
@@ -5315,12 +5317,12 @@ function formStat(){const F=planForms();if(!F.length)return '';
   return `<div class="formdel stack"><div><span class="kind ks ${t}">${sym(t)}${FORM[t][0]}</span></div><div class="tiles">${T.map(([v,l])=>`<div><div class="k num">${v}</div><div class="small muted">${l}</div></div>`).join('')}</div>
     ${b.n||extra?`<p class="small muted" style="margin:0">${b.n?`Fyra veckorna innan: ${fore}. `:''}${extra}</p>`:''}</div>`}).join('')}</section>`}
 /* Upplägget överst i Schema, och listan man väljer ur. */
-const upplMeta=id=>{const U=UPPL[id];return [`${plP(U.dagar,'styrkepass')}${U.lop?' och '+plP(U.lop,'löppass'):''} i veckan`,`ca ${upplMin(id)} min`].join(' · ')};
+const upplMeta=id=>{const U=UPPL[id];return [U.fria?'Dina egna styrkedagar':`${plP(U.dagar,'styrkepass')}${U.lop?' och '+plP(U.lop,'löppass'):''} i veckan`,`ca ${upplMin(id)} min`].join(' · ')};
 function upplKort(){const id=upplId();if(!planForms().includes('s')&&!id)return '';
   if(!id)return `<section class="card stack" data-upplkort><h3>Färdiga upplägg</h3><p class="small muted" style="margin:0">${genMode()?'Appen bygger dina styrkepass. Vill du hellre följa ett upplägg finns det fem att välja mellan.':'Du följer ditt eget program. Det finns också fem upplägg att välja mellan.'}</p><div><button class="btn ghost sm" type="button" data-uppllista>Se uppläggen</button></div></section>`;
   const U=UPPL[id];return `<section class="card stack" data-upplkort><span class="small muted">Ditt upplägg</span><div><h2>${U.n}</h2>${upplAv()}</div><p style="margin:0">${U.kort}</p>
    <div><button class="btn ghost sm" type="button" data-uppllista>Byt upplägg</button></div></section>`}
-function upplRader(id){return upplFok(id).map(f=>{const P=UPPL_PASS[f];return `<div><strong class="small">${tesc(f)}</strong><div class="small muted">${P.fast?upplPass(f).x.map(e=>`${tesc(exNamn(e[0]))} ${esc(e[2])}`).join(' · '):P.x.map(([o,n,rep,T])=>`${n} × ${esc(rep)}${T?' i långsamt tempo':''}`).join(' · ')+'. Övningarna växlar.'}</div></div>`}).join('')}
+function upplRader(id){return upplFok(id).map(f=>{const P=UPPL_PASS[f];return `<div><strong class="small">${tesc(f)}</strong><div class="small muted">${P.fast?upplPass(f).x.map(e=>`${tesc(exNamn(e[0]))} ${esc(e[2])}`).join(' · '):P.x.map(([o,n,rep,T])=>`${n} × ${esc(rep)}${T?' i långsamt tempo':''}`).join(' · ')+(id==='vari'?'. Övningar, set, reps och tempo växlar.':'. Övningarna växlar.')}</div></div>`}).join('')}
 function showUppl(){const nu=upplId(),st=S.settings,rad=nu?'':upplRad({level:st.level||2,goals:goalsOf(),strength:st.strength,cardio:st.cardio});sheetCtx=null;
   const L=Object.keys(UPPL).sort((a,b)=>(b===nu)-(a===nu)||(b===rad)-(a===rad));
   openSheet(`<header class="top"><div><h1 class="h1sm">Välj upplägg</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
@@ -6196,8 +6198,11 @@ function prefillKg(e){
   if(fastBas(e)){const f=fastSteg(e);return f.kgs.some(k=>k!=='')?{kgs:f.kgs,level:'sakert'}:null}
   const sets=e[8]||3, reps=e[9]||[];
   const hist=[];let maxAt=[];
+  /* Finns övningen bara loggad under ett annat namn (till exempel ur ett eget program på engelska) används de vikterna, försiktigt. */
+  const annat=!S.log.some(l=>isStrLog(l)&&flatEx(l).some(y=>y.n===name))&&EXDB.some(q=>q.n===name);
+  const sammaOv=n=>{if(EXDB.some(q=>q.n===n))return false;const o=ovLik(n);return !!o&&o.n===name&&!o.f&&!o.t};
   for(let k=S.log.length-1;k>=0;k--){const l=S.log[k];if(!isStrLog(l))continue;
-    const x=flatEx(l).find(y=>y.n===name);if(!x)continue;
+    const x=flatEx(l).find(y=>annat?sammaOv(y.n):y.n===name);if(!x)continue;
     let best=0;(x.sets||[]).forEach(st=>{const kg=kgNum(st[0]),r=firstNum(st[1]);if(kg>0&&!isNaN(r)&&r>0){best=Math.max(best,epley(kg,r));maxAt.push([kg,r])}});
     if(best>0&&hist.length<3)hist.push({best,date:l.date,x});
   }
@@ -6209,11 +6214,11 @@ function prefillKg(e){
   const old=(Date.now()-new Date(hist[0].date+'T12:00:00').getTime())/864e5>56;
   const step=Math.min(medHantel(name)?2:2.5,viktSteg(name,maxAt[0]?maxAt[0][0]:0));
   const kgs=[...Array(sets)].map((_,j)=>{const r=tgt(j);if(isNaN(r)||r<=0)return '';
-    let w=m/(1+r/30)+inc;if(old)w*=0.9;else{const ez=kgEase();if(ez)w*=ez.f}
+    let w=m/(1+r/30)+inc;if(old||annat)w*=0.9;else{const ez=kgEase();if(ez)w*=ez.f}
     const cap=maxAt.filter(([,rr])=>rr>=r).reduce((a,[kg])=>Math.max(a,kg),0);if(cap>0)w=Math.min(w,cap*1.05);
     w=Math.max(0,Math.floor(w/step+1e-9)*step);return w>0?Math.round(w*100)/100:''});
   if(!kgs.some(k=>k!==''))return null;
-  return {kgs,level:old?'ungefar':'sakert'};
+  return {kgs,level:old||annat?'ungefar':'sakert'};
 }
 /* Förslag för ett helt pass: hur många set som kan fyllas och om knappen ska visas. */
 function prefillPlan(w,sets){
@@ -7083,7 +7088,7 @@ function viewJag(){
   const app=`${sOpt('ciEvery','Avstämning',[[3,'Var 3:e dag'],[7,'En gång i veckan'],[0,'Av']],ci)}
    ${sTog('sound','Ljud',S.settings.sound!==false,'Korta signaler i timern och ett mjukt ljud när dagen är hel.')}
    ${BUILD==='public'&&SB?`<div class="setfield"><div class="lab">Konto</div>${SBUSER?`<p class="small" style="margin:0">Inloggad som <strong>${esc(SBUSER.email||'')}</strong>. Din träning sparas i molnet.</p><div><button class="btn ghost sm" type="button" data-logout>Logga ut</button></div>`:`<p class="small" style="margin:0">Du är inte inloggad – träningen sparas bara på den här telefonen.</p><div><button class="btn sm" type="button" data-login>Logga in</button></div>`}</div>`:''}
-   ${BUILD==='public'&&SB&&SBUSER?`<div class="setfield"><div class="lab">Eget träningsprogram</div>${WORKOUTS.length?`<p class="small muted" style="margin:0">Inläst: ${LIB.programs.length} program, ${plP(WORKOUTS.length)}. Programmet ligger bara i ditt konto – ingen annan kan se det.</p>
+   ${BUILD==='public'&&SB&&SBUSER?`<div class="setfield"><div class="lab">Eget träningsprogram</div>${WORKOUTS.some(w=>w.p!=='EGEN')?`<p class="small muted" style="margin:0">Inläst: ${LIB.programs.filter(p=>p.k!=='EGEN').length} program, ${plP(WORKOUTS.filter(w=>w.p!=='EGEN').length)}. Programmet ligger bara i ditt konto – ingen annan kan se det.</p>
     ${LIB.programs.filter(p=>p.k!=='EGEN').map((p,i)=>`<label class="f">Namn på program ${i+1}<input type="text" maxlength="40" autocomplete="off" data-progn="${esc(p.k)}" value="${esc(progN(p.k))}"></label>`).join('')}
     <div><button class="btn ghost sm" type="button" data-prognforslag>Föreslå nya namn</button></div><div><button class="btn ghost sm" type="button" data-libremove>Ta bort programmet</button></div>`:`<p class="small muted" style="margin:0">Har du en programfil? Läs in den så följer appen ditt eget program. Den sparas bara i ditt konto.</p><label class="btn ghost sm" style="align-self:flex-start;cursor:pointer">Läs in programfil<input type="file" accept=".json,application/json" data-libfile hidden></label>`}</div>`:''}
    <div class="setfield"><div class="lab">Säkerhetskopia</div><p class="small muted" style="margin:0">Dina loggar sparas ${cloud==='moln'?(BUILD==='public'?'i ditt konto och följer med mellan enheter':'i ditt Claude-konto och följer med mellan enheter'):'bara i den här webbläsaren'}.</p>
@@ -8850,9 +8855,12 @@ function bind(root){
       st.progKey='DP'}else st.mode='mix';
     st.genCur=null;markDirty('settings');showSettings();toast(`Klart – ${plP(WORKOUTS.length)} inlästa. Nästa pass: ${DP_SEQ.length?wTitle(programNext()):''}`);
     if(askFile)confirmBar(`Filen anger en annan plats (${progLabel(WBYID[askFile])}). Du har redan loggade programpass, så din plats behålls.`,'Börja om från filens plats',()=>{S.settings.lastProg=askFile;S.settings.progSince=Date.now();markDirty('settings');sugCache=null;showSettings();toast('Nästa pass: '+wTitle(programNext()))},'Behåll min plats')});
-  root.querySelectorAll('[data-libremove]').forEach(b=>b.onclick=()=>confirmBar('Ta bort programmet? Passen försvinner ur appen. Dina loggar finns kvar.','Ta bort programmet',async()=>{
-    try{await sbFetch('/rest/v1/user_docs?doc=eq.library',{method:'DELETE'})}catch(e){toast('Kunde inte ta bort: '+e.message);return}
-    try{localStorage.removeItem(LIBK)}catch(e){}S.settings.mode='gen';S.settings.genCur=null;markDirty('settings');lsSave();toast('Programmet är borttaget');setTimeout(()=>location.reload(),800)},'Behåll'));
+  /* Tar bort det inlästa programmet. Pass som användaren själv har lagt in (EGEN) och alla loggar ligger kvar. */
+  root.querySelectorAll('[data-libremove]').forEach(b=>b.onclick=()=>{const n=WORKOUTS.filter(w=>w.p!=='EGEN').length;confirmBar(`Ta bort programmet med ${plP(n)}? Det går inte att ångra. Loggade pass, vikter och rekord finns kvar.`,'Ta bort programmet',async()=>{
+    try{const rows=await sbFetch('/rest/v1/user_docs?select=body&doc=eq.library'),L=Array.isArray(rows)&&rows[0]&&rows[0].body&&rows[0].body.lib,W=L&&Array.isArray(L.workouts)?L.workouts.filter(w=>w.p==='EGEN'):[];
+      if(W.length)await sbFetch('/rest/v1/user_docs',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{user_id:SBUSER.id,doc:'library',body:{lib:{...L,programs:L.programs.filter(p=>p.k==='EGEN'),workouts:W}},updated_at:new Date().toISOString()}])});
+      else await sbFetch('/rest/v1/user_docs?doc=eq.library',{method:'DELETE'})}catch(e){toast('Kunde inte ta bort: '+e.message);return}
+    try{localStorage.removeItem(LIBK)}catch(e){}const st=S.settings;st.mode='gen';if(!st.uppl)st.genCur=null;st.progNamn=null;if(st.modeFore)st.modeFore=null;if(st.uppl&&st.uppl.fore)st.uppl={...st.uppl,fore:{...st.uppl.fore,mode:'gen',modeFore:null}};markDirty('settings');lsSave();toast('Programmet är borttaget');setTimeout(()=>location.reload(),800)},'Behåll')});
   root.querySelectorAll('[data-export]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));S.settings.lastBackup=Date.now();markDirty('settings');toast('Kopierat')}catch(e){toast('Kunde inte kopiera')}});
   root.querySelectorAll('[data-backup]').forEach(b=>b.onclick=doBackup);
   root.querySelectorAll('[data-backuplater]').forEach(b=>b.onclick=()=>{S.settings.lastBackup=Date.now();markDirty('settings');render()});

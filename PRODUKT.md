@@ -111,10 +111,12 @@ Gäller allt som byggs med AI framöver.
 - Dagar utan logg lämnas tomma. Siffrorna säger vad som gjorts, aldrig vad som missats.
 
 ### Upplägg att välja mellan
-- Fem färdiga upplägg, skrivna för appen: Kom igång, Stark grund, Över och under, Styrka och löpning och Variation (`UPPL`, `UPPL_PASS`). Man väljer under Plan → Schema, i Kom igång eller under Inställningar → Styrka. Inget är förvalt.
-- Kom igång, Stark grund och Styrka och löpning har samma pass varje vecka. Över och under har två fasta och två varierade pass. Variation väljer nya övningar varje gång och blandar tunga set, tempo och många reps i samma pass.
+- Fem färdiga upplägg, skrivna för appen: Börja styrketräna, Stark i baslyften, Bygg muskler, Stark och uthållig och Aldrig samma pass (`UPPL`, `UPPL_PASS`). Man väljer under Plan → Schema, i Kom igång eller under Inställningar → Styrka. Inget är förvalt.
+- Börja styrketräna, Stark i baslyften och Stark och uthållig har samma pass varje vecka. Bygg muskler har två fasta och två varierade pass. Aldrig samma pass väljer nya övningar varje gång och blandar tunga set, tempo och många reps i samma pass.
 - En övning som inte passar utrustningen, ett besvär eller det man valt bort byts mot en med samma rörelse.
 - Ett byte rör aldrig loggen, vikterna eller platsen i ett eget program. Det man hade sparas i `settings.uppl.fore`, så att det går att gå tillbaka.
+- Aldrig samma pass behåller de styrkedagar man redan har och växlar även set, reps och tempo.
+- Ett inläst program kan tas bort under Inställningar. Pass man själv har lagt in, loggar, vikter och rekord ligger kvar. Är en övning bara loggad under ett annat namn föreslås vikten därifrån, sänkt med tio procent.
 - Upplägg skrivs från grunden. Innehåll ur ett inläst program används inte som förlaga och läggs aldrig i koden.
 
 ### Min hälsa
