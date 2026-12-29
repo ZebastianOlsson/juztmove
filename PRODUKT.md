@@ -107,6 +107,7 @@ Gäller allt som byggs med AI framöver.
 ### Schemat under Plan
 - Plan → Schema visar all träning användaren har valt: veckan dag för dag, nästa vecka och ett kort per träningsform (styrka, löpning, rörlighet) med nästa pass och planen. En form som inte finns i schemat visas inte. De senaste fyra veckorna per träningsform ligger under Framsteg.
 - Kommande pass är samma som på Idag (`comingPass()`). Kommande löppass kommer ur planen när ett löpmål är valt, annars är bara det närmaste känt.
+- Passen som ingår i appen (löpning, rörlighet och styrkepass ur appens mallar) är framtagna av Zebastian och har raden ”Upplägg av Zebastian” (`upplAv()`). Pass som AI:n satt ihop får inte raden. Program som en användare läst in står som ”Inläst program, utvalt av dig”.
 - Dagar utan logg lämnas tomma. Siffrorna säger vad som gjorts, aldrig vad som missats.
 
 ### Min hälsa

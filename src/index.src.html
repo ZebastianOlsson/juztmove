@@ -3975,7 +3975,7 @@ function workoutSummary(w0){
   const groups=w.g.map(g=>`<span class="pill">${esc(g)}</span>`).join(' ');
   const schemes=[...new Set(w.x.map(e=>e[3]).filter(s=>s&&s!=='straight'))].slice(0,3).map(s=>ordKnapp(s,esc(SCHEME_SV[s]||s),'pill line')).join(' ');
   return `<div class="row">${groups} ${schemes}</div>
-   <div class="small muted num">${pl(w.x.length,'övning','övningar')} · ca ${estMinutes(w)} min · ${esc(w.p==='GEN'?'Byggt av appen':PROG[w.p]?.n||w.p)}${w.s?' · '+ordKnapp('split','Split '+w.s):''}${w.wk!=null?' · v'+w.wk+' d'+w.d:''}</div>`;
+   <div class="small muted num">${pl(w.x.length,'övning','övningar')} · ca ${estMinutes(w)} min${egetPass(w)?'':' · '+esc(w.p==='GEN'?'Byggt av appen':PROG[w.p]?.n||w.p)}${w.s?' · '+ordKnapp('split','Split '+w.s):''}${w.wk!=null?' · v'+w.wk+' d'+w.d:''}</div>`;
 }
 let dayOff=0;
 /* Är vardagsrörelsen nedtonad räcker en av delarna (och två pauser i stället för hälften).
@@ -4324,7 +4324,7 @@ function viewToday(){
     :`<section class="card hero pass t-s stack" aria-labelledby="h-pass">${art('s')}${lowNote()}
       <div class="row between"><span class="kind s">Dagens pass · styrka</span></div>
       ${!w&&swapped(gen)?swapBackHTML(gen):''}
-      ${w?`<h2 id="h-pass">${esc(w.t?wTitle(w):'Styrkepass')}</h2>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${esc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
+      ${w?`<div><h2 id="h-pass">${esc(w.t?wTitle(w):'Styrkepass')}</h2>${egetPass(w)?upplAv():''}</div>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${esc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
       <div class="small muted">${aw.x.slice(0,5).map(e=>esc(e[0])+(exTempo(e)?' '+ordKnapp('tempo',`tempo ${esc(exTempo(e))}`,'tempotag num'):'')).join(' · ')}${aw.x.length>5?' …':''}</div>
       ${doneW?`<div class="donebox">✓ Klart för idag${doneW.min?` · ${doneW.min} min`:''}${logVol(doneW)?` · ${Math.round(logVol(doneW)).toLocaleString('sv-SE')} kg totalt`:''}</div><div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">Visa passet</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">Fortsätt passet</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">Visa passmallen</button></div>`
       :`${progSkipToday()?`<div class="small muted">Du hoppade över ${tesc(progSkipToday().mode==='g'?progSkipToday().label:shortProg(WBYID[progSkipToday().wid]))} idag. <button class="linkbtn small tall" type="button" data-progskipundo>Ångra</button></div>`:''}
@@ -4355,7 +4355,7 @@ function viewToday(){
        result:[doneRun.min?decStr(doneRun.min)+' min':'',doneRun.km?decStr(doneRun.km)+' km':'',doneRun.avg?fmtK(+doneRun.avg)+' km/h snitt':'',doneRun.rpe?doneRun.rpe+'/10':''].filter(Boolean).join(' · '),body:runBody})
     :`<section class="card hero run pass t-r stack" aria-labelledby="h-run">${art('r')}${lowNote()}
       <div class="row between"><span class="kind r">Dagens pass · löpning</span></div>
-      <h2 id="h-run">${esc(r.t)}</h2>
+      <div><h2 id="h-run">${esc(r.t)}</h2>${upplAv()}</div>
       ${rGk?gentleRowR(rOn):''}
       ${runSkipToday()&&!runSkipToday().rest?`<div class="small muted">Du hoppade över ${esc((runById(runSkipToday().id)||{}).t||'löppasset')} idag. <button class="linkbtn small tall" type="button" data-runskipundo>Ångra</button></div>`:''}
       ${runBody}
@@ -4381,7 +4381,7 @@ function viewToday(){
       ${d.plan&&seqInit().res===k?'<button class="btn ghost sm" type="button" data-undoplan>Återställ dagens plan</button>':''}`})
     :`<section class="card hero pass t-m stack" aria-labelledby="h-mob">${art('m')}
       ${lowNote()}<span class="kind m">Återhämtning</span>
-      <h2 id="h-mob">${vardagFull()?'Rörlighet och en lång promenad':'Lugn dag'}</h2>
+      <div><h2 id="h-mob">${vardagFull()?'Rörlighet och en lång promenad':'Lugn dag'}</h2>${upplAv()}</div>
       <p style="margin:0" class="muted">${viloText()}</p>
       ${forstaTyp()?`<button class="btn big" type="button" data-forsta="${forstaTyp()}">Starta första passet nu</button>`:''}
       <div class="row"><button class="btn ${forstaTyp()?'ghost':'mob'}" type="button" data-mob="${m.id}">Starta rörlighet: ${esc(m.t)} (${m.min} min)</button>
@@ -5202,6 +5202,11 @@ function passRow(w0,o={}){const w=AW(w0)||w0;
   return `<button class="li prow ${st}" type="button" data-open="${w.i}"><span class="pdot ${st}" aria-hidden="true">${st==='done'?'✓':''}</span><div class="grow"><strong>${o.label?esc(o.label)+' · ':''}${esc(wTitle(w))}</strong><div class="small muted num">${esc(src+wMeta(w))}</div></div>${right}</button>`}
 /* ---- Schema: veckan dag för dag, nästa vecka och ett kort per träningsform användaren har valt ----
    Visar bara det som finns i schemat. Statistiken ligger under Framsteg. */
+/* Vem som har gjort passen som ingår i appen: löpning, rörlighet och styrkepass ur appens mallar.
+   Står aldrig vid inlästa program eller pass som AI:n har satt ihop. */
+const UPPL_AV='Zebastian';
+const upplAv=()=>`<div class="small muted" data-av style="margin-top:6px">Upplägg av ${UPPL_AV}</div>`;
+const egetPass=w=>!!w&&w.p==='GEN'&&!w.ai;
 const FORM={s:['Styrka','styrka'],r:['Löpning','löpning'],m:['Rörlighet','rörlighet']};
 const formMal=t=>t==='m'?0:+S.settings[t==='s'?'strength':'cardio']||weekTemplate().filter(x=>x===t).length;
 const planForms=()=>['s','r','m'].filter(t=>t==='m'?weekTemplate().includes('m'):formMal(t)>0);
@@ -5235,7 +5240,7 @@ function formCard(t,C){const x=C.find(c=>c.t===t),mal=formMal(t),mon=dkey(monday
     ${x.p?`<div class="row"><button class="btn" type="button" ${t==='s'?'data-start':t==='r'?'data-runstart':'data-mob'}="${esc(x.p.i||x.p.id)}">Starta</button><button class="btn ghost" type="button" ${t==='s'?`data-open="${esc(x.p.i)}"`:`data-peek="${x.o}"`}>Visa passet</button></div>`:''}`:'';
   const plan=t==='s'?planStyrka():t==='r'?planLop():'';
   return `<section class="card stack form t-${t}" data-form="${t}" aria-label="${tx(FORM[t][0])}"><div class="row between"><span class="formn">${sym(t)}${FORM[t][0]}</span><span class="small num">${mal?`${nv} av ${plP(mal)} den här veckan`:nv?`${pl(nv,'gång','gånger')} den här veckan`:''}</span></div>
-   ${nasta}${plan?`<div class="formdel stack"><h3>Planen</h3>${plan}</div>`:''}
+   ${nasta}${plan?`<div class="formdel stack"><h3>Planen</h3>${plan}</div>`:''}${t!=='s'||genMode()?upplAv():''}
    <div class="row between"><button class="linkbtn small tall" type="button" data-goframsteg>Se framsteg</button><button class="linkbtn small tall" type="button" data-gojagsec="${t}">Ändra upplägg</button></div></section>`}
 /* Framsteg: de senaste fyra veckorna för varje träningsform man har valt. */
 function formStat(){const F=planForms();if(!F.length)return '';
@@ -5274,6 +5279,7 @@ function programBrowser(DD){
   const si=splits.indexOf(progSplit);
   return `<section class="card stack"><div class="row between" style="flex-wrap:nowrap;gap:10px"><h3>Programmen</h3>
      <select id="progView" aria-label="Välj program" class="selsm">${progs.map(p=>`<option value="${p.k}" ${p.k===progView?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div>
+   ${progView==='EGEN'?'':'<p class="small muted" data-inlast style="margin:0">Inläst program, utvalt av dig. Syns bara i ditt konto.</p>'}
    ${splits.length?`<div class="daynav" role="group" aria-label="Byt split"><button class="btn ghost sm" type="button" data-psplit="-1" ${si<=0?'disabled':''} aria-label="Föregående split">‹</button>
      <div class="dn2"><strong>Split ${progSplit}</strong><span class="small muted">${pl(weeks.length,'vecka','veckor')} · ${plP(list.length)}</span></div>
      <button class="btn ghost sm" type="button" data-psplit="1" ${si>=splits.length-1?'disabled':''} aria-label="Nästa split">›</button></div>`:`<p class="small muted" style="margin:0">${pl(weeks.length,'vecka','veckor')} · ${plP(list.length)}</p>`}
@@ -5563,7 +5569,7 @@ function viewProgress(){
      <h4>Kilometer per vecka</h4>${kmBars(weeks)}
      ${runSpeedBlock()}</section>`:''}
    ${S.log.some(l=>l.type==='styrka')?`<section class="card stack"><h3>Styrka</h3>
-     ${pw&&S.settings.mode==='program'?`<div><div class="row between small"><strong>Splitprogrammet</strong><span class="muted num">${pi+1} av ${DP_SEQ.length} pass</span></div><div class="pbar"><span style="width:${(pi+1)/DP_SEQ.length*100}%"></span></div><div class="small muted">Senast: ${esc(progLabel(pw))}</div></div>`:''}
+     ${pw&&S.settings.mode==='program'?`<div><div class="row between small"><strong>Inläst program</strong><span class="muted num">${pi+1} av ${DP_SEQ.length} pass</span></div><div class="pbar"><span style="width:${(pi+1)/DP_SEQ.length*100}%"></span></div><div class="small muted">Senast: ${esc(progLabel(pw))}</div></div>`:''}
      <h4>Set per muskelgrupp, senaste 4 veckorna</h4>${hbars(mgRows,n=>pl(n,'set','set').replace(/^\S+ /,''))}
      ${least&&mgRows[0][1]>0?`<p class="small muted" style="margin:0">${least[1]===0?`${esc(least[0])} har inte fått några set alls`:`${esc(least[0])} har fått minst`} – kanske något för nästa pass?</p>`:''}
      ${prs.length?`<h4>Senaste personbästa</h4><div class="list">${prs.slice(0,6).map(p=>`<div class="li" style="cursor:default"><div class="grow"><strong>${esc(p.n)}</strong><div class="small muted num">${esc(shortDate(p.d))} · från ${fmtNum(p.from,1)} kg${p.first<p.from?` (började på ${fmtNum(p.first,1)})`:''}</div></div><span class="num"><strong>${fmtNum(p.kg,1)} kg</strong> <span class="dl up">+${fmtNum(p.kg-p.from,1)}</span></span></div>`).join('')}</div>`:`<p class="small muted" style="margin:0">${S.log.some(l=>flatEx(l).some(e=>(e.sets||[]).some(x=>+x[0]>0)))?'Personbästa visas här första gången du lyfter tyngre i en övning.':'Logga vikter i passen så dyker dina personbästa upp här.'}</p>`}
@@ -6256,7 +6262,7 @@ function showWorkout(id){
   const note=w.p==='DP'&&st.mode==='program'&&!isNext?'Det här är inte nästa pass i programmet. Kör du det ändå ligger din plats i programmet kvar.':'';
   openSheet(`<header class="top"><div><div class="date">${ordTxt(tx(path))}</div><h1 class="h1sm">${esc(wTitle(w))}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack">${aiWhyHTML(w)}${active?'':aiProgRadHTML(w)}<div class="card stack"><div class="row">${(w.g||[]).map(g=>`<span class="pill">${esc(g)}</span>`).join(' ')}${isNext?' <span class="pill run">Nästa i programmet</span>':''}</div>
-     <div class="small muted num">${ordTxt(wMeta(w))}${last?' · senast gjort '+esc(shortDate(last)):''}</div>${note?`<p class="small muted" style="margin:0">${note}</p>`:''}
+     <div class="small muted num">${ordTxt(wMeta(w))}${last?' · senast gjort '+esc(shortDate(last)):''}</div>${egetPass(w)?upplAv():''}${note?`<p class="small muted" style="margin:0">${note}</p>`:''}
      ${(()=>{const k=painLeg();if(!k||!legFocus(w))return '';const lab=esc(painAreaLabel());return WBYID[id]&&WBYID[id].gentle?`<div class="note gentlenote">Skonsam version för ${lab} · <button class="linkbtn" type="button" data-gentlew="${esc(id)}:0">Kör vanliga passet</button></div>`:`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(id)}:1">Skonsamt för ${lab}</button></div>`})()}</div>
     ${(()=>{const pl=prefillPlan(w);return pl.ok&&pl.fill?`<button class="btn ghost" type="button" data-startpre="${esc(w.i)}">Förifyll vikter (${pl.fill} av ${pl.all} set)</button>`:''})()}
     ${tempoTop(sharedTempo(w))}<div class="card">${w.x.map((e,i)=>exerciseHTML(e,i,'view',!!sharedTempo(w))).join('')}</div></div>`);
@@ -6930,7 +6936,7 @@ function viewJag(){
   const passLen=gen?(st.minutes||45):(st.maxMin||0);
   const strength=`${sStep('strength','Styrkepass per vecka',+st.strength||0,0,6)}
    ${sCards('upplagg','Hur vill du träna?',[['varierat','Varierat','Övningar, vikter, set och tempo växlar'],['fast','Samma pass varje vecka','Samma övningar, och vikterna ökar steg för steg']],fastOn()?'fast':'varierat')}
-   ${lib&&DP_SEQ.length&&!fastOn()?sCards('mode','Varifrån kommer passen?',[['program','Följ programmet i ordning','Splitprogrammet, pass för pass där du är'],['mix','Blanda från biblioteket','Olika pass från de program du väljer'],['gen','Låt appen bygga passen','Nya övningar och nya upplägg varje gång']],st.mode):''}
+   ${lib&&DP_SEQ.length&&!fastOn()?sCards('mode','Varifrån kommer passen?',[['program','Följ programmet i ordning','Ditt inlästa program, pass för pass där du är'],['mix','Blanda från biblioteket','Olika pass från de program du väljer'],['gen','Låt appen bygga passen','Nya övningar och nya upplägg varje gång']],st.mode):''}
    ${lib&&st.mode==='program'&&DP_SEQ.length?`<div class="setfield"><div class="lab">Senaste passet du gjorde</div><div class="grid2"><select data-setin="setSplit" aria-label="Split">${[...new Set(DP_SEQ.map(w=>w.s))].map(n=>`<option value="${n}" ${n===pSplit?'selected':''}>Split ${n}</option>`).join('')}</select>
       <select data-setin="lastProg" aria-label="Pass">${progOptions(pSplit,progBase(st.lastProg))}</select></div><p class="small muted" style="margin:4px 0 0">Nästa pass blir <strong>${esc(nx?wTitle(nx):'')}</strong>${nx?` (split ${nx.s}, vecka ${nx.wk}, dag ${nx.d})`:''}.</p></div>`:''}
    ${lib&&st.mode==='mix'?`<div class="setfield"><div class="lab">Program att blanda från</div><div class="chips wrap">${LIB.programs.map(p=>`<button class="chip" type="button" data-set="prog" data-val="${p.k}" aria-pressed="${(st.programs||[]).includes(p.k)}">${esc(p.n)}</button>`).join('')}</div></div>`:''}

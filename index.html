@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='132d48cecb';
+const BUILD='public', VERSION='2e140c1552';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -3980,7 +3980,7 @@ function workoutSummary(w0){
   const groups=w.g.map(g=>`<span class="pill">${tesc(g)}</span>`).join(' ');
   const schemes=[...new Set(w.x.map(e=>e[3]).filter(s=>s&&s!=='straight'))].slice(0,3).map(s=>ordKnapp(s,esc(SCHEME_SV[s]||s),'pill line')).join(' ');
   return `<div class="row">${groups} ${schemes}</div>
-   <div class="small muted num">${EN?`${pl(w.x.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} · about ${estMinutes(w)} min · ${tesc(w.p==='GEN'?'Byggt av appen':PROG[w.p]?.n||w.p)}${w.s?' · '+ordKnapp('split',(EN?"Split ":'Split ')+w.s):''}${w.wk!=null?(EN?" · w":' · v')+w.wk+' d'+w.d:''}`:`${pl(w.x.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} · ca ${estMinutes(w)} min · ${tesc(w.p==='GEN'?'Byggt av appen':PROG[w.p]?.n||w.p)}${w.s?' · '+ordKnapp('split',(EN?"Split ":'Split ')+w.s):''}${w.wk!=null?(EN?" · w":' · v')+w.wk+' d'+w.d:''}`}</div>`;
+   <div class="small muted num">${pl(w.x.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} · ca ${estMinutes(w)} min${egetPass(w)?'':' · '+tesc(w.p==='GEN'?'Byggt av appen':PROG[w.p]?.n||w.p)}${w.s?' · '+ordKnapp('split',(EN?"Split ":'Split ')+w.s):''}${w.wk!=null?(EN?" · w":' · v')+w.wk+' d'+w.d:''}</div>`;
 }
 let dayOff=0;
 /* Är vardagsrörelsen nedtonad räcker en av delarna (och två pauser i stället för hälften).
@@ -4329,7 +4329,7 @@ function viewToday(){
     :`<section class="card hero pass t-s stack" aria-labelledby="h-pass">${art('s')}${lowNote()}
       <div class="row between"><span class="kind s">${EN?`Today’s session · strength`:`Dagens pass · styrka`}</span></div>
       ${!w&&swapped(gen)?swapBackHTML(gen):''}
-      ${w?`<h2 id="h-pass">${tesc(w.t?wTitle(w):(EN?"Strength session":'Styrkepass'))}</h2>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${tesc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
+      ${w?`<div><h2 id="h-pass">${tesc(w.t?wTitle(w):(EN?"Strength session":'Styrkepass'))}</h2>${egetPass(w)?upplAv():''}</div>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${tesc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
       <div class="small muted">${aw.x.slice(0,5).map(e=>tesc(e[0])+(exTempo(e)?' '+ordKnapp('tempo',`${EN?`tempo ${tesc(exTempo(e))}`:`tempo ${tesc(exTempo(e))}`}`,'tempotag num'):'')).join(' · ')}${aw.x.length>5?' …':''}</div>
       ${doneW?`<div class="donebox">${EN?`✓ Done for today${doneW.min?` · ${doneW.min} min`:''}${logVol(doneW)?`${EN?` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg total`:` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg totalt`}`:''}`:`✓ Klart för idag${doneW.min?` · ${doneW.min} min`:''}${logVol(doneW)?`${EN?` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg total`:` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg totalt`}`:''}`}</div><div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">${EN?`Show the session`:`Visa passet`}</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">${EN?`Continue the session`:`Fortsätt passet`}</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">${EN?`Show the session plan`:`Visa passmallen`}</button></div>`
       :`${progSkipToday()?`<div class="small muted">${EN?`You skipped ${tesc(progSkipToday().mode==='g'?progSkipToday().label:shortProg(WBYID[progSkipToday().wid]))} today. `:`Du hoppade över ${tesc(progSkipToday().mode==='g'?progSkipToday().label:shortProg(WBYID[progSkipToday().wid]))} idag. `}<button class="linkbtn small tall" type="button" data-progskipundo>${EN?`Undo`:`Ångra`}</button></div>`:''}
@@ -4360,7 +4360,7 @@ function viewToday(){
        result:[doneRun.min?decStr(doneRun.min)+(EN?" min":' min'):'',doneRun.km?decStr(doneRun.km)+' km':'',doneRun.avg?fmtK(+doneRun.avg)+(EN?" km/h avg":' km/h snitt'):'',doneRun.rpe?doneRun.rpe+'/10':''].filter(Boolean).join(' · '),body:runBody})
     :`<section class="card hero run pass t-r stack" aria-labelledby="h-run">${art('r')}${lowNote()}
       <div class="row between"><span class="kind r">${EN?`Today’s session · running`:`Dagens pass · löpning`}</span></div>
-      <h2 id="h-run">${tesc(r.t)}</h2>
+      <div><h2 id="h-run">${tesc(r.t)}</h2>${upplAv()}</div>
       ${rGk?gentleRowR(rOn):''}
       ${runSkipToday()&&!runSkipToday().rest?`<div class="small muted">${EN?`You skipped ${tesc((runById(runSkipToday().id)||{}).t||(EN?"the run":'löppasset'))} today. `:`Du hoppade över ${tesc((runById(runSkipToday().id)||{}).t||(EN?"the run":'löppasset'))} idag. `}<button class="linkbtn small tall" type="button" data-runskipundo>${EN?`Undo`:`Ångra`}</button></div>`:''}
       ${runBody}
@@ -4386,7 +4386,7 @@ function viewToday(){
       ${d.plan&&seqInit().res===k?(EN?"<button class=\"btn ghost sm\" type=\"button\" data-undoplan>Restore today’s plan</button>":'<button class="btn ghost sm" type="button" data-undoplan>Återställ dagens plan</button>'):''}`})
     :`<section class="card hero pass t-m stack" aria-labelledby="h-mob">${art('m')}
       ${lowNote()}<span class="kind m">${EN?`Recovery`:`Återhämtning`}</span>
-      <h2 id="h-mob">${vardagFull()?(EN?"Mobility and a long walk":'Rörlighet och en lång promenad'):(EN?"Easy day":'Lugn dag')}</h2>
+      <div><h2 id="h-mob">${vardagFull()?(EN?"Mobility and a long walk":'Rörlighet och en lång promenad'):(EN?"Easy day":'Lugn dag')}</h2>${upplAv()}</div>
       <p style="margin:0" class="muted">${viloText()}</p>
       ${forstaTyp()?`<button class="btn big" type="button" data-forsta="${forstaTyp()}">${EN?`Start the first session now`:`Starta första passet nu`}</button>`:''}
       <div class="row"><button class="btn ${forstaTyp()?'ghost':'mob'}" type="button" data-mob="${m.id}">${EN?`Start mobility: ${tesc(m.t)} (${m.min} min)`:`Starta rörlighet: ${tesc(m.t)} (${m.min} min)`}</button>
@@ -5207,6 +5207,11 @@ function passRow(w0,o={}){const w=AW(w0)||w0;
   return `<button class="li prow ${st}" type="button" data-open="${w.i}"><span class="pdot ${st}" aria-hidden="true">${st==='done'?'✓':''}</span><div class="grow"><strong>${o.label?tesc(o.label)+' · ':''}${tesc(wTitle(w))}</strong><div class="small muted num">${tesc(src+wMeta(w))}</div></div>${right}</button>`}
 /* ---- Schema: veckan dag för dag, nästa vecka och ett kort per träningsform användaren har valt ----
    Visar bara det som finns i schemat. Statistiken ligger under Framsteg. */
+/* Vem som har gjort passen som ingår i appen: löpning, rörlighet och styrkepass ur appens mallar.
+   Står aldrig vid inlästa program eller pass som AI:n har satt ihop. */
+const UPPL_AV='Zebastian';
+const upplAv=()=>`<div class="small muted" data-av style="margin-top:6px">${EN?`Training plan by ${UPPL_AV}`:`Upplägg av ${UPPL_AV}`}</div>`;
+const egetPass=w=>!!w&&w.p==='GEN'&&!w.ai;
 const FORM={s:[(EN?"Strength":'Styrka'),'styrka'],r:[(EN?"Running":'Löpning'),'löpning'],m:[(EN?"Mobility":'Rörlighet'),'rörlighet']};
 const formMal=t=>t==='m'?0:+S.settings[t==='s'?'strength':'cardio']||weekTemplate().filter(x=>x===t).length;
 const planForms=()=>['s','r','m'].filter(t=>t==='m'?weekTemplate().includes('m'):formMal(t)>0);
@@ -5240,7 +5245,7 @@ function formCard(t,C){const x=C.find(c=>c.t===t),mal=formMal(t),mon=dkey(monday
     ${x.p?`<div class="row"><button class="btn" type="button" ${t==='s'?'data-start':t==='r'?'data-runstart':'data-mob'}="${esc(x.p.i||x.p.id)}">${EN?`Start`:`Starta`}</button><button class="btn ghost" type="button" ${t==='s'?`data-open="${tesc(x.p.i)}"`:`data-peek="${x.o}"`}>${EN?`Show the session`:`Visa passet`}</button></div>`:''}`:'';
   const plan=t==='s'?planStyrka():t==='r'?planLop():'';
   return `<section class="card stack form t-${t}" data-form="${t}" aria-label="${tx(FORM[t][0])}"><div class="row between"><span class="formn">${sym(t)}${FORM[t][0]}</span><span class="small num">${mal?`${EN?`${nv} of ${plP(mal)} this week`:`${nv} av ${plP(mal)} den här veckan`}`:nv?`${EN?`${pl(nv,(EN?"time":'gång'),(EN?"times":'gånger'))} this week`:`${pl(nv,(EN?"time":'gång'),(EN?"times":'gånger'))} den här veckan`}`:''}</span></div>
-   ${nasta}${plan?`<div class="formdel stack"><h3>${EN?`The plan`:`Planen`}</h3>${plan}</div>`:''}
+   ${nasta}${plan?`<div class="formdel stack"><h3>${EN?`The plan`:`Planen`}</h3>${plan}</div>`:''}${t!=='s'||genMode()?upplAv():''}
    <div class="row between"><button class="linkbtn small tall" type="button" data-goframsteg>${EN?`See progress`:`Se framsteg`}</button><button class="linkbtn small tall" type="button" data-gojagsec="${t}">${EN?`Change setup`:`Ändra upplägg`}</button></div></section>`}
 /* Framsteg: de senaste fyra veckorna för varje träningsform man har valt. */
 function formStat(){const F=planForms();if(!F.length)return '';
@@ -5279,6 +5284,7 @@ function programBrowser(DD){
   const si=splits.indexOf(progSplit);
   return `<section class="card stack"><div class="row between" style="flex-wrap:nowrap;gap:10px"><h3>${EN?`The programmes`:`Programmen`}</h3>
      <select id="progView" aria-label="${EN?`Choose programme`:`Välj program`}" class="selsm">${progs.map(p=>`<option value="${p.k}" ${p.k===progView?'selected':''}>${tesc(p.n)}</option>`).join('')}</select></div>
+   ${progView==='EGEN'?'':(EN?"<p class=\"small muted\" data-inlast style=\"margin:0\">Loaded programme, chosen by you. Only visible in your account.</p>":'<p class="small muted" data-inlast style="margin:0">Inläst program, utvalt av dig. Syns bara i ditt konto.</p>')}
    ${splits.length?`<div class="daynav" role="group" aria-label="${EN?`Change split`:`Byt split`}"><button class="btn ghost sm" type="button" data-psplit="-1" ${si<=0?'disabled':''} aria-label="${EN?`Previous split`:`Föregående split`}">‹</button>
      <div class="dn2"><strong>${EN?`Split ${progSplit}`:`Split ${progSplit}`}</strong><span class="small muted">${pl(weeks.length,(EN?"week":'vecka'),(EN?"weeks":'veckor'))} · ${plP(list.length)}</span></div>
      <button class="btn ghost sm" type="button" data-psplit="1" ${si>=splits.length-1?'disabled':''} aria-label="${EN?`Next split`:`Nästa split`}">›</button></div>`:`<p class="small muted" style="margin:0">${pl(weeks.length,(EN?"week":'vecka'),(EN?"weeks":'veckor'))} · ${plP(list.length)}</p>`}
@@ -5568,7 +5574,7 @@ function viewProgress(){
      <h4>${EN?`Kilometres per week`:`Kilometer per vecka`}</h4>${kmBars(weeks)}
      ${runSpeedBlock()}</section>`:''}
    ${S.log.some(l=>l.type==='styrka')?`<section class="card stack"><h3>${EN?`Strength`:`Styrka`}</h3>
-     ${pw&&S.settings.mode==='program'?`<div><div class="row between small"><strong>${EN?`The split programme`:`Splitprogrammet`}</strong><span class="muted num">${EN?`${pi+1} of ${DP_SEQ.length} sessions`:`${pi+1} av ${DP_SEQ.length} pass`}</span></div><div class="pbar"><span style="width:${(pi+1)/DP_SEQ.length*100}%"></span></div><div class="small muted">${EN?`Latest: ${tesc(progLabel(pw))}`:`Senast: ${tesc(progLabel(pw))}`}</div></div>`:''}
+     ${pw&&S.settings.mode==='program'?`<div><div class="row between small"><strong>${EN?`Loaded programme`:`Inläst program`}</strong><span class="muted num">${EN?`${pi+1} of ${DP_SEQ.length} sessions`:`${pi+1} av ${DP_SEQ.length} pass`}</span></div><div class="pbar"><span style="width:${(pi+1)/DP_SEQ.length*100}%"></span></div><div class="small muted">${EN?`Latest: ${tesc(progLabel(pw))}`:`Senast: ${tesc(progLabel(pw))}`}</div></div>`:''}
      <h4>${EN?`Sets per muscle group, past 4 weeks`:`Set per muskelgrupp, senaste 4 veckorna`}</h4>${hbars(mgRows,n=>pl(n,(EN?"sets":'set'),(EN?"sets":'set')).replace(/^\S+ /,''))}
      ${least&&mgRows[0][1]>0?`<p class="small muted" style="margin:0">${EN?`${least[1]===0?`${EN?`${tesc(least[0])} got no sets at all`:`${tesc(least[0])} har inte fått några set alls`}`:`${EN?`${tesc(least[0])} got the fewest`:`${tesc(least[0])} har fått minst`}`} – maybe something for your next session?`:`${least[1]===0?`${EN?`${tesc(least[0])} got no sets at all`:`${tesc(least[0])} har inte fått några set alls`}`:`${EN?`${tesc(least[0])} got the fewest`:`${tesc(least[0])} har fått minst`}`} – kanske något för nästa pass?`}</p>`:''}
      ${prs.length?`<h4>${EN?`Latest personal bests`:`Senaste personbästa`}</h4><div class="list">${prs.slice(0,6).map(p=>`<div class="li" style="cursor:default"><div class="grow"><strong>${tesc(p.n)}</strong><div class="small muted num">${EN?`${tesc(shortDate(p.d))} · from ${fmtNum(p.from,1)} kg${p.first<p.from?`${EN?` (started at ${fmtNum(p.first,1)})`:` (började på ${fmtNum(p.first,1)})`}`:''}`:`${tesc(shortDate(p.d))} · från ${fmtNum(p.from,1)} kg${p.first<p.from?`${EN?` (started at ${fmtNum(p.first,1)})`:` (började på ${fmtNum(p.first,1)})`}`:''}`}</div></div><span class="num"><strong>${fmtNum(p.kg,1)} kg</strong> <span class="dl up">+${fmtNum(p.kg-p.from,1)}</span></span></div>`).join('')}</div>`:`<p class="small muted" style="margin:0">${S.log.some(l=>flatEx(l).some(e=>(e.sets||[]).some(x=>+x[0]>0)))?(EN?"Personal bests show up here the first time you lift heavier in an exercise.":'Personbästa visas här första gången du lyfter tyngre i en övning.'):(EN?"Log weights in your sessions and your personal bests appear here.":'Logga vikter i passen så dyker dina personbästa upp här.')}</p>`}
@@ -6261,7 +6267,7 @@ function showWorkout(id){
   const note=w.p==='DP'&&st.mode==='program'&&!isNext?(EN?"This isn’t the next session in the programme. If you do it anyway, your place in the programme stays.":'Det här är inte nästa pass i programmet. Kör du det ändå ligger din plats i programmet kvar.'):'';
   openSheet(`<header class="top"><div><div class="date">${ordTxt(tx(path))}</div><h1 class="h1sm">${tesc(wTitle(w))}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
    <div class="stack">${aiWhyHTML(w)}${active?'':aiProgRadHTML(w)}<div class="card stack"><div class="row">${(w.g||[]).map(g=>`<span class="pill">${tesc(g)}</span>`).join(' ')}${isNext?(EN?" <span class=\"pill run\">Next in the programme</span>":' <span class="pill run">Nästa i programmet</span>'):''}</div>
-     <div class="small muted num">${ordTxt(wMeta(w))}${last?(EN?" · last done ":' · senast gjort ')+tesc(shortDate(last)):''}</div>${note?`<p class="small muted" style="margin:0">${note}</p>`:''}
+     <div class="small muted num">${ordTxt(wMeta(w))}${last?(EN?" · last done ":' · senast gjort ')+tesc(shortDate(last)):''}</div>${egetPass(w)?upplAv():''}${note?`<p class="small muted" style="margin:0">${note}</p>`:''}
      ${(()=>{const k=painLeg();if(!k||!legFocus(w))return '';const lab=tesc(painAreaLabel());return WBYID[id]&&WBYID[id].gentle?`<div class="note gentlenote">${EN?`Gentle version for ${lab} · `:`Skonsam version för ${lab} · `}<button class="linkbtn" type="button" data-gentlew="${esc(id)}:0">${EN?`Do the regular session`:`Kör vanliga passet`}</button></div>`:`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(id)}:1">${EN?`Gentle on ${lab}`:`Skonsamt för ${lab}`}</button></div>`})()}</div>
     ${(()=>{const pl=prefillPlan(w);return pl.ok&&pl.fill?`<button class="btn ghost" type="button" data-startpre="${esc(w.i)}">${EN?`Pre-fill weights (${pl.fill} of ${pl.all} sets)`:`Förifyll vikter (${pl.fill} av ${pl.all} set)`}</button>`:''})()}
     ${tempoTop(sharedTempo(w))}<div class="card">${w.x.map((e,i)=>exerciseHTML(e,i,'view',!!sharedTempo(w))).join('')}</div></div>`);
@@ -6935,7 +6941,7 @@ function viewJag(){
   const passLen=gen?(st.minutes||45):(st.maxMin||0);
   const strength=`${sStep('strength',(EN?"Strength sessions per week":'Styrkepass per vecka'),+st.strength||0,0,6)}
    ${sCards('upplagg',(EN?"How do you want to train?":'Hur vill du träna?'),[['varierat',(EN?"Varied":'Varierat'),(EN?"Exercises, weights, sets and tempo vary":'Övningar, vikter, set och tempo växlar')],['fast',(EN?"Same sessions every week":'Samma pass varje vecka'),(EN?"Same exercises, and the weights go up step by step":'Samma övningar, och vikterna ökar steg för steg')]],fastOn()?'fast':'varierat')}
-   ${lib&&DP_SEQ.length&&!fastOn()?sCards('mode',(EN?"Where do your sessions come from?":'Varifrån kommer passen?'),[['program',(EN?"Follow the programme in order":'Följ programmet i ordning'),(EN?"The split programme, session by session from where you are":'Splitprogrammet, pass för pass där du är')],['mix',(EN?"Mix from the library":'Blanda från biblioteket'),(EN?"Different sessions from the programmes you choose":'Olika pass från de program du väljer')],['gen',(EN?"Let the app build the sessions":'Låt appen bygga passen'),(EN?"New exercises and new formats every time":'Nya övningar och nya upplägg varje gång')]],st.mode):''}
+   ${lib&&DP_SEQ.length&&!fastOn()?sCards('mode',(EN?"Where do your sessions come from?":'Varifrån kommer passen?'),[['program',(EN?"Follow the programme in order":'Följ programmet i ordning'),(EN?"Your loaded programme, session by session from where you are":'Ditt inlästa program, pass för pass där du är')],['mix',(EN?"Mix from the library":'Blanda från biblioteket'),(EN?"Different sessions from the programmes you choose":'Olika pass från de program du väljer')],['gen',(EN?"Let the app build the sessions":'Låt appen bygga passen'),(EN?"New exercises and new formats every time":'Nya övningar och nya upplägg varje gång')]],st.mode):''}
    ${lib&&st.mode==='program'&&DP_SEQ.length?`<div class="setfield"><div class="lab">${EN?`The last session you did`:`Senaste passet du gjorde`}</div><div class="grid2"><select data-setin="setSplit" aria-label="${EN?`Split`:`Split`}">${[...new Set(DP_SEQ.map(w=>w.s))].map(n=>`<option value="${n}" ${n===pSplit?'selected':''}>${EN?`Split ${n}`:`Split ${n}`}</option>`).join('')}</select>
       <select data-setin="lastProg" aria-label="${EN?`Session`:`Pass`}">${progOptions(pSplit,progBase(st.lastProg))}</select></div><p class="small muted" style="margin:4px 0 0">${EN?`Your next session will be `:`Nästa pass blir `}<strong>${tesc(nx?wTitle(nx):'')}</strong>${nx?`${EN?` (split ${nx.s}, week ${nx.wk}, day ${nx.d})`:` (split ${nx.s}, vecka ${nx.wk}, dag ${nx.d})`}`:''}.</p></div>`:''}
    ${lib&&st.mode==='mix'?`<div class="setfield"><div class="lab">${EN?`Programmes to mix from`:`Program att blanda från`}</div><div class="chips wrap">${LIB.programs.map(p=>`<button class="chip" type="button" data-set="prog" data-val="${p.k}" aria-pressed="${(st.programs||[]).includes(p.k)}">${tesc(p.n)}</button>`).join('')}</div></div>`:''}
