@@ -172,6 +172,7 @@ ok(PT.underlag(ptF, PT.maxTecken).ok && sv('Det går framåt. Du har gjort 9 pas
 ok(sv('Du har gjort 50 % fler pass.') === '' && sv('Du har tränat elva pass.') === '' && sv('Prata med din läkare.') === '' && sv('x'.repeat(401)) === '' && sv(null) === null && sv(' ') === null, 'pt: påhittade siffror, vård och för långa svar stoppas');
 ok(['kom', 'grund', 'over', 'lop', 'vari', 'inget'].every(v => PT.svar(ptS({ andringar: [{ id: 'program', varde: v }] }), ptU).v.andringar.length === 1) && !PT.svar(ptS({ andringar: [{ id: 'program', varde: 'Volym' }] }), ptU).v.andringar.length, 'pt: styrkeupplägg ur en fast lista');
 ok(!PT.svar({ andringar: [] }, ptU).ok && Object.keys(PT_ANDR).every(k => PT.system.includes('- ' + k + ':')), 'pt: fel form nekas och alla ändringar beskrivs för modellen');
+ok(PT.system.includes('Du kan aldrig ändra något själv'), 'pt: modellen får veta att den bara föreslår');
 
 // språk: engelska läggs till sist i instruktionen, svenska är oförändrat
 ok(arSprak(undefined) && arSprak('sv') && arSprak('en') && !arSprak('de') && !arSprak(1), 'språk: bara sv och en');
