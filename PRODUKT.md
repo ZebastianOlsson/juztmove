@@ -109,8 +109,10 @@ Gäller allt som byggs med AI framöver.
 - Allt innehåll i vanor och idéer är märkt per ämne. En ny idé måste märkas, och `tests/kost.test.js` prövar alla kombinationer mot fristående ordlistor.
 - En vald vana som krockar med ett nytt kostval ligger kvar, med frågan om att välja en annan.
 - Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop.
-- Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme. Protein i gram är ett frivilligt, ungefärligt spann.
-- För dig: matval som appen räknar fram med fasta regler ur egna mätvärden utanför referensen, matråden från undersökningen och träningen. Högst tre visas under Jag → Kost, ett om dagen på Idag, resten i ett eget blad med värdena bakom. Kräver Min hälsa för värden och råd. Inget skickas till AI-tjänsten och inget sparas förrän ett val görs till kostvana.
+- Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme.
+- Överst under Jag → Kost står Kostrekommendationer: korta punkter under en rubrik som säger vad de bygger på. ”Baserat på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Baserat på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda under listorna.
+- Protein i gram räknas på målet (1,6 gram per kilo för muskler och styrka, 1,4 för kondition, 1,2 för form) och på vikten man skrivit in, annars vikten från hälsobesöket. Högst 100 kilo räknas, och ligger ett njurvärde utanför referensen visas inga gram. Vikten från hälsobesöket sparas inte någon annanstans.
+- Allt räknas fram i appen med fasta regler. Inget skickas till AI-tjänsten och inget sparas förrän ett råd görs till kostvana. På Idag visas ett råd om dagen när hälsobesöket har gett råd.
 - Ett råd om att undvika något får aldrig ge ett val att äta mer av det. Nya matval läggs bara till när de har stöd i kostråd eller sammanställd forskning.
 - Appen kopplar aldrig mat till symtom och hjälper inte till att hitta vad någon inte tål, eftersom det kan göra den till en medicinteknisk produkt.
 
