@@ -171,6 +171,9 @@ const ptF = { ...ptU, text: 'Hur går det för mig?', nu: ['fakta: Senaste 4 vec
 ok(PT.underlag(ptF, PT.maxTecken).ok && sv('Det går framåt. Du har gjort 9 pass på fyra veckor, mer än de 6 före.') && sv('Bänkpressen har ökat från 60 till 62.5 kg.'), 'pt: svar med siffror ur underlaget går igenom');
 ok(sv('Du har gjort 50 % fler pass.') === '' && sv('Du har tränat elva pass.') === '' && sv('Prata med din läkare.') === '' && sv('x'.repeat(401)) === '' && sv(null) === null && sv(' ') === null, 'pt: påhittade siffror, vård och för långa svar stoppas');
 ok(['kom', 'grund', 'over', 'lop', 'vari', 'inget'].every(v => PT.svar(ptS({ andringar: [{ id: 'program', varde: v }] }), ptU).v.andringar.length === 1) && !PT.svar(ptS({ andringar: [{ id: 'program', varde: 'Volym' }] }), ptU).v.andringar.length, 'pt: styrkeupplägg ur en fast lista');
+{ const sv = { ...ptU, tidigare: ['Max 30 minuter'], forslag: ['langd: 30', 'mal_pa: vikt'] }; ok(PT.underlag(sv, 14000).ok && PT.underlag(ptU, 14000).ok, 'pt: svar på ett förslag och en vanlig fråga tas emot');
+  ok(!PT.underlag({ ...ptU, forslag: ['x'] }, 14000).ok && !PT.underlag({ ...sv, tidigare: Array(5).fill('a') }, 14000).ok && !PT.underlag({ ...sv, extra: 1 }, 14000).ok, 'pt: ofullständigt eller för stort svar nekas');
+  const g = PT.svar({ andringar: [['mal_pa', 'vikt'], ['mal_av', 'balans'], ['styrkemal', 'behall'], ['rormal', 'hoft'], ['mal', 'rorlig,vikt'], ['mal_pa', 'hej'], ['rormal', 'arm']].map(([id, varde]) => ({ id, varde })), logg: null, pass: null, mal: null, feedback: false, kan_inte: [], svar: null }, ptU); ok(g.ok && g.v.andringar.length === 5, 'pt: nya mål godtas, okända värden tas bort') }
 ok(!PT.svar({ andringar: [] }, ptU).ok && Object.keys(PT_ANDR).every(k => PT.system.includes('- ' + k + ':')), 'pt: fel form nekas och alla ändringar beskrivs för modellen');
 ok(PT.system.includes('Du kan aldrig ändra något själv'), 'pt: modellen får veta att den bara föreslår');
 

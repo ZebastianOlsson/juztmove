@@ -28,6 +28,22 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     ok(!net.aiCalls.length, 'inga andra AI-anrop när AI-hjälpen är av');
     slut(errs, 'samtycke'); await ctx.close() }
 
+  /* 1b. Mål och svar på ett förslag */
+  for (const lang of ['sv', 'en']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, lang, goals: ['styrka', 'vikt'], goal: 'styrka', ptSpar: { on: true, consentAt: 1 } } });
+    const S0 = () => p.evaluate(() => JSON.stringify([S.settings.goals, S.settings.mobMal, S.settings.strMal, S.settings.minutes])), rader = () => p.evaluate(() => ptV.rader.map(x => x.id + ':' + x.v).join()), svara = async t => { await p.fill('#ptSvar', t); await p.click('[data-ptjustera]'); await p.waitForTimeout(250) };
+    net.pt = { andringar: [{ id: 'mal_pa', varde: 'halsa' }, { id: 'rormal', varde: 'hoft' }, { id: 'styrkemal', varde: 'behall' }, { id: 'langd', varde: '30' }] }; const fore = await S0();
+    await fraga(p, 'Rörligare höfter, bättre hälsa, behålla styrkan, 30 minuter'); ok(!/vikt/.test(JSON.stringify(net.ptCalls[0].underlag.nu)), lang + ': målet vikt skickas inte'); ok(await rader() === 'mal_pa:halsa,styrkemal:behall,rormal:hoft,langd:30', lang + ': alla nya mål går att föreslå ' + await rader());
+    ok(await p.locator('[data-ptai]').count() === 1 && /AI/.test(await p.textContent('[data-ptai]')), lang + ': det står att PT är en AI'); await shot(p, '3b-forslag-' + lang);
+    const k = await p.evaluate(() => ptV.rader.findIndex(x => x.id === 'styrkemal')); await p.click(`[data-ptrad="${k}"]`); net.pt = { andringar: [{ id: 'mal_pa', varde: 'halsa' }, { id: 'rormal', varde: 'rygg' }, { id: 'langd', varde: '45' }] };
+    await svara('Hellre ryggen, och strunta i tiden. Ja, gör det!'); const U = net.ptCalls[1].underlag; ok(U.forslag.join('|') === 'mal_pa: halsa|rormal: hoft|langd: 30' && U.tidigare.length === 1 && /^Hellre/.test(U.text), lang + ': svaret skickas med förslaget, utan det som är avstängt');
+    ok(await rader() === 'mal_pa:halsa,rormal:rygg' && await S0() === fore, lang + ': nytt förslag, inget ändrat fast svaret säger ja'); ok(net.texter.length === 2 && /Hellre ryggen/.test(await vy(p)) && !await p.inputValue('#ptSvar'), lang + ': båda texterna syns'); await shot(p, '3c-svar-' + lang);
+    net.pt = { andringar: [] }; await svara('hm'); ok(await rader() === 'mal_pa:halsa,rormal:rygg' && await p.inputValue('#ptSvar') === 'hm', lang + ': oklart svar behåller förslaget');
+    await p.click('[data-ptgor]'); await p.waitForTimeout(100); ok(await S0() === JSON.stringify([['styrka', 'vikt', 'halsa'], 'rorligare', null, 45]).replace('null', 'null') && await p.evaluate(() => S.settings.mobOmr) === 'rygg', lang + ': ändras med knappen ' + await S0());
+    await p.click('[data-ptangra]'); ok(await p.evaluate(() => S.settings.goals.join() === 'styrka,vikt' && !S.settings.mobMal), lang + ': går att ångra');
+    await p.evaluate(() => { S.settings.goals = ['styrka', 'vikt', 'halsa'] }); net.pt = { andringar: [{ id: 'mal_pa', varde: 'kondition' }, { id: 'langd', varde: '30' }] }; await fraga(p, 'kondition 30'); ok(await rader() === 'langd:30' && await p.evaluate(() => ptV.nej.length === 1), lang + ': tre mål är fullt, det sägs');
+    net.pt = { andringar: [{ id: 'mal_pa', varde: 'kondition' }, { id: 'mal_av', varde: 'styrka' }] }; await svara('ta bort styrka'); await p.click('[data-ptgor]'); await p.waitForTimeout(100); ok(await p.evaluate(() => S.settings.goals.join()) === 'vikt,halsa,kondition', lang + ': byte av mål');
+    net.pt = { andringar: [{ id: 'mal_pa', varde: 'balans' }] }; await fraga(p, 'balans'); await p.click('[data-ptom]'); ok(await p.evaluate(() => S.settings.goals.length === 3 && !ptV), lang + ': Nej ändrar inget'); slut(errs, 'mål och svar ' + lang); await ctx.close() }
+
   /* 2. Förslag, godkänn och ångra */
   for (const scheme of ['light', 'dark']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, ptSpar: { on: true, consentAt: 1 }, issues: ['axel'], vanor: [{ id: 'gront', fran: '2026-12-01' }] }, kost: { v: 1, ater: 'allt', undvik: ['laktos'], tal: [], gram: false, vikt: null, ts: 5, nytt: 'behåll' }, scheme });
     net.pt = { andringar: [{ id: 'vecka', varde: 'msmsmrm' }, { id: 'styrka', varde: '5' }, { id: 'langd', varde: '30' }, { id: 'niva', varde: '2' }, { id: 'kost', varde: 'veg' }, { id: 'mat_bort', varde: 'gluten' }, { id: 'besvar_pa', varde: 'knä' }, { id: 'tid10k', varde: '52' }, { id: 'okand', varde: 'x' }], kan_inte: ['Kalorier går inte att räkna i appen.', 'Du borde träna 9 gånger.'] };

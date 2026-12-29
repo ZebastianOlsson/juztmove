@@ -78,7 +78,7 @@ Gäller allt som byggs med AI framöver.
 - Rörlighet: Hålla igång eller Bli rörligare (`settings.mobMal`), med ett område (`settings.mobOmr`). Då kommer rutiner för området två dagar av tre, och ett valfritt förslag visas även på träningsdagar.
 - Gå ned i vikt (`vikt`) och Bättre hälsa (`halsa`) styr fördelningen mellan styrka och löpning och kostråden. Inga kalorier, ingen målvikt. Gå ned i vikt finns inte under graviditet eller efter förlossning.
 - Under målen föreslås en ändring i taget, till exempel ett rörelseförslag varje dag. Inget slås på utan ett tryck.
-- PT får aldrig veta att någon har målen `rorlig`, `vikt` eller `halsa` (`GOAL_NYA`), och behåller dem när den föreslår andra mål.
+- PT kan lägga till och ta bort alla mål (`mal_pa`, `mal_av`), men får aldrig veta att någon har målen `rorlig`, `vikt` eller `halsa` (`GOAL_NYA`), och behåller dem när den föreslår en hel lista.
 
 ### Löpmål och plan
 - Användaren väljer löpmål (`settings.runGoal`: behålla, snabbare, orka längre, eller inget). Utan mål väljer appen pass som förut. Nybörjarspåret har ingen plan.
@@ -106,9 +106,9 @@ Gäller allt som byggs med AI framöver.
 - Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
 
 ### PT
-- Man skriver fritt om träning, mat eller annat, och får ett förslag. Ingen chatt: en text, ett svar. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.
+- Man skriver fritt om träning, mat eller annat, och får ett förslag. Ett förslag går att svara på med egna ord, och då kommer ett nytt helt förslag i stället. Det är ingen öppen chatt. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.
 - AI:n väljer bara ur en fast lista med ändringar som appen redan kan göra (`PT_ANDR` på servern, `PT_A` i appen, ska alltid ha samma nycklar). Appen kontrollerar varje rad och skriver själv före och efter.
-- Inget ändras innan man godkänt det. Varje rad går att välja bort, och de fem senaste ändringarna går att ångra. Det man själv ändrat sedan dess rörs inte.
+- Inget ändras utan ett tryck på knappen Ja, ändra. Det gäller även efter ett svar i text, även om svaret är "ja" eller "gör det". Varje rad går att välja bort, och de fem senaste ändringarna går att ångra. Det man själv ändrat sedan dess rörs inte.
 - Med texten följer upplägget och övningsnamn, aldrig sparade kostval, kostvanor, besvär eller hälsovärden. Ändringar av maten sparas i kostraden, aldrig i inställningarna.
 - Två samtycken, båda av från början: att AI läser texten (krävs), och att texten sparas för att utveckla appen (frivilligt, PT fungerar lika bra utan). Slutar man spara raderas texterna direkt.
 - I programläget ändrar PT aldrig programmet. Det som inte går att göra sägs i en rad.
