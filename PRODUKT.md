@@ -115,6 +115,7 @@ Gäller allt som byggs med AI framöver.
 - Börja styrketräna, Stark i baslyften och Stark och uthållig har samma pass varje vecka. Bygg muskler har två fasta och två varierade pass. Aldrig samma pass väljer nya övningar varje gång och blandar tunga set, tempo och många reps i samma pass.
 - En övning som inte passar utrustningen, ett besvär eller det man valt bort byts mot en med samma rörelse.
 - Ett byte rör aldrig loggen, vikterna eller platsen i ett eget program. Det man hade sparas i `settings.uppl.fore`, så att det går att gå tillbaka.
+- Styrka och löpning väljs var för sig. Ett byte av styrkeupplägg rör aldrig löpdagar, löpmål eller löpplan. Stark och uthållig lägger till två löppass bara för den som inte har löpning i schemat.
 - Aldrig samma pass behåller de styrkedagar man redan har och växlar även set, reps och tempo.
 - Ett inläst program kan tas bort under Inställningar. Pass man själv har lagt in, loggar, vikter och rekord ligger kvar. Är en övning bara loggad under ett annat namn föreslås vikten därifrån, sänkt med tio procent.
 - Upplägg skrivs från grunden. Innehåll ur ett inläst program används inte som förlaga och läggs aldrig i koden.
