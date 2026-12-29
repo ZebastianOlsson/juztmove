@@ -58,7 +58,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
 
   /* 3. Varje ändring i listan går att visa och utföra */
   { const { PT_ANDR } = await import('../supabase/functions/ai/uppgifter.ts');
-    const V = { vecka: 'srmsmrm', styrka: '2', lopning: '3', langd: '20', niva: '3', utrustning: 'hantlar', mal: 'muskler,kondition', upplagg: 'fast', vila: 'kort', lopmal: 'langre', lopniva: '5k', lopplats: 'ute', tid5k: '27', tid10k: '55', comeback: 'pa', besvar_pa: 'knä', besvar_av: 'axel', muskel_bort: 'Vader', muskel_med: 'Bål', ovning_bort: 'Bänkpress', ovning_med: 'Benpress', rorlighet: 'lang', backenbotten: 'pa', vardag: 'av', steg: '6000', pauser: '9', idag: 'r', lugn: '7:sjuk', lugn_slut: 'ja', kost: 'vegan', mat_bort: 'agg', mat_ok: 'laktos', vana_pa: 'salt', vana_av: 'gront', tema: 'dark', ljud: 'pa' };
+    const V = { vecka: 'srmsmrm', styrka: '2', lopning: '3', langd: '20', niva: '3', utrustning: 'hantlar', mal: 'muskler,kondition', program: 'grund', upplagg: 'fast', vila: 'kort', lopmal: 'langre', lopniva: '5k', lopplats: 'ute', tid5k: '27', tid10k: '55', comeback: 'pa', besvar_pa: 'knä', besvar_av: 'axel', muskel_bort: 'Vader', muskel_med: 'Bål', ovning_bort: 'Bänkpress', ovning_med: 'Benpress', rorlighet: 'lang', backenbotten: 'pa', vardag: 'av', steg: '6000', pauser: '9', idag: 'r', lugn: '7:sjuk', lugn_slut: 'ja', kost: 'vegan', mat_bort: 'agg', mat_ok: 'laktos', vana_pa: 'salt', vana_av: 'gront', tema: 'dark', ljud: 'pa' };
     const S0 = { ...PA, issues: ['axel'], avoidGroups: ['Bål'], avoid: ['Benpress'], vanor: [{ id: 'gront', fran: '2026-12-01' }] };
     for (const lang of ['sv', 'en']) { const { ctx, page: p, errs } = await open({ settings: { ...S0, lang }, kost: { v: 1, ater: 'allt', undvik: ['laktos'], tal: [], ts: 5 }, locale: lang === 'en' ? 'en-GB' : 'sv-SE' });
       if (lang === 'en') { await p.evaluate(() => { localStorage.setItem('rs-lang', 'en'); location.reload() }); await p.waitForTimeout(800) }
@@ -93,6 +93,22 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await p.click('[data-ptvidare="feedback"]'); ok(/Knappen hoppar/.test(await p.inputValue('#fbTxt')), 'feedback ur texten följer med till Tyck till');
     for (const [n, svar, re] of [['kvot', { status: 429, body: { fel: 'kvot_slut' } }, /nya finns på måndag/], ['gammal server', { status: 400, body: { fel: 'okand_uppgift' } }, /går inte att nå/], ['inget nät', { abort: true }, /Ingen anslutning/]]) { net.pt = null; net.ai = svar; await p.evaluate(() => closeSheet()); await fraga(p, 'text'); ok(re.test(await vy(p)) && await p.inputValue('#ptTxt') === 'text', n + ': lugn rad, texten kvar') }
     slut(errs, 'gränser'); await ctx.close() }
+
+  /* 4b. Svar på frågor och byte av styrkeupplägg */
+  { const dag = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE'), T = n => Date.now() - n * 864e5;
+    const log = [[40, 60], [26, 62.5], [12, 65], [5, 70]].map(([n, kg]) => ({ type: 'styrka', date: dag(n), ts: T(n), title: 'Hela', min: 40, note: 'hemlig anteckning', ex: [{ n: 'Bänkpress', sets: [[String(kg), '8']], t: ['8'] }] })).concat([[20, 5, 6], [6, 6.5, 7]].map(([n, km, rpe]) => ({ type: 'löpning', date: dag(n), ts: T(n), rid: 'r-lugn', min: 35, km, rpe, pain: 6, area: 'Knä', title: 'Lugnt' }))).sort((a, b) => a.ts - b.ts);
+    for (const lang of ['sv', 'en']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, lang }, log, locale: lang === 'en' ? 'en-GB' : 'sv-SE' });
+      if (lang === 'en') { await p.evaluate(() => { localStorage.setItem('rs-lang', 'en'); location.reload() }); await p.waitForTimeout(800) }
+      const en = lang === 'en', sv = en ? 'It is going well. Your heaviest weight has gone from 60 to 70 kg.' : 'Det går framåt. I bänkpress har du gått från 60 kg till 70 kg, och längsta löppasset är 6,5 km.';
+      net.pt = { svar: sv }; await fraga(p, en ? 'How am I doing?' : 'Hur går det för mig?'); const nu = net.ptCalls[0].underlag.nu.join('\n');
+      ok(/fakta: .*60 kg .*70 kg/.test(nu) && /Längsta löppasset: 6[.,]5 km/.test(nu) && /Senaste 4 veckorna: 5 pass/.test(nu), lang + ': siffror ur loggen följer med ' + nu); ok(!/hemlig|knä|smärt|Ont/i.test(nu) && net.ptCalls[0].underlag.nu.length <= 40 && net.ptCalls[0].underlag.nu.every(x => x.length <= 200), lang + ': inga anteckningar eller besvär följer med');
+      ok((await vy(p)).includes(sv) && await p.locator('[data-ptgor]').count() === 0 && !/Inget ändras|Nothing changes/.test(await vy(p)), lang + ': svaret visas utan ändringar'); if (en) ok(!/[åäö]/i.test(await vy(p)), 'en: svarssidan på engelska ' + await vy(p)); await shot(p, 'svar-' + lang);
+      await p.click('[data-ptny]'); ok(await p.inputValue('#ptTxt') === '', lang + ': tomt fält efter svaret');
+      net.pt = { svar: 'Du är 43 % starkare.' }; await fraga(p, 'Hur mycket starkare är jag?'); ok(!/43/.test(await vy(p)) && (en ? /couldn't answer/ : /inte svara säkert/).test(await vy(p)), lang + ': påhittad siffra visas inte');
+      net.pt = { svar: en ? 'It is going well.' : 'Det går bra.', andringar: [{ id: 'program', varde: 'over' }, { id: 'upplagg', varde: 'fast' }] }; await fraga(p, 'Byt till Volym'); ok(await p.evaluate(() => ptV.rader.map(x => x.id).join()) === 'program' && await p.locator('[data-ptsvar]').count() === 1, lang + ': byte av upplägg och svar i samma text'); await shot(p, 'byt-' + lang);
+      const l0 = await p.evaluate(() => JSON.stringify(S.log)); await p.click('[data-ptgor]'); await p.waitForTimeout(150); ok(await p.evaluate(() => upplId() === 'over' && S.settings.strength === 4 && S.settings.cardio === 2) && await p.evaluate(() => JSON.stringify(S.log)) === l0, lang + ': Volym gäller, loggen och löppassen är kvar ' + await p.evaluate(() => JSON.stringify([S.settings.strength, S.settings.cardio])));
+      await p.evaluate(() => { ptV = null; ptAngra(ptSenast()[0].at) }); ok(await p.evaluate(() => !upplId() && S.settings.strength === 3), lang + ': bytet går att ångra');
+      slut(errs, 'svar ' + lang); await ctx.close() } }
 
   /* 5. Tyck till */
   for (const scheme of ['light', 'dark']) { const { ctx, page: p, net, errs } = await open({ settings: BASE, scheme });

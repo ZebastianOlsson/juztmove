@@ -160,13 +160,17 @@ ok(fsv.ok && fsv.v.fokus.length === 1 && fsv.v.andringar.length === 1, 'förslag
 
 // pt: fri text blir ändringar ur en fast lista
 const PT = UPPGIFTER.pt, ptU = { text: 'Bara tisdag och torsdag framöver', datum: '2026-12-29', veckodag: 'tisdag', nu: ['Styrkepass per vecka: 3'], ovningar: ['Knäböj'] };
-const ptS = (o = {}) => ({ andringar: [], logg: null, pass: null, mal: null, feedback: false, kan_inte: [], ...o });
+const ptS = (o = {}) => ({ andringar: [], logg: null, pass: null, mal: null, feedback: false, kan_inte: [], svar: null, ...o });
 ok(arUppgift('pt') && PT.kostnad === 1 && PT.underlag(ptU, PT.maxTecken).ok, 'pt: uppgiften finns och tar emot underlaget');
 ok(!PT.underlag({ ...ptU, kost: 'veg' }, PT.maxTecken).ok && !PT.underlag({ ...ptU, text: ' ' }, PT.maxTecken).ok && !PT.underlag({ ...ptU, text: 'x'.repeat(1001) }, PT.maxTecken).ok && !PT.underlag({ ...ptU, veckodag: 'tuesday' }, PT.maxTecken).ok, 'pt: extra fält, tom eller för lång text nekas');
 const ptV = PT.svar(ptS({ andringar: [{ id: 'vecka', varde: 'msmsmmm' }, { id: 'vecka', varde: 'xxxxxxx' }, { id: 'radera', varde: 'allt' }, { id: 'langd', varde: '35' }, { id: 'toString', varde: 'x' }, { id: 'ovning_bort', varde: 'Knäböj' }, { id: 'ovning_bort', varde: 'Påhittad' }, { id: 'kost', varde: 'veg' }] }), ptU);
 ok(ptV.ok && ptV.v.andringar.map(a => a.id).join() === 'vecka,ovning_bort,kost', 'pt: bara kända id, giltiga värden och övningar ur underlaget');
 ok(PT.svar(ptS({ logg: { text: 'sprang 5 km', datum: '2026-12-28' } }), ptU).v.logg && !PT.svar(ptS({ logg: { text: 'sprang 5 km', datum: '2026-12-30' } }), ptU).v.logg, 'pt: ett pass kan inte loggas i framtiden');
 ok(PT.svar(ptS({ kan_inte: ['Kontakta en läkare.', 'Kalorier går inte att räkna i appen.'] }), ptU).v.kan_inte.length === 1, 'pt: vårdråd stoppas');
+const ptF = { ...ptU, text: 'Hur går det för mig?', nu: ['fakta: Senaste 4 veckorna: 9 pass (styrka 5, löpning 4). De 4 veckorna före: 6 pass.', 'fakta: Bänkpress: 60 kg 2/12, 62,5 kg 27/12, 6 pass.'] }, sv = t => PT.svar(ptS({ svar: t }), ptF).v.svar;
+ok(PT.underlag(ptF, PT.maxTecken).ok && sv('Det går framåt. Du har gjort 9 pass på fyra veckor, mer än de 6 före.') && sv('Bänkpressen har ökat från 60 till 62.5 kg.'), 'pt: svar med siffror ur underlaget går igenom');
+ok(sv('Du har gjort 50 % fler pass.') === '' && sv('Du har tränat elva pass.') === '' && sv('Prata med din läkare.') === '' && sv('x'.repeat(401)) === '' && sv(null) === null && sv(' ') === null, 'pt: påhittade siffror, vård och för långa svar stoppas');
+ok(['kom', 'grund', 'over', 'lop', 'vari', 'inget'].every(v => PT.svar(ptS({ andringar: [{ id: 'program', varde: v }] }), ptU).v.andringar.length === 1) && !PT.svar(ptS({ andringar: [{ id: 'program', varde: 'Volym' }] }), ptU).v.andringar.length, 'pt: styrkeupplägg ur en fast lista');
 ok(!PT.svar({ andringar: [] }, ptU).ok && Object.keys(PT_ANDR).every(k => PT.system.includes('- ' + k + ':')), 'pt: fel form nekas och alla ändringar beskrivs för modellen');
 
 // språk: engelska läggs till sist i instruktionen, svenska är oförändrat
