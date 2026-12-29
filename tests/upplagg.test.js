@@ -77,7 +77,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
   }
   { // Eget program: räknas som varierat, platsen finns kvar efter ett byte fram och tillbaka
     const { page, errs } = await open({ settings: { ...BASE, mode: 'program', lastProg: 'dp-s1-w1-d1' }, lib: LIB });
-    const fore = await page.evaluate(() => programNext().i); await page.evaluate(() => go('jag')); await page.click('details[data-sec="s"] summary'); await page.waitForTimeout(150);
+    const fore = await page.evaluate(() => programNext().i); await page.evaluate(() => go('jag')); await page.click('details[data-sec="g"] summary'); await page.click('details[data-sec="s"] summary'); await page.waitForTimeout(150);
     ok(await page.getAttribute('[data-set="upplagg"][data-val="varierat"]', 'aria-pressed') === 'true' && await page.getAttribute('[data-set="mode"][data-val="program"]', 'aria-pressed') === 'true', 'eget program visas som Varierat');
     await page.evaluate(() => document.querySelector('[data-set="upplagg"]').scrollIntoView({ block: 'center' })); await bild(page, 'jag');
     ok(await page.evaluate(() => S.settings.upplagg === undefined && exTempo(AW(programNext()).x[0]) === '3:1:1:0' && AW(programNext()) === programNext()), 'programpasset är orört, med tempo');

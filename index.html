@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='3a039ef72a';
+const BUILD='public', VERSION='644ded9d2d';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -3247,9 +3247,12 @@ function strengthCount(){return weekTemplate().filter(x=>x==='s').length}
 /* ---------- Flera mål ----------
    settings.goals = upp till tre mål i prioritetsordning; settings.goal = goals[0] behålls för äldre kod och sparad data.
    Saknas goals används [goal]. "Allt i balans" är exklusivt. */
-const GOAL_KEYS=['rumpa','rorelse','styrka','muskler','form','kondition','balans'];
+const GOAL_KEYS=['rumpa','rorelse','styrka','muskler','form','kondition','balans','rorlig','vikt','halsa'];
+/* Ordningen de visas i. rorlig, vikt och halsa är nyare och skickas aldrig till AI:n för PT. "Gå ned i vikt" gäller inte under graviditet eller efter förlossning. */
+const GOAL_VIS=['rumpa','rorelse','styrka','muskler','form','kondition','rorlig','vikt','halsa','balans'],GOAL_NYA=['rorlig','vikt','halsa'];
+const viktEj=st=>((st||S.settings).issues||[]).includes('gravid');
 const UPPLAGG=['styrka','muskler','form'];
-function goalsOf(st){st=st||S.settings;const g=Array.isArray(st.goals)?st.goals.filter(x=>GOAL_KEYS.includes(x)):[];return g.length?[...new Set(g)].slice(0,3):[GOAL_KEYS.includes(st.goal)?st.goal:'balans']}
+function goalsOf(st){st=st||S.settings;const g=Array.isArray(st.goals)?st.goals.filter(x=>GOAL_KEYS.includes(x)&&!(x==='vikt'&&viktEj(st))):[];return g.length?[...new Set(g)].slice(0,3):[GOAL_KEYS.includes(st.goal)&&!(st.goal==='vikt'&&viktEj(st))?st.goal:'balans']}
 const goalHas=x=>goalsOf().includes(x);
 const mainGoal=()=>goalsOf()[0];
 /* Lägg till eller ta bort ett mål. Ordningen är prioriteten. Balans tar bort övriga och tvärtom. Högst tre. */
@@ -3267,7 +3270,7 @@ function splitPlan0(){if(upplId())return upplFok(upplId());
   const n=Math.max(1,strengthCount()), lv=S.settings.level||2, g=goalHas('rumpa')?'rumpa':styleGoal();
   if(g==='rumpa') return n===1?['Rumpa & ben']:n===2?['Rumpa & ben','Överkropp & bål']:n===3?['Rumpa & ben','Överkropp & bål','Rumpa & baksida']:n===4?['Rumpa & ben','Överkropp & bål','Rumpa & baksida','Helkropp A']:['Rumpa & ben','Överkropp','Rumpa & baksida','Överkropp & bål','Ben'];
   if(g==='styrka'&&n<=3) return ['Stark helkropp A','Stark helkropp B'];
-  if(S.settings.sex==='k'&&['balans','muskler','form','rorelse'].includes(g)) return n===1?['Helkropp A','Rumpa & ben']:n===2?['Rumpa & ben','Överkropp & bål']:n===3?['Rumpa & ben','Överkropp & bål','Helkropp B']:n===4?['Rumpa & ben','Överkropp','Rumpa & baksida','Överkropp & bål']:['Rumpa & ben','Överkropp','Rumpa & baksida','Överkropp & bål','Helkropp A'];
+  if(S.settings.sex==='k'&&['balans','muskler','form','rorelse','rorlig','vikt','halsa'].includes(g)) return n===1?['Helkropp A','Rumpa & ben']:n===2?['Rumpa & ben','Överkropp & bål']:n===3?['Rumpa & ben','Överkropp & bål','Helkropp B']:n===4?['Rumpa & ben','Överkropp','Rumpa & baksida','Överkropp & bål']:['Rumpa & ben','Överkropp','Rumpa & baksida','Överkropp & bål','Helkropp A'];
   if(g==='form'&&n<=3) return ['Helkropp A','Helkropp B','Helkropp C'];
   if(n===1) return ['Helkropp A','Helkropp B','Helkropp C'];
   if(n===2) return ['Helkropp A','Helkropp B'];
@@ -3327,7 +3330,7 @@ function basePrescription(e){
 }
 function genAdj(focus){if(setJust())return null;const G=S.log.filter(l=>l.type==='styrka'&&l.wobj&&l.wobj.p==='GEN');const last=G[G.length-1];
   if(last&&last.kand==='tungt')return {adj:-1,why:(EN?"A little lighter today – your last session felt heavy.":'Lite lättare idag – förra passet kändes tungt.')};
-  const F=G.filter(l=>l.wobj.focus===focus).slice(-2);if(F.length===2&&F.every(l=>l.kand==='latt'))return {adj:1,why:(EN?"One more set – the last two felt easy.":'Ett set mer – de två senaste kändes lätta.')};
+  const F=G.filter(l=>l.wobj.focus===focus).slice(-2);if(F.length===2&&F.every(l=>l.kand==='latt')&&!styrkaHall())return {adj:1,why:(EN?"One more set – the last two felt easy.":'Ett set mer – de två senaste kändes lätta.')};
   return null}
 /* Vikter efter uppehåll: första veckan efter en lugn period på 7+ dagar, eller första passet efter 14+ dagar utan styrka: ca 10 % lägre. */
 function kgEase(){if(pauseBackOn())return {f:0.9,why:(EN?"First week back – the weights are about 10% lower.":'Första veckan tillbaka – vikterna är ca 10 % lägre.')};
@@ -3404,6 +3407,8 @@ function genWorkout0(focus,fast){
    Raderna har e[11] = {fs:1, r: grundreps, n: antal set}. Målreps och vikt räknas fram ur loggen när passet visas, grundpasset ändras inte.
    settings.fastFran = när de fasta passen började, fastFraga = svarat på åttaveckorsfrågan, fastSank = {övning: {kg, at}}. */
 const fastVal=()=>S.settings.upplagg==='fast';
+/* settings.strMal = '' (öka, förval) | 'behall'. Behåll: appen föreslår aldrig mer vikt eller fler reps, och de stora övningarna får ett set mindre när passet visas (AW). */
+const styrkaHall=()=>S.settings.strMal==='behall';
 const fastOn=()=>fastVal()&&!upplId()&&(S.settings.mode==='gen'||!WORKOUTS.length);
 const FAST_VECKOR=8,FAST_STOPP=3;
 const fastBas=e=>e&&e[11]&&e[11].fs?String(e[11].r):'';
@@ -3451,6 +3456,7 @@ function fastSteg(e){
     const st=u?5:1,top=u?Math.max(R*2,60):R+8,m=Math.max(R,Math.min(mal,top));
     if(ez)return ut(m,null,-1,(EN?"First session in a while, so the target is the same as last time.":'Första passet på ett tag, så målet är detsamma som sist.'));
     if(!alla||min<m)return ut(m,null,0,`${EN?`Same target as last time: ${T(m)} in every set.`:`Samma mål som förra gången: ${T(m)} i varje set.`}`);
+    if(styrkaHall())return ut(m,null,0,(EN?"Same target as last time. Your goal is to maintain your strength.":'Samma mål som förra gången. Ditt mål är att behålla styrkan.'));
     if(m>=top)return ut(top,null,0,(EN?"You are strong here now. Switch to a harder variation or add weight.":'Du klarar mycket nu. Byt till en tyngre variant eller lägg till vikt.'));
     return ut(m+st,null,1,`${EN?`Aim for ${T(m+st)} in every set. You managed them all last time.`:`Sikta på ${T(m+st)} i varje set. Förra gången klarade du alla.`}`)}
   const liten=ed?!ed.c:R>=12,top=liten?(R<15?15:R+5):R,step=viktSteg(name,kg0);
@@ -3459,10 +3465,11 @@ function fastSteg(e){
     return ut(R,Array(n).fill(r2(w)),0,(EN?"Different number of reps from last time, so the weight has been recalculated.":'Annat antal reps än förra gången, så vikten är omräknad.'))}
   if(ez)return ut(mal,kgVid(k=>Math.max(0,r2(Math.round(k*ez.f/step)*step))),-1,ez.why);
   if(!alla||min<mal)return ut(mal,kgVid(k=>k),0,`${EN?`Same weight as last time. Aim for ${T(mal)} reps in every set.`:`Samma vikt som förra gången. Sikta på ${T(mal)} reps i alla set.`}`);
+  if(styrkaHall())return ut(mal,kgVid(k=>k),0,(EN?"Same weight as last time. Your goal is to maintain your strength.":'Samma vikt som förra gången. Ditt mål är att behålla styrkan.'));
   if(min<top)return ut(min+1,kgVid(k=>k),1,`${EN?`Same weight, but aim for ${min+1} reps. At ${top} reps you raise the weight.`:`Samma vikt, men sikta på ${min+1} reps. Vid ${top} reps höjer du vikten.`}`);
   return ut(R,kgVid(k=>r2(k+step)),step,`${EN?`Add ${decStr(step)} kg${perH(hantlar(name))}. You managed every rep last time.`:`Öka ${decStr(step)} kg${perH(hantlar(name))}. Du klarade alla reps förra gången.`}`)}
 /* Står övningen still? Samma vikt och mål tre pass i rad i de fasta passen, utan att alla reps klarats och utan fler reps totalt. */
-function fastStopp(name){const A=fastLogg(name,FAST_STOPP);if(A.length<FAST_STOPP||!A.every(o=>o.l.wobj&&o.l.wobj.fast))return null;
+function fastStopp(name){if(styrkaHall())return null;const A=fastLogg(name,FAST_STOPP);if(A.length<FAST_STOPP||!A.every(o=>o.l.wobj&&o.l.wobj.fast))return null;
   const sk=(S.settings.fastSank||{})[name];if(sk&&sk.at>(A[0].l.ts||0))return null;
   const kg=fastTopp(A[0].x),mal=firstNum((A[0].x.t||[])[0]),sum=x=>x.sets.reduce((a,s)=>a+(firstNum(s[1])||0),0);
   if(!A.every(o=>fastTopp(o.x)===kg&&firstNum((o.x.t||[])[0])===mal&&o.x.sets.some(s=>(firstNum(s[1])||0)<mal)))return null;
@@ -3685,8 +3692,9 @@ const OB_STEPGOAL=[5000,7500,9000,11000];
 const OB_STEPS=['hello','me','delar','goal','steps','days','split','strength','pass','passdagar','run','issues','sit','preview'];
 function obDefaults(){const st=S.settings;return {sex:st.sex||'',goal:st.goal||'balans',goals:vardagFull()?goalsOf(st):(g=>g.length?g:['balans'])(goalsOf(st).filter(g=>g!=='rorelse')),stepsNow:st.stepsNow??2,days:(st.strength||0)+(st.cardio||0)||4,minutes:st.minutes||45,
   strength:st.strength??2,cardio:st.cardio??2,level:st.level||2,equip:st.equip||'gym',follow:st.mode==='program'||st.modeFore==='program'?'dp':'',upplagg:fastOn()?'fast':'varierat',uppl:upplId(),runLevel:st.runLevel||'5k',
-  runWhere:st.runPref||'auto',runStyle:st.runStyle||'intervaller',runGoal:st.runGoal||'',fiveK:String(st.fiveK||''),tenK:String(st.tenK||''),nybJog:+st.nybJog||'',issues:[...(st.issues||[])],sit:st.sit||'mycket',knee:st.kneeFocus?1:0,avoidGroups:[...(st.avoidGroups||[])],plan:null,passDag:'behall',
+  runWhere:st.runPref||'auto',runStyle:st.runStyle||'intervaller',runGoal:st.runGoal||'',fiveK:String(st.fiveK||''),tenK:String(st.tenK||''),nybJog:+st.nybJog||'',issues:[...(st.issues||[])],sit:st.sit||'mycket',knee:st.kneeFocus?1:0,avoidGroups:[...(st.avoidGroups||[])],plan:null,strMal:st.strMal||'',passDag:'behall',
   delar:st.onb?[+st.strength>0?'s':'',+st.cardio>0?'r':'',vardagFull()?'v':''].filter(Boolean):[],paminn:vardag()==='av'?0:1}}
+const STR_MAL=[['',(EN?"Get stronger":'Öka'),(EN?"The weights go up when you complete all reps":'Vikterna går upp när du klarar alla reps')],['behall',(EN?"Maintain":'Behåll'),(EN?"Same weights, one set fewer on the main lifts":'Samma vikter, ett set mindre på de stora övningarna')]];
 /* Delarna man kryssat i: s styrka, r löpning, v vardagsrörelse. Utan v blir det en liten påminnelse eller inget alls. */
 const obHar=(a,d)=>(a.delar||[]).includes(d);
 /* Först pass som anpassas efter svaren, sedan förslaget. De andra uppläggen ligger hopfällda. Hur ofta övningarna byts gäller bara Anpassat. */
@@ -3712,9 +3720,9 @@ function splitFromGoal(goal,d){
   if(d<=0)return [0,0];
   /* Flera mål: huvudmålet styr; kondition bland målen ger en konditionsdag till (minst en styrkedag kvar om styrka/muskler/rumpa finns). */
   if(Array.isArray(goal)){const g=goal.length?goal:['balans'];let [s0,c0]=splitFromGoal(g[0],d);
-    if(g[0]!=='kondition'&&g.includes('kondition')&&s0>c0){const keep=g.some(x=>['styrka','muskler','rumpa','form'].includes(x))?1:0;if(s0>keep){s0--;c0++}}
+    if(g[0]!=='kondition'&&g.includes('kondition')&&s0>c0){const keep=g.some(x=>['styrka','muskler','rumpa','form','vikt','halsa'].includes(x))?1:0;if(s0>keep){s0--;c0++}}
     return [s0,c0]}
-  const m={rumpa:d>=4?d-1:d,form:Math.max(Math.min(2,d),Math.floor(d/2)),rorelse:Math.round(d/2),styrka:d>=4?d-1:d,muskler:d>=4?d-1:d,kondition:Math.min(2,Math.floor(d/3)),balans:Math.max(1,Math.round(d*0.6))}[goal]??Math.round(d/2);
+  const m={rumpa:d>=4?d-1:d,form:Math.max(Math.min(2,d),Math.floor(d/2)),rorelse:Math.round(d/2),vikt:Math.max(Math.min(2,d),Math.round(d/2)),halsa:Math.max(Math.min(2,d),Math.floor(d/2)),styrka:d>=4?d-1:d,muskler:d>=4?d-1:d,kondition:Math.min(2,Math.floor(d/3)),balans:Math.max(1,Math.round(d*0.6))}[goal]??Math.round(d/2);
   const s=Math.min(6,m);return [s,Math.min(7-s,d-s)];
 }
 const OBK='rs-ob';
@@ -3761,7 +3769,7 @@ function renderOB(){
     body=`<h1>${EN?`What do you want most? Pick up to three.`:`Vad vill du främst? Välj upp till tre.`}</h1><p class="muted">${EN?`The order you pick them in is the priority.`:`Ordningen du väljer i blir prioriteten.`}</p><div class="opts">
     ${a.sex==='k'?G('rumpa',(EN?"Glutes and legs":'Rumpa och ben'),(EN?"Most focus on glutes and legs – your whole body gets trained":'Mest fokus på säte och ben – hela kroppen tränas')):''}${obHar(a,'v')?G('rorelse',(EN?"Move more in everyday life":'Röra mig mer i vardagen'),(EN?"Steps, breaks and a little mobility":'Steg, pauser och lite rörlighet')):''}${G('styrka',(EN?"Get stronger":'Bli starkare'),(EN?"Full-body sessions with heavy compound lifts":'Helkroppspass med tunga baslyft'))}
     ${G('muskler',a.sex==='k'?(EN?"Build muscle and shape my body":'Bygga muskler och forma kroppen'):(EN?"Build muscle":'Bygga muskler'),(EN?"More volume and variety":'Mer volym och variation'))}${a.sex==='k'?'':G('rumpa',(EN?"Glutes and legs":'Rumpa och ben'),(EN?"Most focus on glutes and legs – your whole body gets trained":'Mest fokus på säte och ben – hela kroppen tränas'))}
-    ${G('form',(EN?"Fitness and conditioning":'Form och kondition'),obHar(a,'r')?(EN?"Supersets, short rests and cardio":'Supersets, kort vila och konditionspass'):(EN?"Supersets and short rests":'Supersets och kort vila'))}${obHar(a,'r')?G('kondition',(EN?"Better cardio":'Bättre kondition'),(EN?"Mostly running":'Mest löpning')):''}${G('balans',(EN?"A balance of everything":'Allt i balans'),obHar(a,'r')?(EN?"Strength, cardio and movement – chosen on its own":'Styrka, kondition och rörelse – väljs ensamt'):(EN?"A little of everything – chosen on its own":'Lite av allt – väljs ensamt'))}</div>
+    ${G('form',(EN?"Fitness and conditioning":'Form och kondition'),obHar(a,'r')?(EN?"Supersets, short rests and cardio":'Supersets, kort vila och konditionspass'):(EN?"Supersets and short rests":'Supersets och kort vila'))}${obHar(a,'r')?G('kondition',(EN?"Better cardio":'Bättre kondition'),(EN?"Mostly running":'Mest löpning')):''}${G('rorlig',(EN?"Become more mobile":'Bli rörligare'),(EN?"Mobility more often, for the area you choose":'Rörlighet oftare, för det område du väljer'))}${a.issues.includes('gravid')?'':G('vikt',(EN?"Lose weight":'Gå ned i vikt'),(EN?"Strength to keep your muscle, more movement and food advice. No calories.":'Styrka för att behålla musklerna, mer rörelse och kostråd. Inga kalorier.'))}${G('halsa',(EN?"Better health":'Bättre hälsa'),obHar(a,'r')?(EN?"Both strength and cardio, plus food advice":'Både styrka och kondition, och kostråd'):(EN?"Strength, movement and food advice":'Styrka, rörelse och kostråd'))}${G('balans',(EN?"A balance of everything":'Allt i balans'),obHar(a,'r')?(EN?"Strength, cardio and movement – chosen on its own":'Styrka, kondition och rörelse – väljs ensamt'):(EN?"A little of everything – chosen on its own":'Lite av allt – väljs ensamt'))}</div>
     ${aiReady()?`<label class="f">${EN?`Describe your goal in your own words (optional)`:`Beskriv ditt mål med egna ord (valfritt)`}<textarea rows="2" maxlength="300" autocomplete="off" data-aitxt="mal" placeholder="${EN?`e.g. run 10 km under 50 min in May`:`t.ex. klara 10 km under 50 min i maj`}">${tesc(aiTxt.mal||'')}</textarea></label><p class="small muted" style="margin:0">${EN?`You see how the app reads your goal before anything is saved.`:`Du ser hur appen tolkar målet innan något sparas.`}</p>`:''}`}
   if(step==='steps') body=`<h1>${EN?`How much do you walk on a normal day?`:`Hur mycket går du en vanlig dag?`}</h1><p class="muted">${EN?`A rough guess is fine. Your step goal starts just above it and then adapts to you.`:`Ungefär räcker. Stegmålet börjar strax över och anpassas sedan efter dig.`}</p><div class="opts">
     ${obOpt('stepsNow',0,(EN?"Under 4,000 steps":'Under 4 000 steg'))}${obOpt('stepsNow',1,(EN?"4,000–7,000 steps":'4 000–7 000 steg'))}${obOpt('stepsNow',2,(EN?"7,000–10,000 steps":'7 000–10 000 steg'))}${obOpt('stepsNow',3,(EN?"Over 10,000 steps":'Över 10 000 steg'))}</div>`;
@@ -3773,6 +3781,7 @@ function renderOB(){
   if(step==='strength') body=`<h1>${EN?`About your strength training`:`Om din styrketräning`}</h1>
     <div class="eyebrow">${EN?`Experience`:`Erfarenhet`}</div><div class="opts">${obOpt('level',1,(EN?"Beginner":'Nybörjare'),(EN?"Little or no experience":'Lite eller ingen vana'))}${obOpt('level',2,(EN?"Train sometimes":'Tränar ibland'),(EN?"Know the basic exercises":'Kan grundövningarna'))}${obOpt('level',3,(EN?"Experienced":'Van'),(EN?"Trained regularly for several years":'Tränat regelbundet i flera år'))}</div>
     <div class="eyebrow" style="margin-top:12px">${EN?`Where do you train?`:`Var tränar du?`}</div><div class="opts">${obOpt('equip','gym',(EN?"Gym":'Gym'))}${obOpt('equip','hantlar',(EN?"At home with dumbbells":'Hemma med hantlar'))}${obOpt('equip','kropp',(EN?"Bodyweight only":'Bara kroppsvikt'))}</div>
+    <div class="eyebrow" style="margin-top:12px">${EN?`What do you want from your strength training?`:`Vad vill du med styrkan?`}</div><div class="opts">${STR_MAL.map(([v,t,d])=>obOpt('strMal',v,t,d)).join('')}</div>
     ${obMer('strength',a.avoidGroups.length?(EN?"without ":'utan ')+a.avoidGroups.map(tx).join(', ').toLowerCase():'',`<div class="eyebrow" style="margin-top:12px">${EN?`Anything you don’t want to train?`:`Något du inte vill träna?`}</div><p class="small muted" style="margin:0 0 6px">${EN?`Optional. The exercises are removed from your sessions.`:`Valfritt. Övningarna tas bort ur dina pass.`}</p>${avoidChips(g=>`data-ob="avoidGroups" data-val="${g}" data-multi="1"`,a.avoidGroups)}`)}`;
   if(step==='pass') body=`<h1>${EN?`Which strength sessions do you want?`:`Vilka styrkepass vill du ha?`}</h1><p class="muted">${EN?`You chose ${pl(a.strength,(EN?"strength day":'styrkedag'),(EN?"strength days":'styrkedagar'))} and ${a.minutes} min per session.`:`Du har valt ${pl(a.strength,(EN?"strength day":'styrkedag'),(EN?"strength days":'styrkedagar'))} och ${a.minutes} min per pass.`}</p>
     ${obUppl(a)}
@@ -3806,10 +3815,11 @@ function renderOB(){
     if(nS&&gen&&a.equip!=='gym')W(a.equip==='kropp'?(EN?"Bodyweight only":'Bara kroppsvikt'):(EN?"At home with dumbbells":'Hemma med hantlar'),a.equip==='kropp'?(EN?"sessions without equipment":'pass utan redskap'):(EN?"sessions with dumbbells and bodyweight":'pass med hantlar och kroppsvikt'));
     if(nS&&gen&&a.level===1)W((EN?"Beginner":'Nybörjare'),(EN?"simpler exercises to start with":'enklare övningar att börja med'));
     if(nS&&a.uppl)W(UPPL[a.uppl].n,(EN?"the strength sessions follow the plan":'styrkepassen följer upplägget'));
-    if(nS&&gen&&!a.uppl)W(a.upplagg==='fast'?(EN?"Same exercises every week":'Samma övningar varje vecka'):(EN?"New exercises every time":'Nya övningar varje gång'),a.upplagg==='fast'?(EN?"same exercises, and the weights go up step by step":'samma övningar, och vikterna ökar steg för steg'):a.level===1?(EN?"same basic exercises for the first four weeks, the rest vary":'samma basövningar de första fyra veckorna, resten växlar'):(EN?"exercises, weights, sets and tempo vary":'övningar, vikter, set och tempo växlar'));
+    if(nS&&gen&&!a.uppl)W(a.upplagg==='fast'?(EN?"Same exercises every week":'Samma övningar varje vecka'):(EN?"New exercises every time":'Nya övningar varje gång'),a.upplagg==='fast'?(a.strMal==='behall'?(EN?"the same sessions, week after week":'samma pass, vecka efter vecka'):(EN?"same exercises, and the weights go up step by step":'samma övningar, och vikterna ökar steg för steg')):a.level===1?(EN?"same basic exercises for the first four weeks, the rest vary":'samma basövningar de första fyra veckorna, resten växlar'):(EN?"exercises, weights, sets and tempo vary":'övningar, vikter, set och tempo växlar'));
+    if(nS&&a.strMal==='behall')W((EN?"Maintain strength":'Behålla styrkan'),(EN?"same weights and one set fewer on the main lifts":'samma vikter och ett set mindre på de stora övningarna'));
     if(nS&&!gen)W((EN?"Own programme":'Eget program'),(EN?"your strength sessions continue where you are":'styrkepassen fortsätter där du är'));
     {const gen=!obProg(a)&&!a.uppl;const GW={rumpa:[(EN?"Glutes and legs":'Rumpa och ben'),nS&&gen?(EN?"more focus on glutes and legs in strength sessions":'mer fokus på säte och ben i styrkepassen'):''],rorelse:[(EN?"Move more":'Röra mig mer'),(EN?"breaks, steps and mobility every day":'pauser, steg och rörlighet varje dag')],styrka:[(EN?"Get stronger":'Bli starkare'),nS&&gen?(EN?"heavy compound lifts with fewer reps":'tunga baslyft med färre reps'):''],
-      muskler:[(EN?"Build muscle":'Bygga muskler'),nS&&gen?(a.upplagg==='fast'?(EN?"more volume":'mer volym'):(EN?"more volume and variety":'mer volym och variation')):''],form:[(EN?"Fitness and conditioning":'Form och kondition'),nS&&gen?(a.upplagg==='fast'?(EN?"short rests between sets":'kort vila mellan seten'):(EN?"supersets and short rests":'supersets och kort vila')):''],kondition:[(EN?"Better cardio":'Bättre kondition'),nR?(EN?"more runs per week":'fler löppass i veckan'):''],balans:[(EN?"A balance of everything":'Allt i balans'),nS&&nR?(EN?"strength, cardio and movement in balance":'styrka, kondition och rörelse i jämvikt'):'']};
+      muskler:[(EN?"Build muscle":'Bygga muskler'),nS&&gen?(a.upplagg==='fast'?(EN?"more volume":'mer volym'):(EN?"more volume and variety":'mer volym och variation')):''],form:[(EN?"Fitness and conditioning":'Form och kondition'),nS&&gen?(a.upplagg==='fast'?(EN?"short rests between sets":'kort vila mellan seten'):(EN?"supersets and short rests":'supersets och kort vila')):''],kondition:[(EN?"Better cardio":'Bättre kondition'),nR?(EN?"more runs per week":'fler löppass i veckan'):''],rorlig:[(EN?"Become more mobile":'Bli rörligare'),(EN?"mobility on training days too":'rörlighet även på träningsdagar')],vikt:[(EN?"Lose weight":'Gå ned i vikt'),nS?(EN?"strength to keep your muscle, and food advice":'styrka för att behålla musklerna, och kostråd'):(EN?"more movement and food advice":'mer rörelse och kostråd')],halsa:[(EN?"Better health":'Bättre hälsa'),nS&&nR?(EN?"strength, cardio and food advice":'styrka, kondition och kostråd'):(EN?"movement and food advice":'rörelse och kostråd')],balans:[(EN?"A balance of everything":'Allt i balans'),nS&&nR?(EN?"strength, cardio and movement in balance":'styrka, kondition och rörelse i jämvikt'):'']};
       const up=a.goals.filter(x=>UPPLAGG.includes(x));
       a.goals.forEach((g,i)=>{const [l,t]=GW[g]||[];if(!t)return;W(`${EN?`Goal ${i+1}: ${l}`:`Mål ${i+1}: ${l}`}`,t+(up.length>1&&g===up[1]&&nS&&gen&&a.upplagg!=='fast'?(EN?" in every other session":' i vartannat pass'):''))})}
     if(nS&&gen&&!a.uppl&&a.sex==='k'&&!goalsOf({goals:a.goals}).includes('styrka')&&!a.goals.includes('rumpa'))W((EN?"Woman":'Tjej / kvinna'),(EN?"a little more focus on glutes and legs, upper body is trained too":'lite mer fokus på rumpa och ben, överkroppen tränas också'));
@@ -3843,6 +3853,7 @@ function obSave(){
   const a=OB.a, st=S.settings, first=!st.onb;
   Object.assign(st,{sex:a.sex||'',goals:(a.goals&&a.goals.length?a.goals:[a.goal||'balans']).slice(0,3),goal:(a.goals&&a.goals[0])||a.goal||'balans',stepsNow:a.stepsNow,minutes:a.minutes,level:a.level,equip:a.equip,runLevel:a.runLevel,runPref:a.runWhere,runStyle:a.runStyle,issues:a.issues,sit:a.sit,kneeFocus:!!a.knee,avoidGroups:[...a.avoidGroups],cycle:a.issues.includes('mens'),
     ...(obHar(a,'v')||first?{stepGoal:OB_STEPGOAL[a.stepsNow],adaptSteps:true,moveGoal:{mycket:10,varierat:8,lite:6}[a.sit]}:{}),
+    strMal:a.strMal==='behall'?'behall':'',...(a.goals.includes('rorlig')?{mobMal:'rorligare'}:goalHas('rorlig')?{mobMal:''}:{}),
     weekPlan:a.plan,strength:a.plan.filter(x=>x==='s').length,cardio:a.plan.filter(x=>x==='r').length,
     mode:obProg(a)?'program':'gen',uppl:a.uppl?{id:a.uppl,v:1,min:+a.minutes||45,fran:st.uppl&&st.uppl.id===a.uppl&&st.uppl.fran||today(),fore:st.uppl&&st.uppl.fore||(first?null:{strength:+st.strength||0,cardio:+st.cardio||0,weekPlan:st.weekPlan||null,mode:st.mode,modeFore:st.modeFore||null,upplagg:st.upplagg||'varierat',splitIdx:st.splitIdx||0})}:null,upplagg:a.upplagg==='fast'?'fast':'varierat',modeFore:a.upplagg==='fast'&&a.follow==='dp'&&DP_SEQ.length?'program':null,...(a.upplagg==='fast'?{fastFran:null,fastFraga:null}:{}),genPeek:{},genCur:null,splitIdx:0,runStep:st.runStep||0,onb:{at:today()}});if(EN)st.lang='en';
   /* Första gången: schemat börjar på dagens veckodag, även om appen öppnades en annan dag innan frågorna var klara. */
@@ -3871,7 +3882,7 @@ function showFirstMove(){const m=MV('marsch'),inf=MOVE_INFO.marsch;
 function bindOB(root){
   root.querySelectorAll('[data-obmer]').forEach(d=>d.ontoggle=()=>{if(OB)OB.mer={...OB.mer,[d.dataset.obmer]:d.open}});
   root.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>{const k=b.dataset.ob;let v=b.dataset.val;if(/^-?\d+$/.test(v))v=+v;
-    if(b.dataset.multi){const arr=OB.a[k];const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);if(k==='issues'&&v==='knä'&&i<0)OB.a.knee=1}else OB.a[k]=v;
+    if(b.dataset.multi){const arr=OB.a[k];const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);if(k==='issues'&&v==='knä'&&i<0)OB.a.knee=1;if(k==='issues'&&v==='gravid'&&i<0&&OB.a.goals.includes('vikt')){OB.a.goals=OB.a.goals.filter(g=>g!=='vikt');if(!OB.a.goals.length)OB.a.goals=['balans'];OB.a.goal=OB.a.goals[0]}}else OB.a[k]=v;
     if(k==='delar'&&!obHar(OB.a,'v')&&OB.a.goals.includes('rorelse')){OB.a.goals=OB.a.goals.filter(g=>g!=='rorelse');if(!OB.a.goals.length)OB.a.goals=['balans'];OB.a.goal=OB.a.goals[0]}
     if(k==='delar'){const a=OB.a,utan=x=>{a.goals=a.goals.filter(g=>g!==x);if(!a.goals.length)a.goals=['balans']};
       if(!obMalVal(a)){a.goals=[obHar(a,'r')?'kondition':'',obHar(a,'v')?'rorelse':''].filter(Boolean);a.malAuto=1}else if(a.malAuto){a.goals=['balans'];a.malAuto=0}
@@ -4525,7 +4536,7 @@ function viewToday(){
    ${!done.some(isPass)?ciCard():''}
    ${active&&!(plan==='s'&&!did('styrka'))?`<section class="card stack"><span class="eyebrow">${EN?`Session in progress`:`Pågående pass`}</span><strong>${tesc(wTitle(active.w||WBYID[active.wid]))}</strong><div class="row">${resumeBtn()}</div></section>`:''}
    ${pauseNow()&&(plan==='s'||plan==='r')&&!done.some(isPass)?`<details class="pausepass"><summary>${EN?`Today’s ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} is still there if you want it – it won’t wait`:`Dagens ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} finns kvar om du vill – det väntar inte`}</summary>${hero}</details>`:hero}
-   ${vardagFull()?'':vardagLite(k,d,goal,mobToday)+kostKort(plan,runMin)}
+   ${vardagFull()?'':mobExtraHTML(d,plan,mobToday)+vardagLite(k,d,goal,mobToday)+kostKort(plan,runMin)}
    ${done.some(isPass)?ciCard():''}
    ${done.filter(l=>!inHero.has(l)).length?`<section class="card"><h3>${inHero.size?(EN?"More logged today":'Mer loggat idag'):(EN?"Logged today":'Loggat idag')}</h3><div class="list">${done.filter(l=>!inHero.has(l)).map(logRow).join('')}</div></section>`:''}
    <button class="addother" type="button" data-otherlog="${k}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${EN?`Log other training`:`Logga annan träning`}</button>
@@ -4576,6 +4587,9 @@ function vardagAsk(){const st=S.settings;if(!st.onb||st.vardag||st.vardagVald)re
     <button class="opt" type="button" data-vardag="av"><strong>${EN?`Off`:`Av`}</strong><span class="small muted">${EN?`Just the training`:`Bara träningen`}</span></button></div></section>`}
 /* Nedtonat läge: ett förslag, inget antal att nå. Promenad, steg och rörlighet ligger hopfällda. */
 let vlOpen=false;
+/* Bli rörligare: rutinen visas även på träningsdagar, utom när vardagsrörelsen redan ligger överst. */
+const mobExtra=(d,plan)=>mobMalOn()&&!vardagFull()&&(plan==='s'||plan==='r')&&!d.mob;
+const mobExtraHTML=(d,plan,m)=>mobExtra(d,plan)?`<section class="card t-m stack" data-mobextra><div><h3>${EN?`Mobility today`:`Rörlighet idag`}</h3><div class="small muted">${EN?`${tesc(m.t)}, ${m.min} min. Optional, for your goal to become more mobile.`:`${tesc(m.t)}, ${m.min} min. Valfritt, för ditt mål att bli rörligare.`}</div></div><div><button class="btn ghost sm" type="button" data-mob="${m.id}">${EN?`Start`:`Starta`}</button></div></section>`:'';
 function vardagLite(k,d,goal,m){if(vardag()!=='lite')return '';const nm=nextMove(),n=movesToday().length,st=+d.steps||0;
   const row=(on,f,t,sub,btn)=>`<div class="fl ${on?'done':''}"><button class="box" type="button" role="checkbox" aria-checked="${on}" data-toggle="${f}" aria-label="${t}">${on?'✓':''}</button><div class="grow"><strong>${t}</strong><div class="small muted">${sub}</div></div>${btn||''}</div>`;
   return `<section class="card t-d stack" aria-labelledby="h-vlite" data-vlite>
@@ -4585,7 +4599,7 @@ function vardagLite(k,d,goal,m){if(vardag()!=='lite')return '';const nm=nextMove
     <div class="row"><button class="btn ghost sm" type="button" data-movedo="${nm.id}">${EN?`Move now`:`Rör dig nu`}</button><button class="linkbtn small tall" type="button" data-move="${nm.id}">${EN?`Already done`:`Redan gjort`}</button><button class="linkbtn small tall" type="button" data-movenext>${EN?`Show another`:`Visa ett annat`}</button></div>
     <details ${vlOpen?'open':''} data-vldet><summary>${EN?`Walk, steps and mobility`:`Promenad, steg och rörlighet`}</summary>
      ${row(!!d.walk,'walk',(EN?"Walk":'Promenad'),(EN?"Get out for a walk, in daylight if you can.":'Ut och gå, gärna i dagsljus.'))}
-     ${row(!!d.mob,'mob',(EN?"Mobility":'Rörlighet'),`${tesc(m.t)}, ${m.min} min`,d.mob?'':`<button class="btn ghost sm" type="button" data-mob="${m.id}">${EN?`Start`:`Starta`}</button>`)}
+     ${mobExtra(d,plannedFor(new Date()))?'':row(!!d.mob,'mob',(EN?"Mobility":'Rörlighet'),`${tesc(m.t)}, ${m.min} min`,d.mob?'':`<button class="btn ghost sm" type="button" data-mob="${m.id}">${EN?`Start`:`Starta`}</button>`)}
      <div class="stepq" style="margin-top:8px"><input id="stepsIn" type="number" inputmode="numeric" min="0" max="100000" step="100" placeholder="${st?st.toLocaleString(LOC)+(EN?" steps saved":' steg sparat'):(EN?"Number of steps":'Antal steg')}" aria-label="${EN?`Number of steps today`:`Antal steg idag`}"><button class="btn ghost sm" type="button" data-setsteps>${EN?`Save`:`Spara`}</button></div></details>
   </section>`}
 function movesCard(){
@@ -5255,8 +5269,8 @@ function swapChoose(sub){if(!swapS)return;const S0=swapS;sub=resolveExName(sub);
   const ctx=S0.back;toastUndo(`${EN?`Swapped to ${exNamn(r.sub)} – just for today`:`Bytte till ${exNamn(r.sub)} – bara idag`}`,()=>unswapOnce(r.orig,null,ctx))}
 function AW(w,opt){
   const drop=!opt||opt.drop!==false, om=w&&onceMap[w.i]&&Object.keys(onceMap[w.i].map).length?onceMap[w.i].map:null;
-  const fb=drop?fastaByten():{},sj=drop&&!w?.sj&&!/-latt$/.test(String(w&&w.i))?setJust():null;
-  if(!w||(!avoidList().length&&!(w.x||[]).some(e=>String(e[0]).split(' / ').some(borttagen))&&!(drop&&avoidGroups().length)&&!om&&!Object.keys(fb).length&&!sj))return w;
+  const fb=drop?fastaByten():{},sj=drop&&!w?.sj&&!/-latt$/.test(String(w&&w.i))?setJust():null,bh=drop&&styrkaHall()&&!!w&&!w.bh&&!/-latt$/.test(String(w.i));
+  if(!w||(!avoidList().length&&!(w.x||[]).some(e=>String(e[0]).split(' / ').some(borttagen))&&!(drop&&avoidGroups().length)&&!om&&!Object.keys(fb).length&&!sj&&!bh))return w;
   /* Övningar som bytts bort "bara idag" räknas som använda, så att en undvik-ersättare inte tar tillbaka dem. */
   const used=new Set(w.x.flatMap(e=>[...String(e[0]).split(' / '),...((e[10]&&e[10].once)||[])]));let changed=false;const PM=passMuscles(w);
   let x=w.x;
@@ -5272,7 +5286,9 @@ function AW(w,opt){
       if(!isAvoided(p))return p;const s2=subFor(p,used,0,{variation:parts.length===1?e[1]:'',pm:PM});if(!s2)return p;used.add(s2);orig.push(p);sw.push([p,s2]);return s2});
     if(!orig.length)return e;changed=true;const n=[...e];n[0]=np.join(' / ');n[1]=swapNote(e[1],orig);n[10]={orig,once,sw,v:e[1]||''};return n});
   if(sj){x=x.map(e=>justSet(e,sj.d));changed=true}
-  return changed?{...w,x,g:(w.g||[]).filter(g=>!avoidGroups().includes(g)),...(sj?{sj:1}:{})}:w;
+  /* Behålla styrkan: ett set mindre på de stora övningarna, aldrig under två. */
+  if(bh&&!(sj&&sj.d<0)){x=x.map(e=>{const d=EXDB.find(q=>q.n===String(e[0]));return d&&d.c&&!d.t?justSet(e,-1):e});changed=true}
+  return changed?{...w,x,g:(w.g||[]).filter(g=>!avoidGroups().includes(g)),...(sj?{sj:1}:{}),...(bh?{bh:1}:{})}:w;
 }
 function toggleGroup(g){const st=S.settings;const a=avoidGroups();st.avoidGroups=a.includes(g)?a.filter(x=>x!==g):a.concat([g]);st.genCur=null;markDirty('settings');showSettings()}
 let sheetCtx=null;
@@ -5815,7 +5831,7 @@ function larMonster(){
   /* 3. Känslan i de fyra senaste passen, räknat från senaste ändringen */
   const jaTs=Math.max(0,...(larSt().ja||[]).filter(j=>j.k==='just').map(j=>j.ts||0)),K=L8.filter(l=>KAND[l.kand]&&!l.low&&(l.ts||0)>jaTs).slice(-4);
   if(K.length===4&&!setJust())[['tungt',-1,(EN?"hard":'tunga'),(EN?"fewer":'mindre')],['latt',1,(EN?"easy":'lätta'),(EN?"more":'mer')]].forEach(([k,d,a,b])=>{const n=K.filter(l=>l.kand===k).length;
-    if(n>=3)M.push({id:'kand:'+k,rad:`${EN?`Strength sessions feel ${a}`:`Styrkepassen känns ${a}`}`,grund:`${EN?`${n} of the latest 4`:`${n} av de 4 senaste`}`,f:{t:`${EN?`One set ${b} per exercise for two weeks`:`Ett set ${b} per övning i två veckor`}`,k:'just',v:d}})});
+    if(n>=3&&!(d>0&&styrkaHall()))M.push({id:'kand:'+k,rad:`${EN?`Strength sessions feel ${a}`:`Styrkepassen känns ${a}`}`,grund:`${EN?`${n} of the latest 4`:`${n} av de 4 senaste`}`,f:{t:`${EN?`One set ${b} per exercise for two weeks`:`Ett set ${b} per övning i två veckor`}`,k:'just',v:d}})});
   /* 4. Antalet pass som brukar bli av: de fyra senaste hela veckorna utan lugn period */
   const s=+st.strength||0,c=+st.cardio||0,nu=s+'|'+c,pl0=larSt().plan;
   if(!pl0||pl0.n!==nu)larSpar({plan:{n:nu,sedan:pl0?t:''}});
@@ -6230,17 +6246,21 @@ function weightSuggest(e){
   let orm=0;L.forEach(s=>{const kg=kgNum(s[0]),r=firstNum(s[1]);if(kg>0&&r>0)orm=Math.max(orm,epley(kg,r))});
   if(!same&&orm>0&&tgt(0)>0){
     /* Annat reps-mål eller upplägg: räkna om via uppskattat 1RM (Epley) mot dagens reps per set. */
-    const rs=Math.min(dumb,hant?2:2.5),kgs=[...Array(n)].map((_,j)=>{const r=tgt(j);if(!(r>0)){const p=L[Math.min(j,L.length-1)];return +p[0]||''}const w=Math.floor(orm/(1+r/30)/rs+1e-9)*rs;return w>0?r2(w):''});
-    return {kgs,inc:0,note:(EN?"Different format from last time – the weight is recalculated for today’s reps.":'Annat upplägg än förra gången – vikten är omräknad till dagens reps.'),recalc:true}}
+    /* Klarades alla reps förra gången blir vikten närmaste steg ovanför den omräknade, annars sjunker den lite för varje avrundning.
+       Ska styrkan behållas avrundas den till närmaste steg. */
+    const klar=!!lt&&L.length>=lt.length&&lt.every((t,j)=>firstNum(L[j][1])>=firstNum(t)&&kgNum(L[j][0])>0)&&!kgEase(),upp=klar&&!styrkaHall(),
+      rs=Math.min(dumb,hant?2:2.5),kgs=[...Array(n)].map((_,j)=>{const r=tgt(j);if(!(r>0)){const p=L[Math.min(j,L.length-1)];return +p[0]||''}
+      const v=orm/(1+r/30)/rs,w=(upp?Math.floor(v+1e-9)+1:klar?Math.round(v):Math.floor(v+1e-9))*rs;return w>0?r2(w):''});
+    return {kgs,inc:0,klar,note:upp?(EN?"A little heavier than last time, based on today's reps. You completed all reps then.":'Lite tyngre än förra gången, räknat på dagens reps. Du klarade alla reps då.'):(EN?"Different format from last time – the weight is recalculated for today’s reps.":'Annat upplägg än förra gången – vikten är omräknad till dagens reps.'),recalc:true}}
   let hit=0,miss=0,cnt=0;
   L.forEach((s,j)=>{const done=firstNum(s[1]),tg=firstNum((lt&&lt[j])??reps?.[j]??reps?.[0]);if(!isNaN(done)&&!isNaN(tg)&&+s[0]){cnt++;if(done>=tg)hit++;else if(done<=tg-3)miss++}});
   if(!cnt) return null;
   /* Öka bara om alla planerade set gjordes med full reps förra gången. */
   const allHit=hit===cnt&&cnt>=n;
-  const inc=allHit?dumb:miss>cnt/2?-dumb:0;
+  const hall=styrkaHall(),inc=allHit?(hall?0:dumb):miss>cnt/2?-dumb:0;
   const kgs=[...Array(n)].map((_,j)=>{const p=L[Math.min(j,L.length-1)];const k=+p[0]||0;return k?Math.max(0,Math.round((k+inc)*4)/4):''});
   const lastS=[...S.log].reverse().find(l=>l.type==='styrka');
-  let note=inc>0?`${EN?`Add ${String(inc).replace('.',DEC)} kg${perH(hantlar(name))} – you managed every rep in every set last time.`:`Öka ${String(inc).replace('.',DEC)} kg${perH(hantlar(name))} – du klarade alla reps i alla set förra gången.`}`:inc<0?`${EN?`Lower by ${String(-inc).replace('.',DEC)} kg${perH(hantlar(name))} – many reps were left last time.`:`Sänk ${String(-inc).replace('.',DEC)} kg${perH(hantlar(name))} – förra gången blev det många reps kvar.`}`:(EN?"Same weight as last time – aim for every rep.":'Samma vikt som förra gången – sikta på alla reps.');
+  let note=inc>0?`${EN?`Add ${String(inc).replace('.',DEC)} kg${perH(hantlar(name))} – you managed every rep in every set last time.`:`Öka ${String(inc).replace('.',DEC)} kg${perH(hantlar(name))} – du klarade alla reps i alla set förra gången.`}`:inc<0?`${EN?`Lower by ${String(-inc).replace('.',DEC)} kg${perH(hantlar(name))} – many reps were left last time.`:`Sänk ${String(-inc).replace('.',DEC)} kg${perH(hantlar(name))} – förra gången blev det många reps kvar.`}`:allHit&&hall?(EN?"Same weight as last time. Your goal is to maintain your strength.":'Samma vikt som förra gången. Ditt mål är att behålla styrkan.'):(EN?"Same weight as last time – aim for every rep.":'Samma vikt som förra gången – sikta på alla reps.');
   if(inc===0&&!allHit&&lastS&&lastS.kand==='tungt')note=(EN?"No increase – the last session felt heavy.":'Ingen ökning – förra passet kändes tungt.');
   const ez=kgEase();if(ez)return {kgs:kgs.map(k=>k===''?'':Math.max(0,Math.round(k*ez.f/dumb)*dumb)),inc:-1,note:ez.why};
   return {kgs,inc,note};
@@ -6275,6 +6295,8 @@ function prefillKg(e){
   const sameGoal=Array.isArray(last.t)&&last.t.length&&last.t.every((t,j)=>firstNum(t)===tgt(j));
   const ws=sameGoal?weightSuggest(e):null, inc=ws&&!kgEase()?ws.inc:0;
   const old=(Date.now()-new Date(hist[0].date+'T12:00:00').getTime())/864e5>56;
+  /* Andra reps än förra gången och alla klarade: samma vikt som förslaget i passet, om reps ligger nära varandra. */
+  if(!sameGoal&&!old&&!annat){const o=weightSuggest(e);if(o&&o.klar&&(last.t||[]).every(t=>[...Array(sets)].every((_,j)=>Math.abs(firstNum(t)-tgt(j))<=6)))return {kgs:o.kgs,level:'sakert'}}
   const step=Math.min(medHantel(name)?2:2.5,viktSteg(name,maxAt[0]?maxAt[0][0]:0));
   const kgs=[...Array(sets)].map((_,j)=>{const r=tgt(j);if(isNaN(r)||r<=0)return '';
     let w=m/(1+r/30)+inc;if(old||annat)w*=0.9;else{const ez=kgEase();if(ez)w*=ez.f}
@@ -7049,7 +7071,7 @@ let setOpen=new Set(),setSplit=null,setSavedAt=0;
 /* Varierat betyder nya övningar varje gång när appen bygger passen. Med ett eget program är det programmet som bestämmer. */
 const variTxt=()=>genMode()?(EN?"New exercises every time":'Nya övningar varje gång'):(EN?"Varied":'Varierat');
 const MODE_SV={program:(EN?"follows the programme":'följer programmet'),mix:(EN?"mixes from the library":'blandar från biblioteket'),gen:(EN?"the app builds the sessions":'appen bygger passen')};
-const GOAL_SV={styrka:(EN?"Get stronger":'Bli starkare'),muskler:(EN?"Build muscle":'Bygga muskler'),rumpa:'Rumpa & ben',form:(EN?"Fitness & conditioning":'Form & kondition'),balans:(EN?"A balance of everything":'Allt i balans'),rorelse:(EN?"Move more":'Röra mig mer'),kondition:(EN?"Cardio":'Kondition')};
+const GOAL_SV={styrka:(EN?"Get stronger":'Bli starkare'),muskler:(EN?"Build muscle":'Bygga muskler'),rumpa:'Rumpa & ben',form:(EN?"Fitness & conditioning":'Form & kondition'),balans:(EN?"A balance of everything":'Allt i balans'),rorelse:(EN?"Move more":'Röra mig mer'),kondition:(EN?"Cardio":'Kondition'),rorlig:(EN?"Become more mobile":'Bli rörligare'),vikt:(EN?"Lose weight":'Gå ned i vikt'),halsa:(EN?"Better health":'Bättre hälsa')};
 const RUNPREF_SV={auto:(EN?"treadmill in winter, outside otherwise":'band vintertid, ute annars'),band:(EN?"always treadmill":'alltid löpband'),ute:(EN?"always outside":'alltid ute')};
 const ISSUE_SV={knä:(EN?"Knees":'Knän'),rygg:(EN?"Lower back":'Ländrygg'),axel:(EN?"Shoulders":'Axlar'),fot:(EN?"Feet or calves":'Fötter eller vader'),gravid:(EN?"Pregnant or recently given birth":'Gravid eller nyförlöst'),mens:(EN?"Be able to mark period days":'Kunna markera mensdagar')};
 function mobRoutines(){const iss=S.settings.issues||[],pel=iss.includes('bäckenbotten')||iss.includes('gravid');
@@ -7059,9 +7081,14 @@ function mobRoutines(){const iss=S.settings.issues||[],pel=iss.includes('bäcken
 /* Rutinen för en viss dag – samma överallt (toppkortet, raden under Vardagsrörelse, Vecka och Framåt). */
 /* "Efter löpning" föreslås bara när ett löppass är loggat samma dag eller dagen innan – då väljs den. Andra dagar väljs en annan rutin. */
 function runNear(d){const k=dkey(d),y=dkey(addDays(d,-1));return S.log.some(l=>l.type==='löpning'&&(l.date===k||l.date===y))}
+/* settings.mobMal = '' | 'rorligare', settings.mobOmr = område i MOB_OMR ('' = hela kroppen). Två dagar av tre kommer en rutin för området. */
+const MOB_OMR={hoft:[(EN?"Hips":'Höfter'),['mob-ben','mob-yoga']],rygg:[(EN?"Back":'Rygg'),['mob-morgon','mob-yoga']],axlar:[(EN?"Shoulders and neck":'Axlar och nacke'),['mob-kontor','mob-morgon']],vrist:[(EN?"Ankles and calves":'Vrister och vader'),['mob-ben','mob-lop']]};
+const mobMalOn=()=>S.settings.mobMal==='rorligare';
+function mobFokus(d){const o=mobMalOn()&&MOB_OMR[S.settings.mobOmr],n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);if(!o||n%3===2)return null;
+  const alla=MOBILITY.filter(x=>o[1].includes(x.id)),L=alla.filter(x=>mobRoutines().includes(x)),l=L.length?L:alla;return l[(Math.floor(n/3)+n%3)%l.length]}
 function mobFor(date){const all=mobRoutines(),d=date||new Date(),near=runNear(d),lop=all.find(x=>x.id==='mob-lop');
   const l=all.filter(x=>x.id!=='mob-lop').length?all.filter(x=>x.id!=='mob-lop'):all;
-  const base=near&&lop?lop:l[d.getDate()%l.length];
+  const base=mobFokus(d)||(near&&lop?lop:l[d.getDate()%l.length]);
   /* Efter en rutin som kändes tung blir nästa rutin kortare. */
   if(dkey(d)===today()&&mobFeel().short){const sh=l.filter(x=>!x.knee&&!x.pelvic&&x.min<base.min).sort((a,b)=>a.min-b.min)[0];if(sh)return sh}
   return base}
@@ -7078,6 +7105,16 @@ const sStep=(key,label,val,min,max,fmt,sub)=>`<div class="setrow"><span>${label}
 const sTog=(key,label,on,desc)=>`<label class="setrow tog"><span>${label}${desc?`<span class="small muted d">${desc}</span>`:''}</span><input type="checkbox" class="sw" data-settog="${key}" ${on?'checked':''}></label>`;
 function setSec(k,title,sum,body){return `<details class="card setsec sec-${k}" data-sec="${k}" ${setOpen.has(k)?'open':''}><summary><div class="grow"><strong class="sectitle">${title}</strong><div class="small muted">${sum}</div></div></summary><div class="stack secbody">${body}</div></details>`}
 
+/* Vad målen gör, och ett förslag i taget som går att slå på med ett tryck. Inget ändras av sig självt. */
+function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio||0;let f=null;
+  if(goalHas('vikt'))L.push([(EN?"Lose weight":'Gå ned i vikt'),(EN?"The strength sessions help you keep your muscle while you move more. The food advice for this goal is under Food. The app does not count calories.":'Styrkepassen gör att du behåller musklerna medan du rör dig mer. Kostråden för målet ligger under Kost. Appen räknar inga kalorier.')]);
+  if(goalHas('halsa'))L.push([(EN?"Better health":'Bättre hälsa'),halsaPa()&&HALSA&&HALSA.us.length?(EN?"Both strength and cardio help. The advice under Food is based on your latest health check.":'Både styrka och kondition gör nytta. Kostråden under Kost bygger på ditt senaste hälsobesök.'):(EN?"Both strength and cardio help. The food advice for this goal is under Food.":'Både styrka och kondition gör nytta. Kostråden för målet ligger under Kost.')]);
+  if(!L.length)return '';
+  if(s+c<7&&s<2)f=['strength',s+1,s?(EN?"Add one strength session a week":'Lägg till ett styrkepass i veckan'):(EN?"Add a strength session":'Lägg till ett styrkepass')];
+  else if(s+c<7&&!c&&goalHas('halsa'))f=['cardio',1,(EN?"Add one run a week":'Lägg till ett löppass i veckan')];
+  else if(vardag()==='av')f=['vardag','lite',(EN?"Get a movement suggestion every day":'Få ett rörelseförslag varje dag')];
+  else if(!st.adaptSteps)f=['adaptSteps',1,(EN?"Let the step goal increase at your pace":'Låt stegmålet öka i din takt')];
+  return `<div class="note stack" style="gap:8px" data-malhjalp>${L.map(([t,d])=>`<div><strong>${t}</strong><div class="small">${d}</div></div>`).join('')}${f?`<div><button class="btn ghost sm" type="button" data-set="${f[0]}" data-val="${f[1]}">${f[2]}</button></div>`:''}</div>`}
 /* Inställningarna är fliken jag. showSettings() ritar om den (och står kvar på samma ställe) eller byter till den. */
 function showSettings(){
   const same=tab==='jag'&&!document.querySelector('#sheet.open'),y=same?window.scrollY:0;
@@ -7094,12 +7131,11 @@ function viewJag(){
   const uid=upplId();
   const strength=`${sStep('strength',(EN?"Strength sessions per week":'Styrkepass per vecka'),+st.strength||0,0,6)}
    <div class="setfield"><div class="lab">${uid?(EN?"Your strength plan":'Ditt styrkeupplägg'):(EN?"Ready-made strength plans":'Färdiga styrkeupplägg')}</div>${uid?`<p style="margin:0"><strong>${UPPL[uid].n}</strong></p>`:''}<div><button class="btn ghost sm" type="button" data-uppllista>${uid?(EN?"Change plan":'Byt upplägg'):(EN?"See the plans":'Se uppläggen')}</button></div></div>
-   ${uid?'':sCards('upplagg',(EN?"How often should the exercises change?":'Hur ofta ska övningarna bytas?'),[['varierat',variTxt(),(EN?"Exercises, weights, sets and tempo vary":'Övningar, vikter, set och tempo växlar')],['fast',(EN?"Same exercises every week":'Samma övningar varje vecka'),(EN?"The weights go up step by step.":'Vikterna ökar steg för steg.')]],fastOn()?'fast':'varierat')}
    ${lib&&DP_SEQ.length&&!fastOn()&&!uid?sCards('mode',(EN?"Where do your sessions come from?":'Varifrån kommer passen?'),[['program',(EN?"Follow the programme in order":'Följ programmet i ordning'),(EN?"Your own programme, session by session from where you are":'Ditt eget program, pass för pass där du är')],['mix',(EN?"Mix from the library":'Blanda från biblioteket'),(EN?"Different sessions from the programmes you choose":'Olika pass från de program du väljer')],['gen',(EN?"Let the app build the sessions":'Låt appen bygga passen'),(EN?"New exercises and new formats every time":'Nya övningar och nya upplägg varje gång')]],st.mode):''}
    ${lib&&st.mode==='program'&&DP_SEQ.length?`<div class="setfield"><div class="lab">${EN?`The last session you did`:`Senaste passet du gjorde`}</div><div class="grid2"><select data-setin="setSplit" aria-label="${EN?`Split`:`Split`}">${[...new Set(DP_SEQ.map(w=>w.s))].map(n=>`<option value="${n}" ${n===pSplit?'selected':''}>${EN?`Split ${n}`:`Split ${n}`}</option>`).join('')}</select>
       <select data-setin="lastProg" aria-label="${EN?`Session`:`Pass`}">${progOptions(pSplit,progBase(st.lastProg))}</select></div><p class="small muted" style="margin:4px 0 0">${EN?`Your next session will be `:`Nästa pass blir `}<strong>${tesc(nx?wTitle(nx):'')}</strong>${nx?`${EN?` (split ${nx.s}, week ${nx.wk}, day ${nx.d})`:` (split ${nx.s}, vecka ${nx.wk}, dag ${nx.d})`}`:''}.</p></div>`:''}
    ${lib&&st.mode==='mix'?`<div class="setfield"><div class="lab">${EN?`Programmes to mix from`:`Program att blanda från`}</div><div class="chips wrap">${LIB.programs.map(p=>`<button class="chip" type="button" data-set="prog" data-val="${p.k}" aria-pressed="${(st.programs||[]).includes(p.k)}">${tesc(progN(p.k))}</button>`).join('')}</div></div>`:''}
-   <div class="setfield"><div class="lab">${EN?`Goals – pick up to three, in order of priority`:`Mål – välj upp till tre, i prioritetsordning`}</div><div class="chips wrap">${['rumpa','rorelse','styrka','muskler','form','kondition','balans'].map(g=>{const i=goalsOf().indexOf(g);return `<button class="chip goalchip" type="button" data-set="goalt" data-val="${g}" aria-pressed="${i>=0}">${i>=0?`<span class="gnum">${i+1}</span>`:''}${tesc(GOAL_SV[g])}</button>`}).join('')}</div><p class="small muted" style="margin:0">${EN?`“A balance of everything” is chosen on its own.`:`”Allt i balans” väljs ensamt.`}</p></div>${malKortHTML()}
+   ${malKortHTML()}
    ${st.mode!=='program'||!lib?sOpt('passLen',(EN?"Session length":'Passlängd'),uid?[[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min'],[0,(EN?"The whole session":'Hela passet')]]:gen?[[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min']]:[[30,(EN?"Max 30 min":'Max 30 min')],[45,(EN?"Max 45 min":'Max 45 min')],[60,(EN?"Max 60 min":'Max 60 min')],[0,(EN?"No limit":'Ingen gräns')]],passLen):''}
    ${sOpt('level',(EN?"Experience":'Erfarenhet'),[[1,(EN?"Beginner":'Nybörjare')],[2,(EN?"Train sometimes":'Tränar ibland')],[3,(EN?"Experienced":'Van')]],st.level||2)}
    ${sOpt('equip',(EN?"Where do you train?":'Var tränar du?'),[['gym',(EN?"Gym":'Gym')],['hantlar',(EN?"Dumbbells at home":'Hantlar hemma')],['kropp',(EN?"Bodyweight only":'Bara kroppsvikt')]],st.equip||'gym')}
@@ -7118,7 +7154,6 @@ function viewJag(){
   const run=`${sStep('cardio',(EN?"Runs per week":'Löppass per vecka'),+st.cardio||0,0,4)}${malKortHTML()}
    ${sOpt('runPref',(EN?"Where do you run?":'Var springer du?'),[['auto',(EN?"Treadmill in winter, outside otherwise":'Band vintertid, ute annars')],['band',(EN?"Always treadmill":'Alltid löpband')],['ute',(EN?"Always outside":'Alltid ute')]],st.runPref||'auto')}
    ${sOpt('runLevel',(EN?"Level":'Nivå'),[['nyb',(EN?"Not 5 km yet":'Inte 5 km än')],['5k',(EN?"Around 5 km":'Runt 5 km')],['10k',(EN?"10 km or more":'10 km eller mer')]],st.runLevel||'10k')}
-   ${lvl==='nyb'?'':sOpt('runGoal',(EN?"Running goal":'Löpmål'),[...Object.keys(RUN_GOALS).map(k=>[k,RUN_GOALS[k][0]]),['',(EN?"No goal":'Inget mål')]],st.runGoal||'')}
    ${lvl==='nyb'||runGoal()?'':sOpt('runStyle',(EN?"Preference":'Helst'),[['intervaller',(EN?"Intervals and short runs":'Intervaller och korta pass')],['lugnt',(EN?"Easy, longer runs":'Lugna, längre pass')]],st.runStyle||'intervaller')}
    ${timeField}
    <p class="small muted" id="runInfo" style="margin:0">${runInfo}</p>
@@ -7129,8 +7164,14 @@ function viewJag(){
   const iss=st.issues||[],mr=mobRoutines();
   const mob=`${sOpt('mobPref',(EN?"Length of mobility sessions":'Längd på rörlighetspassen'),[['kort',(EN?"Short (under 10 min)":'Korta (under 10 min)')],['',(EN?"Mixed":'Blandat')],[/*nyckel*/'lång',(EN?"Longer (10–15 min)":'Längre (10–15 min)')]],st.mobPref||'')}
    ${sTog('pelvic',(EN?"Core & pelvic floor":'Bål & bäckenbotten'),iss.includes('bäckenbotten'),(EN?"Adds short core and pelvic floor routines to your mobility.":'Lägger in korta rutiner för bål och bäckenbotten bland rörligheten.'))}
-   <p class="small muted" style="margin:0">${EN?`Routines in rotation right now: ${tesc(mr.map(m=>m.t).join(', '))}.${st.kneeFocus?(EN?" The knee routines come from “Strong-knee leg sessions” under Strength.":' Knärutinerna kommer från ”Knästarka benpass” under Styrka.'):''}`:`Rutinerna som roterar just nu: ${tesc(mr.map(m=>m.t).join(', '))}.${st.kneeFocus?(EN?" The knee routines come from “Strong-knee leg sessions” under Strength.":' Knärutinerna kommer från ”Knästarka benpass” under Styrka.'):''}`}</p>`;
+   <p class="small muted" style="margin:0">${mobMalOn()&&MOB_OMR[st.mobOmr]?`${EN?`Mostly routines for ${tesc(MOB_OMR[st.mobOmr][0].toLowerCase())}, based on your goal. On other days these rotate: `:`Oftast rutiner för ${tesc(MOB_OMR[st.mobOmr][0].toLowerCase())}, enligt ditt mål. Övriga dagar roterar: `}`:(EN?"Routines in rotation right now: ":'Rutinerna som roterar just nu: ')}${tesc(mr.map(m=>m.t).join(', '))}.${st.kneeFocus?(EN?" The knee routines come from “Strong-knee leg sessions” under Strength.":' Knärutinerna kommer från ”Knästarka benpass” under Styrka.'):''}</p>`;
   const mSum=`${({kort:(EN?"Short sessions":'Korta pass'),lång:(EN?"Longer sessions":'Längre pass')})[st.mobPref]||(EN?"Mixed length":'Blandad längd')} · ${pl(mr.length,(EN?"routine":'rutin'),(EN?"routines":'rutiner'))}`;
+  /* Mål: huvudmålen och ett mål för varje del i schemat */
+  const G=goalsOf(),hall=styrkaHall(),del=(t,h)=>`<div class="stack" data-malfor><h3>${t}</h3>${h}</div>`;
+  const malS=`<div class="setfield"><div class="lab">${EN?`What matters most to you? Choose up to three, in order of priority`:`Vad vill du främst? Välj upp till tre, i prioritetsordning`}</div><div class="chips wrap">${GOAL_VIS.filter(g=>g!=='vikt'||!viktEj()).map(g=>{const i=G.indexOf(g);return `<button class="chip goalchip" type="button" data-set="goalt" data-val="${g}" aria-pressed="${i>=0}">${i>=0?`<span class="gnum">${i+1}</span>`:''}${tesc(GOAL_SV[g])}</button>`}).join('')}</div><p class="small muted" style="margin:0">${EN?`“A balance of everything” is chosen on its own.`:`”Allt i balans” väljs ensamt.`}</p></div>${malHjalpHTML()}
+   ${del((EN?"Strength":'Styrka'),sCards('strMal',(EN?"What do you want from your strength training?":'Vad vill du med styrkan?'),STR_MAL,st.strMal||'')+(uid?`<p class="small muted" style="margin:0">${EN?`The ${UPPL[uid].n} plan decides the exercises.`:`Upplägget ${UPPL[uid].n} bestämmer övningarna.`}</p>`:sCards('upplagg',hall?(EN?"How often should the exercises change?":'Hur ofta ska övningarna bytas?'):(EN?"How do you want to progress?":'Hur vill du öka?'),[['varierat',variTxt(),(EN?"Exercises, weights, sets and tempo vary":'Övningar, vikter, set och tempo växlar')],['fast',(EN?"Same exercises every week":'Samma övningar varje vecka'),hall?(EN?"The same sessions, week after week":'Samma pass, vecka efter vecka'):(EN?"Easiest way to see the weights go up":'Lättast att se att vikterna ökar')]],fastOn()?'fast':'varierat')))}
+   ${lvl==='nyb'?'':del((EN?"Running":'Löpning'),sOpt('runGoal',(EN?"Running goal":'Löpmål'),[...Object.keys(RUN_GOALS).map(k=>[k,RUN_GOALS[k][0]]),['',(EN?"No goal":'Inget mål')]],st.runGoal||''))}
+   ${del((EN?"Mobility":'Rörlighet'),sCards('mobMal',(EN?"What do you want from your mobility training?":'Vad vill du med rörligheten?'),[['',(EN?"Keep moving":'Hålla igång'),(EN?"The routines rotate as usual":'Rutinerna växlar som vanligt')],['rorligare',(EN?"Become more mobile":'Bli rörligare'),(EN?"Mobility on training days too":'Rörlighet även på träningsdagar')]],st.mobMal||'')+(mobMalOn()?sOpt('mobOmr',(EN?"Where do you want to be more mobile?":'Var vill du bli rörligare?'),[['',(EN?"Whole body":'Hela kroppen')],...Object.entries(MOB_OMR).map(([k,o])=>[k,o[0]])],st.mobOmr||''):''))}`;
   /* Vardagsmotion */
   const vd=vardag();
   const daily=`${sCards('vardag',(EN?"How much room should everyday movement take?":'Hur mycket plats ska vardagsrörelsen ta?'),[['full',VARDAG.full,(EN?"Movement breaks, steps and mobility at the top of Today":'Rörelsepauser, steg och rörlighet överst på Idag')],['lite',VARDAG.lite,(EN?"Today’s session first, one movement suggestion below":'Dagens pass först, ett rörelseförslag under')],['av',VARDAG.av,(EN?"Only the training shows under Today":'Bara träningen syns på Idag')]],vd)}
@@ -7166,6 +7207,7 @@ function viewJag(){
   return `<header class="top"><div><h1>${EN?`Settings`:`Inställningar`}</h1></div></header><p class="dayline">${EN?`Change goals, schedule and how the app works.`:`Ändra mål, schema och hur appen fungerar.`}</p>
   <div class="small muted setstat" id="setStatus">${Date.now()-setSavedAt<2500?(EN?"Saved ✓":'Sparat ✓'):(EN?"Changes are saved straight away":'Ändringar sparas direkt')}</div>
   <div class="stack">
+   ${setSec('g',(EN?"Goals":'Mål'),G.map(g=>tesc(GOAL_SV[g])).join(' · '),malS)}
    ${setSec('s',(EN?"Strength":'Styrka'),sSum,strength)}
    ${setSec('r',(EN?"Running":'Löpning'),rSum,run)}
    ${setSec('m',(EN?"Mobility":'Rörlighet'),mSum,mob)}
@@ -7195,7 +7237,11 @@ function applySetting(k,v,silent){
     case 'lastProg':st.lastProg=progBase(v);st.progSince=Date.now();setSplit=null;break;
     case 'prog':{const a=new Set(st.programs||[]);a.has(v)?a.delete(v):a.add(v);if(!a.size){toast((EN?"Choose at least one programme":'Välj minst ett program'));return}st.programs=[...a];break}
     case 'goal':st.goal=v;st.goals=[v];st.genCur=null;st.splitIdx=0;break;
-    case 'goalt':{const g=toggleGoal(goalsOf(st),v);if(!g){toast((EN?"Three goals at most – remove one first":'Högst tre mål – ta bort ett först'));return}if(!g.length){toast((EN?"Choose at least one goal":'Välj minst ett mål'));return}st.goals=g;st.goal=g[0];st.genCur=null;st.splitIdx=0;break}
+    case 'goalt':{const g=toggleGoal(goalsOf(st),v);if(!g){toast((EN?"Three goals at most – remove one first":'Högst tre mål – ta bort ett först'));return}if(!g.length){toast((EN?"Choose at least one goal":'Välj minst ett mål'));return}const r0=goalHas('rorlig');st.goals=g;st.goal=g[0];if(r0!==goalHas('rorlig'))st.mobMal=r0?'':'rorligare';st.genCur=null;st.splitIdx=0;break}
+    case 'strMal':st.strMal=v==='behall'?'behall':'';break;
+    /* Hålla igång och målet Bli rörligare går inte ihop, så målet tas bort. */
+    case 'mobMal':st.mobMal=v==='rorligare'?v:'';if(!st.mobMal&&goalHas('rorlig')){const g=goalsOf().filter(x=>x!=='rorlig');st.goals=g.length?g:['balans'];st.goal=st.goals[0]}break;
+    case 'mobOmr':st.mobOmr=MOB_OMR[v]?v:'';break;
     case 'passLen':{const n=+v;if(upplId()){st.uppl={...st.uppl,min:n};if(n){st.minutes=n;st.maxMin=n}st.genPeek={};st.genAhead=null}else if(st.mode==='gen'||!WORKOUTS.length){st.minutes=n;st.maxMin=n}else{st.maxMin=n;st.minutes=n||60}st.genCur=null;break}
     case 'level':st.level=+v;st.genCur=null;break;
     case 'equip':st.equip=v;st.genCur=null;break;
@@ -7455,7 +7501,7 @@ function renderMalReview(){const D=malDraft;if(!D)return;
     <label class="f" for="malMening">${EN?`The goal in one sentence`:`Målet i en mening`}<textarea id="malMening" rows="2" maxlength="160">${tesc(D.mening)}</textarea></label>
     <div class="setfield"><div class="lab">${EN?`This gets priority (up to four)`:`Det här prioriteras (upp till fyra)`}</div><div class="chips wrap">${Object.entries(PRIO_SV).map(([k,t])=>`<button class="chip" type="button" data-malprio="${k}" aria-pressed="${D.prio.includes(k)}">${tesc(t)}</button>`).join('')}</div></div>
     <label class="f" for="malDatum">${EN?`Target date (optional)`:`Måldatum (valfritt)`}<input id="malDatum" type="date" min="${today()}" value="${esc(D.datum)}"></label></section>
-    <p class="small muted" style="margin:0">${EN?`The goal is taken into account when AI help builds sessions. The regular goals under Strength still apply.`:`Målet vägs in när AI-hjälpen bygger pass. Det vanliga målvalet under Styrka gäller som förut.`}</p></div>`);
+    <p class="small muted" style="margin:0">${EN?`The goal is taken into account when AI builds sessions. The goals you chose in Settings still apply.`:`Målet vägs in när AI-hjälpen bygger pass. Målen du har valt under Inställningar gäller som förut.`}</p></div>`);
   stickyBar(`<button class="btn ghost" type="button" data-close>${EN?`Cancel`:`Avbryt`}</button><button class="btn" type="button" data-malsave>${EN?`Save the goal`:`Spara målet`}</button>`)}
 function malRead(){const D=malDraft;if(!D)return;const m=$('#malMening'),d=$('#malDatum');if(m)D.mening=m.value.trim().slice(0,160);if(d)D.datum=d.value&&d.value>=today()?d.value:''}
 function malSave(){const D=malDraft;if(!D)return;malRead();if(!D.mening){toast((EN?"Write the goal in one sentence":'Skriv målet i en mening'));return}if(!D.prio.length){toast((EN?"Choose at least one thing to prioritise":'Välj minst en sak att prioritera'));return}
@@ -7756,7 +7802,7 @@ const ptProgTxt=v=>UPPL[v]?`${UPPL[v].n} (${UPPL[v].fria?(EN?"you choose how man
 const PT_A={
  program:v=>{const nu=upplId()||'inget';return {t:(EN?"Strength plan":'Styrkeupplägg'),f:progMode()?(EN?"Your own programme":'Ditt eget program'):ptProgTxt(nu),n:v==='inget'&&upplId()&&((S.settings.uppl.fore||{}).mode==='program')&&DP_SEQ.length?(EN?"Your own programme":'Ditt eget program'):ptProgTxt(v),s:nu===v,not:(UPPL[v]?UPPL[v].kort+' ':'')+(EN?"Your log, weights and running days stay the same.":'Loggen, vikterna och löpdagarna är kvar.'),gor:()=>{if(v==='inget')upplSluta();else upplValj(v)}}},
  upplagg:ptEnkel((EN?"Strength sessions":'Styrkepassen'),()=>fastOn()?'fast':'varierat',v=>v==='fast'?(EN?"Same exercises every week":'Samma övningar varje vecka'):variTxt(),v=>setUpplagg(v)),
- mal:v=>{const g=[...new Set(v.split(','))],nu=goalsOf(),vis=L=>L.map(x=>GOAL_SV[x]).join(', ');return {t:(EN?"Training goals":'Träningsmål'),f:vis(nu),n:vis(g),s:jeq(nu,g),nej:g.length>1&&g.includes('balans')?(EN?"“A balance of everything” is chosen on its own.":'”Allt i balans” väljs ensamt.'):'',
+ mal:v=>{const g0=[...new Set(v.split(','))],nu=goalsOf(),g=g0.includes('balans')?g0:[...new Set([...g0,...nu.filter(x=>GOAL_NYA.includes(x))])].slice(0,3),vis=L=>L.map(x=>GOAL_SV[x]).join(', ');return {t:(EN?"Training goals":'Träningsmål'),f:vis(nu),n:vis(g),s:jeq(nu,g),nej:g.length>1&&g.includes('balans')?(EN?"“A balance of everything” is chosen on its own.":'”Allt i balans” väljs ensamt.'):'',
    gor:()=>{const st=S.settings;st.goals=g;st.goal=g[0];st.genCur=null;st.splitIdx=0}}},
  vecka:v=>({t:(EN?"Training week":'Träningsveckan'),f:ptVeckaTxt(ptVecka()),n:ptVeckaTxt(v),s:ptVecka()===v,nej:[...v].filter(x=>x==='s').length>6||[...v].filter(x=>x==='r').length>4?(EN?"The schedule can have up to six strength sessions and four runs a week.":'Schemat kan ha högst sex styrkepass och fyra löppass i veckan.'):'',
    not:(EN?"If you miss a session it waits for you, and the days after it move forward.":'Missar du ett pass väntar det kvar, och dagarna efter flyttas fram.'),gor:()=>ptVeckaSatt(v)}),
@@ -7794,7 +7840,7 @@ const PT_A={
 const PT_ORD=Object.keys(PT_A);
 const ptRad=(id,v)=>{try{return PT_A[id]?PT_A[id](String(v)):null}catch(e){return null}};
 /* Det AI:n får veta om upplägget. Aldrig matval, kostvanor eller besvär. */
-function ptNu(){const st=S.settings;return [`vecka: ${ptVecka()}`,`styrka: ${+st.strength||0}`,`lopning: ${+st.cardio||0}`,`langd: ${passTid()}`,`niva: ${st.level||2}`,`utrustning: ${st.equip||'gym'}`,`mal: ${goalsOf().join(',')}`,
+function ptNu(){const st=S.settings;return [`vecka: ${ptVecka()}`,`styrka: ${+st.strength||0}`,`lopning: ${+st.cardio||0}`,`langd: ${passTid()}`,`niva: ${st.level||2}`,`utrustning: ${st.equip||'gym'}`,`mal: ${goalsOf().filter(g=>!GOAL_NYA.includes(g)).join(',')||'annat'}`,
   `program: ${upplId()||'inget'}`,`upplagg: ${fastOn()?'fast':'varierat'}`,`vila: ${st.restMode||'pass'}`,`lopniva: ${st.runLevel||'10k'}`,`lopmal: ${runGoal()||'inget'}`,`lopplats: ${st.runPref||'auto'}`,`vardag: ${vardag()}`,`steg: ${+st.stepGoal||10000}`,`pauser: ${+st.moveGoal||8}`,`tema: ${st.theme||'auto'}`,...ptFakta().map(x=>('fakta: '+x).slice(0,200))]}
 /* Färdigräknade siffror ur träningen, så att AI:n kan svara på frågor utan att räkna själv. Aldrig besvär, smärta, mat, hälsovärden eller anteckningar. */
 function ptFakta(){const L=S.log.filter(l=>l.date<=today()),F=[],d=n=>dkey(addDays(new Date(),-n)),mellan=(a,b)=>L.filter(l=>l.date>=a&&l.date<=b),P=L.filter(isPass),ant=(A,t)=>A.filter(l=>l.type===t).length;
@@ -8213,7 +8259,8 @@ const K_PROT=[[(EN?"3 eggs":'3 ägg'),'a',20,1],[(EN?"200 g quark":'2 dl kvarg')
 const kostProt=(B,n,frukost)=>K_PROT.filter(x=>(!frukost||x[3])&&kostPassar(x[1],B)).slice(0,n).map(x=>`${EN?`${kostOrd(x[0],B)} (${x[2]} g)`:`${kostOrd(x[0],B)} (${x[2]} g)`}`).join(', ');
 /* Målen: [gram protein per kilo eller 0, punkter i ordning]. */
 const K_MALP={muskler:[1.6,['gram','frukost','varje','extra','kolh']],rumpa:[1.6,['gram','frukost','varje','extra','kolh']],styrka:[1.6,['gram','frukost','varje','kolh','gront']],
- kondition:[1.4,['lang','efter','gram','gront','fullkorn']],form:[1.2,['varje','gram','gront','fullkorn','dryck']],balans:[0,['gront','varje','fullkorn','fisk','dryck']],rorelse:[0,['gront','fullkorn','dryck','fisk','varje']]};
+ kondition:[1.4,['lang','efter','gram','gront','fullkorn']],form:[1.2,['varje','gram','gront','fullkorn','dryck']],balans:[0,['gront','varje','fullkorn','fisk','dryck']],rorelse:[0,['gront','fullkorn','dryck','fisk','varje']],
+ rorlig:[0,['gront','varje','fullkorn','fisk','dryck']],vikt:[1.4,['gront','varje','dryck','gram','fullkorn']],halsa:[0,['gront','fullkorn','fisk','dryck','varje']]};
 /* Vikten: den man själv har skrivit in, annars den från hälsobesöket. Läses bara här och sparas inte någon annanstans. */
 function kostVikt(){const v=+kostNu().vikt;if(v>=30&&v<=250)return {v,egen:1};const A=halsaPa()&&HALSA&&HALSA.us.length?halsaSenaste():null,x=A&&A.varden.find(({x})=>/^(kropps)?vikt$|^(body )?weight$/.test(normName(x.n))&&x.v>=30&&x.v<=250&&!/lb|pound/i.test(x.e||''));return x?{v:x.x.v}:null}
 /* Är ett njurvärde utanför referensen visar appen inga gram, eftersom mer protein då inte är ett allmänt råd. */
@@ -8240,7 +8287,7 @@ function kostRek(){const B=kostStopp(),D=kostForDig(),A=halsaPa()&&HALSA&&HALSA.
   const M=goalsOf().map(g=>K_MALP[g][1]);if(runGoal()&&!goalHas('kondition'))M.push(K_MALP.kondition[1]);
   /* Första målet får fyra punkter när det finns fler mål, och nästa fyller på till sex. */
   const ids=[...new Set([...M[0].slice(0,M.length>1?4:5),...M.slice(1).flatMap(L=>L.slice(0,2)),...M[0]])],har=new Set(halsa.map(x=>x.id));
-  for(const id of ids){if(mal.length>=(M.length>1?6:5))break;const x=P[id]();if(!x)continue;x.id=x.id||id;if(har.has(x.id)||x.id==='fullkorn'&&har.has('havre'))continue;har.add(x.id);mal.push(x)}
+  for(const id of ids){if(id==='extra'&&goalHas('vikt'))continue;if(mal.length>=(M.length>1?6:5))break;const x=P[id]();if(!x)continue;x.id=x.id||id;if(har.has(x.id)||x.id==='fullkorn'&&har.has('havre'))continue;har.add(x.id);mal.push(x)}
   return {halsa,mal,us:A?hUs()[0]:null,gram:G,njur:njur&&goalsOf().some(g=>K_MALP[g][0]>0),D}}
 const kostPunkt=(x,nu)=>`<li><details data-kpunkt="${x.id}" ${kostOpp.has(x.id)?'open':''}><summary>${tesc(x.t)}</summary><div class="stack"><div class="small">${tesc(x.d)}</div>${x.w?`<div class="small muted">${tesc(x.w)}</div>`:''}${x.v?`<div>${nu.includes(x.v)?(EN?"<span class=\"small\">✓ One of your food habits</span>":'<span class="small">✓ Finns bland dina kostvanor</span>'):`<button class="btn ghost sm" type="button" data-kvalvana="${x.v}">${EN?`Make it a food habit`:`Gör till kostvana`}</button>`}</div>`:''}</div></details></li>`;
 const kostOpp=new Set();
