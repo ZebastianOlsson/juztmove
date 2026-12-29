@@ -71,6 +71,15 @@ Gäller allt som byggs med AI framöver.
 - Ett godkänt byte ("byt alltid") gäller när passet visas. Programmet i biblioteket skrivs aldrig om.
 - Texterna säger vad som brukar bli, aldrig vad som missats. Lugna perioder räknas inte med.
 
+### Mål
+- Alla mål ligger under Inställningar → Mål: upp till tre huvudmål i ordning (`settings.goals`) och ett mål för varje del. De visas inte en gång till under Styrka eller Löpning.
+- Styrka: Öka (förval) eller Behåll (`settings.strMal='behall'`). Behåll föreslår aldrig mer vikt eller fler reps, och de stora övningarna får ett set mindre när passet visas (`AW`). Programmet och de sparade passen skrivs inte om.
+- Hur man ökar är valet mellan nya övningar varje gång och samma övningar varje vecka. Vikterna ska öka i båda. Växlar antalet reps räknas vikten om, och klarades alla reps blir den närmaste steg ovanför. Den får aldrig sjunka av avrundning.
+- Rörlighet: Hålla igång eller Bli rörligare (`settings.mobMal`), med ett område (`settings.mobOmr`). Då kommer rutiner för området två dagar av tre, och ett valfritt förslag visas även på träningsdagar.
+- Gå ned i vikt (`vikt`) och Bättre hälsa (`halsa`) styr fördelningen mellan styrka och löpning och kostråden. Inga kalorier, ingen målvikt. Gå ned i vikt finns inte under graviditet eller efter förlossning.
+- Under målen föreslås en ändring i taget, till exempel ett rörelseförslag varje dag. Inget slås på utan ett tryck.
+- PT får aldrig veta att någon har målen `rorlig`, `vikt` eller `halsa` (`GOAL_NYA`), och behåller dem när den föreslår andra mål.
+
 ### Löpmål och plan
 - Användaren väljer löpmål (`settings.runGoal`: behålla, snabbare, orka längre, eller inget). Utan mål väljer appen pass som förut. Nybörjarspåret har ingen plan.
 - Planen går i block om fyra veckor, tre som ökar och en lättare. Veckan räknas ur loggen, så ett uppehåll flyttar inte fram planen och inget räknas som missat.
