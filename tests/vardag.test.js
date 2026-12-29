@@ -34,7 +34,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     ok(await page.evaluate(() => dayFloor(today()).ok), 'två pauser gör en lugn dag hel');
     await page.click('[data-vldet] summary'); await page.fill('#stepsIn', '4200'); await page.click('[data-vlite] [data-setsteps]'); await page.waitForTimeout(100);
     ok(await page.evaluate(() => day().steps) === 4200 && await page.isVisible('#stepsIn'), 'steg sparas och fältet ligger kvar öppet');
-    for (const t of ['vecka', 'bibliotek', 'framsteg', 'jag']) {
+    for (const t of ['vecka', 'framsteg', 'jag']) {
       await page.click(`.tab[data-tab="${t}"]`); await page.waitForTimeout(150);
       ok(!/Sidan kunde inte visas/.test(await page.textContent('#view')), `nedtonat: ${t} ritas`);
       if (t === 'vecka') { ok(/av 5 pass den här veckan/.test(await page.textContent('#view')), 'Vecka leder med passen'); await bild(page, 'vecka') }

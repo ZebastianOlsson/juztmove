@@ -167,7 +167,7 @@ function serve() {
   // Översikten på Idag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => { runFinish(Date.now()); closeSheet(); S.days[today()] = { ...(S.days[today()] || {}), plan: 'r', moves: [] }; render() }); await page.waitForTimeout(200);
-  ok(await page.isVisible('#view .rover .rprof') && await page.isVisible('#view .rover .rsum') && await page.isVisible('#view .rover .rlist'), 'översikt på Idag: profil, sammanfattning och lista');
+  await page.click('#view .rundel summary'); ok(await page.isVisible('#view .rover .rprof') && await page.isVisible('#view .rover .rsum') && await page.isVisible('#view .rover .rlist'), 'översikt på Idag: profil, sammanfattning och lista');
   for (const tb of ['vecka', 'framsteg', 'jag', 'idag']) { await page.click(`.tab[data-tab="${tb}"]`); await page.waitForTimeout(100); ok(!/kunde inte visas/.test(await page.textContent('#view')), 'flik ' + tb) }
 
   let fail = 0;

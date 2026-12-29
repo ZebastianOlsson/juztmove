@@ -4,7 +4,7 @@
 Användaren väljer själv vad appen ska handla om: styrka, löpning, vardagsrörelse eller en blandning. Hybridappar (Edge, Runna) riktar sig till folk som redan tränar mycket; pausappar (Wakeout, MoveDose) ger korta pauser men ingen helhetsplan. JuztMove samlar träning och vardagsrörelse i en plan och låter var och en bestämma hur stor plats delarna tar.
 
 ## Språk
-Hela appen finns på svenska och engelska. Svenska är förval, och språket väljs på välkomstsidan eller under Jag. Det användaren själv har skrivit översätts aldrig.
+Hela appen finns på svenska och engelska. Svenska är förval, och språket väljs på välkomstsidan eller under Inställningar. Det användaren själv har skrivit översätts aldrig.
 
 ## Designprinciper
 
@@ -15,7 +15,7 @@ Hela appen finns på svenska och engelska. Svenska är förval, och språket vä
 - Inga skuldbeläggande texter, röda varningar eller "du missade"-notiser.
 - Låg friktion: dagens minimum ska gå att starta med ett tryck.
 
-- Vardagsrörelsen har tre lägen (`settings.vardag`, Jag → Vardagsmotion): stor del, liten påminnelse eller av. I de två senare ligger dagens pass först, veckan räknas i pass och en lugn dag blir hel av en promenad, stegmålet, lite rörlighet eller två pauser.
+- Vardagsrörelsen har tre lägen (`settings.vardag`, Inställningar → Vardagsmotion): stor del, liten påminnelse eller av. I de två senare ligger dagens pass först, veckan räknas i pass och en lugn dag blir hel av en promenad, stegmålet, lite rörlighet eller två pauser.
 - Ett byte av läge räknar aldrig om dagar som redan varit (`settings.vardagHist`).
 
 2. Rörelsesnacks med ett "varför"
@@ -26,10 +26,10 @@ Hela appen finns på svenska och engelska. Svenska är förval, och språket vä
 3. Variation med struktur
 - Passen ska kännas varierade, men variationen är planerad, inte slumpmässig.
 - När man byter övning i ett pass visas ett valt förstaval överst (`SWAP_FIRST`). Övningar som tas bort ur banken läggs i `BORTTAGNA` med ersättare, så att sparade pass fungerar och loggen är orörd.
-- Övningar kan heta vad som helst, på svenska eller engelska. `ovLik()` tolkar namnet till en övning i banken, så att figur, text och muskelgrupp kommer från samma ställe. Okända namn visas utan figur, hellre det än fel figur. Under Pass → Övningar → Mina övningar går användaren igenom sina egna namn och kan välja en annan figur (`settings.exFig`). Nya övningar ska ha engelskt namn i `EX_EN` och engelsk text i `HOWTO_EN`.
+- Övningar kan heta vad som helst, på svenska eller engelska. `ovLik()` tolkar namnet till en övning i banken, så att figur, text och muskelgrupp kommer från samma ställe. Okända namn visas utan figur, hellre det än fel figur. Under Plan → Övningar → Mina övningar går användaren igenom sina egna namn och kan välja en annan figur (`settings.exFig`). Nya övningar ska ha engelskt namn i `EX_EN` och engelsk text i `HOWTO_EN`.
 - Träningsord som inte alla kan (superset, tempo, RPE, tröskelfart) är prickat understrukna och går att trycka på. Då visas en kort förklaring på två, tre meningar. Alla ord ligger i `ORD`, på svenska och engelska. Ett nytt upplägg eller en ny typ av löppass ska ha en förklaring, `tests/ordlista.test.js` kontrollerar det.
 - Byt övningar inom samma rörelsemönster (knäböj, höftfällning, press, drag, bål) och behåll progressionen (reps, vikt, tid) under ytan.
-- Användaren väljer själv: **Varierat** (förval; eget program, blandat från biblioteket eller pass som appen bygger, där övningar, vikter, set och tempo växlar) eller **Samma pass varje vecka** (`settings.upplagg`, Kom igång och Jag → Styrka).
+- Användaren väljer själv: **Varierat** (förval; eget program, blandat från biblioteket eller pass som appen bygger, där övningar, vikter, set och tempo växlar) eller **Samma pass varje vecka** (`settings.upplagg`, Kom igång och Inställningar → Styrka).
 - Samma pass varje vecka: ett fast pass per styrkedag, raka set. Stora övningar ökar i vikt när alla reps är klara, små övningar och kroppsvikt ökar i reps först. Inget byts utan att användaren väljer det: ett byte kan göras varaktigt, efter tre pass utan ökning erbjuds sänkt vikt eller byte, och efter åtta veckor frågar appen en gång.
 - Hantlar: vikten skrivs och sparas alltid **per hantel** (fältet visar 2 × 10). Appen gissar 2 hantlar, 1 hantel eller annat på namnet, användaren kan ändra per övning (`settings.hantlar`), och loggen bär antalet (`ex[].h`). `log.vol` räknar en hantel som förut; visa alltid totalvikt med `logVol()`, som räknar båda.
 - Byte av upplägg ändrar aldrig loggen eller platsen i det egna programmet.
@@ -66,7 +66,7 @@ Gäller allt som byggs med AI framöver.
 - I programläget ändrar AI aldrig programmet. I löpningen väljer AI aldrig pass, fart eller längd – den formulerar bara en kort därför-rad.
 
 ### Appen lär sig hur man tränar
-- Appen räknar själv fram mönster ur loggen, utan AI: byten, ogjorda övningar, känsla, antal pass, överhoppade pass, tid och vanliga dagar. De visas under Jag → Det här har appen märkt, med vad raden bygger på.
+- Appen räknar själv fram mönster ur loggen, utan AI: byten, ogjorda övningar, känsla, antal pass, överhoppade pass, tid och vanliga dagar. De visas under Inställningar → Det här har appen märkt, med vad raden bygger på.
 - Ett förslag i taget visas i avstämningen, högst ett om dagen. Inget ändras utan ett ja, och ett ja går att ångra. Ett nej gäller i åtta veckor.
 - Ett godkänt byte ("byt alltid") gäller när passet visas. Programmet i biblioteket skrivs aldrig om.
 - Texterna säger vad som brukar bli, aldrig vad som missats. Lugna perioder räknas inte med.
@@ -86,9 +86,14 @@ Gäller allt som byggs med AI framöver.
 - Avstämningen kommer en gång i veckan om inget annat är valt. Framsteg jämför med samma veckodag förra veckan, aldrig en halv vecka med en hel.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
 
-### Översikten under Pass
-- Pass → Översikt visar all träning användaren har valt: schemat för den här och nästa vecka, kommande pass och ett kort per träningsform (styrka, löpning, rörlighet) med nästa pass, planen och de senaste fyra veckorna. En form som inte finns i schemat visas inte.
-- Kommande pass är samma som Idag och Vecka ger (`comingPass()`). Kommande löppass kommer ur planen när ett löpmål är valt, annars är bara det närmaste känt.
+### Menyn längst ner
+- Fem knappar: Idag, Kost, Plan, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
+- Det man ska göra ligger överst på sidan: Starta passet på Idag, dagens kostvanor på Kost, veckan på Plan. Detaljer går att fälla ut.
+- Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
+
+### Schemat under Plan
+- Plan → Schema visar all träning användaren har valt: veckan dag för dag, nästa vecka och ett kort per träningsform (styrka, löpning, rörlighet) med nästa pass och planen. En form som inte finns i schemat visas inte. De senaste fyra veckorna per träningsform ligger under Framsteg.
+- Kommande pass är samma som på Idag (`comingPass()`). Kommande löppass kommer ur planen när ett löpmål är valt, annars är bara det närmaste känt.
 - Dagar utan logg lämnas tomma. Siffrorna säger vad som gjorts, aldrig vad som missats.
 
 ### Min hälsa
@@ -110,7 +115,7 @@ Gäller allt som byggs med AI framöver.
 - En vald vana som krockar med ett nytt kostval ligger kvar, med frågan om att välja en annan.
 - Kostvalen ligger i en egen rad (`doc='kost'`) och i en egen nyckel på telefonen, aldrig i inställningar, säkerhetskopia, statistik, krets eller AI-anrop.
 - Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme.
-- Överst på sidan Kost står kostråden: korta punkter under en rubrik som säger vad de bygger på. ”Kostråd baserade på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Kostråd baserade på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda längst ner på sidan, inte under Jag.
+- Under dagens kostvanor på sidan Kost står kostråden: korta punkter under en rubrik som säger vad de bygger på. ”Kostråd baserade på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Kostråd baserade på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda längst ner på sidan. Överst går dagens kostvanor att bocka av, samma som på Idag.
 - Protein i gram räknas på målet (1,6 gram per kilo för muskler och styrka, 1,4 för kondition, 1,2 för form) och på vikten man skrivit in, annars vikten från hälsobesöket. Högst 100 kilo räknas, och ligger ett njurvärde utanför referensen visas inga gram. Vikten från hälsobesöket sparas inte någon annanstans.
 - Allt räknas fram i appen med fasta regler. Inget skickas till AI-tjänsten och inget sparas förrän ett råd görs till kostvana. På Idag visas ett råd om dagen när hälsobesöket har gett råd.
 - Ett råd om att undvika något får aldrig ge ett val att äta mer av det. Nya matval läggs bara till när de har stöd i kostråd eller sammanställd forskning.

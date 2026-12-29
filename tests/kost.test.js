@@ -16,7 +16,7 @@ const K = o => ({ v: 1, ater: 'allt', undvik: [], tal: [], gram: false, vikt: nu
 
   { // Ny användare: inget ändras förrän man väljer något
     const { ctx, page, net, errs } = await open({ settings: BASE });
-    ok(!(await page.$('[data-vanor]')), 'utan val syns inget om kost på Idag'); await jag(page); ok(await page.$$eval('.tab', L => L.map(x => x.dataset.tab).join()) === 'idag,kost,vecka,bibliotek,framsteg,jag' && /Kostråd baserade på ditt mål/.test(await txt(page, '#view')) && await page.$$eval('[data-kostforslag] .hand', L => L.length) === 3, 'Kost är en egen flik bredvid Idag för alla'); await page.click('.tab[data-tab="jag"]'); ok(!(await page.$('[data-sec="kost"]')), 'och ligger inte kvar under Jag'); await page.click('.tab[data-tab="kost"]');
+    ok(!(await page.$('[data-vanor]')), 'utan val syns inget om kost på Idag'); await jag(page); ok(await page.$$eval('.tab', L => L.map(x => x.dataset.tab).join()) === 'idag,kost,vecka,framsteg,jag' && /Kostråd baserade på ditt mål/.test(await txt(page, '#view')) && await page.$$eval('[data-kostforslag] .hand', L => L.length) === 3, 'Kost är en egen flik bredvid Idag för alla'); await page.click('.tab[data-tab="jag"]'); ok(!(await page.$('[data-sec="kost"]')), 'och ligger inte kvar under Jag'); await page.click('.tab[data-tab="kost"]');
     ok(!net.kostWrites.length && await page.evaluate(() => !localStorage.getItem('rs-kost')), 'inget sparas av att titta'); allErrs.push(...errs); await ctx.close();
   }
   { // Gammal data: tidigare valda vanor och avbockningar finns kvar

@@ -24,7 +24,7 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 - Runda former: kort 28px utan ram, runda knappar, svävande meny med gul markering.
 - Rubriker och siffror i Manrope 700/800 med tätt teckenavstånd, brödtext i IBM Plex Sans. Inga versaler i rubriker.
 - Inga röda varningar, inga tonade gradienter.
-- Tema: Auto/Ljust/Mörkt (`settings.theme`, Jag → Utseende). Varje regel för mörkt läge finns både som `:root[data-theme="dark"]` och under `prefers-color-scheme: dark` med `:root:not([data-theme="light"])`. Inga hårdkodade färger utanför variablerna.
+- Tema: Auto/Ljust/Mörkt (`settings.theme`, Inställningar → Utseende). Varje regel för mörkt läge finns både som `:root[data-theme="dark"]` och under `prefers-color-scheme: dark` med `:root:not([data-theme="light"])`. Inga hårdkodade färger utanför variablerna.
 
 ## Språk
 - Valet ligger i `settings.lang` (`sv` förval, `en`) och på enheten i `rs-lang`. Byte laddar om sidan. `EN`, `LOC` och `DEC` finns som konstanter.
@@ -39,7 +39,7 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 2. **Passbiblioteket (program) får aldrig hamna i repot.** Det ligger privat i användarens Supabase-rad `doc='library'` och laddas med `setLibrary()`. Repot är publikt.
 3. **Inga källnamn** (sajter, varumärken, personer som programmen kommer från) får synas någonstans – varken i koden, texter eller commit-meddelanden.
 4. Mobil först (iPhone, Safari, hemskärmsapp). Inmatningsfält minst 16px, decimaler med komma ska fungera.
-5. Testa i en headless-webbläsare (Playwright) innan push: inga JS-fel, inloggning (mocka Supabase), onboarding, Idag/Vecka/Pass/Framsteg/Inställningar.
+5. Testa i en headless-webbläsare (Playwright) innan push: inga JS-fel, inloggning (mocka Supabase), onboarding, Idag/Kost/Plan/Framsteg/Inställningar.
 
 ## Arbetsflöde
 Ändra `src/index.src.html` → `python src/build.py` → testa → commit med kort svensk beskrivning → push till `main`. GitHub Pages publicerar inom 1–2 minuter.

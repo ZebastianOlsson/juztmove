@@ -94,7 +94,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     ok(sett && /samma övningar/.test(await page.textContent('#sheetBody')), 'Kom igång: valet ställs och spelas upp'); await nasta(); await page.waitForTimeout(200);
     ok(await page.evaluate(() => S.settings.upplagg === 'fast' && fastOn()), 'Kom igång: valet sparas');
     await page.evaluate(() => { if (document.querySelector('#sheet.open')) closeSheet() });
-    for (const t of ['idag', 'kost', 'vecka', 'bibliotek', 'framsteg', 'jag']) { await page.click(`.tab[data-tab="${t}"]`); await page.waitForTimeout(120); ok(!/Sidan kunde inte visas/.test(await page.textContent('#view')), 'fliken ' + t); if (t === 'bibliotek') await bild(page, 'pass-flik') }
+    for (const t of ['idag', 'kost', 'vecka', 'framsteg', 'jag']) { await page.click(`.tab[data-tab="${t}"]`); await page.waitForTimeout(120); ok(!/Sidan kunde inte visas/.test(await page.textContent('#view')), 'fliken ' + t); if (t === 'bibliotek') await bild(page, 'pass-flik') }
     // Fram i tiden och tillbaka: samma pass väntar
     ok(await page.evaluate(() => { const p = splitPlan(), a = genPeek(1, p[1 % p.length]), b = genPeek(1, p[1 % p.length]); return a.i === b.i && a.fast === 1 }), 'kommande pass är detsamma när man tittar igen');
     ok(!errs.length, 'Kom igång: inga JS-fel ' + errs.join('|')); await page.context().close();

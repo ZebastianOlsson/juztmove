@@ -32,6 +32,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await inuti('pågående pass'); await p.evaluate(() => { active = null; closeSheet(); showWorkout(genCurrent().i) }); await inuti('passet'); await bild(p, `pass-${lang}-${scheme}`);
     await p.evaluate(() => { closeSheet(); go('idag') }); await inuti('Idag styrka'); await bild(p, `idag-${lang}-${scheme}`);
     await p.evaluate(() => { setPlan(today(), 'r'); go('idag') }); await inuti('Idag löpning');
+    await p.locator('#view .rundel summary').click();
     for (const k of ['kmfart', 'anstrang']) { await p.locator(`#view [data-ord="${k}"]`).first().tap(); r = await ruta(p); ok(r.syns && r.inne, T + 'löpning ' + r.t.slice(0, 40)) }
     await bild(p, `lop-${lang}-${scheme}`);
     ok(await p.evaluate(() => !!document.querySelector('#view .pill.ord')), T + 'löppassets typ går att trycka på');

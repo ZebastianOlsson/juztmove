@@ -1,4 +1,4 @@
-// Tester för Pass → Översikt: schema för två veckor och ett kort per vald träningsform. All data är påhittad.
+// Tester för Plan → Schema: veckan dag för dag, nästa vecka och ett kort per vald träningsform. All data är påhittad.
 // Kör: python src/build.py && node tests/oversikt.test.js   (SKARM=mapp sparar skärmbilder)
 const { chromium } = require('playwright');
 const { serve, makeOpen } = require('./ai-harness.js');
@@ -26,7 +26,7 @@ const LIB = { v: 1, programs: [{ k: 'DP', n: 'Testprogram' }], workouts: [1, 2].
     (async () => { for (const scheme of ['light', 'dark']) { // Eget program, löpmål och rörlighet
       const n = 'program ' + scheme, { page: p, errs } = await start({ mode: 'program', runGoal: 'fart', runPlan: { start: dk(dag(28)), l0: 35 } }, LOG, { lib: LIB, scheme });
       const t = await hel(p, n); ok(await kort(p) === 'srm', n + ': styrka, löpning och rörlighet');
-      ok(await p.locator('.pg').count() === 14, n + ': två veckor'); ok(/Split 1 av 2/.test(t) && /vecka \d av 4/.test(t), n + ': båda planerna syns'); ok(/Programmen/.test(t), n + ': programmet finns kvar'); await bild(p, n.replace(' ', '-'));
+      ok(await p.locator('.wrow').count() === 7 && await p.locator('.pg').count() === 7, n + ': två veckor'); ok(/Split 1 av 2/.test(t) && /vecka \d av 4/.test(t), n + ': båda planerna syns'); ok(/Programmen/.test(t), n + ': programmet finns kvar'); await bild(p, n.replace(' ', '-'));
       const C = await p.evaluate(() => comingPass().map(c => ({ o: c.o, t: c.t, namn: c.namn }))); ok(C.filter(c => c.t === 'r').every(c => c.namn !== 'Löppass'), n + ': löppassen kommer ur planen');
       ok(await p.evaluate(() => { const c = comingPass(); return c.every(y => y.t === plannedFor(addDays(new Date(), y.o))) && c.filter(y => y.t === 's').every((y, i) => y.p.i === progQueue(i + 1)[i].i) }), n + ': samma pass som i schemat');
       ok(await p.evaluate(() => { const H = {}; comingPass().filter(c => c.t === 'r').forEach(c => { const k = dkey(monday(addDays(new Date(), c.o))); if (c.p.cat === 1 || c.p.tempo) H[k] = (H[k] || 0) + 1 }); return Object.values(H).every(v => v <= 1) }), n + ': högst ett hårt löppass i veckan');
@@ -35,22 +35,22 @@ const LIB = { v: 1, programs: [{ k: 'DP', n: 'Testprogram' }], workouts: [1, 2].
       const { page: p, errs } = await start({ runGoal: 'langre' }); await hel(p, 'gen'); await bild(p, 'gen');
       await p.click('[data-form="s"] [data-open]'); await p.waitForTimeout(150); ok(await p.locator('#sheet.open').count(), 'Visa passet öppnar styrkepasset'); await p.evaluate(() => closeSheet());
       await p.click('[data-form="r"] [data-peek]'); await p.waitForTimeout(150); ok(await p.evaluate(() => tab === 'idag' && plannedFor(addDays(new Date(), dayOff)) === 'r'), 'Visa löppasset öppnar rätt dag');
-      await p.evaluate(() => { dayOff = 0; go('bibliotek') }); await p.click('[data-govecka]'); ok(await p.evaluate(() => tab === 'vecka'), 'Ändra dagar går till Vecka');
-      await p.evaluate(() => go('bibliotek')); await p.click('[data-gojagsec="r"]'); await p.waitForTimeout(200); ok(await p.evaluate(() => tab === 'jag' && document.querySelector('details[data-sec="r"]').open), 'Ändra upplägg öppnar löpningen under Jag');
+      await p.evaluate(() => { dayOff = 0; go('bibliotek') }); await p.click('.wrow:last-child'); await p.waitForTimeout(150); ok(await p.locator('#sheet.open [data-dayset]').count() === 4, 'en dag i Schema går att ändra'); if (await p.locator('#sheet [data-peek]').count()) { const o = await p.getAttribute('#sheet [data-peek]', 'data-peek'); await p.click('#sheet [data-peek]'); await p.waitForTimeout(150); ok(await p.evaluate(o => tab === 'idag' && dayOff === +o && !document.querySelector('#sheet.open'), o), 'dagens innehåll går att öppna från Schema') } await p.evaluate(() => { dayOff = 0; go('vecka') }); await p.click('[aria-labelledby="h-nasta"] [data-weekoff]'); ok(/Nästa vecka/.test(await p.textContent('.weekhead')), 'Nästa vecka öppnas'); await p.click('.tab[data-tab="vecka"]'); ok(await p.evaluate(() => weekOff === 0 && passTab === 'plan'), 'Plan i menyn går tillbaka till den här veckan'); await p.click('[data-ptab="find"]'); ok(/Bygg ett eget pass/.test(await p.textContent('#view')), 'Hitta pass ligger under Plan'); await p.click('.tab[data-tab="vecka"]');
+      await p.evaluate(() => go('bibliotek')); await p.click('[data-gojagsec="r"]'); await p.waitForTimeout(200); ok(await p.evaluate(() => tab === 'jag' && document.querySelector('details[data-sec="r"]').open), 'Ändra upplägg öppnar löpningen under Inställningar');
       await p.evaluate(() => go('bibliotek')); await p.click('[data-form="r"] [data-runstart]'); await p.waitForTimeout(200); ok(await p.evaluate(() => !!runState), 'Starta löppass'); ok(!errs.length, 'knappar: inga JS-fel ' + errs.join('|')) })(),
     (async () => { // Bara det man valt syns
       for (const [n, st, v] of [['bara styrka', { cardio: 0 }, 'sm'], ['bara löpning', { strength: 0 }, 'rm'], ['ingen rörlighet', { strength: 5, cardio: 2 }, 'sr'], ['nybörjare', { strength: 0, runLevel: 'nyb' }, 'rm'], ['samma pass', { upplagg: 'fast' }, 'srm'], ['bara vardag', { strength: 0, cardio: 0, vardag: 'full' }, 'm']]) {
         const { page: p, errs } = await start(st, n === 'nybörjare' || n === 'samma pass' ? [] : LOG); await hel(p, n); ok(await kort(p) === v, `${n}: rätt kort (${await kort(p)})`); if (n === 'nybörjare') await bild(p, 'nyb'); ok(!errs.length, n + ': inga JS-fel ' + errs.join('|')); await p.context().close() } })(),
     (async () => { // Gjord dag: rutan fylls och nästa pass flyttas fram
       const { page: p } = await start({}); await p.evaluate(() => { const t = plannedFor(new Date()); addLog({ type: { s: 'styrka', r: 'löpning', m: 'rörlighet' }[t], date: today(), title: 'Test', min: 30, km: 5, ex: [] }); go('bibliotek') });
-      ok(await p.locator('.pg.idag.gjord').count() === 1, 'dagens ruta fylls'); ok(await p.evaluate(() => comingPass()[0].o >= 1), 'listan börjar imorgon'); await hel(p, 'gjord dag') })(),
+      ok(/Klar/.test(await p.textContent('.wrow.today')), 'dagens rad blir klar'); ok(await p.evaluate(() => comingPass()[0].o >= 1), 'listan börjar imorgon'); await hel(p, 'gjord dag') })(),
     (async () => { // Mitt i veckan (torsdag): gjorda dagar bakåt, två pass samma dag, tom dag utan påpekande
       const { page: p, errs } = await start({ runGoal: 'fart' }, []); const tors = dag(0); tors.setDate(tors.getDate() - (tors.getDay() + 6) % 7 + 10); await p.clock.setFixedTime(tors);
       const pa = (l, n) => { const d = new Date(tors); d.setDate(d.getDate() - n); return { ...l, date: dk(d), ts: +d + (l.type === 'styrka' ? 1 : 0) } };
       await p.evaluate(L => { S.log = L; S.settings.seq = { pos: 3, res: L[L.length - 1].date, doneType: 'r', at: L[0].date }; S.settings.runPlan = { start: L[0].date, l0: 35 }; go('bibliotek') }, [pa(sty(0, 60), 10), pa(lop(0, 6), 8), pa(sty(0, 65), 3), pa(lop(0, 7), 3), pa(mob(0), 1)]);
       await p.waitForTimeout(150); await hel(p, 'torsdag'); await bild(p, 'torsdag');
-      const R = await p.$$eval('.pg', A => A.slice(0, 7).map(a => a.getAttribute('aria-label') + '|' + a.classList.contains('gjord')));
-      ok(/Styrka och Löpning, gjort\|true/.test(R[0]) && /Inget loggat\|false/.test(R[1]) && /Rörlighet, gjort\|true/.test(R[2]) && /idag/.test(R[3]), 'torsdag: rutorna visar det som gjorts ' + R.join(' ; '));
+      const R = await p.$$eval('.wrow', A => A.map(a => a.innerText.replace(/\s+/g, ' ')));
+      ok(/Styrka Löpning .* \+ .*Klar/.test(R[0]) && /Inget loggat/.test(R[1]) && /Rörlighet Rörlighet/.test(R[2]) && /Idag/.test(R[3]), 'torsdag: rutorna visar det som gjorts ' + R.join(' ; '));
       const C = await p.evaluate(() => comingPass().filter(c => c.t === 'r').map(c => c.namn)); ok(new Set(C.slice(0, 2)).size === 2, 'torsdag: löppassen upprepas inte ' + C); ok(!errs.length, 'torsdag: inga JS-fel ' + errs.join('|')) })(),
   ]);
   await browser.close(); srv.close();
