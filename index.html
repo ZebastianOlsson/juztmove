@@ -614,7 +614,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='eb24a0c925';
+const BUILD='public', VERSION='178f8985c7';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1142,6 +1142,9 @@ function syncHTML(){
   if(dirty.size)return off?(EN?"Waiting for a connection – saved on your phone for now":'Väntar på nät – sparas på telefonen så länge'):(EN?"Saving …":'Sparar …');
   return (EN?"Saved to your account":'Sparat i ditt konto');
 }
+/* Utan konto: ingen har loggat in på den här telefonen. En utgången inloggning (S.uid finns) räknas inte hit, den har en egen text. */
+const utanKonto=()=>BUILD==='public'&&!!sbCfg()&&!SBUSER&&!S.uid&&!sbLoadSess();
+function utanKontoHTML(){return utanKonto()&&S.settings.onb&&!active&&!runState&&!mobState?`<div class="small muted" data-utankonto><div><strong>${EN?`You are trying the app without an account.`:`Du testar utan konto.`}</strong>${EN?` Everything is saved on this phone only and disappears if you change phones. Create an account to use the app for real. What you have already done comes with you.`:` Allt sparas bara på den här telefonen och försvinner om du byter telefon. Skapa ett konto för att använda appen på riktigt. Det du redan har gjort följer med.`}</div><button class="linkbtn tall" type="button" data-lgmode="signup" style="align-self:flex-start">${EN?`Create account`:`Skapa konto`}</button></div>`:''}
 /* Sedan när det funnits osparade ändringar (bara för visning – påverkar inte sparandet). */
 const USK='rs-unsynced-since';
 function unsyncedSince(){try{return +localStorage.getItem(USK)||0}catch(e){return 0}}
@@ -1181,7 +1184,8 @@ function showWelcome(){valkommenSedd=true;
     <h1>${EN?`Training your way`:`Träning på ditt sätt`}</h1>${HELLOLIST}
     ${harInbjudan()?(EN?"<p style=\"margin:0\"><strong>You have been invited to a circle.</strong> Create an account first, then you will get the question.</p>":'<p style="margin:0"><strong>Du har fått en inbjudan till en krets.</strong> Skapa ett konto först, så kommer frågan sedan.</p>'):''}
     <p class="muted" style="margin:0">${EN?`Create an account, answer a few quick questions and get a schedule.`:`Skapa ett konto, svara på några snabba frågor och få ett schema.`}</p>
-    <button class="linkbtn tall" type="button" data-lgskip style="align-self:center">${EN?`Try without an account`:`Testa utan konto`}</button></div></div>`);
+    <button class="linkbtn tall" type="button" data-lgskip style="align-self:center">${EN?`Try without an account`:`Testa utan konto`}</button>
+    <p class="small muted" style="margin:0;text-align:center">${EN?`Without an account, everything is saved on this phone only and can be lost. Create an account if you want to use the app for real.`:`Utan konto sparas allt bara på den här telefonen och kan försvinna. Skapa ett konto om du vill använda appen på riktigt.`}</p></div></div>`);
   stickyBar((EN?"<button class=\"btn ghost\" type=\"button\" data-lgmode=\"login\">Log in</button><button class=\"btn big\" style=\"flex:1\" type=\"button\" data-lgmode=\"signup\">Create account</button>":'<button class="btn ghost" type="button" data-lgmode="login">Logga in</button><button class="btn big" style="flex:1" type="button" data-lgmode="signup">Skapa konto</button>'))}
 /* Lösenordsfält med öga. Lösenordet är dolt från början och döljs igen när man skickar in. */
 const pwFalt=(id,ac,v)=>`<span class="pwf"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(v||'')}"><button class="pwoga" type="button" data-pwvisa="${id}" aria-label="${EN?`Show password`:`Visa lösenordet`}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C4.6 8 8 6 12 6s7.4 2 9.5 6c-2.1 4-5.5 6-9.5 6s-7.4-2-9.5-6z"/><circle cx="12" cy="12" r="3"/><path class="st" d="M4 20 20 4"/></svg></button></span>`;
@@ -1205,7 +1209,7 @@ function showLogin(){
       <button class="linkbtn" type="button" data-lgmode="${su?'login':'signup'}">${su?(EN?"Already have an account? Log in":'Har du redan ett konto? Logga in'):(EN?"New here? Create an account":'Ny här? Skapa ett konto')}</button>
       ${su?'':(EN?"<button class=\"linkbtn small muted\" type=\"button\" data-lgforgot>Forgot password?</button>":'<button class="linkbtn small muted" type="button" data-lgforgot>Glömt lösenordet?</button>')}
     </section>
-    <section class="card stack"><p class="small muted" style="margin:0">${EN?`Want to try it first? You can use the app without an account – everything is then saved on this phone only, and you can log in later.`:`Vill du testa först? Du kan använda appen utan konto – då sparas allt bara på den här telefonen och du kan logga in senare.`}</p>
+    <section class="card stack"><p class="small muted" style="margin:0">${EN?`Want to try it first? Without an account, everything is saved on this phone only and disappears if you change phones or clear your browser. You can create an account later, and what you have done comes with you.`:`Vill du testa först? Utan konto sparas allt bara på den här telefonen och försvinner om du byter telefon eller rensar webbläsaren. Du kan skapa ett konto senare, och då följer det du gjort med.`}</p>
       <button class="btn ghost sm" type="button" data-lgskip>${EN?`Continue without an account`:`Fortsätt utan konto`}</button></section>
    </div>`);
 }
@@ -4175,7 +4179,7 @@ function render(){ordClose();
   const v=$('#view');
   try{
     autoAdvance();
-    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState?(EN?"<div class=\"note updnote\" role=\"status\"><span>A new version is available – reload</span><button class=\"btn sm\" type=\"button\" data-reload>Reload</button></div>":'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>'):'')+({idag:viewToday,vecka:viewPlanTab,framsteg:viewProgress,jag:viewJag,kost:viewKost,pt:viewPT})[tab]();
+    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?utanKontoHTML()+draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState?(EN?"<div class=\"note updnote\" role=\"status\"><span>A new version is available – reload</span><button class=\"btn sm\" type=\"button\" data-reload>Reload</button></div>":'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>'):'')+({idag:viewToday,vecka:viewPlanTab,framsteg:viewProgress,jag:viewJag,kost:viewKost,pt:viewPT})[tab]();
     if(tab==='idag'&&dayOff===0){markDoneSeen();setTimeout(aiGenPrep,0)}
     bind(v);
     celeCheck();
@@ -4767,7 +4771,8 @@ function backupError(v){const bad=(EN?"That doesn’t look like a backup":'Det d
   return ''}
 /* Inloggad = har en Supabase-användare eller en sparad session. Gäller även medan molnet laddar eller när en synk misslyckats. */
 function signedIn(){if(SBUSER)return true;if(!sbCfg())return false;const ss=sbLoadSess();return !!(ss&&ss.user)}
-function backupDue(){const st=S.settings;return !signedIn()&&cloud!=='moln'&&S.log.length>0&&(!st.lastBackup||Date.now()-st.lastBackup>7*864e5)}
+/* Den som testar utan konto har redan en egen text om det överst på Idag. */
+function backupDue(){const st=S.settings;return !utanKonto()&&!signedIn()&&cloud!=='moln'&&S.log.length>0&&(!st.lastBackup||Date.now()-st.lastBackup>7*864e5)}
 /* Diskret rad i stället för backupkortet: inloggad, men ändringar har inte gått att skicka på över ett dygn. */
 function syncStale(){const t=unsyncedSince();return signedIn()&&dirty.size>0&&!!t&&Date.now()-t>864e5}
 function syncStaleNote(){return syncStale()?(EN?"<p class=\"small muted\" role=\"status\" style=\"margin:0\">The last sync failed – your changes are still on this device and will be sent when the connection works.</p>":'<p class="small muted" role="status" style="margin:0">Senaste synk misslyckades – dina ändringar finns kvar på den här enheten och skickas när nätet fungerar.</p>'):''}
@@ -7297,7 +7302,7 @@ function viewJag(){
   const ci=ciConf().every??7;
   const app=`${sOpt('ciEvery',(EN?"Check-in":'Avstämning'),[[3,(EN?"Every 3 days":'Var 3:e dag')],[7,(EN?"Once a week":'En gång i veckan')],[0,(EN?"Off":'Av')]],ci)}
    ${sTog('sound',(EN?"Sound":'Ljud'),S.settings.sound!==false,(EN?"Short signals in the timer and a soft sound when the day is complete.":'Korta signaler i timern och ett mjukt ljud när dagen är hel.'))}
-   ${BUILD==='public'&&SB?`<div class="setfield"><div class="lab">${EN?`Account`:`Konto`}</div>${SBUSER?`<p class="small" style="margin:0">${EN?`Logged in as `:`Inloggad som `}<strong>${tesc(SBUSER.email||'')}</strong>${EN?`. Your training is saved to the cloud.`:`. Din träning sparas i molnet.`}</p><div><button class="btn ghost sm" type="button" data-logout>${EN?`Log out`:`Logga ut`}</button></div>`:`<p class="small" style="margin:0">${EN?`You are not logged in – your training is saved on this phone only.`:`Du är inte inloggad – träningen sparas bara på den här telefonen.`}</p><div><button class="btn sm" type="button" data-login>${EN?`Log in`:`Logga in`}</button></div>`}</div>`:''}
+   ${BUILD==='public'&&SB?`<div class="setfield"><div class="lab">${EN?`Account`:`Konto`}</div>${SBUSER?`<p class="small" style="margin:0">${EN?`Logged in as `:`Inloggad som `}<strong>${tesc(SBUSER.email||'')}</strong>${EN?`. Your training is saved to the cloud.`:`. Din träning sparas i molnet.`}</p><div><button class="btn ghost sm" type="button" data-logout>${EN?`Log out`:`Logga ut`}</button></div>`:`<p class="small" style="margin:0">${utanKonto()?(EN?"You are trying the app without an account. Everything is saved on this phone only and disappears if you change phones or clear your browser. Create an account if you want to use the app for real. What you have already done comes with you.":'Du testar utan konto. Allt sparas bara på den här telefonen och försvinner om du byter telefon eller rensar webbläsaren. Skapa ett konto om du vill använda appen på riktigt. Det du redan har gjort följer med.'):(EN?"You are not logged in – your training is saved on this phone only.":'Du är inte inloggad – träningen sparas bara på den här telefonen.')}</p><div class="row">${utanKonto()?(EN?"<button class=\"btn sm\" type=\"button\" data-lgmode=\"signup\">Create account</button><button class=\"btn ghost sm\" type=\"button\" data-login>Log in</button>":'<button class="btn sm" type="button" data-lgmode="signup">Skapa konto</button><button class="btn ghost sm" type="button" data-login>Logga in</button>'):(EN?"<button class=\"btn sm\" type=\"button\" data-login>Log in</button>":'<button class="btn sm" type="button" data-login>Logga in</button>')}</div>`}</div>`:''}
    ${BUILD==='public'&&SB&&SBUSER?`<div class="setfield"><div class="lab">${EN?`Your own training programme`:`Eget träningsprogram`}</div>${WORKOUTS.some(w=>w.p!=='EGEN')?`<p class="small muted" style="margin:0">${EN?`Loaded: ${LIB.programs.filter(p=>p.k!=='EGEN').length} programmes, ${plP(WORKOUTS.filter(w=>w.p!=='EGEN').length)}. The programme is only in your account – nobody else can see it.`:`Inläst: ${LIB.programs.filter(p=>p.k!=='EGEN').length} program, ${plP(WORKOUTS.filter(w=>w.p!=='EGEN').length)}. Programmet ligger bara i ditt konto – ingen annan kan se det.`}</p>
     ${LIB.programs.filter(p=>p.k!=='EGEN').map((p,i)=>`<label class="f">${EN?`Name of programme ${i+1}`:`Namn på program ${i+1}`}<input type="text" maxlength="40" autocomplete="off" data-progn="${esc(p.k)}" value="${esc(progN(p.k))}"></label>`).join('')}
     <div><button class="btn ghost sm" type="button" data-prognforslag>${EN?`Suggest new names`:`Föreslå nya namn`}</button></div><div><button class="btn ghost sm" type="button" data-libremove>${EN?`Remove the programme`:`Ta bort programmet`}</button></div>`:`<p class="small muted" style="margin:0">${EN?`Do you have a programme file? Load it and the app follows your own programme. It is saved in your account only.`:`Har du en programfil? Läs in den så följer appen ditt eget program. Den sparas bara i ditt konto.`}</p><label class="btn ghost sm" style="align-self:flex-start;cursor:pointer">${EN?`Load programme file`:`Läs in programfil`}<input type="file" accept=".json,application/json" data-libfile hidden></label>`}</div>`:''}

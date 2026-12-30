@@ -90,6 +90,7 @@ Gäller allt som byggs med AI framöver.
 - Nybörjarspåret har tio steg och varje steg ska klaras två gånger med ansträngning högst 6/10. Två pass i rad på minst 8/10 ger ett steg tillbaka. `settings.runStep` är numret i passets id, inte platsen i listan, så att sparade värden alltid betyder samma pass. Nya steg får nya nummer.
 - Kom igång: målen följer de delar man valt. Utan styrka visas inget målsteg, utan löpning visas inte "Bättre kondition". Schemat börjar på dagens veckodag när frågorna är klara. Mindre viktiga frågor ligger under Fler val.
 - Nya besökare möts av en välkomstsida med Skapa konto. Enheter där någon varit inloggad (`rs-konto`) får inloggningen.
+- Den som testar utan konto (`utanKonto()`) ser det överst på Idag och under Inställningar: att allt bara sparas på telefonen, att det kan försvinna och att man skapar ett konto för att använda appen på riktigt. Det man redan gjort följer med till det nya kontot. Rutan visas inte för den som har loggat ut eller vars inloggning gått ut. Den ersätter kortet Spara en kopia av dina loggar på Idag, kopian finns kvar under Inställningar.
 - Ny medlem på en vilodag får knappen Starta första passet nu. Dagen byter plats med det första passet i schemat.
 - Förslag på löppass: högst tre i veckan för nybörjare, två för gravida och nyförlösta. Användaren kan höja själv.
 - Nybörjare i styrka med varierade pass har samma stora övningar per pass de första fyra veckorna. Små övningar växlar.
