@@ -1,5 +1,12 @@
 {
 "text": {
+"Du ser vilken version du har och kan söka efter en ny under Nytt i appen.": "See which version you have and check for a new one under What’s new.",
+"En ny version finns. Ladda om när passet är klart.": "A new version is available. Reload when the session is done.",
+"En ny version finns.": "A new version is available.",
+"Söker …": "Checking …",
+"Du har den senaste versionen.": "You have the latest version.",
+"Det gick inte att söka just nu. Kontrollera att du har internet och försök igen.": "Couldn’t check right now. Make sure you’re online and try again.",
+"Sök efter uppdatering": "Check for updates",
 "Träning och schema": "Training and schedule",
 "Om dig och kroppen": "About you and your body",
 "PT och AI": "PT and AI",
@@ -917,7 +924,7 @@
 "Sidan kunde inte visas. ": "The page could not be shown. ",
 "Appens version och vilken typ av telefon du har skickas med. Meddelandet raderas efter 12 månader, och du kan radera det tidigare under Inställningar.": "The app version and the type of phone you have are included. The message is deleted after 12 months, and you can delete it earlier under Settings.",
 "Inställningar, ”Hjälp och kontakt”, ”Lägg appen på hemskärmen”, visar hur man lägger appen på hemskärmen på iPhone och Android.": "Settings, “Help and contact”, “Add the app to your home screen”, shows how to add the app to your home screen on iPhone and Android.",
-"Inställningar, ”Hjälp och kontakt”, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”.": "Settings, “Help and contact”, “What’s new”, is a list of the app’s updates, latest first. Older ones are under “Show older updates”.",
+"Inställningar, ”Hjälp och kontakt”, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”. Där står också vilken version man har, och ”Sök efter uppdatering” letar efter en ny. Finns det en trycker man på ”Ladda om”. Det fungerar även när appen ligger på hemskärmen.": "Settings, “Help and contact”, “What’s new”, is a list of the app’s updates, latest first. Older ones are under “Show older updates”. It also shows which version you have, and “Check for updates” looks for a new one. If there is one, tap “Reload”. This works when the app is on the home screen too.",
 "Är man inloggad sparas träningen i kontot och följer med mellan enheter. Logga in med samma e-post på den nya telefonen. Utan konto sparas allt bara på telefonen. När en ny version finns visas det i appen, och då laddar man om. Det finns ingen knapp för att ta bort kontot, det ber man om med ”Skriv ett meddelande”.": "If you are logged in, your training is saved in your account and follows you between devices. Log in with the same email on the new phone. Without an account everything is saved only on the phone. When there is a new version the app shows it, and you reload. There is no button for deleting your account, you ask for that with “Write a message”.",
 "Byt lösenord": "Change password",
 "Nuvarande lösenord": "Current password",

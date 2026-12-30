@@ -124,7 +124,7 @@ Gäller allt som byggs med AI framöver.
 - Inställningar är en kort lista med högst nio knappar i tre grupper: Din träning, Hjälp på vägen och Appen. Varje knapp öppnar en egen sida, med en rad under knappen om vad som gäller nu. Allt sparas direkt.
 - Val som få behöver ligger under Fler val längst ner på sidan. Ett nytt val läggs på en sida som redan finns, inte som en ny knapp på första sidan.
 - Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
-- Inställningar → Hjälp och kontakt har en lista med appens uppdateringar (`NYTT`), nyast först. En kort mening per nyhet i vanliga ord, det senaste datumet syns och äldre ligger bakom en knapp. Ingen prick och ingen ruta som säger till.
+- Inställningar → Hjälp och kontakt har en lista med appens uppdateringar (`NYTT`), nyast först. En kort mening per nyhet i vanliga ord, det senaste datumet syns och äldre ligger bakom en knapp. Ingen prick och ingen ruta som säger till. Där står också versionen, med knappen Sök efter uppdatering, eftersom appen på hemskärmen inte har någon knapp för att ladda om. Appen söker själv vid start och högst var femte minut, aldrig under ett pass, och visar då Ny version finns överst.
 
 ### PT
 - Man skriver fritt om träning, mat eller annat, och får ett förslag. Ett förslag går att svara på med egna ord, och då kommer ett nytt helt förslag i stället. Det är ingen öppen chatt. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.

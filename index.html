@@ -627,7 +627,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='655d825aa3';
+const BUILD='public', VERSION='1b8273687d';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1069,10 +1069,18 @@ function mergeDays(cloudDays,localDays,base,scope){const out={...cloudDays},mont
     const c=cloudDays[k];if(!c){out[k]=d;if(!dayEmpty(d))months.add(m);return}
     const mm=mergeDay(c,d,base[k]);out[k]=mm;if(!jeq(mm,c))months.add(m)});
   return {days:out,months}}
-/* Ny version: jämför versionssträngen mot servern när appen blir synlig, högst en gång i timmen och aldrig under ett pågående pass. */
-let newVer=false,verAt=0;
-async function checkVersion(){if(BUILD!=='public'||VERSION.indexOf('VERSION')>=0||newVer||active||runState||mobState||Date.now()-verAt<3600e3)return;verAt=Date.now();
-  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==VERSION){newVer=true;softRender()}}catch(e){}}
+/* Ny version: jämför versionssträngen mot servern vid start, när appen blir synlig och medan den är öppen. Högst var femte minut och aldrig under ett pågående pass.
+   verSok() är knappen under Nytt i appen. verLage: '', 'soker', 'senaste' eller 'fel'. */
+let newVer=false,verAt=0,verLage='';
+async function checkVersion(){if(BUILD!=='public'||VERSION.indexOf('VERSION')>=0||newVer||document.hidden||active||runState||mobState||Date.now()-verAt<300e3)return;verAt=Date.now();
+  if(await verNy())softRender()}
+/* true = ny version finns, false = senaste, null = gick inte att kontrollera */
+async function verNy(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();if(!j||!j.v)return null;if(j.v!==VERSION)newVer=true;return j.v!==VERSION}catch(e){return null}}
+async function verSok(){if(verLage==='soker')return;verLage='soker';verRita();const [ny]=await Promise.all([verNy(),new Promise(r=>setTimeout(r,400))]);verLage=ny===null?'fel':ny?'':'senaste';verRita()}
+function verRita(){const e=document.querySelector('[data-verlage]');if(e){e.innerHTML=verHTML();bindVer(e)}}
+function bindVer(root){root.querySelectorAll('[data-versok]').forEach(b=>b.onclick=verSok);root.querySelectorAll('[data-reload]').forEach(b=>b.onclick=()=>location.reload())}
+function verHTML(){const pass=active||runState||mobState,t=newVer?(pass?(EN?"A new version is available. Reload when the session is done.":'En ny version finns. Ladda om när passet är klart.'):(EN?"A new version is available.":'En ny version finns.')):verLage==='soker'?(EN?"Checking …":'Söker …'):verLage==='senaste'?(EN?"You have the latest version.":'Du har den senaste versionen.'):verLage==='fel'?(EN?"Couldn’t check right now. Make sure you’re online and try again.":'Det gick inte att söka just nu. Kontrollera att du har internet och försök igen.'):'';
+  return `<p class="small muted num" style="margin:0">${EN?`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`:`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`}</p><p class="small" role="status" style="margin:0"${t?'':' hidden'}>${t}</p>${newVer?(pass?'':(EN?"<div><button class=\"btn sm\" type=\"button\" data-reload>Reload</button></div>":'<div><button class="btn sm" type="button" data-reload>Ladda om</button></div>')):`<div><button class="btn ghost sm" type="button" data-versok ${verLage==='soker'?'disabled':''}>${EN?`Check for updates`:`Sök efter uppdatering`}</button></div>`}`}
 function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#view').contains(a))return;render()}
 /* Före varje skrivning av dagar och loggar: hämta molnets version av just de dokumenten och slå ihop,
    så att en gammal flik eller en annan enhet inte skrivs över. */
@@ -4285,7 +4293,7 @@ function render(){ordClose();
   const v=$('#view');
   try{
     autoAdvance();
-    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?utanKontoHTML()+draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState?(EN?"<div class=\"note updnote\" role=\"status\"><span>A new version is available – reload</span><button class=\"btn sm\" type=\"button\" data-reload>Reload</button></div>":'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>'):'')+({idag:viewToday,vecka:viewPlanTab,framsteg:viewProgress,jag:viewJag,kost:viewKost,pt:viewPT})[tab]();
+    painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?utanKontoHTML()+draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState&&!(tab==='jag'&&jagSida==='hj')?(EN?"<div class=\"note updnote\" role=\"status\"><span>A new version is available – reload</span><button class=\"btn sm\" type=\"button\" data-reload>Reload</button></div>":'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>'):'')+({idag:viewToday,vecka:viewPlanTab,framsteg:viewProgress,jag:viewJag,kost:viewKost,pt:viewPT})[tab]();
     if(tab==='idag'&&dayOff===0){markDoneSeen();setTimeout(aiGenPrep,0)}
     bind(v);
     larPrick();
@@ -7454,6 +7462,7 @@ const NYTT=[
   (EN?"Choose your own mobility routine: where you feel stiff and for how long.":'Välj rörlighet själv: var det känns stelt och hur länge.'),
   (EN?"New records show right away in your strength session.":'Nytt rekord visas direkt i styrkepasset.'),
   (EN?"This week’s food under Food shows what you have eaten and what fits next.":'Veckans mat på Kost visar vad du har ätit och vad som passar härnäst.'),
+  (EN?"See which version you have and check for a new one under What’s new.":'Du ser vilken version du har och kan söka efter en ny under Nytt i appen.'),
   (EN?"You can change your password under Account and backup.":'Du kan byta lösenord under Konto och säkerhetskopia.'),
   (EN?"You can write to the person who runs the app, even before you have logged in.":'Du kan skriva till den som sköter appen, även innan du har loggat in.'),
   (EN?"Settings has fewer buttons, and less common choices are under More options.":'Inställningar har färre knappar, och ovanliga val ligger under Fler val.'),
@@ -7497,7 +7506,7 @@ const NYTT=[
 const NYTT_VISA=1;
 function nyttDatum(k){const m=k.length<8,d=new Date((m?k+'-01':k)+'T12:00:00');return d.toLocaleDateString(LOC,m?{month:'long',year:'numeric'}:{day:'numeric',month:'long',year:'numeric'})}
 function nyttHTML(){const del=([k,L])=>`<div><strong>${nyttDatum(k)}</strong><ul class="nytt">${L.filter(t=>typeof t==='string'||t[1]()).map(t=>`<li>${typeof t==='string'?t:t[0]}</li>`).join('')}</ul></div>`;
-  return NYTT.slice(0,NYTT_VISA).map(del).join('')+`<details class="flerval" data-nyttmer><summary>${EN?`Show older updates`:`Visa äldre uppdateringar`}</summary><div class="stack">${NYTT.slice(NYTT_VISA).map(del).join('')}</div></details>`}
+  return (BUILD==='public'?`<div class="stack" data-verlage>${verHTML()}</div>`:'')+NYTT.slice(0,NYTT_VISA).map(del).join('')+`<details class="flerval" data-nyttmer><summary>${EN?`Show older updates`:`Visa äldre uppdateringar`}</summary><div class="stack">${NYTT.slice(NYTT_VISA).map(del).join('')}</div></details>`}
 function showSettings(){
   const same=tab==='jag'&&!document.querySelector('#sheet.open'),y=same?rullY():0;
   if(document.querySelector('#sheet.open'))closeSheet();
@@ -7605,7 +7614,7 @@ function viewJag(){
    hj:()=>(aiAvail()?setSec('fb',(EN?"Contact":'Kontakt'),!SBUSER?(EN?"<p class=\"small muted\" style=\"margin:0\">Is something wrong, do you need help or is something missing? Write to the person who runs the app.</p><div><button class=\"btn sm\" type=\"button\" data-kontakt=\"\">Write a message</button></div>":'<p class="small muted" style="margin:0">Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.</p><div><button class="btn sm" type="button" data-kontakt="">Skriv ett meddelande</button></div>'):`<p class="small muted" style="margin:0">${EN?`Is something wrong, do you need help or is something missing? Write to the person who runs the app.`:`Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.`}</p><div class="row"><button class="btn sm" type="button" data-tyck>${EN?`Write a message`:`Skriv ett meddelande`}</button><button class="btn ghost sm" type="button" data-fblista>${EN?`See what’s been sent`:`Visa det som skickats`}</button></div>`):'')+setSec('nytt',(EN?"What’s new":'Nytt i appen'),nyttHTML())
     +setSec('hem',(EN?"Add the app to your home screen":'Lägg appen på hemskärmen'),`<p class="small muted" style="margin:0">${EN?`iPhone: open the link in Safari, tap Share and choose Add to Home Screen. Android: the Chrome menu, then Add to Home screen.`:`iPhone: öppna länken i Safari, tryck på Dela och välj Lägg till på hemskärmen. Android: menyn i Chrome och Lägg till på startskärmen.`}</p>`)
     +`<details class="card" data-sec="dbg" ${setOpen.has('dbg')?'open':''}><summary><h3 style="display:inline">${EN?`Troubleshooting`:`Felsökning`}</h3></summary><div class="stack" style="margin-top:12px">${tapDbgHTML()}${seqHistHTML()}</div></details>
-    <p class="small muted num" style="text-align:center;margin:8px 0 0">${EN?`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`:`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`}</p>`};
+`};
   const inne=jagSida&&sida[jagSida]?sida[jagSida]():'';if(!inne)jagSida='';
   if(jagSida){const upp=JAG_UPP[jagSida]||'';
    return `<header class="top"><div><button class="linkbtn small muted tall" type="button" data-jagsida="${upp}">‹ ${upp?RUB[upp]:(EN?"Settings":'Inställningar')}</button><h1>${RUB[jagSida]}</h1></div></header>
@@ -8303,7 +8312,7 @@ const PT_GUIDE={
  ljud:[(EN?"Language, appearance and sound":'Språk, utseende och ljud'),(EN?"Settings, “Language, appearance and sound”: “Sound” turns the signals in the timer on or off.":'Inställningar, ”Språk, utseende och ljud”: ”Ljud” slår på eller av signalerna i timern.'),()=>ptDel('lj')],
  kopia:[(EN?"Account and backup":'Konto och säkerhetskopia'),(EN?"Settings, “Account and backup”: “Change password” (you enter the current one and the new one), “Log out” and “Backup” with “Copy all data”. Anyone who has forgotten their password taps “Forgot password?” on the login page and sends the message that opens. The person who runs the app replies with a temporary password, which they then change to their own.":'Inställningar, ”Konto och säkerhetskopia”: ”Byt lösenord” (man anger det nuvarande och det nya), ”Logga ut” och ”Säkerhetskopia” med ”Kopiera all data”. Den som har glömt sitt lösenord trycker på ”Glömt lösenordet?” vid inloggningen och skickar meddelandet som öppnas. Den som sköter appen svarar med ett tillfälligt lösenord, som man sedan byter till ett eget.'),()=>ptDel('kopia')],
  hemskarm:[(EN?"Help and contact":'Hjälp och kontakt'),(EN?"Settings, “Help and contact”, “Add the app to your home screen”, shows how to add the app to your home screen on iPhone and Android.":'Inställningar, ”Hjälp och kontakt”, ”Lägg appen på hemskärmen”, visar hur man lägger appen på hemskärmen på iPhone och Android.'),()=>ptDel('hem')],
- nytt:[(EN?"What’s new":'Nytt i appen'),(EN?"Settings, “Help and contact”, “What’s new”, is a list of the app’s updates, latest first. Older ones are under “Show older updates”.":'Inställningar, ”Hjälp och kontakt”, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”.'),()=>ptDel('nytt')],
+ nytt:[(EN?"What’s new":'Nytt i appen'),(EN?"Settings, “Help and contact”, “What’s new”, is a list of the app’s updates, latest first. Older ones are under “Show older updates”. It also shows which version you have, and “Check for updates” looks for a new one. If there is one, tap “Reload”. This works when the app is on the home screen too.":'Inställningar, ”Hjälp och kontakt”, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”. Där står också vilken version man har, och ”Sök efter uppdatering” letar efter en ny. Finns det en trycker man på ”Ladda om”. Det fungerar även när appen ligger på hemskärmen.'),()=>ptDel('nytt')],
  konto:[(EN?"Account and backup":'Konto och säkerhetskopia'),(EN?"If you are logged in, your training is saved in your account and follows you between devices. Log in with the same email on the new phone. Without an account everything is saved only on the phone. When there is a new version the app shows it, and you reload. There is no button for deleting your account, you ask for that with “Write a message”.":'Är man inloggad sparas träningen i kontot och följer med mellan enheter. Logga in med samma e-post på den nya telefonen. Utan konto sparas allt bara på telefonen. När en ny version finns visas det i appen, och då laddar man om. Det finns ingen knapp för att ta bort kontot, det ber man om med ”Skriv ett meddelande”.'),()=>ptDel('a')],
  saknas:['',(EN?"These are not in the app: push notifications, connection to a watch, heart rate strap or the phone’s health app, automatic step counting, GPS and maps, calorie counting, a food diary, leaderboards and payment.":'Det här finns inte i appen: pushnotiser, koppling till klocka, pulsband eller telefonens hälsoapp, automatisk stegräkning, GPS och karta, kaloriräkning, matdagbok, topplistor och betalning.'),null]
 };
@@ -9316,7 +9325,7 @@ function bind(root){
   root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const k=today(),f=b.dataset.toggle;const v=!day(k)[f];if(f==='mob'&&v&&plannedFor(new Date())==='m')resolveDay('m');setDay(k,{[f]:v})});
   bindOB(root);
   root.querySelectorAll('[data-whyall]').forEach(b=>b.onclick=showWhy);
-  root.querySelectorAll('[data-reload]').forEach(b=>b.onclick=()=>location.reload());
+  bindVer(root);
   root.querySelectorAll('[data-onb]').forEach(b=>b.onclick=showOnboarding);
   root.querySelectorAll('[data-kneepass]').forEach(b=>b.onclick=()=>{const w=genWorkout('Knästarka ben');S.settings.genCur=w;markDirty('settings');regW(w);showWorkout(w.i)});
   root.querySelectorAll('[data-regen]').forEach(b=>b.onclick=()=>{regenerate();render()});
@@ -9588,7 +9597,8 @@ function boot(){if(booted)return;booted=true;regLogs();seedRun();if(runState||ru
   if(BUILD==='public'&&SB&&!SBUSER&&!S.settings.skipLogin){if(loginState.mode==='login'&&!loginState.info&&!S.settings.onb&&!S.log.length&&!harLoggatIn())loginState.mode='valkommen';showLogin();return}
   if(!S.settings.onb){ if(BUILD==='owner'){S.settings.onb={preset:true};markDirty('settings');render()} else showOnboarding() } else draftBoot() }
 runRestore();
-initCloud().finally(()=>{regLogs();boot()});
+initCloud().finally(()=>{regLogs();boot();checkVersion()});
+setInterval(checkVersion,60000);
 setTimeout(boot,3500);
 setInterval(()=>{if(tab==='idag'&&!$('#sheet').classList.contains('open')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='idag'&&!$('#sheet').classList.contains('open'))render()});

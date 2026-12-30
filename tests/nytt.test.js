@@ -21,6 +21,18 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     if (process.env.SKARM) await D.screenshot({ path: `${process.env.SKARM}/nytt-alla-${lang}-${scheme}.png` });
     const t = await D.innerText(); ok(/Min hälsa|My health/.test(t) === !!halsaPa, `${n}: Min hälsa nämns bara när kontot har den`); ok(lang === 'sv' ? /Nytt i appen/.test(t) : /What’s new/.test(t) && !/[åäö]/i.test(t), `${n}: rätt språk`);
     await p.setViewportSize({ width: 320, height: 700 }); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n}: ryms på 320 px`);
+    /* Versionen: senaste, inget nät, ny version, ny version under ett pass */
+    const V = D.locator('[data-verlage]'), sok = async () => { await V.locator('[data-versok]').click(); await p.waitForTimeout(700); return V.innerText() };
+    let v = 'x', nät = true; await p.route('**/version.json*', r => nät ? r.fulfill({ json: { v } }) : r.abort());
+    v = await p.evaluate(() => VERSION); ok((await V.innerText()).includes(v), `${n}: versionen visas`);
+    ok(/senaste versionen|latest version/.test(await sok()), `${n}: säger att man har den senaste`);
+    nät = false; ok(/gick inte|Couldn’t/.test(await sok()) && await V.locator('[data-versok]').isEnabled(), `${n}: säger till när det inte går att söka`); nät = true;
+    v = 'nyare'; ok(/ny version finns|new version/.test(await sok()) && await V.locator('[data-reload]').isVisible() && await p.locator('.updnote').count() === 0, `${n}: Ladda om vid versionen, inte dubbelt`);
+    if (process.env.SKARM) await D.screenshot({ path: `${process.env.SKARM}/ny-version-${lang}-${scheme}.png` });
+    await p.evaluate(() => go('idag')); ok(await p.locator('.updnote [data-reload]').isVisible(), `${n}: raden syns på Idag`);
+    await p.evaluate(() => { active = { x: 1 }; jagTill('nytt') }); ok(await V.locator('button').count() === 0 && /passet är klart|session is done/.test(await V.innerText()), `${n}: ingen omladdning under ett pass`); await p.evaluate(() => { active = null; newVer = false; verLage = ''; verAt = 0; go('idag') });
+    await p.evaluate(() => checkVersion()); ok(await p.locator('.updnote').isVisible(), `${n}: appen hittar den nya versionen själv`);
+    await p.evaluate(() => jagTill('nytt')); await Promise.all([p.waitForNavigation(), V.locator('[data-reload]').click()]);
     ok(!errs.length, `${n}: inga JS-fel ${errs.join('|')}`); await ctx.close();
   }
   await browser.close(); srv.close();
