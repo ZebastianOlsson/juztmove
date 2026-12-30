@@ -68,7 +68,9 @@ Gäller allt som byggs med AI framöver.
 
 ### Appen lär sig hur man tränar
 - Appen räknar själv fram mönster ur loggen, utan AI: byten, ogjorda övningar, känsla, antal pass, överhoppade pass, tid och vanliga dagar. De visas under Inställningar → Det här har appen märkt, med vad raden bygger på.
-- Ett förslag i taget visas i avstämningen, högst ett om dagen. Inget ändras utan ett ja, och ett ja går att ångra. Ett nej gäller i åtta veckor.
+- PT säger till när ett mönster har ett förslag: en prick på PT-knappen och en rad på Idag. Själva frågan ligger överst på PT-sidan och visas även utan AI-samtycke, eftersom den räknas i appen. Avstämningen visar inga mönster.
+- Man svarar med Ja, gör så, Ta bort övningen (när det gäller en övning), Ändra på annat sätt (egna ord till PT:n, som ger ett vanligt förslag) eller Nej tack. En fråga i taget, högst ett svar om dagen. Inget ändras utan ett tryck, och ett ja går att ångra. Ett nej gäller i åtta veckor.
+- "Inte nu" på Idag ger sju dagars vila från raden och pricken. Under en lugn period säger PT inte till. Det går att stänga av under Inställningar (`settings.lar.notis`).
 - Ett godkänt byte ("byt alltid") gäller när passet visas. Programmet i biblioteket skrivs aldrig om.
 - Texterna säger vad som brukar bli, aldrig vad som missats. Lugna perioder räknas inte med.
 

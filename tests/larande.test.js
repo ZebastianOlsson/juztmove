@@ -94,12 +94,47 @@ const bytt = d => pass(d, [A, 'Marklyft', { n: C, swapOf: B }]);
       ok(await page.evaluate(C => WBYID['dp-t1'].x[2][0] === C && AW(WBYID['dp-t1']).x[2][0] !== C, C), 'program: bytet visas, programmet är orört');
       ok(!errs.length, 'program: inga JS-fel ' + errs.join('|'));
     })(),
-    (async () => { // Avstämningen: ett förslag, ett om dagen; tom logg; utan konto
-      const ci = { checkin: { every: 3, start: dk(dag(30)), last: dk(dag(5)) } };
-      const { page, errs } = await start([bytt(20), bytt(13), bytt(3)], ci); await page.evaluate(() => { go('idag'); render() }); await page.waitForTimeout(150);
-      ok((await page.$$('[data-larkort]')).length === 1, 'avstämningen visar ett förslag'); await page.locator('.checkin').scrollIntoViewIfNeeded(); await bild(page, 'avstamning');
-      await page.click('[data-larkort] [data-larnej]'); await page.waitForTimeout(100); ok(!await page.$('[data-larkort]') && await page.$('[data-ciopen]'), 'nej: förslaget borta, frågorna kvar');
-      ok(!errs.length, 'avstämning: inga JS-fel ' + errs.join('|'));
+    (async () => { // PT säger till: prick, rad på Idag, frågan på PT-sidan
+      const ci = { checkin: { every: 3, start: dk(dag(30)), last: dk(dag(5)) } }, PT = { pt: { on: true, consentAt: 1 } }, L = [bytt(20), bytt(13), bytt(3)];
+      const prick = p => p.$('.tab[data-tab="pt"] .tabdot'), kort = p => p.$('[data-larkort]');
+      const { page, errs, net } = await start(L, { ...ci, ...PT });
+      ok(await page.evaluate(() => { dirty.clear(); S.settings.lar = { plan: { n: '9|9', sedan: '' } }; render(); const r = !dirty.has('settings'); S.settings.lar = {}; render(); return r && !dirty.has('settings') }), 'notis: att bara öppna appen sparar inget');
+      ok(await prick(page) && (await page.$$('[data-laridag]')).length === 1 && !await page.$('.checkin [data-larja]') && await page.$('[data-ciopen]'), 'notis: prick och en rad på Idag, inget förslag i avstämningen'); await bild(page, 'notis-idag');
+      await page.click('[data-larvisa]'); await page.waitForTimeout(100);
+      ok(await kort(page) && !await prick(page) && await page.$('#ptTxt'), 'notis: frågan ligger på PT-sidan och pricken försvinner'); await bild(page, 'notis-pt');
+      ok(await page.evaluate(() => !S.settings.avoid?.length && !S.settings.fastaByten), 'notis: inget ändras av att titta');
+      await page.evaluate(() => go('idag')); ok(!await prick(page) && await page.$('[data-laridag]'), 'läst: ingen prick, raden kvar tills man svarat');
+      // Egna ord
+      net.pt = { andringar: [{ id: 'styrka', varde: '2' }] }; await page.evaluate(() => { aiTxtSet('pt', 'utkast'); go('pt') }); await page.click('[data-larsvara]');
+      await page.click('[data-larskicka]'); ok(!net.ptCalls.length, 'egna ord: tomt svar skickas inte');
+      await page.fill('#larTxt', 'färre pass i stället'); await bild(page, 'notis-svara'); await page.click('[data-larskicka]'); await page.waitForTimeout(300);
+      ok(net.ptCalls.length === 1 && net.ptCalls[0].underlag.text === `Byter ofta bort ${B}. färre pass i stället`, 'egna ord: mönstret och svaret skickas');
+      ok(await page.evaluate(() => S.settings.strength === 3 && ptV.rader.length === 1 && ptV.text === 'färre pass i stället') && await page.$('[data-ptgor]') && !await kort(page), 'egna ord: blir ett förslag, inget är ändrat än'); await bild(page, 'notis-forslag');
+      await page.click('[data-ptom]'); await page.waitForTimeout(80); ok(await kort(page), 'nej till det nya förslaget: frågan finns kvar');
+      await page.click('[data-larskicka]'); await page.waitForTimeout(300); await page.click('[data-ptgor]'); await page.waitForTimeout(100);
+      ok(await page.evaluate(() => S.settings.strength === 2 && aiTxt.pt === 'utkast') && !await kort(page) && !(await M(page)).find(x => x.id === 'byt:' + B).f, 'godkänt: ändrat, frågan är besvarad, utkastet kvar');
+      await page.click('[data-ptangra]'); ok(await page.evaluate(() => S.settings.strength === 3), 'godkänt: går att ångra');
+      ok(!errs.length, 'notis: inga JS-fel ' + errs.join('|'));
+
+      // Ta bort övningen, ångra, nej, inte nu, av, lugn period, utan AI-samtycke
+      const n = await start(L), p = n.page; await p.click('.tab[data-tab="pt"]'); await p.waitForTimeout(80);
+      ok(await kort(p) && !await p.$('[data-larsvara]') && await p.$('[data-ptstart]'), 'utan AI-samtycke: frågan visas, men inte egna ord'); await bild(p, 'notis-utan-ai');
+      await p.click('[data-larundvik]'); await p.waitForTimeout(100);
+      ok(await p.evaluate(([w, B]) => isAvoided(B) && !AW(w).x.some(e => e[0] === B), [W('gen-u', [A, B]), B]) && !await kort(p) && !await prick(p), 'ta bort övningen: borta ur passen');
+      await p.click('#toast .toastbtn'); await p.waitForTimeout(80); ok(await p.evaluate(B => !isAvoided(B), B) && !await kort(p), 'ta bort övningen: går att ångra');
+      const om = () => p.evaluate(() => { S.settings.lar = {}; go('idag') });
+      await om(); ok(await prick(p), 'nytt läge: pricken är tillbaka'); await p.click('[data-larvila]'); await p.waitForTimeout(80);
+      ok(!await prick(p) && !await p.$('[data-laridag]') && await p.evaluate(() => { go('pt'); return !!document.querySelector('[data-larkort]') }), 'inte nu: tyst på Idag, frågan kvar under PT');
+      await p.evaluate(d => { S.settings.lar.vila = d; S.settings.lar.sedd = null; go('idag') }, dk(dag(7))); ok(await prick(p), 'inte nu: säger till igen efter sju dagar');
+      await om(); await p.evaluate(() => { applySetting('larNotis', false, true); render() }); ok(!await prick(p) && !await p.$('[data-laridag]'), 'avstängt: ingen prick och ingen rad');
+      await om(); await p.evaluate(() => { S.settings.pause = { from: today(), until: today() }; render() }); ok(!await p.$('[data-laridag]') && !await prick(p), 'lugn period: PT säger inte till');
+      await p.evaluate(() => { S.settings.pause = null }); await om(); await p.evaluate(() => go('pt')); await p.click('[data-larnej]'); await p.waitForTimeout(80); await p.evaluate(() => go('idag'));
+      ok(!await prick(p) && !await p.$('[data-laridag]'), 'nej: ingen notis kvar'); ok(!n.errs.length, 'notis 2: inga JS-fel ' + n.errs.join('|'));
+      const e = await start(L, { ...PT, lang: 'en', goals: ['styrka'] }, { scheme: 'dark' }), sv = /[åäö]/i; await bild(e.page, 'notis-en-idag');
+      ok(!sv.test(await e.page.textContent('[data-laridag]')), 'engelska: raden på Idag'); await e.page.click('[data-larvisa]'); await e.page.click('[data-larsvara]');
+      ok(!sv.test(await e.page.textContent('[data-larkort]')), 'engelska: frågan'); await bild(e.page, 'notis-en-pt'); ok(!e.errs.length, 'engelska: inga JS-fel ' + e.errs.join('|'));
+    })(),
+    (async () => { // Tom logg
       const t = await start([]); await t.page.evaluate(() => go('jag')); await t.page.click('details[data-sec="l"] summary');
       ok(/Inget tydligt mönster än/.test(await t.page.textContent('details[data-sec="l"]')), 'tom logg: lugnt tomt läge');
       for (const x of ['idag', 'kost', 'vecka', 'bibliotek', 'framsteg', 'jag']) { await t.page.evaluate(x => go(x), x); ok(!/Sidan kunde inte visas/.test(await t.page.textContent('#view')), x + ' ritas') } ok(!t.errs.length, 'tomt: inga JS-fel ' + t.errs.join('|'));
