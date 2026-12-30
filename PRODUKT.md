@@ -39,6 +39,7 @@ Hela appen finns på svenska och engelska. Svenska är förval, och språket vä
 - Dela med en liten grupp (partner, kompisar).
 - Visa om de andra klarat dagens minimum och låt dem skicka en enkel peppning.
 - Inga publika topplistor eller jämförelser.
+- Sidan Min krets börjar med vad den är till för. Pricken förklaras alltid i ord (har rört på sig i dag, inte än, vilar eller delar inte), och det står vad de andra ser och aldrig ser. Är man ensam är Bjud in den enda synliga knappen.
 
 5. Rörlighet för stela kroppar
 - Byggd för stela kontorskroppar, inte atleter.
@@ -114,7 +115,7 @@ Gäller allt som byggs med AI framöver.
 - Två samtycken, båda av från början: att AI läser texten (krävs), och att texten sparas för att utveckla appen (frivilligt, PT fungerar lika bra utan). Slutar man spara raderas texterna direkt.
 - I programläget ändrar PT aldrig programmet. Det som inte går att göra sägs i en rad.
 - PT svarar på hur appen används och visar en knapp till rätt sida. Allt den vet står i guiden `PT_GUIDE` i appen, som skickas med varje fråga. Den vet inget annat och hittar aldrig på knappar eller sidor.
-- **En ny eller ändrad funktion är inte klar förrän raden i `PT_GUIDE` stämmer**, på svenska och engelska. Raden `saknas` säger vad som inte finns. `tests/ptguide.test.js` fäller namn på knappar som inte finns i appen, men märker inte att en ny funktion saknas i guiden.
+- **En ny eller ändrad funktion är inte klar förrän raden i `PT_GUIDE` stämmer**, på svenska och engelska. Raden `saknas` säger vad som inte finns. `tests/ptguide.test.js` ska köras före varje push. Den fäller namn på knappar som inte finns i appen, och den fäller en ny eller borttagen sida, del eller inställning tills guiden är genomgången (kör då med `GUIDE=klar`). Ändrat beteende i något som redan finns märker den inte, så det måste man själv skriva in.
 - Guiden innehåller aldrig uppgifter om användaren. Rader som inte gäller kontot (till exempel Min hälsa) skickas inte.
 - Skriver någon värden från en undersökning till PT skickas man vidare till Min hälsa med texten ifylld. PT kommenterar aldrig värdena och sparar dem inte. Avläsning och granskning sker där, med det egna samtycket.
 
@@ -153,6 +154,7 @@ Gäller allt som byggs med AI framöver.
 - Appen räknar ut om ett värde ligger över, under eller inom referensen. En AI-text som säger något annat visas inte.
 - AI väljer bara bland ändringar som appen själv har räknat fram. Varje ändring godkänns för sig och går att ångra.
 - Hälsovärden ligger i en egen rad (`doc='halsa'`), aldrig i inställningar, lokal lagring, säkerhetskopia, statistik eller krets.
+- Sidan visar överst det man jobbar med, område för område, och bara ändringar som fortfarande gäller. Nya förslag visas ett åt gången. Knappen för att lägga till en undersökning eller egen text syns alltid, resten är hopfällt.
 - Kostvanor som föreslås följer valen under Kost, se nedan.
 - Delen är avstängd som förval (`settings.halsaPa`) och ska inte öppnas för andra innan det är prövat om den räknas som medicinteknisk produkt.
 

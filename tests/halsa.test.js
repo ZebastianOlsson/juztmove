@@ -42,7 +42,7 @@ const AI = (u, U) => {
   const sheet = p => p.evaluate(() => document.getElementById('sheetBody').textContent.replace(/\s+/g, ' '));
   const jag = p => p.evaluate(() => (document.querySelector('details[data-sec="h"]') || { textContent: '' }).textContent.replace(/\s+/g, ' '));
   const W = (p, ms = 250) => p.waitForTimeout(ms);
-  const oppnaJag = p => p.evaluate(() => { setOpen.add('h'); go('jag'); render() });
+  const oppnaJag = p => p.evaluate(() => { setOpen.add('h'); ['us', 'forslag', 'integritet', 'o-fetter', 'o-kondition', 'o-vardagsrorelse'].forEach(k => hOpen.add(k)); go('jag'); render() });
 
   { // Avstängt som förval: inget syns
     const { ctx, page, net, errs } = await open({ settings: BASE });
@@ -53,7 +53,7 @@ const AI = (u, U) => {
   }
   { // Länken slår på delen
     const { ctx, page, errs } = await open({ settings: BASE, hash: '#min-halsa' }); await W(page, 500);
-    ok(await page.evaluate(() => S.settings.halsaPa === true && location.hash === '' && tab === 'jag'), 'länken #min-halsa slår på delen'); ok(/Läs in en undersökning/.test(await jag(page)), 'och öppnar Jag → Min hälsa');
+    ok(await page.evaluate(() => S.settings.halsaPa === true && location.hash === '' && tab === 'jag'), 'länken #min-halsa slår på delen'); ok(/Lägg till undersökning eller egen text/.test(await jag(page)), 'och öppnar Jag → Min hälsa');
     allErrs.push(...errs); await ctx.close();
   }
   for (const scheme of ['light', 'dark']) { // Hela flödet
@@ -85,8 +85,8 @@ const AI = (u, U) => {
     ok(await page.evaluate(() => S.settings.cardio === 1 && !S.settings.vanor && !(S.settings.anchors || []).length), 'inget ändras innan man godkänt'); if (SHOTS) { await page.setViewportSize({ width: 390, height: 2300 }); await W(page); await shot(page, `forslag-${scheme}`, true); await page.setViewportSize({ width: 390, height: 844 }) }
     await page.click('[data-hja="lopning_upp"]'); await W(page); ok(await page.evaluate(() => S.settings.cardio === 2 && weekTemplate().filter(x => x === 'r').length === 2), 'godkänt löppass ändrar veckan');
     await page.click('[data-hja="stund_lunch"]'); await W(page); ok(await page.evaluate(() => S.settings.anchors[0].id === 'efterlunch' && S.settings.anchors[0].kind === 'gang'), 'godkänd stund läggs till');
-    await page.click('[data-hja="vana_fisk"]'); await W(page); await page.click('[data-hnej="vana_notter"]'); await W(page); ok(!/nötter/i.test((await jag(page)).split('Kostvanor')[0]), 'överhoppat förslag försvinner');
-    await page.click('[data-hangra="lopning_upp"]'); await W(page); ok(await page.evaluate(() => S.settings.cardio === 1), 'Ångra återställer');
+    await page.click('[data-hja="vana_fisk"]'); await W(page); await page.click('[data-hnej="vana_notter"]'); await W(page); ok(!/nötter/i.test(await jag(page)) && !(await page.$('[data-hnytt]')), 'överhoppat förslag försvinner');
+    await page.click('[data-hangra="lopning_upp"]'); await W(page); ok(await page.evaluate(() => S.settings.cardio === 1) && !(await page.$('[data-hnytt]')), 'Sluta med det här återställer, och förslaget kommer inte tillbaka');
     await page.evaluate(() => { S.settings.anchors = [{ ...S.settings.anchors[0], time: '13:15' }] }); await page.click('[data-hangra="stund_lunch"]'); await W(page); ok(await page.evaluate(() => S.settings.anchors[0].time === '13:15'), 'Ångra rör inte det man själv ändrat');
     await page.evaluate(() => go('idag')); await W(page); await page.click('[data-vana="fisk"]'); await W(page); await page.evaluate(() => document.querySelector('[data-vanor]').scrollIntoView({ block: 'center' })); await shot(page, `idag-${scheme}`);
     ok(await page.evaluate(() => S.days[today()].vanor.fisk === 1) && /1 av 2 dagar/.test(await page.textContent('[data-vanor]')), 'kostvana bockas av med ett tryck');
@@ -113,6 +113,18 @@ const AI = (u, U) => {
     await page.click('[data-hspara]'); await W(page, 700); ok(net.halsa.us.length === 2 && net.halsa.us.some(x => x.rad.some(r => /sover dåligt/.test(r.t))), 'egen text sparas');
     const fu = net.userCalls[1].body.underlag; ok(fu.varden.length === 2 && fu.varden.some(x => /7 x \(mätt 2025\)/.test(x.varde)) && fu.rad.some(r => /sover/.test(r)), 'förslagen väger ihop egen text med tidigare undersökning');
     allErrs.push(...errs); await ctx.close();
+  }
+  { // Översikten: gamla godkännanden döljs, allt utom områdena är hopfällt, lägga till syns direkt
+    const x = (id, k, v, f, st, text) => ({ id, k, v, f, st, text, d: '', fore: null }), us = [{ id: 'a', titel: 'T', datum: '2025-03-04', ts: 1, varden: [], rad: [] }];
+    const plan = { ts: 1, fokus: [{ o: 'fetter', d: 'Mer omättat fett.' }, { o: 'kondition', d: '' }], andr: [x('lopning_upp', 'cardio', 3, 'kondition', 'ja', 'Löppass per vecka: 2 blir 3'), x('lopning_lugn', 'runStyle', 'lugnt', 'kondition', 'ja', 'Löpningen börjar'), x('vana_rapsolja', 'vana', 'rapsolja', 'fetter', 'ja', 'Kostvana: Olja'), x('vana_fullkorn', 'vana', 'fullkorn', 'jamn_energi', 'ja', 'Kostvana: Fullkorn'), x('stund_lunch', 'stund', { id: 'efterlunch', label: 'efter lunch', time: '12:45', kind: 'gang' }, 'fetter', 'ny', 'Gångpaus varje dag efter lunch'), x('steg_upp', 'stepGoal', 9000, 'fetter', 'ny', 'Stegmål per dag: 8 000 blir 9 000')] };
+    const { ctx, page, net, errs } = await open({ settings: { ...SAM, cardio: 2, runStyle: 'lugnt', vanor: [{ id: 'rapsolja', fran: '2025-03-05' }] }, halsa: { v: 1, us, plan } });
+    await page.evaluate(() => { setOpen.add('h'); go('jag') }); await W(page); const t = await jag(page);
+    ok(/Första löppasset i veckan är lugnt/.test(t) && /Olja i stället för smör/.test(t), 'det som gäller visas under sitt område'); ok(!/2 blir 3|Löppass per vecka|Fullkorn/.test(t), 'godkännanden som inte gäller längre visas inte');
+    ok(net.halsa.plan.andr.length === 6 && !net.halsaWrites.length, 'och sparad data rörs inte'); ok(await page.isVisible('[data-hstart]') && !(await page.isVisible('[data-hvisa]')) && !(await page.isVisible('[data-hsam]')), 'lägga till syns direkt, resten är hopfällt');
+    ok(/2 nya förslag/.test(t) && await page.$$eval('[data-hja]', L => L.length === 1), 'nya förslag visas ett i taget'); await page.click('[data-hnej]'); await W(page); ok(await page.$('[data-hja="steg_upp"]'), 'nästa förslag kommer fram');
+    await page.click('[data-hopen="o-fetter"]>summary'); await W(page); await page.evaluate(() => render()); ok(await page.isVisible('[data-hangra="vana_rapsolja"]'), 'öppnat område ligger kvar öppet när sidan ritas om');
+    await page.click('[data-hangra="vana_rapsolja"]'); await W(page); ok(await page.evaluate(() => !S.settings.vanor.length), 'sluta tar bort vanan'); await page.click('#toast .toastbtn'); await W(page); ok(await page.evaluate(() => S.settings.vanor[0].id === 'rapsolja') && /Olja i stället/.test(await jag(page)), 'och går att ångra');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), 'översikten ryms på 390 px'); allErrs.push(...errs); await ctx.close();
   }
   for (const typ of ['aes', 'gammal']) { // Lösenordsskyddad zip
     const { ctx, page, net, errs } = await open({ settings: SAM, scheme: typ === 'aes' ? 'light' : 'dark', ai: AI }); await oppnaJag(page); await page.click('[data-hstart]');

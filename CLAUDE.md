@@ -5,7 +5,7 @@ Publiceras med GitHub Pages från `main` (roten). Inloggning och data: Supabase 
 
 Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 
-När en funktion, sida eller knapp läggs till eller ändras: uppdatera `PT_GUIDE` i `src/index.src.html` samtidigt. Det är allt PT:n vet om appen.
+När en funktion, sida eller knapp läggs till eller ändras: uppdatera `PT_GUIDE` i `src/index.src.html` samtidigt. Det är allt PT:n vet om appen. Kör `node tests/ptguide.test.js` före varje push.
 
 ## Filer
 - `src/index.src.html` – **källkoden. Ändra bara här.** Innehåller platshållarna `__BUILD__`, `__LIBRARY__`, `__PUBLIC_HEAD__`, `__VERSION__`.

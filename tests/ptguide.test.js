@@ -10,6 +10,15 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
   const fraga = async (p, t) => { await p.evaluate(() => { closeSheet(); ptV = null; go('pt') }); await p.fill('#ptTxt', t); await p.click('[data-ptfraga]'); await p.waitForTimeout(250) };
   const kat = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/en.json'), 'utf8')).text, src = fs.readFileSync(path.join(ROOT, 'src/index.src.html'), 'utf8'), a = src.indexOf('const PT_GUIDE={'), utan = src.slice(0, a) + src.slice(src.indexOf('/* Raderna som skickas', a));
   const enOrd = new Set(Object.values(kat));
+  /* Något nytt i appen (sida, blad, del eller val i Inställningar) fälls tills guiden är genomgången.
+     Skriv om raden i PT_GUIDE på båda språken, eller konstatera att den redan täcker det, och kör sedan med GUIDE=klar. */
+  const alla = rx => [...utan.matchAll(rx)].map(m => m[1]), fil = path.join(__dirname, 'ptguide.kant.json');
+  const nu = [...new Set([...alla(/function ((?:show|view)[A-ZÅÄÖ]\w*)/g), ...alla(/setSec\('(\w+)'/g).map(k => 'del ' + k), ...alla(/\b(?:sTog|sOpt|sStep|sCards)\('(\w+)'/g).map(k => 'val ' + k), ...alla(/data-tab="(\w+)"/g).map(k => 'flik ' + k), ...Object.keys(JSON.parse('{' + alla(/const T=\[(\['plan'.*?\])\];/g).join().replace(/\['(\w+)','[^']*'\]/g, '"$1":1') + '}')).map(k => 'plan ' + k)])].sort();
+  if (process.env.GUIDE === 'klar') fs.writeFileSync(fil, JSON.stringify(nu, null, 1) + '\n');
+  const kant = JSON.parse(fs.readFileSync(fil, 'utf8')), nytt = nu.filter(x => !kant.includes(x)), bort = kant.filter(x => !nu.includes(x));
+  ok(!nytt.length && !bort.length, `guiden är genomgången efter senaste ändringen i appen. Nytt: ${nytt.join(', ') || 'inget'}. Borttaget: ${bort.join(', ') || 'inget'}`);
+  const delar = alla(/setSec\('(\w+)'/g).filter(k => k !== 'dbg'), G0 = src.slice(a, src.indexOf('/* Raderna som skickas', a));
+  ok(delar.length > 12 && delar.every(k => G0.includes(`ptDel('${k}')`)), 'varje del i Inställningar har en rad i guiden ' + delar.filter(k => !G0.includes(`ptDel('${k}')`)).join());
   for (const lang of ['sv', 'en']) {
     const { ctx, page: p, net, errs } = await open({ settings: { ...PA, lang, halsaPa: true, ai: { on: true, consentAt: 1 } } }), en = lang === 'en';
     /* Guiden stämmer med appen */

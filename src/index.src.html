@@ -120,6 +120,8 @@ h3{font-size:18px}
 .kval{border-top:1px solid var(--line)}.kval>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;color:var(--ink);font-size:15px}.kval>summary .grow{flex:1}.kval>summary .d{display:block}.kval>summary::after{content:'▾';color:var(--muted)}.kval[open]>summary::after{content:'▴'}.kval>.stack{padding-bottom:14px}
 .kostrad{padding-top:12px;border-top:1px solid var(--line)}
 .hand{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.homr:first-child{border-top:0}.homr>summary{padding:12px 0}.homr .hgor{display:flex;gap:8px;margin-top:4px;font-size:16px;line-height:1.35}.homr .hgor::before{content:'✓';color:var(--spot);font-weight:700}
+.hnytt{background:var(--h0);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .hbar{height:8px;border-radius:999px;background:var(--h0);overflow:hidden}.hbar i{display:block;height:100%;background:var(--spot)}
 .hfiler{display:flex;flex-direction:column;gap:10px;margin-top:8px;overflow-wrap:anywhere}
 .filebtn.disabled{opacity:.6;pointer-events:none}
@@ -129,8 +131,11 @@ h3{font-size:18px}
 .kd{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:12px;border:2px solid var(--line);color:var(--muted)}
 .kd.hel{background:var(--spot);border-color:var(--spot);color:var(--on-spot)}.kd.neutral{border-style:dashed;border-color:var(--muted);background:transparent}
 .kn{font-size:14px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ksel{margin:-8px 0 14px}.kpepp{margin:-8px 0 14px;font-size:14px;color:var(--muted)}
-.klist{margin:0;padding-left:18px}
+.krub{margin:0 0 8px}.ksel{margin:-8px 0 14px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.kpepp{margin:-8px 0 14px;font-size:14px;color:var(--muted)}
+.klist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.klist li{display:flex;align-items:center;gap:12px}.klist .kvem{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.klist .btn,.klist .small{flex-shrink:0}.klist .kd{flex:none;width:36px;height:36px;font-size:15px}
+.kex{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:18px;padding:14px 16px}.kex .krad{display:flex;align-items:center;gap:10px}.kex .kd{flex:none}
+.kmer>summary{cursor:pointer;min-height:36px;display:list-item;align-content:center}
 .gentlenote{background:var(--surface);color:var(--ink)}
 /* Avklarat läge på Idag: vanligt kort, bara bocken bär färg. Resten ligger hopfällt bakom ett tryck. */
 .card.isdone{padding:14px 16px}
@@ -4067,32 +4072,36 @@ function kClean(){const t=today();if(kLS('rs-kclean','')===t)return;const old=dk
     kFetch('/rest/v1/krets_pepp?or=(fran.eq.'+u+',till.eq.'+u+')&datum=lt.'+old,{method:'DELETE',headers:{Prefer:'return=minimal'}})]).then(rs=>{if(rs.every(r=>r.ok))kLSset('rs-kclean',t)})}
 /* Körs efter varje ritning: status vid ändring, hämtning högst var femte minut när Idag visas, väntande inbjudan. */
 function kTick(){if(!kOn())return;try{kStatus();if(tab==='idag'||!K.at)kLoad();kJoinPending()}catch(e){}}
+/* Vad pricken betyder, i ord. Neutral är både lugn period och pausad delning, och det syns inte vilket. */
+const kLageTxt=l=>l==='hel'?'Har rört på sig i dag':l==='neutral'?'Vilar eller delar inte i dag':'Inte än i dag';
+/* Förvalt namn på kretsen säger inget för den som bjuds in. Då skrivs bara "kretsen". */
+const kForval=n=>/^(Min krets|My circle)$/.test(n),kNamnT=n=>kForval(n)?'kretsen':n;
 /* Raden på Idag: en prick per person. Fylld solgul när dagen är hel, tom annars, neutral vid paus. */
 function kRow(){if(!kOn()||K.err||!K.rows)return '';const P=kPeople();if(!P.length)return '';
   const seen=kLS(KSEEN,[]),from=K.pepp.filter(x=>!seen.includes(x.fran+'|'+x.datum)||K.shown.has(x.fran+'|'+x.datum));
   if(from.length){from.forEach(x=>K.shown.add(x.fran+'|'+x.datum));kLSset(KSEEN,[...new Set([...seen,...from.map(x=>x.fran+'|'+x.datum)])].slice(-60))}
   const names=new Map(K.rows.map(r=>[r.anvandare,r.visningsnamn])),sent=kLS(KSENT,{})[today()]||[];
   const sel=P.find(p=>p.id===K.sel);
-  return `<div class="krow" aria-label="Din krets">${P.map(p=>`<button class="kp" type="button" data-kp="${esc(p.id)}" aria-pressed="${K.sel===p.id}" aria-label="${esc(p.namn)}${p.lage==='hel'?', dagen är hel':''}"><span class="kd ${p.lage}">${esc(String(p.namn||'?').trim().charAt(0).toLocaleUpperCase('sv-SE'))}</span><span class="kn">${esc(p.namn)}</span></button>`).join('')}</div>
-   ${sel?`<div class="ksel">${sent.includes(sel.id)?`<span class="small muted">Skickat till ${esc(sel.namn)} ✓</span>`:`<button class="btn sm" type="button" data-kpepp="${esc(sel.id)}">${sel.lage==='hel'?'Heja '+esc(sel.namn):'Tänker på dig, '+esc(sel.namn)}</button>`}</div>`:''}
+  return `<p class="small muted krub">Din krets i dag</p><div class="krow" role="group" aria-label="Din krets">${P.map(p=>`<button class="kp" type="button" data-kp="${esc(p.id)}" aria-pressed="${K.sel===p.id}" aria-label="${esc(p.namn)}: ${kLageTxt(p.lage)}"><span class="kd ${p.lage}">${esc(String(p.namn||'?').trim().charAt(0).toLocaleUpperCase('sv-SE'))}</span><span class="kn">${esc(p.namn)}</span></button>`).join('')}</div>
+   ${sel?`<div class="ksel"><span class="small">${esc(sel.namn)}: ${kLageTxt(sel.lage)}</span>${sent.includes(sel.id)?`<span class="small muted">Skickat till ${esc(sel.namn)} ✓</span>`:`<button class="btn sm" type="button" data-kpepp="${esc(sel.id)}">Heja på</button>`}</div>`:''}
    ${from.map(x=>`<p class="kpepp" role="status">${esc(names.get(x.fran)||'Någon i kretsen')} hejar på dig.</p>`).join('')}`}
 async function kPepp(uid){const r=await kFetch('/rest/v1/krets_pepp',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{fran:kUid(),till:uid,datum:today()}])});
   if(r.ok||r.status===409){const all=kLS(KSENT,{}),t=today();kLSset(KSENT,{[t]:[...new Set([...(all[t]||[]),uid])]});toast('Skickat');K.sel=null;render()}else toast('Det gick inte att skicka just nu')}
 /* Inbjudan: appens adress med ?krets=KOD. */
 const kLink=kod=>location.origin+location.pathname+'?krets='+encodeURIComponent(kod);
-async function kShare(kod,namn){const url=kLink(kod),text=`Vill du vara med i ${namn}? Vi ser bara om dagen är hel för var och en. Inget annat.`;
-  try{if(navigator.share){await navigator.share({title:namn,text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+async function kShare(kod,namn){const url=kLink(kod),text=kForval(namn)?'Vill du vara med i min krets i JuztMove? Vi ser om vi har rört på oss i dag och kan heja på varandra. Inget annat syns.':`Vill du vara med i kretsen ${namn} i JuztMove? Vi ser om vi har rört på oss i dag och kan heja på varandra. Inget annat syns.`;
+  try{if(navigator.share){await navigator.share({title:'JuztMove',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);toast('Länken är kopierad – klistra in den i ett meddelande')}catch(e){toast('Kopiera länken: '+url)}}
 const kDefName=()=>{const e=String((SBUSER&&SBUSER.email)||'').split('@')[0].replace(/[._-]+/g,' ').trim();return (e.charAt(0).toLocaleUpperCase('sv-SE')+e.slice(1)).slice(0,30)||'Jag'};
 const K_ERR={'kretsen är full':'Kretsen är full – den har redan sex personer.','högst 3 kretsar':'Du kan vara med i högst tre kretsar.','okänd kod':'Koden hittades inte. Kolla stavningen.'};
 function kErr(r){const m=Object.keys(K_ERR).find(k=>String(r.msg||'').includes(k));return m?K_ERR[m]:'Det gick inte just nu. Försök igen om en stund.'}
-async function kCreate(){const n=($('#kNamn').value||'').trim()||'Min krets',v=($('#kJag').value||'').trim()||kDefName();
+async function kCreate(){const n=(($('#kNamn')||{}).value||'').trim()||'Min krets',v=($('#kJag').value||'').trim()||kDefName();
   const r=await kRpc('skapa_krets',{p_namn:n,p_visningsnamn:v});if(!r.ok||!r.j||!r.j.kod){toast(kErr(r));return}
   K.at=0;await kLoad(true);kShare(r.j.kod,r.j.namn)}
 async function kJoin(kod,name){const r=await kRpc('ga_med',{p_kod:kod,p_visningsnamn:(name||'').trim()||kDefName()});
   try{localStorage.removeItem(KJ)}catch(e){}
   if(!r.ok||!r.j){toast(kErr(r));return false}
-  closeSheet();toast(r.j.redan?`Du är redan med i ${r.j.namn}`:`Du är med i ${r.j.namn}`);await kLoad(true);return true}
+  closeSheet();toast(r.j.redan?`Du är redan med i ${kNamnT(r.j.namn)}`:`Du är med i ${kNamnT(r.j.namn)}`);await kLoad(true);return true}
 /* Väntande inbjudan från en länk: frågan visas när man är inloggad och inget annat ark är öppet. */
 let kAsking=false;
 async function kJoinPending(){if(kAsking||!kOn()||!S.settings.onb||document.querySelector('#sheet.open'))return;let p=null;try{p=JSON.parse(localStorage.getItem(KJ)||'null')}catch(e){}
@@ -4102,9 +4111,9 @@ async function kJoinPending(){if(kAsking||!kOn()||!S.settings.onb||document.quer
     if(!r.j||!r.j.namn){try{localStorage.removeItem(KJ)}catch(e){}toast('Inbjudan fungerar inte längre');return}
     if(r.j.medlem){try{localStorage.removeItem(KJ)}catch(e){}return}
     if(document.querySelector('#sheet.open'))return;
-    openSheet(`<header class="top"><div><div class="date">Inbjudan</div><h1>Gå med i ${esc(r.j.namn)}?</h1></div></header>
-     <div class="stack"><section class="card stack"><p style="margin:0"><strong>Ni ser bara om dagen är hel för var och en. Inget annat.</strong></p>
-      <p class="small muted" style="margin:0">Du kan skicka en peppning med ett tryck, pausa delningen eller lämna när du vill.</p>
+    openSheet(`<header class="top"><div><div class="date">Inbjudan</div><h1>Gå med i ${esc(kNamnT(r.j.namn))}?</h1></div></header>
+     <div class="stack"><section class="card stack"><p style="margin:0"><strong>Ni ser om de andra har rört på sig i dag och kan heja på varandra.</strong></p>
+      ${kSer()}<p class="small muted" style="margin:0">Du kan pausa eller lämna när du vill.</p>
       <label class="f" for="kJoinName">Ditt namn i kretsen<input id="kJoinName" type="text" maxlength="30" autocomplete="nickname" value="${esc(kDefName())}"></label></section></div>`);
     stickyBar(`<button class="btn ghost" type="button" data-kjoinno>Inte nu</button><button class="btn" type="button" data-kjoinyes="${esc(p.kod)}">Gå med</button>`);
   }finally{kAsking=false}}
@@ -4114,25 +4123,34 @@ function kretsHTML(){
   if(!SBUSER)return `<div id="kBox" class="stack" style="gap:8px"><p class="small" style="margin:0">Kretsen kräver att du är inloggad.</p><div><button class="btn sm" type="button" data-login>Logga in</button></div></div>`;
   if(K.err)return `<div id="kBox" class="stack" style="gap:8px"><p class="small muted" style="margin:0">Kretsen går inte att nå just nu.</p></div>`;
   if(!K.rows)return `<div id="kBox"><p class="small muted" style="margin:0">Hämtar …</p></div>`;
-  const mine=kMine(),me=K.rows.find(r=>r.ar_jag);
-  const what='<p style="margin:0"><strong>Ni ser bara om dagen är hel för var och en. Inget annat.</strong> Inga siffror, inga topplistor. Ni kan skicka en peppning med ett tryck.</p>';
-  const create=`<div class="stack" style="gap:8px"><label class="f" for="kNamn">Kretsens namn<input id="kNamn" type="text" maxlength="40" value="Min krets"></label>
-    <label class="f" for="kJag">Ditt namn i kretsen<input id="kJag" type="text" maxlength="30" autocomplete="nickname" value="${esc(me?me.visningsnamn:kDefName())}"></label>
-    <div><button class="btn" type="button" data-kcreate>Skapa och dela länk</button></div><p class="small muted" style="margin:0">Högst sex personer. Länken öppnar appen och frågar om de vill gå med.</p></div>`;
-  const join=`<details><summary class="small">Har du en kod?</summary><div class="ancadd" style="margin-top:8px"><input id="kKod" type="text" maxlength="16" autocapitalize="characters" placeholder="Kod, t.ex. 7F3A9C21" aria-label="Inbjudningskod"><button class="btn ghost sm" type="button" data-kcode>Gå med</button></div></details>`;
-  if(!mine.length)return `<div id="kBox" class="stack" style="gap:12px">${what}${create}${join}</div>`;
-  return `<div id="kBox" class="stack" style="gap:12px">${what}
-   ${mine.map(k=>`<div class="kret stack" style="gap:8px"><div class="row between"><strong>${esc(k.namn)}</strong><span class="small muted">${k.folk.length} av 6</span></div>
-     <ul class="klist">${k.folk.map(f=>`<li>${esc(f.visningsnamn)}${f.ar_jag?' <span class="small muted">(du)</span>':''}</li>`).join('')}</ul>
-     <div class="row"><button class="btn sm" type="button" data-kshare="${esc(k.kod)}|${esc(k.namn)}" ${k.folk.length>=6?'disabled':''}>Bjud in</button><button class="btn ghost sm" type="button" data-kleave="${esc(k.id)}|${esc(k.namn)}">Lämna kretsen</button></div></div>`).join('')}
-   <div class="ancadd"><input id="kNy" type="text" maxlength="30" value="${esc(me?me.visningsnamn:'')}" aria-label="Mitt visningsnamn"><button class="btn ghost sm" type="button" data-krename>Byt mitt namn</button></div>
-   <label class="setrow tog"><span>Pausa delning<span class="small muted d">Din prick visas som neutral för de andra så länge.</span></span><input type="checkbox" class="sw" data-kpause ${K.pause?'checked':''}></label>
-   ${mine.length<3?`<details><summary class="small">Skapa en till krets</summary><div style="margin-top:8px">${create}</div></details>`:''}${join}</div>`}
+  const mine=kMine(),me=K.rows.find(r=>r.ar_jag),andra=kPeople().length,sent=kLS(KSENT,{})[today()]||[];
+  const what=`<p style="margin:0"><strong>Heja på varandra att röra på er.</strong> Bjud in partnern eller några vänner. På Idag ser ni vilka som har rört på sig i dag, och du hejar på någon med ett tryck.</p>`;
+  const exempel=`<div class="kex"><span class="small muted">Så syns de andra på Idag</span>${['hel','tom','neutral'].map(l=>`<div class="krad"><span class="kd ${l}" aria-hidden="true">A</span><span class="small">${kLageTxt(l)}</span></div>`).join('')}</div>`;
+  const jag=`<label class="f" for="kJag">Ditt namn, som de andra ser det<input id="kJag" type="text" maxlength="30" autocomplete="nickname" value="${esc(me?me.visningsnamn:kDefName())}"></label>`;
+  const join=`<details class="kmer" data-sec="ckod" ${setOpen.has('ckod')?'open':''}><summary class="small">Har du fått en kod?</summary><div class="ancadd" style="margin-top:8px"><input id="kKod" type="text" maxlength="16" autocapitalize="characters" placeholder="Kod, t.ex. 7F3A9C21" aria-label="Inbjudningskod"><button class="btn ghost sm" type="button" data-kcode>Gå med</button></div></details>`;
+  if(!mine.length)return `<div id="kBox" class="stack" style="gap:16px">${what}${exempel}${jag}
+    <div><button class="btn" type="button" data-kcreate>Bjud in någon</button></div><p class="small muted" style="margin:0">Du får en länk att skicka. Den som öppnar den får frågan om att gå med. Ni kan vara högst sex personer.</p>${kSer()}${join}</div>`;
+  const lista=k=>`<ul class="klist">${k.folk.map(f=>`<li><span class="kd ${f.lage}" aria-hidden="true">${esc(String(f.visningsnamn||'?').trim().charAt(0).toLocaleUpperCase('sv-SE'))}</span><span class="kvem"><span>${esc(f.visningsnamn)}${f.ar_jag?' <span class="small muted">(du)</span>':''}</span><span class="small muted">${kLageTxt(f.lage)}</span></span>${f.ar_jag?'':sent.includes(f.anvandare)?'<span class="small muted">Skickat ✓</span>':`<button class="btn ghost sm" type="button" data-kpepp="${esc(f.anvandare)}" aria-label="Heja på ${esc(f.visningsnamn)}">Heja på</button>`}</li>`).join('')}</ul>`;
+  return `<div id="kBox" class="stack" style="gap:16px">${what}
+   ${mine.map(k=>{const full=k.folk.length>=6,ensam=k.folk.length<2;return `<div class="kret stack" style="gap:12px">${mine.length>1||!kForval(k.namn)?`<strong>${esc(k.namn)}</strong>`:''}${lista(k)}
+     ${ensam?'<p class="small" style="margin:0">Än så länge är det bara du. Bjud in någon för att komma igång.</p>':''}
+     <div><button class="btn ${ensam?'':'ghost sm'}" type="button" data-kshare="${esc(k.kod)}|${esc(k.namn)}" ${full?'disabled':''}>${ensam?'Bjud in någon':'Bjud in fler'}</button></div>
+     <p class="small muted" style="margin:0">${full?'Kretsen är full. Den har sex personer.':'Du får en länk att skicka. Den som öppnar den får frågan om att gå med. Ni kan vara högst sex personer.'}</p></div>`}).join('')}
+   ${andra?'':exempel}${kSer()}
+   <details class="kmer" data-sec="cmer" ${setOpen.has('cmer')?'open':''}><summary class="small">Ändra namn, pausa eller lämna</summary><div class="stack" style="gap:16px;margin-top:12px">
+    <div class="setfield"><label class="lab" for="kNy">Ditt namn, som de andra ser det</label><div class="ancadd"><input id="kNy" type="text" maxlength="30" value="${esc(me?me.visningsnamn:'')}"><button class="btn ghost sm" type="button" data-krename>Spara namnet</button></div></div>
+    <label class="setrow tog"><span>Pausa delning<span class="small muted d">De andra ser inte om du har rört på dig. De ser bara att du vilar eller inte delar.</span></span><input type="checkbox" class="sw" data-kpause ${K.pause?'checked':''}></label>
+    ${mine.map(k=>`<div><button class="btn ghost sm" type="button" data-kleave="${esc(k.id)}|${esc(k.namn)}|${k.folk.length}">${k.folk.length<2?'Ta bort':'Lämna'} ${esc(kNamnT(k.namn))}</button></div>`).join('')}</div></details>
+   ${mine.length<3?`<details class="kmer" data-sec="cny" ${setOpen.has('cny')?'open':''}><summary class="small">Skapa en till krets</summary><div class="stack" style="gap:12px;margin-top:12px"><p class="small muted" style="margin:0">Om du vill ha till exempel familjen och jobbet var för sig.</p><label class="f" for="kNamn">Kretsens namn<input id="kNamn" type="text" maxlength="40" placeholder="Till exempel Jobbet"></label>${jag}<div><button class="btn sm" type="button" data-kcreate>Skapa och bjud in</button></div></div></details>`:''}${join}</div>`}
+/* Vad de andra ser och inte ser, och vad som räknas. Samma regel som dayFloor(). */
+function kSer(){return `<div class="stack" style="gap:6px"><p class="small" style="margin:0"><strong>Det här ser de andra:</strong> ditt namn och om du har rört på dig i dag.</p>
+   <p class="small" style="margin:0"><strong>Det här ser de aldrig:</strong> vilka pass du gör, vikter, tider, mat eller hälsovärden.</p>
+   <p class="small muted" style="margin:0">${vardagFull()?'Ett styrke- eller löppass räknas alltid. Andra dagar krävs lite rörelse och lite rörlighet.':'Ett styrke- eller löppass räknas alltid. Andra dagar räcker en promenad, stegmålet, lite rörlighet eller två rörelsepauser.'}</p></div>`}
 function bindKrets(root){
   root.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{K.sel=K.sel===b.dataset.kp?null:b.dataset.kp;render()});
   root.querySelectorAll('[data-kpepp]').forEach(b=>b.onclick=()=>{b.disabled=true;kPepp(b.dataset.kpepp)});
   root.querySelectorAll('[data-kcreate]').forEach(b=>b.onclick=()=>{b.disabled=true;kCreate().finally(()=>{b.disabled=false})});
-  root.querySelectorAll('[data-kshare]').forEach(b=>b.onclick=()=>{const [k,n]=b.dataset.kshare.split('|');kShare(k,n)});
+  root.querySelectorAll('[data-kshare]').forEach(b=>b.onclick=()=>{const d=b.dataset.kshare.split('|');kShare(d[0],d.slice(1).join('|'))});
   root.querySelectorAll('[data-kcode]').forEach(b=>b.onclick=()=>{const v=($('#kKod').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{4,16}$/.test(v)){toast('Skriv koden du fått');return}
     try{localStorage.setItem(KJ,JSON.stringify({kod:v,at:Date.now()}))}catch(e){}kJoinPending()});
   root.querySelectorAll('[data-kjoinyes]').forEach(b=>b.onclick=()=>{b.disabled=true;kJoin(b.dataset.kjoinyes,($('#kJoinName')||{}).value).finally(()=>{b.disabled=false})});
@@ -4143,10 +4161,10 @@ function bindKrets(root){
   root.querySelectorAll('[data-kpause]').forEach(c=>c.onchange=async()=>{const on=c.checked;
     const r=await kFetch('/rest/v1/krets_delning',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{anvandare:kUid(),pausad:on}])});
     if(r.ok){K.pause=on;toast(on?'Delningen är pausad':'Du delar igen');K.at=0;kLoad(true)}else{c.checked=!on;toast('Det gick inte just nu')}});
-  root.querySelectorAll('[data-kleave]').forEach(b=>b.onclick=()=>{const [id,n]=b.dataset.kleave.split('|');
-    confirmBar(`Lämna ${n}? Du slutar se de andra och de slutar se dig. Inget meddelande skickas.`,'Lämna',async()=>{
+  root.querySelectorAll('[data-kleave]').forEach(b=>b.onclick=()=>{const d=b.dataset.kleave.split('|'),id=d[0],ensam=+d[d.length-1]<2,n=kNamnT(d.slice(1,-1).join('|'));
+    confirmBar(ensam?`Ta bort ${n}? Länkar du har skickat slutar fungera.`:`Lämna ${n}? Du slutar se de andra och de slutar se dig. Inget meddelande skickas.`,ensam?'Ta bort':'Lämna',async()=>{
       const r=await kFetch('/rest/v1/krets_medlem?krets=eq.'+encodeURIComponent(id)+'&anvandare=eq.'+encodeURIComponent(kUid()),{method:'DELETE',headers:{Prefer:'return=minimal'}});
-      if(r.ok){toast('Du har lämnat '+n);K.at=0;kLoad(true)}else toast('Det gick inte just nu')},'Avbryt')});
+      if(r.ok){toast(ensam?'Borttagen':'Du har lämnat '+n);K.at=0;kLoad(true)}else toast('Det gick inte just nu')},'Avbryt')});
 }
 
 /* ---------- Views ---------- */
@@ -7318,7 +7336,7 @@ function viewJag(){
    ${setSec('k','Om dig & kroppen',kSum,body)}
    ${setSec('l','Det här har appen märkt',larSum(),larHTML())}
    ${halsaPa()?setSec('h','Min hälsa',esc(hSum()),halsaHTML()):''}
-   ${BUILD==='public'&&SB&&sbCfg()?setSec('c','Min krets',!SBUSER?'Kräver inloggning':K.rows&&K.rows.length?kMine().map(k=>k.namn).join(' · '):'Dela om dagen är hel med några få',kretsHTML()):''}
+   ${BUILD==='public'&&SB&&sbCfg()?setSec('c','Min krets',!SBUSER?'Kräver inloggning':kPeople().length?'Du och '+kPeople().map(p=>esc(p.namn)).join(', '):'Heja på varandra att röra på er',kretsHTML()):''}
    ${setSec('sp','Språk',EN?'English':'Svenska',`${langVal()}<p class="small muted" style="margin:0">Gäller hela appen. Det du själv har skrivit ändras inte.</p>`)}
    ${setSec('u','Utseende',({auto:'Följer telefonen',light:'Ljust',dark:'Mörkt'})[S.settings.theme||'auto']||'Följer telefonen',`<div class="setfield"><div class="lab">Tema</div><div class="seg" role="radiogroup" aria-label="Tema">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Auto följer telefonens inställning för ljust och mörkt läge.</p></div>`)}
    ${aiAvail()?setSec('ai','PT och AI-hjälp',aiSetSum(),aiSetHTML())+(SBUSER?setSec('fb','Tyck till om appen','Skicka feedback och se det du har skickat',`<p class="small muted" style="margin:0">Berätta om något som är fel eller som du saknar. Det går till den som utvecklar appen.</p><div class="row"><button class="btn sm" type="button" data-tyck>Skriv feedback</button><button class="btn ghost sm" type="button" data-fblista>Visa det som skickats</button></div>`):''):''}
@@ -7997,8 +8015,8 @@ const PT_GUIDE={
  vardag:['Vardagsmotion','Inställningar, ”Vardagsmotion”: hur stor plats vardagsrörelsen tar i appen (”Stor del”, ”Liten påminnelse” eller ”Av”), ”Stegmål per dag”, ”Rörelsepauser per dag”, ”Hela dagar för en godkänd vecka” och ”Mina stunder”, som knyter pauserna till något man redan gör. Med ”Anpassa stegmålet efter mig” följer stegmålet ens vanliga nivå. Stegen skrivs in för hand på Idag.',()=>ptDel('v')],
  kroppen:['Om dig & kroppen','Inställningar, ”Om dig & kroppen”: kön, längd och ”Något som krånglar?”. Väljer man till exempel knän eller ländrygg tas övningar som belastar området bort. Där väljer man också gravid eller nyförlöst.',()=>ptDel('k')],
  monster:['Det här har appen märkt','Inställningar, ”Det här har appen märkt”: mönster som appen räknar fram ur loggen, till exempel övningar man brukar byta eller dagar man brukar träna. Appen kan föreslå en ändring, men inget ändras utan ett ja.',()=>ptDel('l')],
- halsa:['Min hälsa','En hälsoundersökning eller provsvar läses in under Inställningar, ”Min hälsa”, inte på PT-sidan. Där väljer man filer (PDF, bild, datafil eller zip) eller skriver värdena själv, kontrollerar det som lästs av och sparar. Sedan får man förslag på träning, kostvanor och vardagsrutiner som man godkänner ett i taget. Den som skriver sina värden till PT:n får en knapp dit, och texten följer med. ”AI-hjälp i schemat” och ett eget godkännande för hälsovärden behövs. Förslagen ersätter inte det man fått veta vid undersökningen.',()=>ptDel('h'),()=>halsaPa()],
- krets:['Min krets','Inställningar, ”Min krets”: högst sex personer som ser om dagen är hel för var och en, och inget annat. Man bjuder in med ”Skapa och dela länk” och kan skicka en peppning.',()=>ptDel('c'),()=>BUILD==='public'&&!!SB],
+ halsa:['Min hälsa','En hälsoundersökning eller provsvar läses in under Inställningar, ”Min hälsa”, inte på PT-sidan. Tryck på ”Lägg till undersökning eller egen text”. Där väljer man filer (PDF, bild, datafil eller zip) eller skriver värdena själv, kontrollerar det som lästs av och sparar. Sedan får man förslag på träning, kostvanor och vardagsrutiner och godkänner ett i taget. Den som skriver sina värden till PT:n får en knapp dit, och texten följer med. ”AI-hjälp i schemat” och ett eget godkännande för hälsovärden behövs. Förslagen ersätter inte det man fått veta vid undersökningen.',()=>ptDel('h'),()=>halsaPa()],
+ krets:['Min krets','Inställningar, ”Min krets”: heja på varandra att röra på er. Man bjuder in partnern eller några vänner med ”Bjud in någon”, högst sex personer, och skickar länken. På Idag ser man vilka som har rört på sig i dag och trycker på ”Heja på”. De andra ser bara namnet och om man har rört på sig, aldrig pass, vikter, mat eller hälsovärden. Under ”Ändra namn, pausa eller lämna” pausar man delningen eller lämnar kretsen.',()=>ptDel('c'),()=>BUILD==='public'&&!!SB],
  utseende:['Utseende','Inställningar, ”Utseende”, byter mellan ljust och mörkt läge eller följer telefonen.',()=>ptDel('u')],
  sprak:['Språk','Inställningar, ”Språk”, byter mellan svenska och engelska.',()=>ptDel('sp')],
  ai:['PT och AI-hjälp','Inställningar, ”PT och AI-hjälp”: samtycket för PT:n, om texterna får sparas, ”AI-hjälp i schemat” (bygger nästa styrkepass och förklarar passen) och hur många AI-anrop som är använda den här veckan. Allt går att stänga av. Namn och e-post skickas aldrig till AI-tjänsten.',()=>ptDel('ai')],
@@ -8035,7 +8053,7 @@ function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).fil
   if(R.some(x=>x.id==='mal'))for(let i=R.length-1;i>=0;i--)if(R[i].id==='mal_pa'||R[i].id==='mal_av')R.splice(i,1);
   let mk=goalHas('balans')?3:3-goalsOf().length+R.filter(x=>x.id==='mal_av').length;R.filter(x=>x.id==='mal_pa'&&x.v!=='balans').forEach(x=>{if(mk-->0)return;R.splice(R.indexOf(x),1);nej.push(PT_TRE)});
   let kvar=2-vanorNu().length+R.filter(x=>x.id==='vana_av').length;R.filter(x=>x.id==='vana_pa').forEach(x=>{if(kvar-->0)return;R.splice(R.indexOf(x),1);nej.push('Du kan ha högst två kostvanor. Ta bort en först.')});
-  (Array.isArray(r.kan_inte)?r.kan_inte:[]).forEach(t=>{if(typeof t==='string'&&t.length<=160&&aiTextOk(t,text))nej.push(t)});
+  (Array.isArray(r.kan_inte)&&!(hjalp&&!R.length)?r.kan_inte:[]).forEach(t=>{if(typeof t==='string'&&t.length<=160&&aiTextOk(t,text))nej.push(t)});
   /* Svar på en fråga: visas bara när alla siffror finns i det som skickades. */
   const sv=typeof r.svar==='string'?r.svar.trim():null,svar=sv&&sv.length<=400&&aiTextOk(sv,ptNu().join(' ')+' '+text)?ptUtanGjort(sv):'';if(sv!==null&&!svar&&!R.length)nej.push('Jag kunde inte svara säkert på det. Dina siffror finns under Framsteg.');
   /* Svar om hur appen fungerar bygger på guiden. Siffrorna måste finnas där eller i texten. */
@@ -8045,7 +8063,7 @@ function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).fil
   /* Utdrag ur texten får inte innehålla siffror som användaren inte skrivit. */
   const ut=t=>t&&[...aiNums(t)].every(n=>N.has(n))?t:text;
   const l=r.logg&&/^\d{4}-\d{2}-\d{2}$/.test(r.logg.datum||'')&&r.logg.datum<=today()&&r.logg.datum>=dkey(addDays(new Date(),-60))?{text:ut(r.logg.text),k:r.logg.datum}:null;
-  return {text,redan,svar,hjalp,visa:und&&halsaPa()?null:visa,rader:R,nej:[...new Set(nej)].slice(0,4),extra:{...(l?{logg:l}:{}),...(r.pass?{pass:ut(r.pass).slice(0,500)}:{}),...(r.mal&&!(/\d/.test(r.mal)===false&&R.some(x=>/^(mal_pa|styrkemal|rormal)$/.test(x.id)))?{mal:ut(r.mal).slice(0,300)}:{}),...(und&&halsaPa()?{undersokning:text}:{}),...(r.feedback?{feedback:text}:{})}}}
+  return {text,redan,svar,hjalp:und&&halsaPa()?'':hjalp,visa:und&&halsaPa()?null:visa,rader:R,nej:[...new Set(nej)].slice(0,4),extra:{...(l?{logg:l}:{}),...(r.pass?{pass:ut(r.pass).slice(0,500)}:{}),...(r.mal&&!(/\d/.test(r.mal)===false&&R.some(x=>/^(mal_pa|styrkemal|rormal)$/.test(x.id)))?{mal:ut(r.mal).slice(0,300)}:{}),...(und&&halsaPa()?{undersokning:text}:{}),...(r.feedback?{feedback:text}:{})}}}
 /* Svar på ett förslag: AI:n får det du skrev först, det som är påslaget i förslaget och svaret, och lägger fram ett nytt helt förslag. Inget ändras. */
 let ptSvarTxt='';
 async function ptJustera(){if(aiBusy||!ptV)return;const V=ptV,text=ptSvarTxt.trim();if(!text){aiMsgs.pt='Skriv först vad som ska vara annorlunda.';return ptRita()}
@@ -8136,7 +8154,7 @@ function viewPT(){const H=t=>`<header class="top"><div><h1>PT</h1></div></header
   return H('Skriv vad du vill ändra eller veta, om din träning eller om appen.')+`<div class="stack"><section class="card stack aibox"><label class="f" for="ptTxt">Vad vill du ändra eller veta?<textarea id="ptTxt" rows="5" maxlength="${AI_TEXT_MAX}" autocomplete="off" data-aitxt="pt" placeholder="Skriv precis som du tänker, om träning, mat eller något annat.">${esc(aiTxt.pt||'')}</textarea></label>
     <div class="row"><button class="btn" type="button" data-ptfraga ${bz?'disabled':''}>${bz&&!bild?({logg:'Läser passet…',pass:'Bygger…',mal:'Tolkar…'})[bz]||'Tänker…':'Skicka'}</button><label class="btn ghost filebtn${bz?' disabled':''}">${bild?'Läser bilden…':'Läs in bild'}<input type="file" accept="image/*" data-aiimg ${bz?'disabled':''}></label></div>${msg}
     <p class="small muted aimsg" role="status" aria-live="polite" ${mb?'':'hidden'}>${esc(mb)}</p>
-    <p class="small muted" style="margin:0">Har du ett träningspass på bild kan du läsa in det. Bilden skickas till AI-tjänsten en gång och sparas inte.</p>${halsaPa()?'<div><button class="linkbtn small tall" type="button" data-ptmhalsa>Läs in en undersökning</button></div>':''}</section>
+    <p class="small muted" style="margin:0">Har du ett träningspass på bild kan du läsa in det. Bilden skickas till AI-tjänsten en gång och sparas inte.</p>${halsaPa()?'<div><button class="linkbtn small tall" type="button" data-ptmhalsa>Lägg till undersökning eller egen text</button></div>':''}</section>
    <section class="card stack"><div class="lab">Till exempel</div><div class="chips wrap">${PT_EX.map((x,i)=>`<button class="chip" type="button" data-ptex="${i}">${x}</button>`).join('')}</div></section>
    ${sen.length?`<section class="card stack"><div class="lab">Senast ändrat</div>${sen.map(h=>`<div class="row between" style="flex-wrap:nowrap;align-items:center"><div class="grow">${h.r.map(([id,v])=>{const x=ptRad(id,v);return x?`<div><strong>${esc(x.t)}:</strong> ${esc(x.n)}</div>`:''}).join('')}<div class="small muted">${esc(shortDate(dkey(new Date(h.at))))}</div></div><button class="btn ghost sm" type="button" data-ptangra="${h.at}">Ångra</button></div>`).join('')}</section>`:''}
    ${tyck}</div>`}
@@ -8736,7 +8754,7 @@ function showHalsaLas(){if(H&&(H.steg==='las'||H.steg==='granska'))return H.steg
   H={steg:'valj',filer:[],on:new Set(['matvarden']),msg:'',text:''};aiKvotLoad();renderHalsaValj()}
 function renderHalsaValj(){const D=H;if(!D)return;const har=H_DELAR.map(d=>[d,D.filer.filter(f=>f.del===d[0])]).filter(x=>x[1].length);
   const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke(),nagot=!!(har.length||D.text.trim()),lokalt=valda.some(f=>f.data),ai=hBehovAI(D);
-  openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Läs in en undersökning</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+  openSheet(`<header class="top"><div><div class="date">Min hälsa</div><h1 class="h1sm">Lägg till undersökning eller egen text</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack" data-hsheet><section class="card stack"><h3>Skriv själv</h3><label class="f"><span class="small">Till exempel provsvar du har på papper, råd du fått eller hur du mår i vardagen</span><textarea class="hegen" rows="4" maxlength="${H_EGEN_MAX}" data-hegen placeholder="t.ex. LDL 3,4 i mars. Jag sover dåligt och är trött på eftermiddagen." ${D.busy?'disabled':''}>${esc(D.text)}</textarea></label></section>
    <section class="card stack"><h3>Välj filer</h3><p class="small muted" style="margin:0">En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas på enheten och inget skickas än.</p>
      <label class="btn ghost sm filebtn${D.busy?' disabled':''}">${D.busy?'Öppnar filerna…':D.filer.length?'Lägg till fler filer':'Välj filer'}<input type="file" multiple data-hfil ${D.busy?'disabled':''}></label>
@@ -8865,7 +8883,7 @@ function halsaUnderlag(onskemal){const A=halsaSenaste(),st=S.settings;if(!A)retu
   return {lista,A,U:{varden:A.varden.slice(0,120).map(({x,u,gammal})=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:(hVarde(x)+(gammal?` (mätt ${u.datum.slice(0,4)})`:'')).slice(0,110),ref:(hRef(x)+(hLage(x)?`, värdet är ${hLage(x)}${hLage(x)==='inom'?'':' referensen'}`:'')).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
     rad:A.rad.map(r=>r.t.slice(0,200)).slice(0,40),nu,andringar:lista.map(a=>({id:a.id,text:a.text.slice(0,200)})),onskemal:String(onskemal||'').trim().slice(0,300)}}}
 async function halsaForslag(){if(halsaBusy||!HALSA||!HALSA.us.length)return;halsaMsg='';
-  if(!halsaSamtycke()||!aiReady()){halsaMsg=!aiReady()?'Slå på AI-hjälpen för att få förslag.':'Godkänn att hälsovärdena får skickas till AI-tjänsten för att få förslag.';return showSettings()}
+  if(!halsaSamtycke()||!aiReady()){if(!halsaSamtycke())hOpen.add('integritet');halsaMsg=!aiReady()?'Slå på AI-hjälpen för att få förslag.':'Godkänn att hälsovärdena får skickas till AI-tjänsten för att få förslag.';return showSettings()}
   const X=halsaUnderlag(halsaOnsk);halsaBusy=true;if(tab==='jag')showSettings();let r=null,fel=null;
   try{r=await aiCall('foresla_halsa',X.U,80000)}catch(e){fel=(e&&e.fel)||'serverfel'}
   const src=JSON.stringify(X.U),txt=(t,alt)=>aiTextOk(t,src)&&!hFelPastar(t,X.A.varden)?String(t).trim():alt;
@@ -8884,33 +8902,51 @@ async function halsaSvar(id,vad){if(halsaBusy)return;const a=HALSA&&HALSA.plan&&
     st='ja'}
   else if(vad==='nej')st='nej';
   else if(vad==='angra'){const nu=hNuv(a),kvar=a.k==='vana'?nu:jeq(nu,a.v);
-    if(kvar){if(a.k==='vana'){if(!fore)vanaSet(a.v,false)}else if(a.k==='stund'){S.settings.anchors=[...anchors().filter(x=>x.id!==a.v.id),...(fore?[fore]:[])];markDirty('settings')}else if(fore==null){delete S.settings[a.k];markDirty('settings')}else applySetting(a.k,fore,true)}
+    if(kvar){if(a.k==='vana')vanaSet(a.v,false);else if(a.k==='stund'){S.settings.anchors=[...anchors().filter(x=>x.id!==a.v.id),...(fore?[fore]:[])];markDirty('settings')}else if(fore==null){delete S.settings[a.k];markDirty('settings')}else applySetting(a.k,fore,true)}
     else toast('Inställningen har ändrats sedan dess och får vara som den är');
-    st='ny'}
+    st='nej';if(kvar)toastUndo('Ändringen är borttagen',()=>halsaSvar(id,'ja'))}
   a.st=st;a.fore=fore;showSettings();
   try{await halsaSpara(h=>{const b=h.plan&&h.plan.andr.find(x=>x.id===id);if(b){b.st=st;b.fore=fore}})}catch(e){toast('Valet gäller, men kunde inte sparas i Min hälsa just nu')}}
 
 /* ---------- Inställningar → Min hälsa ---------- */
-const hSum=()=>{const u=hUs()[0];return u?`Senast ${hDatum(u.datum)}${vanorNu().length?' · '+pl(vanorNu().length,'kostvana','kostvanor'):''}`:'Anpassa efter en undersökning'};
+const hSum=()=>{const u=hUs()[0],P=HALSA&&HALSA.plan;return u?`Senast ${hDatum(u.datum)}${P&&P.fokus.length?' · '+pl(P.fokus.length,'område','områden'):''}`:'Anpassa efter en undersökning'};
+/* Gäller ändringen fortfarande? Ett gammalt godkännande som man själv har ändrat efteråt visas inte. */
+const hGaller=a=>{const n=hNuv(a);return a.k==='vana'?n:a.k==='stund'?!!n&&n.kind===a.v.kind:jeq(n,a.v)};
+/* Det som gäller nu, i klartext. Planens egen text beskriver bytet ("2 blir 3"). */
+function hGor(a){const n=a.v;switch(a.k){
+  case 'vana':return VANA(n)?kostVana(VANA(n)).t:a.text;
+  case 'strength':return `Styrkepass per vecka: ${n}`;
+  case 'cardio':return `Löppass per vecka: ${n}`;
+  case 'stepGoal':return `${n.toLocaleString('sv-SE')} steg per dag`;
+  case 'moveGoal':return `${n} rörelsepauser per dag`;
+  case 'runStyle':return n==='lugnt'?'Första löppasset i veckan är lugnt och längre':'Första löppasset i veckan är intervaller';
+  default:return a.text}}
+const hOpen=new Set();
+/* Överst det man jobbar med, ett område i taget. Nya förslag visas ett åt gången. Resten ligger hopfällt. */
 function halsaHTML(){if(!SBUSER)return '<p class="small muted" style="margin:0">Kräver inloggning.</p>';if(!HALSA)return '<p class="small muted" style="margin:0">Dina hälsovärden hämtas när du är ansluten.</p>';
-  const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'&&!(a.k==='vana'&&!(VANA(a.v)&&kostVana(VANA(a.v)).ok))):[],ja=P?P.andr.filter(a=>a.st==='ja'):[];
-  const sen=halsaSenaste(),visa=d=>d&&!(sen&&hFelPastar(d,sen.varden))?`<div class="small muted">${esc(d)}</div>`:'';
-  const kort=a=>`<div class="hand"><strong>${esc(a.text)}</strong>${visa(a.d)}${a.k==='vana'&&VANA(a.v)&&kostVana(VANA(a.v)).h!==VANA(a.v).h?`<div class="small muted">${esc(kostVana(VANA(a.v)).h)}</div>`:''}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">Godkänn</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">Hoppa över</button>`:`<span class="small">✓ Godkänd</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">Ångra</button>`}</div></div>`;
+  const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'&&!(a.k==='vana'&&!(VANA(a.v)&&kostVana(VANA(a.v)).ok))):[],ja=P?P.andr.filter(a=>a.st==='ja'&&hGaller(a)):[];
+  const sen=halsaSenaste(),visa=d=>d&&!(sen&&hFelPastar(d,sen.varden))?`<div class="small muted">${esc(d)}</div>`:'',hur=a=>a.k==='vana'&&VANA(a.v)&&kostVana(VANA(a.v)).h!==VANA(a.v).h?`<div class="small muted">${esc(kostVana(VANA(a.v)).h)}</div>`:'';
+  const O=P?[...P.fokus,...[...new Set(ja.map(a=>a.f))].filter(o=>H_FOKUS[o]&&!P.fokus.some(f=>f.o===o)).map(o=>({o,d:''}))]:[];
+  const omr=f=>{const G=ja.filter(a=>a.f===f.o),mat=f.o==='fetter'||f.o==='jamn_energi';
+    return `<details class="kval homr" data-hopen="o-${f.o}" ${hOpen.has('o-'+f.o)?'open':''}><summary><div class="grow"><strong class="small muted">${esc(H_FOKUS[f.o]||'')}</strong>${G.length?G.map(a=>`<div class="hgor">${esc(hGor(a))}</div>`).join(''):'<div class="small muted">Ingen ändring vald</div>'}</div></summary>
+     <div class="stack">${visa(f.d)}${G.map(a=>`<div>${G.length>1?`<strong class="small">${esc(hGor(a))}</strong>`:''}${visa(a.d)}${hur(a)}<button class="linkbtn small tall" type="button" data-hangra="${a.id}">Sluta med det här</button></div>`).join('')}${mat?`<div><button class="btn ghost sm" type="button" data-kostoppna="vanor">${G.some(a=>a.k==='vana')?'Byt kostvanor':'Välj kostvanor'}</button></div>`:''}</div></details>`};
+  const fold=(k,t,d,body,opp)=>`<details class="kval" data-hopen="${k}" ${opp||hOpen.has(k)?'open':''}><summary><span class="grow">${t}<span class="small muted d">${d}</span></span></summary><div class="stack">${body}</div></details>`;
+  const n1=nya[0];
   return `${L.length?'':'<p class="small" style="margin:0">Lägg in en undersökning så läser AI:n av värdena. Du kontrollerar dem och får sedan förslag på träning, kostvanor och vardagsrutiner. Inget ändras förrän du godkänner det.</p>'}
+   ${L.length&&n1?`<div class="hnytt" data-hnytt><strong>${pl(nya.length,'nytt förslag','nya förslag')}</strong><div>${esc(n1.k==='vana'?hGor(n1):n1.text)}</div>${visa(n1.d)}${hur(n1)}<div class="row"><button class="btn sm" type="button" data-hja="${n1.id}">Ja, ändra</button><button class="btn ghost sm" type="button" data-hnej="${n1.id}">Nej tack</button></div></div>`:''}
+   ${L.length&&O.length?`<div class="setfield"><div class="lab">Det här jobbar du med</div><div>${O.map(omr).join('')}</div></div>`:''}
    ${!aiOn()?'<p class="small muted" style="margin:0">AI-hjälpen behöver vara på för att läsa in en undersökning.</p><div><button class="btn ghost sm" type="button" data-haion>Slå på AI-hjälpen</button></div>'
-     :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?'Fortsätt granska':H&&H.steg==='las'?'Läser av…':L.length?'Läs in en till undersökning':'Läs in en undersökning'}</button></div>`}
-   ${L.length?`<div class="setfield"><div class="lab">Mina undersökningar</div><div class="list">${L.map(u=>`<button class="li" type="button" data-hvisa="${esc(u.id)}"><div class="grow"><strong>${esc(u.titel)}</strong><div class="small muted">${esc(hDatum(u.datum))} · ${pl(u.varden.length,'värde','värden')}</div></div></button>`).join('')}</div></div>
-   ${P&&P.fokus.length?`<div class="setfield"><div class="lab">Dina fokusområden</div>${P.fokus.map(f=>`<div class="hand"><strong>${esc(H_FOKUS[f.o]||'')}</strong>${visa(f.d)}</div>`).join('')}</div>`:''}
-   ${nya.length?`<div class="setfield"><div class="lab">Förslag att ta ställning till</div>${nya.map(kort).join('')}</div>`:''}
-   ${ja.length?`<div class="setfield"><div class="lab">Ändringar du har godkänt</div>${ja.map(kort).join('')}</div>`:''}
-   <div class="setfield"><label class="f">Något särskilt du vill förbättra?<input type="text" data-honsk maxlength="300" value="${esc(halsaOnsk)}" autocomplete="off" placeholder="t.ex. jämnare energi på eftermiddagen"></label>
+     :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?'Fortsätt granska':H&&H.steg==='las'?'Läser av…':'Lägg till undersökning eller egen text'}</button></div>`}
+   <div>${L.length?fold('us','Mina undersökningar',`${L.length} sparade, senast ${esc(hDatum(L[0].datum))}`,`<div class="list">${L.map(u=>`<button class="li" type="button" data-hvisa="${esc(u.id)}"><div class="grow"><strong>${esc(u.titel)}</strong><div class="small muted">${esc(hDatum(u.datum))} · ${pl(u.varden.length,'värde','värden')}</div></div></button>`).join('')}</div>`)
+     +fold('forslag','Få nya förslag','Berätta vad du vill förbättra',`<label class="f">Något särskilt du vill förbättra?<input type="text" data-honsk maxlength="300" value="${esc(halsaOnsk)}" autocomplete="off" placeholder="t.ex. jämnare energi på eftermiddagen"></label>
     <div><button class="btn ghost sm" type="button" data-hforslag ${halsaBusy?'disabled':''}>${halsaBusy?'Tar fram förslag…':P?'Ta fram nya förslag':'Ta fram förslag'}</button></div>
-    <p class="small muted" role="status" aria-live="polite" style="margin:0" ${halsaMsg?'':'hidden'}>${esc(halsaMsg)}</p></div>`:''}
-   <div class="setfield"><div class="lab">Kostvanor</div><p class="small muted" style="margin:0">Kostvanor och specialkost väljer du under Kost. Förslagen här tar hänsyn till dina val.</p><div><button class="btn ghost sm" type="button" data-kostoppna>Öppna Kost</button></div></div>
-   <label class="setrow tog"><span>Hälsovärden får skickas till AI-tjänsten<span class="small muted d">Behövs för att läsa in undersökningar och ta fram förslag. Skilt från den vanliga AI-hjälpen.</span></span><input type="checkbox" class="sw" data-hsam ${halsaSamtycke()?'checked':''}></label>
-   <p class="small muted" style="margin:0">Värdena ligger privat i ditt konto. De följer inte med i säkerhetskopian, statistiken eller kretsen. Appen ställer inga diagnoser, och förslagen ersätter inte det du fått veta vid undersökningen.</p>
-   ${L.length?`<div><button class="linkbtn small tall" type="button" data-hrensa>${halsaDel?'Tryck igen för att ta bort allt':'Ta bort alla hälsovärden'}</button></div>`:''}`}
+    <p class="small muted" role="status" aria-live="polite" style="margin:0" ${halsaMsg?'':'hidden'}>${esc(halsaMsg)}</p>`,!P||halsaBusy||halsaMsg):''}
+   ${fold('integritet','Integritet',L.length?'Vad som delas, och ta bort allt':'Vad som delas',`<label class="setrow tog"><span>Hälsovärden får skickas till AI-tjänsten<span class="small muted d">Behövs för att läsa in undersökningar och ta fram förslag. Skilt från den vanliga AI-hjälpen.</span></span><input type="checkbox" class="sw" data-hsam ${halsaSamtycke()?'checked':''}></label>
+   <p class="small muted" style="margin:0">Värdena ligger privat i ditt konto. De följer inte med i säkerhetskopian, statistiken eller kretsen.</p>
+   ${L.length?`<div><button class="linkbtn small tall" type="button" data-hrensa>${halsaDel?'Tryck igen för att ta bort allt':'Ta bort alla hälsovärden'}</button></div>`:''}`)}</div>
+   <p class="small muted" style="margin:0">Appen ställer inga diagnoser, och förslagen ersätter inte det du fått veta vid undersökningen.</p>`}
 function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b));
+  root.querySelectorAll('[data-hopen]').forEach(d=>d.ontoggle=()=>{d.open?hOpen.add(d.dataset.hopen):hOpen.delete(d.dataset.hopen)});
   on('[data-haion]',()=>applySetting('ai',true));on('[data-hstart]',()=>showHalsaLas());on('[data-hforslag]',()=>halsaForslag());
   on('[data-honsk]',x=>{halsaOnsk=x.value},'oninput');on('[data-hvisa]',b=>showUndersokning(b.dataset.hvisa));
   on('[data-hja]',b=>halsaSvar(b.dataset.hja,'ja'));on('[data-hnej]',b=>halsaSvar(b.dataset.hnej,'nej'));on('[data-hangra]',b=>halsaSvar(b.dataset.hangra,'angra'));
