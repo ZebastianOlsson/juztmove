@@ -187,6 +187,7 @@ h3{font-size:18px}
 .setsec{padding:0;--sc:var(--c-o)}.setsec.sec-s{--sc:var(--c-s)}.setsec.sec-r{--sc:var(--c-r)}.setsec.sec-m{--sc:var(--c-m)}.setsec.sec-v{--sc:var(--spot)}
 .setsec>summary::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc)}
 .setsec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;color:var(--ink)}.setsec>summary .grow{flex:1;min-width:0}.setsec .sectitle{color:var(--ink)}.setsec>summary::-webkit-details-marker{display:none}
+.nytt{margin:6px 0 0;padding-left:20px}.nytt li{margin:0 0 6px;line-height:1.45}
 .setsec>summary::after{content:'▾';color:var(--muted);font-size:18px}.setsec[open]>summary::after{content:'▴'}
 .sectitle{font-family:var(--display);font-size:18px;letter-spacing:.02em}
 .secbody{padding:0 16px 16px;gap:16px}
@@ -628,7 +629,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='75f353e9ce';
+const BUILD='public', VERSION='82638ca0bd';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -7289,6 +7290,52 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
   else if(!st.adaptSteps)f=['adaptSteps',1,(EN?"Let the step goal increase at your pace":'Låt stegmålet öka i din takt')];
   return `<div class="note stack" style="gap:8px" data-malhjalp>${L.map(([t,d])=>`<div><strong>${t}</strong><div class="small">${d}</div></div>`).join('')}${f?`<div><button class="btn ghost sm" type="button" data-set="${f[0]}" data-val="${f[1]}">${f[2]}</button></div>`:''}</div>`}
 /* Inställningarna är fliken jag. showSettings() ritar om den (och står kvar på samma ställe) eller byter till den. */
+/* ---------- Nytt i appen ----------
+   Appens uppdateringar, nyast först: [datum eller månad, [en mening per nyhet]]. Bara sådant användaren märker, i vanliga ord.
+   Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
+const NYTT=[
+ ['2026-12-30',[
+  (EN?"PT answers questions about how the app works and opens the right page for you.":'PT svarar på frågor om hur appen fungerar och öppnar rätt sida åt dig.'),
+  (EN?"PT lets you know when the app has noticed a pattern in your training.":'PT säger till när appen har märkt ett mönster i din träning.'),
+  (EN?"My circle is clearer, and you can cheer someone on right in the list.":'Min krets är tydligare, och du kan heja på någon direkt i listan.'),
+  [(EN?"My health has a simpler overview and shows one suggestion at a time.":'Min hälsa har en enklare översikt och visar ett förslag i taget.'),()=>halsaPa()],
+  (EN?"This list of updates to the app.":'Den här listan med appens uppdateringar.')]],
+ ['2026-12-29',[
+  (EN?"New page: PT. Write freely what you want to change and get a suggestion to say yes or no to.":'Ny sida: PT. Skriv fritt vad du vill ändra och få ett förslag att säga ja eller nej till.'),
+  (EN?"New page: Food, with food advice, meal ideas and food habits.":'Ny sida: Kost, med kostråd, måltidsidéer och kostvanor.'),
+  (EN?"Clearer menu: Week and Sessions became Plan, and Me became Settings.":'Tydligare meny: Vecka och Pass blev Plan, och Jag blev Inställningar.'),
+  (EN?"Five ready-made strength plans to choose from: Start, Heavy, Volume, Hybrid and Mix.":'Fem färdiga styrkeupplägg att välja mellan: Start, Tung, Volym, Hybrid och Mix.'),
+  (EN?"Goals for each part of your training, such as getting stronger or more mobile.":'Mål för varje del av träningen, till exempel att öka styrkan eller bli rörligare.'),
+  (EN?"Choose treadmill or outdoors for today’s run.":'Välj löpband eller ute för dagens löppass.'),
+  (EN?"Tap a dotted training term to have it explained.":'Tryck på ett prickat träningsord för att få det förklarat.'),
+  (EN?"Tell us about the app and attach pictures.":'Tyck till om appen och skicka med bilder.')]],
+ ['2026-12-28',[
+  (EN?"The whole app is available in Swedish and English.":'Hela appen finns på svenska och engelska.'),
+  (EN?"An easier start for new users, with the first session right away.":'Enklare start för den som är ny, med första passet direkt.'),
+  (EN?"Choose how you eat and what you avoid, and the food advice adapts.":'Välj hur du äter och vad du undviker, så anpassas kostråden.'),
+  (EN?"More exercises have a figure that shows the movement.":'Fler övningar har en figur som visar rörelsen.')]],
+ ['2026-12-27',[
+  (EN?"A new look with its own colour for each kind of training.":'Nytt utseende med en egen färg för varje sorts träning.'),
+  [(EN?"My health: add a health check and get suggestions based on it.":'Min hälsa: läs in en hälsoundersökning och få förslag utifrån den.'),()=>halsaPa()],
+  (EN?"Running goals with a plan for four weeks at a time.":'Löpmål med en plan på fyra veckor i taget.'),
+  (EN?"Choose whether your strength sessions vary or stay the same every week.":'Välj om styrkepassen ska variera eller vara samma varje vecka.'),
+  (EN?"The app notices patterns in your training and suggests changes.":'Appen märker mönster i din träning och föreslår ändringar.'),
+  (EN?"Choose how much room everyday movement takes up in the app.":'Välj hur stor plats vardagsrörelsen ska ta i appen.'),
+  (EN?"In dumbbell exercises the weight is given per dumbbell.":'I hantelövningar anges vikten per hantel.')]],
+ ['2026-12-08',[
+  (EN?"AI help: describe a session in your own words or with a picture.":'AI-hjälp: beskriv ett pass med egna ord eller en bild.'),
+  (EN?"The screen stays on during runs.":'Skärmen hålls tänd under löppass.')]],
+ ['2026-11',[
+  (EN?"The first version of the app, with strength, running, mobility and everyday movement.":'Första versionen av appen, med styrka, löpning, rörlighet och vardagsrörelse.'),
+  (EN?"Runs with a timer and a pace chart that shows each part.":'Löppass med timer och fartkurva som visar varje del.'),
+  (EN?"Swap, move or skip today’s session with Edit.":'Byt, flytta eller hoppa över dagens pass med Ändra.'),
+  (EN?"Light and dark mode.":'Ljust och mörkt läge.'),
+  (EN?"My circle: cheer each other on to get moving.":'Min krets: heja på varandra att röra på er.')]]
+];
+const NYTT_VISA=1;
+function nyttDatum(k){const m=k.length<8,d=new Date((m?k+'-01':k)+'T12:00:00');return d.toLocaleDateString(LOC,m?{month:'long',year:'numeric'}:{day:'numeric',month:'long',year:'numeric'})}
+function nyttHTML(){const del=([k,L])=>`<div><strong>${nyttDatum(k)}</strong><ul class="nytt">${L.filter(t=>typeof t==='string'||t[1]()).map(t=>`<li>${typeof t==='string'?t:t[0]}</li>`).join('')}</ul></div>`;
+  return NYTT.slice(0,NYTT_VISA).map(del).join('')+`<details class="flerval" data-nyttmer><summary>${EN?`Show older updates`:`Visa äldre uppdateringar`}</summary><div class="stack">${NYTT.slice(NYTT_VISA).map(del).join('')}</div></details>`}
 function showSettings(){
   const same=tab==='jag'&&!document.querySelector('#sheet.open'),y=same?window.scrollY:0;
   if(document.querySelector('#sheet.open'))closeSheet();
@@ -7393,6 +7440,7 @@ function viewJag(){
    ${setSec('u',(EN?"Appearance":'Utseende'),({auto:(EN?"Follows your phone":'Följer telefonen'),light:(EN?"Light":'Ljust'),dark:(EN?"Dark":'Mörkt')})[S.settings.theme||'auto']||(EN?"Follows your phone":'Följer telefonen'),`<div class="setfield"><div class="lab">${EN?`Theme`:`Tema`}</div><div class="seg" role="radiogroup" aria-label="${EN?`Theme`:`Tema`}">${[['auto',(EN?"Auto":'Auto')],['light',(EN?"Light":'Ljust')],['dark',(EN?"Dark":'Mörkt')]].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">${EN?`Auto follows your phone’s setting for light and dark mode.`:`Auto följer telefonens inställning för ljust och mörkt läge.`}</p></div>`)}
    ${aiAvail()?setSec('ai',(EN?"PT and AI help":'PT och AI-hjälp'),aiSetSum(),aiSetHTML())+(SBUSER?setSec('fb',(EN?"Tell us about the app":'Tyck till om appen'),(EN?"Send feedback and see what you’ve sent":'Skicka feedback och se det du har skickat'),`<p class="small muted" style="margin:0">${EN?`Tell us about something that’s wrong or missing. It goes to the person who develops the app.`:`Berätta om något som är fel eller som du saknar. Det går till den som utvecklar appen.`}</p><div class="row"><button class="btn sm" type="button" data-tyck>${EN?`Write feedback`:`Skriv feedback`}</button><button class="btn ghost sm" type="button" data-fblista>${EN?`See what’s been sent`:`Visa det som skickats`}</button></div>`):''):''}
    ${setSec('a',(EN?"The app":'Appen'),aSum,app)}
+   ${setSec('nytt',(EN?"What’s new":'Nytt i appen'),'Senast uppdaterad '+nyttDatum(NYTT[0][0]),nyttHTML())}
    ${setSec('dbg',(EN?"Troubleshooting":'Felsökning'),TAPDBG.length?TAPDBG.length+(EN?" taps in the log":' tryck i loggen'):(EN?"Empty log":'Tom logg'),tapDbgHTML())}
    ${seqHistHTML()}
    <p class="small muted num" style="text-align:center;margin:8px 0 0">${EN?`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`:`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`}</p>
@@ -8076,6 +8124,7 @@ const PT_GUIDE={
  pt:['',(EN?"The PT page: you write what you want to change, which session you did, which session you want, or a question about your training or the app. The PT makes a suggestion and nothing changes until you tap “Yes, change it”. You can adjust a suggestion by replying. The latest changes can be undone under “Latest changes” on the PT page. “Add picture” reads a training session from a picture. The PT is an AI and can be wrong.":'PT-sidan: man skriver vad man vill ändra, vilket pass man gjort, vilket pass man vill ha eller en fråga om träningen eller appen. PT:n lägger fram ett förslag och inget ändras förrän man trycker på ”Ja, ändra”. Ett förslag går att justera genom att svara. De senaste ändringarna ångras under ”Senast ändrat” på PT-sidan. ”Läs in bild” läser av ett träningspass på bild. PT:n är en AI och kan ha fel.'),null],
  feedback:[(EN?"Tell us about the app":'Tyck till om appen'),(EN?"Faults in the app or wishes are sent with “Write feedback”, at the bottom of the PT page or under Settings, “Tell us about the app”. You can include pictures.":'Fel i appen eller önskemål skickas med ”Skriv feedback”, längst ner på PT-sidan eller under Inställningar, ”Tyck till om appen”. Det går att skicka med bilder.'),()=>ptDel('fb')],
  appen:[(EN?"The app":'Appen'),(EN?"Settings, “The app”: “Check-in” (a few short questions about how training feels, which can lead to suggestions), “Sound”, account and “Log out”, “Load programme file” for your own training programme, “Backup” with “Copy all data”, “Add the app to your home screen” and “Redo the questions”, which gives a new weekly schedule while your log stays. Forgotten password: log out and tap “Forgot password?”.":'Inställningar, ”Appen”: ”Avstämning” (några korta frågor om hur träningen känns, som kan ge förslag), ”Ljud”, konto och ”Logga ut”, ”Läs in programfil” för ett eget träningsprogram, ”Säkerhetskopia” med ”Kopiera all data”, ”Lägg appen på hemskärmen” och ”Gör om frågorna”, som ger ett nytt veckoschema medan loggen ligger kvar. Glömt lösenord: logga ut och tryck på ”Glömt lösenordet?”.'),()=>ptDel('a')],
+ nytt:[(EN?"What’s new":'Nytt i appen'),(EN?"Settings, “What’s new”, is a list of the app’s updates, latest first. Older ones are under “Show older updates”.":'Inställningar, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”.'),()=>ptDel('nytt')],
  konto:[(EN?"The app":'Appen'),(EN?"If you are logged in, your training is saved in your account and follows you between devices. Log in with the same email on the new phone. Without an account everything is saved only on the phone. When there is a new version the app shows it, and you reload. There is no button for deleting your account, you ask for that with “Write feedback”.":'Är man inloggad sparas träningen i kontot och följer med mellan enheter. Logga in med samma e-post på den nya telefonen. Utan konto sparas allt bara på telefonen. När en ny version finns visas det i appen, och då laddar man om. Det finns ingen knapp för att ta bort kontot, det ber man om med ”Skriv feedback”.'),()=>ptDel('a')],
  saknas:['',(EN?"These are not in the app: push notifications, connection to a watch, heart rate strap or the phone’s health app, automatic step counting, GPS and maps, calorie counting, a food diary, leaderboards and payment.":'Det här finns inte i appen: pushnotiser, koppling till klocka, pulsband eller telefonens hälsoapp, automatisk stegräkning, GPS och karta, kaloriräkning, matdagbok, topplistor och betalning.'),null]
 };

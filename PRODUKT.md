@@ -108,6 +108,7 @@ Gäller allt som byggs med AI framöver.
 - Sex knappar: Idag, Kost, Plan, PT, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
 - Det man ska göra ligger överst på sidan: Starta passet på Idag, dagens kostvanor på Kost, veckan på Plan, skrivrutan på PT. Detaljer går att fälla ut.
 - Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
+- Inställningar → Nytt i appen är en lista med appens uppdateringar (`NYTT`), nyast först. En kort mening per nyhet i vanliga ord, det senaste datumet syns och äldre ligger bakom en knapp. Ingen prick och ingen ruta som säger till.
 
 ### PT
 - Man skriver fritt om träning, mat eller annat, och får ett förslag. Ett förslag går att svara på med egna ord, och då kommer ett nytt helt förslag i stället. Det är ingen öppen chatt. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.

@@ -7,6 +7,8 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 
 När en funktion, sida eller knapp läggs till eller ändras: uppdatera `PT_GUIDE` i `src/index.src.html` samtidigt. Det är allt PT:n vet om appen. Kör `node tests/ptguide.test.js` före varje push.
 
+När en ändring märks för användaren: lägg till en kort mening överst i `NYTT` i `src/index.src.html` (och engelskan i `src/en.json`) under dagens datum. Det är listan under Inställningar → Nytt i appen. Rättningar och sådant som bara syns i koden tas inte med.
+
 ## Filer
 - `src/index.src.html` – **källkoden. Ändra bara här.** Innehåller platshållarna `__BUILD__`, `__LIBRARY__`, `__PUBLIC_HEAD__`, `__VERSION__`.
 - `src/build.py` – bygger `index.html` i roten. Kör `python src/build.py` efter varje ändring och committa både källan och `index.html`.
