@@ -70,7 +70,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await p.evaluate(() => { S.settings.minutes = 60; render() }); await p.click('[data-ptangra]'); await p.waitForTimeout(100);
     const a = await p.evaluate(() => ({ s: S.settings.strength, c: S.settings.cardio, m: S.settings.minutes, w: S.settings.weekPlan, k: KOST.ater + KOST.undvik.join(), t: document.querySelector('#toast').textContent }));
     ok(a.s === 3 && a.c === 2 && !a.w && a.k === 'alltlaktos' && a.m === 60 && /sedan dess är kvar/.test(a.t), `${scheme}: ångra lägger tillbaka allt utom det man själv ändrat sedan`);
-    ok(await p.evaluate(f => { const a = JSON.parse(f), H = ['ptHist', 'seq', 'seqLog', 'genCur', 'minutes', 'genPeek', 'genOrig', 'splitIdx']; return Object.keys(a).filter(k => !H.includes(k) && !jeq(a[k], S.settings[k] ?? null)).join() }, fore) === '', `${scheme}: övriga inställningar är som före`);
+    ok(await p.evaluate(f => { const a = JSON.parse(f), H = ['ptHist', 'seq', 'seqLog', 'genCur', 'minutes', 'genPeek', 'genOrig', 'splitIdx']; if (a.lar) a.lar.plan = (S.settings.lar || {}).plan; /* när schemat senast ändrades */ return Object.keys(a).filter(k => !H.includes(k) && !jeq(a[k], S.settings[k] ?? null)).join() }, fore) === '', `${scheme}: övriga inställningar är som före`);
     slut(errs, 'förslag ' + scheme); await ctx.close() }
 
   /* 3. Varje ändring i listan går att visa och utföra */
