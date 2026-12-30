@@ -151,6 +151,7 @@ Gäller allt som byggs med AI framöver.
 - Appen räknar ut om ett värde ligger över, under eller inom referensen. En AI-text som säger något annat visas inte.
 - AI väljer bara bland ändringar som appen själv har räknat fram. Varje ändring godkänns för sig och går att ångra.
 - Hälsovärden ligger i en egen rad (`doc='halsa'`), aldrig i inställningar, lokal lagring, säkerhetskopia, statistik eller krets.
+- Sidan visar överst det man jobbar med, område för område, och bara ändringar som fortfarande gäller. Nya förslag visas ett åt gången. Knappen för att lägga till en undersökning eller egen text syns alltid, resten är hopfällt.
 - Kostvanor som föreslås följer valen under Kost, se nedan.
 - Delen är avstängd som förval (`settings.halsaPa`) och ska inte öppnas för andra innan det är prövat om den räknas som medicinteknisk produkt.
 

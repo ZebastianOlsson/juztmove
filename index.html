@@ -125,6 +125,8 @@ h3{font-size:18px}
 .kval{border-top:1px solid var(--line)}.kval>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;color:var(--ink);font-size:15px}.kval>summary .grow{flex:1}.kval>summary .d{display:block}.kval>summary::after{content:'▾';color:var(--muted)}.kval[open]>summary::after{content:'▴'}.kval>.stack{padding-bottom:14px}
 .kostrad{padding-top:12px;border-top:1px solid var(--line)}
 .hand{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.homr:first-child{border-top:0}.homr>summary{padding:12px 0}.homr .hgor{display:flex;gap:8px;margin-top:4px;font-size:16px;line-height:1.35}.homr .hgor::before{content:'✓';color:var(--spot);font-weight:700}
+.hnytt{background:var(--h0);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .hbar{height:8px;border-radius:999px;background:var(--h0);overflow:hidden}.hbar i{display:block;height:100%;background:var(--spot)}
 .hfiler{display:flex;flex-direction:column;gap:10px;margin-top:8px;overflow-wrap:anywhere}
 .filebtn.disabled{opacity:.6;pointer-events:none}
@@ -615,7 +617,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='13a5c64fd3';
+const BUILD='public', VERSION='f8de067678';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -8724,7 +8726,7 @@ function showHalsaLas(){if(H&&(H.steg==='las'||H.steg==='granska'))return H.steg
   H={steg:'valj',filer:[],on:new Set(['matvarden']),msg:'',text:''};aiKvotLoad();renderHalsaValj()}
 function renderHalsaValj(){const D=H;if(!D)return;const har=H_DELAR.map(d=>[d,D.filer.filter(f=>f.del===d[0])]).filter(x=>x[1].length);
   const valda=D.filer.filter(f=>D.on.has(f.del)),ej=valda.some(f=>f.typ!=='text'),sam=halsaSamtycke(),nagot=!!(har.length||D.text.trim()),lokalt=valda.some(f=>f.data),ai=hBehovAI(D);
-  openSheet(`<header class="top"><div><div class="date">${EN?`My health`:`Min hälsa`}</div><h1 class="h1sm">${EN?`Load a check-up`:`Läs in en undersökning`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
+  openSheet(`<header class="top"><div><div class="date">${EN?`My health`:`Min hälsa`}</div><h1 class="h1sm">${EN?`Add a check-up or your own text`:`Lägg till undersökning eller egen text`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
    <div class="stack" data-hsheet><section class="card stack"><h3>${EN?`Write it yourself`:`Skriv själv`}</h3><label class="f"><span class="small">${EN?`For example test results you have on paper, advice you were given or how you feel day to day`:`Till exempel provsvar du har på papper, råd du fått eller hur du mår i vardagen`}</span><textarea class="hegen" rows="4" maxlength="${H_EGEN_MAX}" data-hegen placeholder="${EN?`e.g. LDL 3.4 in March. I sleep badly and get tired in the afternoon.`:`t.ex. LDL 3,4 i mars. Jag sover dåligt och är trött på eftermiddagen.`}" ${D.busy?'disabled':''}>${tesc(D.text)}</textarea></label></section>
    <section class="card stack"><h3>${EN?`Choose files`:`Välj filer`}</h3><p class="small muted" style="margin:0">${EN?`A PDF, a data file, an image or a full export as a zip file. The file opens on your device and nothing is sent yet.`:`En PDF, en datafil, en bild eller en hel export som zip-fil. Filen öppnas på enheten och inget skickas än.`}</p>
      <label class="btn ghost sm filebtn${D.busy?' disabled':''}">${D.busy?(EN?"Opening the files…":'Öppnar filerna…'):D.filer.length?(EN?"Add more files":'Lägg till fler filer'):(EN?"Choose files":'Välj filer')}<input type="file" multiple data-hfil ${D.busy?'disabled':''}></label>
@@ -8853,7 +8855,7 @@ function halsaUnderlag(onskemal){const A=halsaSenaste(),st=S.settings;if(!A)retu
   return {lista,A,U:{varden:A.varden.slice(0,120).map(({x,u,gammal})=>{const f=hForra(u,x);return {namn:x.n.slice(0,80),varde:(hVarde(x)+(gammal?` (mätt ${u.datum.slice(0,4)})`:'')).slice(0,110),ref:(hRef(x)+(hLage(x)?`, värdet är ${hLage(x)}${hLage(x)==='inom'?'':' referensen'}`:'')).slice(0,60),grupp:x.g,forra:f?`${hVarde(f.x)} (${f.datum.slice(0,4)})`.slice(0,110):null}}),
     rad:A.rad.map(r=>r.t.slice(0,200)).slice(0,40),nu,andringar:lista.map(a=>({id:a.id,text:a.text.slice(0,200)})),onskemal:String(onskemal||'').trim().slice(0,300)}}}
 async function halsaForslag(){if(halsaBusy||!HALSA||!HALSA.us.length)return;halsaMsg='';
-  if(!halsaSamtycke()||!aiReady()){halsaMsg=!aiReady()?(EN?"Turn on AI help to get suggestions.":'Slå på AI-hjälpen för att få förslag.'):(EN?"Approve sending your health values to the AI service to get suggestions.":'Godkänn att hälsovärdena får skickas till AI-tjänsten för att få förslag.');return showSettings()}
+  if(!halsaSamtycke()||!aiReady()){if(!halsaSamtycke())hOpen.add('integritet');halsaMsg=!aiReady()?(EN?"Turn on AI help to get suggestions.":'Slå på AI-hjälpen för att få förslag.'):(EN?"Approve sending your health values to the AI service to get suggestions.":'Godkänn att hälsovärdena får skickas till AI-tjänsten för att få förslag.');return showSettings()}
   const X=halsaUnderlag(halsaOnsk);halsaBusy=true;if(tab==='jag')showSettings();let r=null,fel=null;
   try{r=await aiCall('foresla_halsa',X.U,80000)}catch(e){fel=(e&&e.fel)||'serverfel'}
   const src=JSON.stringify(X.U),txt=(t,alt)=>aiTextOk(t,src)&&!hFelPastar(t,X.A.varden)?String(t).trim():alt;
@@ -8872,33 +8874,51 @@ async function halsaSvar(id,vad){if(halsaBusy)return;const a=HALSA&&HALSA.plan&&
     st='ja'}
   else if(vad==='nej')st='nej';
   else if(vad==='angra'){const nu=hNuv(a),kvar=a.k==='vana'?nu:jeq(nu,a.v);
-    if(kvar){if(a.k==='vana'){if(!fore)vanaSet(a.v,false)}else if(a.k==='stund'){S.settings.anchors=[...anchors().filter(x=>x.id!==a.v.id),...(fore?[fore]:[])];markDirty('settings')}else if(fore==null){delete S.settings[a.k];markDirty('settings')}else applySetting(a.k,fore,true)}
+    if(kvar){if(a.k==='vana')vanaSet(a.v,false);else if(a.k==='stund'){S.settings.anchors=[...anchors().filter(x=>x.id!==a.v.id),...(fore?[fore]:[])];markDirty('settings')}else if(fore==null){delete S.settings[a.k];markDirty('settings')}else applySetting(a.k,fore,true)}
     else toast((EN?"The setting has been changed since then and is left as it is":'Inställningen har ändrats sedan dess och får vara som den är'));
-    st='ny'}
+    st='nej';if(kvar)toastUndo((EN?"The change is removed":'Ändringen är borttagen'),()=>halsaSvar(id,'ja'))}
   a.st=st;a.fore=fore;showSettings();
   try{await halsaSpara(h=>{const b=h.plan&&h.plan.andr.find(x=>x.id===id);if(b){b.st=st;b.fore=fore}})}catch(e){toast((EN?"Your choice applies, but couldn’t be saved in My health right now":'Valet gäller, men kunde inte sparas i Min hälsa just nu'))}}
 
 /* ---------- Inställningar → Min hälsa ---------- */
-const hSum=()=>{const u=hUs()[0];return u?`${EN?`Latest ${hDatum(u.datum)}${vanorNu().length?' · '+pl(vanorNu().length,(EN?"food habit":'kostvana'),(EN?"food habits":'kostvanor')):''}`:`Senast ${hDatum(u.datum)}${vanorNu().length?' · '+pl(vanorNu().length,(EN?"food habit":'kostvana'),(EN?"food habits":'kostvanor')):''}`}`:(EN?"Adapt to a check-up":'Anpassa efter en undersökning')};
+const hSum=()=>{const u=hUs()[0],P=HALSA&&HALSA.plan;return u?`${EN?`Latest ${hDatum(u.datum)}${P&&P.fokus.length?' · '+pl(P.fokus.length,(EN?"area":'område'),(EN?"areas":'områden')):''}`:`Senast ${hDatum(u.datum)}${P&&P.fokus.length?' · '+pl(P.fokus.length,(EN?"area":'område'),(EN?"areas":'områden')):''}`}`:(EN?"Adapt to a check-up":'Anpassa efter en undersökning')};
+/* Gäller ändringen fortfarande? Ett gammalt godkännande som man själv har ändrat efteråt visas inte. */
+const hGaller=a=>{const n=hNuv(a);return a.k==='vana'?n:a.k==='stund'?!!n&&n.kind===a.v.kind:jeq(n,a.v)};
+/* Det som gäller nu, i klartext. Planens egen text beskriver bytet ("2 blir 3"). */
+function hGor(a){const n=a.v;switch(a.k){
+  case 'vana':return VANA(n)?kostVana(VANA(n)).t:a.text;
+  case 'strength':return `${EN?`Strength sessions per week: ${n}`:`Styrkepass per vecka: ${n}`}`;
+  case 'cardio':return `${EN?`Runs per week: ${n}`:`Löppass per vecka: ${n}`}`;
+  case 'stepGoal':return `${EN?`${n.toLocaleString(LOC)} steps a day`:`${n.toLocaleString(LOC)} steg per dag`}`;
+  case 'moveGoal':return `${EN?`${n} movement breaks a day`:`${n} rörelsepauser per dag`}`;
+  case 'runStyle':return n==='lugnt'?(EN?"The first run of the week is easy and longer":'Första löppasset i veckan är lugnt och längre'):(EN?"The first run of the week is intervals":'Första löppasset i veckan är intervaller');
+  default:return a.text}}
+const hOpen=new Set();
+/* Överst det man jobbar med, ett område i taget. Nya förslag visas ett åt gången. Resten ligger hopfällt. */
 function halsaHTML(){if(!SBUSER)return (EN?"<p class=\"small muted\" style=\"margin:0\">Requires login.</p>":'<p class="small muted" style="margin:0">Kräver inloggning.</p>');if(!HALSA)return (EN?"<p class=\"small muted\" style=\"margin:0\">Your health values load when you are online.</p>":'<p class="small muted" style="margin:0">Dina hälsovärden hämtas när du är ansluten.</p>');
-  const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'&&!(a.k==='vana'&&!(VANA(a.v)&&kostVana(VANA(a.v)).ok))):[],ja=P?P.andr.filter(a=>a.st==='ja'):[];
-  const sen=halsaSenaste(),visa=d=>d&&!(sen&&hFelPastar(d,sen.varden))?`<div class="small muted">${tesc(d)}</div>`:'';
-  const kort=a=>`<div class="hand"><strong>${tesc(a.text)}</strong>${visa(a.d)}${a.k==='vana'&&VANA(a.v)&&kostVana(VANA(a.v)).h!==VANA(a.v).h?`<div class="small muted">${tesc(kostVana(VANA(a.v)).h)}</div>`:''}<div class="row">${a.st==='ny'?`<button class="btn sm" type="button" data-hja="${a.id}">${EN?`Approve`:`Godkänn`}</button><button class="btn ghost sm" type="button" data-hnej="${a.id}">${EN?`Skip`:`Hoppa över`}</button>`:`<span class="small">${EN?`✓ Approved`:`✓ Godkänd`}</span><button class="linkbtn small tall" type="button" data-hangra="${a.id}">${EN?`Undo`:`Ångra`}</button>`}</div></div>`;
+  const L=hUs(),P=HALSA.plan,nya=P?P.andr.filter(a=>a.st==='ny'&&!(a.k==='vana'&&!(VANA(a.v)&&kostVana(VANA(a.v)).ok))):[],ja=P?P.andr.filter(a=>a.st==='ja'&&hGaller(a)):[];
+  const sen=halsaSenaste(),visa=d=>d&&!(sen&&hFelPastar(d,sen.varden))?`<div class="small muted">${tesc(d)}</div>`:'',hur=a=>a.k==='vana'&&VANA(a.v)&&kostVana(VANA(a.v)).h!==VANA(a.v).h?`<div class="small muted">${tesc(kostVana(VANA(a.v)).h)}</div>`:'';
+  const O=P?[...P.fokus,...[...new Set(ja.map(a=>a.f))].filter(o=>H_FOKUS[o]&&!P.fokus.some(f=>f.o===o)).map(o=>({o,d:''}))]:[];
+  const omr=f=>{const G=ja.filter(a=>a.f===f.o),mat=f.o==='fetter'||f.o==='jamn_energi';
+    return `<details class="kval homr" data-hopen="o-${f.o}" ${hOpen.has('o-'+f.o)?'open':''}><summary><div class="grow"><strong class="small muted">${tesc(H_FOKUS[f.o]||'')}</strong>${G.length?G.map(a=>`<div class="hgor">${tesc(hGor(a))}</div>`).join(''):(EN?"<div class=\"small muted\">No change chosen</div>":'<div class="small muted">Ingen ändring vald</div>')}</div></summary>
+     <div class="stack">${visa(f.d)}${G.map(a=>`<div>${G.length>1?`<strong class="small">${tesc(hGor(a))}</strong>`:''}${visa(a.d)}${hur(a)}<button class="linkbtn small tall" type="button" data-hangra="${a.id}">${EN?`Stop doing this`:`Sluta med det här`}</button></div>`).join('')}${mat?`<div><button class="btn ghost sm" type="button" data-kostoppna="vanor">${G.some(a=>a.k==='vana')?(EN?"Change food habits":'Byt kostvanor'):(EN?"Choose food habits":'Välj kostvanor')}</button></div>`:''}</div></details>`};
+  const fold=(k,t,d,body,opp)=>`<details class="kval" data-hopen="${k}" ${opp||hOpen.has(k)?'open':''}><summary><span class="grow">${t}<span class="small muted d">${d}</span></span></summary><div class="stack">${body}</div></details>`;
+  const n1=nya[0];
   return `${L.length?'':(EN?"<p class=\"small\" style=\"margin:0\">Add a check-up and the AI reads the values. You check them and then get suggestions for training, food habits and everyday routines. Nothing changes until you approve it.</p>":'<p class="small" style="margin:0">Lägg in en undersökning så läser AI:n av värdena. Du kontrollerar dem och får sedan förslag på träning, kostvanor och vardagsrutiner. Inget ändras förrän du godkänner det.</p>')}
+   ${L.length&&n1?`<div class="hnytt" data-hnytt><strong>${pl(nya.length,(EN?"new suggestion":'nytt förslag'),(EN?"new suggestions":'nya förslag'))}</strong><div>${tesc(n1.k==='vana'?hGor(n1):n1.text)}</div>${visa(n1.d)}${hur(n1)}<div class="row"><button class="btn sm" type="button" data-hja="${n1.id}">${EN?`Yes, change it`:`Ja, ändra`}</button><button class="btn ghost sm" type="button" data-hnej="${n1.id}">${EN?`No thanks`:`Nej tack`}</button></div></div>`:''}
+   ${L.length&&O.length?`<div class="setfield"><div class="lab">${EN?`What you are working on`:`Det här jobbar du med`}</div><div>${O.map(omr).join('')}</div></div>`:''}
    ${!aiOn()?(EN?"<p class=\"small muted\" style=\"margin:0\">AI help needs to be on to load a check-up.</p><div><button class=\"btn ghost sm\" type=\"button\" data-haion>Turn on AI help</button></div>":'<p class="small muted" style="margin:0">AI-hjälpen behöver vara på för att läsa in en undersökning.</p><div><button class="btn ghost sm" type="button" data-haion>Slå på AI-hjälpen</button></div>')
-     :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?(EN?"Continue reviewing":'Fortsätt granska'):H&&H.steg==='las'?(EN?"Reading…":'Läser av…'):L.length?(EN?"Load another check-up":'Läs in en till undersökning'):(EN?"Load a check-up":'Läs in en undersökning')}</button></div>`}
-   ${L.length?`<div class="setfield"><div class="lab">${EN?`My check-ups`:`Mina undersökningar`}</div><div class="list">${L.map(u=>`<button class="li" type="button" data-hvisa="${esc(u.id)}"><div class="grow"><strong>${tesc(u.titel)}</strong><div class="small muted">${tesc(hDatum(u.datum))} · ${pl(u.varden.length,(EN?"value":'värde'),(EN?"values":'värden'))}</div></div></button>`).join('')}</div></div>
-   ${P&&P.fokus.length?`<div class="setfield"><div class="lab">${EN?`Your focus areas`:`Dina fokusområden`}</div>${P.fokus.map(f=>`<div class="hand"><strong>${tesc(H_FOKUS[f.o]||'')}</strong>${visa(f.d)}</div>`).join('')}</div>`:''}
-   ${nya.length?`<div class="setfield"><div class="lab">${EN?`Suggestions to decide on`:`Förslag att ta ställning till`}</div>${nya.map(kort).join('')}</div>`:''}
-   ${ja.length?`<div class="setfield"><div class="lab">${EN?`Changes you have approved`:`Ändringar du har godkänt`}</div>${ja.map(kort).join('')}</div>`:''}
-   <div class="setfield"><label class="f">${EN?`Anything in particular you want to improve?`:`Något särskilt du vill förbättra?`}<input type="text" data-honsk maxlength="300" value="${esc(halsaOnsk)}" autocomplete="off" placeholder="${EN?`e.g. steadier energy in the afternoon`:`t.ex. jämnare energi på eftermiddagen`}"></label>
+     :`<div><button class="btn sm" type="button" data-hstart>${H&&H.steg==='granska'?(EN?"Continue reviewing":'Fortsätt granska'):H&&H.steg==='las'?(EN?"Reading…":'Läser av…'):(EN?"Add a check-up or your own text":'Lägg till undersökning eller egen text')}</button></div>`}
+   <div>${L.length?fold('us',(EN?"My check-ups":'Mina undersökningar'),`${EN?`${L.length} saved, latest ${tesc(hDatum(L[0].datum))}`:`${L.length} sparade, senast ${tesc(hDatum(L[0].datum))}`}`,`<div class="list">${L.map(u=>`<button class="li" type="button" data-hvisa="${esc(u.id)}"><div class="grow"><strong>${tesc(u.titel)}</strong><div class="small muted">${tesc(hDatum(u.datum))} · ${pl(u.varden.length,(EN?"value":'värde'),(EN?"values":'värden'))}</div></div></button>`).join('')}</div>`)
+     +fold('forslag',(EN?"Get new suggestions":'Få nya förslag'),(EN?"Tell us what you want to improve":'Berätta vad du vill förbättra'),`<label class="f">${EN?`Anything in particular you want to improve?`:`Något särskilt du vill förbättra?`}<input type="text" data-honsk maxlength="300" value="${esc(halsaOnsk)}" autocomplete="off" placeholder="${EN?`e.g. steadier energy in the afternoon`:`t.ex. jämnare energi på eftermiddagen`}"></label>
     <div><button class="btn ghost sm" type="button" data-hforslag ${halsaBusy?'disabled':''}>${halsaBusy?(EN?"Working out suggestions…":'Tar fram förslag…'):P?(EN?"Get new suggestions":'Ta fram nya förslag'):(EN?"Get suggestions":'Ta fram förslag')}</button></div>
-    <p class="small muted" role="status" aria-live="polite" style="margin:0" ${halsaMsg?'':'hidden'}>${tesc(halsaMsg)}</p></div>`:''}
-   <div class="setfield"><div class="lab">${EN?`Food habits`:`Kostvanor`}</div><p class="small muted" style="margin:0">${EN?`You choose food habits and special diets under Food. The suggestions here take your choices into account.`:`Kostvanor och specialkost väljer du under Kost. Förslagen här tar hänsyn till dina val.`}</p><div><button class="btn ghost sm" type="button" data-kostoppna>${EN?`Open Food`:`Öppna Kost`}</button></div></div>
-   <label class="setrow tog"><span>${EN?`Health values may be sent to the AI service`:`Hälsovärden får skickas till AI-tjänsten`}<span class="small muted d">${EN?`Needed to load check-ups and work out suggestions. Separate from the regular AI help.`:`Behövs för att läsa in undersökningar och ta fram förslag. Skilt från den vanliga AI-hjälpen.`}</span></span><input type="checkbox" class="sw" data-hsam ${halsaSamtycke()?'checked':''}></label>
-   <p class="small muted" style="margin:0">${EN?`The values are private in your account. They aren’t included in backups, statistics or your circle. The app makes no diagnoses, and the suggestions don’t replace what you were told at your check-up.`:`Värdena ligger privat i ditt konto. De följer inte med i säkerhetskopian, statistiken eller kretsen. Appen ställer inga diagnoser, och förslagen ersätter inte det du fått veta vid undersökningen.`}</p>
-   ${L.length?`<div><button class="linkbtn small tall" type="button" data-hrensa>${halsaDel?(EN?"Tap again to remove everything":'Tryck igen för att ta bort allt'):(EN?"Remove all health values":'Ta bort alla hälsovärden')}</button></div>`:''}`}
+    <p class="small muted" role="status" aria-live="polite" style="margin:0" ${halsaMsg?'':'hidden'}>${tesc(halsaMsg)}</p>`,!P||halsaBusy||halsaMsg):''}
+   ${fold('integritet',(EN?"Privacy":'Integritet'),L.length?(EN?"What is shared, and remove everything":'Vad som delas, och ta bort allt'):(EN?"What is shared":'Vad som delas'),`<label class="setrow tog"><span>${EN?`Health values may be sent to the AI service`:`Hälsovärden får skickas till AI-tjänsten`}<span class="small muted d">${EN?`Needed to load check-ups and work out suggestions. Separate from the regular AI help.`:`Behövs för att läsa in undersökningar och ta fram förslag. Skilt från den vanliga AI-hjälpen.`}</span></span><input type="checkbox" class="sw" data-hsam ${halsaSamtycke()?'checked':''}></label>
+   <p class="small muted" style="margin:0">${EN?`The values are private in your account. They aren’t included in backups, statistics or your circle.`:`Värdena ligger privat i ditt konto. De följer inte med i säkerhetskopian, statistiken eller kretsen.`}</p>
+   ${L.length?`<div><button class="linkbtn small tall" type="button" data-hrensa>${halsaDel?(EN?"Tap again to remove everything":'Tryck igen för att ta bort allt'):(EN?"Remove all health values":'Ta bort alla hälsovärden')}</button></div>`:''}`)}</div>
+   <p class="small muted" style="margin:0">${EN?`The app makes no diagnoses, and the suggestions don’t replace what you were told at your check-up.`:`Appen ställer inga diagnoser, och förslagen ersätter inte det du fått veta vid undersökningen.`}</p>`}
 function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b));
+  root.querySelectorAll('[data-hopen]').forEach(d=>d.ontoggle=()=>{d.open?hOpen.add(d.dataset.hopen):hOpen.delete(d.dataset.hopen)});
   on('[data-haion]',()=>applySetting('ai',true));on('[data-hstart]',()=>showHalsaLas());on('[data-hforslag]',()=>halsaForslag());
   on('[data-honsk]',x=>{halsaOnsk=x.value},'oninput');on('[data-hvisa]',b=>showUndersokning(b.dataset.hvisa));
   on('[data-hja]',b=>halsaSvar(b.dataset.hja,'ja'));on('[data-hnej]',b=>halsaSvar(b.dataset.hnej,'nej'));on('[data-hangra]',b=>halsaSvar(b.dataset.hangra,'angra'));
