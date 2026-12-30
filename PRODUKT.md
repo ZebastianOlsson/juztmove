@@ -157,6 +157,13 @@ Gäller allt som byggs med AI framöver.
 - Glömt lösenord skickar inget mejl från Supabase, utan öppnar Kontakt ifyllt. Den som sköter appen ger ett tillfälligt lösenord och skickar det bara till kontots egen e-post. Byt lösenord finns under Konto och kräver det nuvarande.
 - Man ser och raderar sin egen feedback under Inställningar. Feedback och sparade PT-texter raderas efter 12 månader.
 
+### Vilka funktioner som används
+- Appen räknar vilka sidor och funktioner som används, för att kunna prioritera utvecklingen. Bara för den som har sagt ja. Frågan ställs en gång på Idag, under dagens pass, tidigast dagen efter Kom igång och bara när Idag inte frågar något annat. Valet ändras under Inställningar, PT och AI (`settings.stats`).
+- Räknas: funktion, steg och datum, högst en gång per dag. Räknas aldrig: text, vikter, matval, svar, besvär, skäl till en lugn period eller något i Min hälsa.
+- Det slumpade id:t finns bara på enheten, aldrig i kontot. Rader äldre än 12 månader raderas.
+- Siffrorna visar hur många som använder en funktion, inte antal tryck. De finns under Inställningar, Hjälp och kontakt, Så används appen, och syns bara för konton i tabellen `utvecklare`. Servern lämnar bara ut färdiga antal.
+- **En ny funktion ska få en rad i `ANV`** i samma ändring. Koderna är nycklar i databasen och byts aldrig.
+
 ### Schemat under Plan
 - Plan → Schema visar all träning användaren har valt: veckan dag för dag, nästa vecka och ett kort per träningsform (styrka, löpning, rörlighet) med nästa pass och planen. En form som inte finns i schemat visas inte. De senaste fyra veckorna per träningsform ligger under Framsteg.
 - Kommande pass är samma som på Idag (`comingPass()`). Kommande löppass kommer ur planen när ett löpmål är valt, annars är bara det närmaste känt.

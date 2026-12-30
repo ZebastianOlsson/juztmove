@@ -15,7 +15,7 @@ När en ändring märks för användaren: lägg till en kort mening överst i `N
 - `src/i18n.py`, `src/en.json` – engelskan. Appen skrivs på svenska i `index.src.html`, och bygget lägger in den engelska texten bredvid. Se Språk nedan.
 - `index.html`, `version.json` – genererade, ändra aldrig för hand. `version.json` är versionssträngen som appen jämför mot för att visa "Ny version finns".
 - `config.js` – Supabase-URL och publishable key (publik nyckel, får ligga här). Ändra inte.
-- `supabase/` – SQL och serverfunktioner (`functions/ai`, `functions/feedback`). `pt.sql` är tabellerna för PT-texter och feedback. Ändringar här måste också läggas in i Supabase, push räcker inte. E-postadresser och nycklar ligger bara där, som hemligheter.
+- `supabase/` – SQL och serverfunktioner (`functions/ai`, `functions/feedback`). `pt.sql` är tabellerna för PT-texter och feedback, `statistik.sql` är användningsstatistiken. Ändringar här måste också läggas in i Supabase, push räcker inte. E-postadresser och nycklar ligger bara där, som hemligheter.
 - `sw.js` – service worker. Höj `CACHE`-versionen när ikoner, manifest eller typsnitt ändras.
 - `fonts/` – Manrope (700/800) och IBM Plex Sans (400/500/600) som woff2, laddas med `@font-face` (inga externa typsnitt).
 - `icons/`, `manifest.webmanifest` – appikon "Stegen" – två skutt i en linje (papper) och en solgul punkt på svart (`icons/logo.svg`).

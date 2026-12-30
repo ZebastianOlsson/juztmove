@@ -18,7 +18,7 @@ const PT_SVAR = (net, U) => { const t = net.ptTyp, x = { andringar: [], logg: nu
 /* net.ai: svar från serverfunktionen – objekt eller funktion (uppgift, underlag) => {status, body, raw, abort}. */
 function makeOpen(browser, url) {
   return async function open({ locale = 'sv-SE', scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null, ai = null, halsa = null, kost = null, hash = '' } = {}) {
-    const net = { halsa, halsaWrites: [], kost, kostWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0, ptTyp: null, pt: null, ptCalls: [], texter: [], rest: [], fb: [], fbSvar: null, fbLista: [], utv: false };
+    const net = { halsa, halsaWrites: [], kost, kostWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0, ptTyp: null, pt: null, ptCalls: [], texter: [], rest: [], fb: [], fbSvar: null, fbLista: [], utv: false, anv: null, anvBad: [] };
     const ctx = await browser.newContext({ locale, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -46,6 +46,7 @@ function makeOpen(browser, url) {
         if (m !== 'GET') return r.fulfill({ status: 204, headers: CORS, body: '' });
         return r.fulfill({ headers: CORS, json: /feedback_bild/.test(u) ? [{ data: '/9j/AAAA' }] : /pt_texter/.test(u) ? net.texter.map((x, i) => ({ id: 't' + i, text: x.text, skapad: new Date().toISOString() })) : net.fbLista }); }
       if (/rpc\/ar_utvecklare/.test(u)) return r.fulfill({ headers: CORS, json: net.utv });
+      if (/rpc\/anvandning/.test(u)) { net.anvBad.push(JSON.parse(q.postData() || '{}')); return net.anv ? r.fulfill({ headers: CORS, json: net.anv }) : r.fulfill({ status: 400, headers: CORS, json: { message: 'inte behörig' } }); }
       if (/\/rest\/v1\/handelser/.test(u)) { net.ev.push({ headers: q.headers(), body: JSON.parse(q.postData() || '[]') }); return r.fulfill({ status: 201, headers: CORS, body: '' }); }
       if (/\/rest\/v1\/ai_anvandning/.test(u)) return r.fulfill({ headers: CORS, json: [{ antal: net.quota }] });
       if (/\/auth\/v1\/user/.test(u)) return r.fulfill({ headers: CORS, json: USER });

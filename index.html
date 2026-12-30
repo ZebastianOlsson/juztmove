@@ -184,7 +184,7 @@ h3{font-size:18px}
 @keyframes hop{0%{transform:translate(0,0)}25%{transform:translate(19px,-24px)}50%{transform:translate(38px,0)}75%{transform:translate(61px,-30px)}100%{transform:translate(84px,0)}}
 @media (prefers-reduced-motion: reduce){.cele svg{display:none}}
 .chips.wrap{flex-wrap:wrap}
-.jaggrupp{padding-top:4px;padding-bottom:4px}.jagrub{font-size:13px;font-weight:400;color:var(--muted);margin:4px 0 -6px 6px;font-family:var(--body);letter-spacing:0}.jagrad{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 0;background:none;border:0;border-top:1px solid var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer}.jagrad:first-child{border-top:0}.jagrad .grow{flex:1;min-width:0;overflow-wrap:anywhere}.jagrad strong{display:block;font-family:var(--display);font-size:17px;font-weight:700}.jagrad i{flex:none;width:10px;height:10px;border-radius:50%}.setmer{padding-top:8px}
+.anvbar{display:block;height:8px;margin-top:6px;border-radius:0 4px 4px 0;background:var(--line)}.jagrad .anvbar i{display:block;width:auto;height:8px;min-width:4px;border-radius:0 4px 4px 0;background:var(--spot)}#anvLista .setrow{padding:8px 0}.jaggrupp{padding-top:4px;padding-bottom:4px}.jagrub{font-size:13px;font-weight:400;color:var(--muted);margin:4px 0 -6px 6px;font-family:var(--body);letter-spacing:0}.jagrad{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 0;background:none;border:0;border-top:1px solid var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer}.jagrad:first-child{border-top:0}.jagrad .grow{flex:1;min-width:0;overflow-wrap:anywhere}.jagrad strong{display:block;font-family:var(--display);font-size:17px;font-weight:700}.jagrad i{flex:none;width:10px;height:10px;border-radius:50%}.setmer{padding-top:8px}
 .nytt{margin:6px 0 0;padding-left:20px}.nytt li{margin:0 0 6px;line-height:1.45}
 .sectitle{font-family:var(--display);font-size:18px;letter-spacing:.02em}
 .setfield{display:flex;flex-direction:column;gap:6px}.setfield .lab,.setfield>.lab{font-size:14px;font-weight:600}
@@ -632,7 +632,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='09161cf5f7';
+const BUILD='public', VERSION='fe5b940a8c';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1415,7 +1415,7 @@ function pauseLen(p){return p&&p.from&&p.until?daysBetween(p.from,p.until)+1:0}
 function pauseBackOn(){const p=S.settings.pause;if(!p||pauseNow()||pauseLen(p)<7)return false;const t=today(),e=dkey(addDays(new Date(p.until+'T12:00:00'),7));return t>p.until&&t<=e}
 function inPauseHist(k){return (S.settings.pauseHist||[]).some(h=>h&&h.from<=k&&k<=h.until)}
 function pauseHistSet(p){const st=S.settings,H=(st.pauseHist||[]).filter(h=>h&&h.from!==p.from);if(p.until>=p.from)H.push({from:p.from,until:p.until,reason:p.reason||''});st.pauseHist=H.slice(-30)}
-function startPause(days,reason){const st=S.settings,t=today(),until=dkey(addDays(new Date(),days-1));track('inte_pa_topp','d'+days,reason||'tung');
+function startPause(days,reason){const st=S.settings,t=today(),until=dkey(addDays(new Date(),days-1));track('inte_pa_topp','d'+days);/* skälet skickas aldrig, det kan handla om hälsa */anv('lugn','gjort');
   st.pause={from:t,until,reason:reason||'tung',level:reason==='sjuk'?'lugn':'latt'};pauseHistSet(st.pause);freezeQueue();markDirty('settings');closeSheet();toast((EN?"Quiet period until ":'Lugn period till och med ')+wdName(until))}
 function endPause(){const st=S.settings,p=st.pause;if(!p)return;const y=dkey(addDays(new Date(),-1));p.until=y<p.from?dkey(addDays(new Date(p.from+'T12:00:00'),-1)):y;pauseHistSet(p);
   freezeQueue(true);markDirty('settings');closeSheet();toast(pauseBackOn()?(EN?"Welcome back. The first week is a little lighter.":'Välkommen tillbaka. Första veckan är lite lättare.'):(EN?"Welcome back":'Välkommen tillbaka'))}
@@ -1440,11 +1440,11 @@ function showPause(){const p=pauseNow(),d=day();pz=pz||{n:7,r:'tung'};
      <div><button class="btn" type="button" data-pzstart>${EN?`Start a quiet period`:`Starta lugn period`}</button></div></section>`}
    </div>`)}
 let pz=null;
-function logMove(id,quiet){celeArm=true;track('rorelsepaus',moveSort(id),moveWinKod());const d=day();d.moves.push({id,at:Date.now()});markDirty('days',monthOf(today()));moveIdx=0;const n=d.moves.length,g=S.settings.moveGoal;if(!quiet)toast(!vardagFull()?(EN?"Movement break done":'Rörelsepaus klar'):n===g?(EN?"All movement breaks done for today":'Alla rörelsepauser för idag gjorda'):n>g?(EN?"Extra movement – bonus":'Extra rörelse – bonus'):`${EN?`${n} of ${g} movement breaks`:`${n} av ${g} rörelsepauser`}`);render()}
+function logMove(id,quiet){celeArm=true;track('rorelsepaus',moveSort(id),moveWinKod());anv('rorelsepaus','gjort');const d=day();d.moves.push({id,at:Date.now()});markDirty('days',monthOf(today()));moveIdx=0;const n=d.moves.length,g=S.settings.moveGoal;if(!quiet)toast(!vardagFull()?(EN?"Movement break done":'Rörelsepaus klar'):n===g?(EN?"All movement breaks done for today":'Alla rörelsepauser för idag gjorda'):n>g?(EN?"Extra movement – bonus":'Extra rörelse – bonus'):`${EN?`${n} of ${g} movement breaks`:`${n} av ${g} rörelsepauser`}`);render()}
 function setDay(k,patch){celeArm=true;if('plan' in patch)patch={...patch,planAt:Date.now()};Object.assign(day(k),patch);markDirty('days',monthOf(k));render()}
 function addLog(entry){celeArm=true;entry.ts=Date.now();S.log.push(entry);markDirty('log',monthOf(entry.date));const T={styrka:'s','löpning':'r','rörlighet':'m'}[entry.type];
   if(entry.bonus){}else if(entry.date===today()&&T)resolveDay(entry.type);else if(T&&entry.date<today())resolvePast(entry.date,T);
-  track('pass','genomfort',evTyp(entry.type))}
+  track('pass','genomfort',evTyp(entry.type));if(evTyp(entry.type))anv(evTyp(entry.type),'gjort')}
 /* Pass som loggas i efterhand: om schemat har väntat sedan före den dagen räknas dagen som gjord och kön flyttar fram. */
 /* Ett pass loggat i efterhand får aldrig ändra dagens pass. Kön flyttas bara när dagen k verkligen låg i kön
    (q.res < k, k är första dagen efter q.res och kön hade typen T den dagen) och idag inte använder den platsen
@@ -4301,6 +4301,7 @@ function render(){ordClose();
     painMigrate();if(tab==='idag')doneNow=new Set();v.innerHTML=(tab==='idag'?utanKontoHTML()+draftRowHTML():'')+(newVer&&!active&&!runState&&!mobState&&!(tab==='jag'&&jagSida==='hj')?(EN?"<div class=\"note updnote\" role=\"status\"><span>A new version is available – reload</span><button class=\"btn sm\" type=\"button\" data-reload>Reload</button></div>":'<div class="note updnote" role="status"><span>Ny version finns – ladda om</span><button class="btn sm" type="button" data-reload>Ladda om</button></div>'):'')+({idag:viewToday,vecka:viewPlanTab,framsteg:viewProgress,jag:viewJag,kost:viewKost,pt:viewPT})[tab]();
     if(tab==='idag'&&dayOff===0){markDoneSeen();setTimeout(aiGenPrep,0)}
     bind(v);
+    anvSida();if(tab==='jag'&&jagSida==='hj')utvKolla();
     larPrick();
     celeCheck();
     kTick();
@@ -4739,7 +4740,7 @@ function viewToday(){
     </section>`;
   }
   if(loppOm()===0&&!did('löpning'))hero=loppIdag();
-  const mobToday=mobFor(new Date()),fLage=formLage(plan,done,wait);
+  const mobToday=mobFor(new Date()),fLage=formLage(plan,done,wait),fr={v:vardagAsk(),f:fastFraga(),lar:larIdag(),ci:done.some(isPass)||fLage!=='fraga'?ciCard():''};
   return `<header class="top"><div><div class="date cap">${tesc(fmtDate(new Date()))}</div><h1>${EN?`Today`:`Idag`}</h1></div>
      ${weekPill()}</header>
    <p class="dayline" role="status">${tesc(dayLine(k))}</p>
@@ -4751,15 +4752,16 @@ function viewToday(){
    ${wait&&wait.days>=7&&S.log.length&&!pauseNow()&&(plan==='s'||plan==='r')?(S.settings.valkNej===seqInit().res?'':valkommen(d)):wait&&!pauseNow()&&(plan==='s'||plan==='r')?`<div class="note waitnote" role="status"><strong>${EN?`Your session has been waiting since ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`:`Ditt pass har väntat sedan ${tesc(wait.since.toLocaleDateString(LOC,{weekday:'long'}))}.`}</strong>${EN?` Do it today, postpone it or skip it – the schedule continues from there.`:` Kör det idag, skjut upp det eller hoppa över – schemat fortsätter därifrån.`}<div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-skipwait>${EN?`Skip it`:`Hoppa över det`}</button></div></div>`:''}
    ${(()=>{const pa=S.settings.painAlert;if(!pa||daysBetween(pa.date,today())>10)return '';return `<section class="card stack backupcard"><h3>${EN?`${tesc(tx(pa.area||'').toLowerCase())} pain (${pa.score}/10)`:`Ont i ${tesc(tx(pa.area||'').toLowerCase())} (${pa.score}/10)`}</h3><p class="small" style="margin:0">${EN?`You have reported pain: ${tesc(tx(pa.area||'').toLowerCase())}. Your sessions stay the same, but on upcoming leg sessions and runs you can choose a gentler alternative.`:`Du har angett ont i ${tesc(tx(pa.area||'').toLowerCase())}. Passen är som vanligt, men på kommande benpass och löppass kan du välja ett skonsammare alternativ.`}</p><div><button class="btn ghost sm" type="button" data-painok>${EN?`It feels fine now`:`Det känns bra nu`}</button></div></section>`})()}
    ${backupDue()?backupCard():syncStaleNote()}
-   ${vardagAsk()}${fastFraga()}
+   ${fr.v}${fr.f}
    ${vardagFull()?movesCard()+floorCard(k,d,goal,mobToday)+kostKort(plan,runMin):''}
-   ${larIdag()}
+   ${fr.lar}
    ${formKort(fLage)}
-   ${!done.some(isPass)&&fLage!=='fraga'?ciCard():''}
+   ${!done.some(isPass)?fr.ci:''}
    ${active&&!(plan==='s'&&!did('styrka'))?`<section class="card stack"><span class="eyebrow">${EN?`Session in progress`:`Pågående pass`}</span><strong>${tesc(wTitle(active.w||WBYID[active.wid]))}</strong><div class="row">${resumeBtn()}</div></section>`:''}
    ${pauseNow()&&(plan==='s'||plan==='r')&&!done.some(isPass)?`<details class="pausepass"><summary>${EN?`Today’s ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} is still there if you want it – it won’t wait`:`Dagens ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} finns kvar om du vill – det väntar inte`}</summary>${hero}</details>`:hero}
+   ${fr.v||fr.f||fr.lar||fr.ci||fLage==='fraga'||S.settings.painAlert||wait&&wait.days>=7?'':statsFraga()}
    ${vardagFull()?'':mobExtraHTML(d,plan,mobToday)+vardagLite(k,d,goal,mobToday)+kostKort(plan,runMin)}
-   ${done.some(isPass)?ciCard():''}
+   ${done.some(isPass)?fr.ci:''}
    ${done.filter(l=>!inHero.has(l)).length?`<section class="card"><h3>${inHero.size?(EN?"More logged today":'Mer loggat idag'):(EN?"Logged today":'Loggat idag')}</h3><div class="list">${done.filter(l=>!inHero.has(l)).map(logRow).join('')}</div></section>`:''}
    <button class="addother" type="button" data-otherlog="${k}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${EN?`Log other training`:`Logga annan träning`}</button>
    <p class="small muted" id="syncStatus" role="status">${syncHTML()}</p>
@@ -7570,6 +7572,7 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
  ['2026-12-30',[
+  (EN?"You decide whether the app may count which pages and features you use.":'Du väljer själv om appen får räkna vilka sidor och funktioner du använder.'),
   (EN?"Voice during runs tells you what is coming and how long is left. Turn it on in the timer.":'Röst under löppasset säger vad som kommer och hur långt det är kvar. Slås på i timern.'),
   (EN?"Plates on the bar: see which plates go on each side.":'Skivor på stången: se vilka skivor som ska på varje sida.'),
   (EN?"Your month in short: an image under Progress with the month’s training, to save or share.":'Månaden i korthet: en bild på Framsteg med månadens träning, att spara eller dela.'),
@@ -7727,7 +7730,7 @@ function viewJag(){
     +setSec('u',(EN?"Appearance":'Utseende'),`<div class="setfield"><div class="seg" role="radiogroup" aria-label="${EN?`Theme`:`Tema`}">${[['auto',(EN?"Auto":'Auto')],['light',(EN?"Light":'Ljust')],['dark',(EN?"Dark":'Mörkt')]].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">${EN?`Auto follows your phone’s setting for light and dark mode.`:`Auto följer telefonens inställning för ljust och mörkt läge.`}</p></div>`)
     +setSec('lj','',sTog('sound',(EN?"Sound":'Ljud'),S.settings.sound!==false,(EN?"Short signals in the timer and a soft sound when the day is complete.":'Korta signaler i timern och ett mjukt ljud när dagen är hel.'))+(rostFinns()?sTog('runRost',(EN?"Voice during runs":'Röst under löppasset'),S.settings.runRost===true,(EN?"Tells you what is coming and how long is left. Uses your phone’s own voice.":'Säger vad som kommer och hur långt det är kvar. Telefonens egen röst används.')):'')),
    a:()=>(moln?setSec('a',(EN?"Account":'Konto'),kontoS):'')+setSec('kopia',(EN?"Backup":'Säkerhetskopia'),kopia),
-   hj:()=>(aiAvail()?setSec('fb',(EN?"Contact":'Kontakt'),!SBUSER?(EN?"<p class=\"small muted\" style=\"margin:0\">Is something wrong, do you need help or is something missing? Write to the person who runs the app.</p><div><button class=\"btn sm\" type=\"button\" data-kontakt=\"\">Write a message</button></div>":'<p class="small muted" style="margin:0">Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.</p><div><button class="btn sm" type="button" data-kontakt="">Skriv ett meddelande</button></div>'):`<p class="small muted" style="margin:0">${EN?`Is something wrong, do you need help or is something missing? Write to the person who runs the app.`:`Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.`}</p><div class="row"><button class="btn sm" type="button" data-tyck>${EN?`Write a message`:`Skriv ett meddelande`}</button><button class="btn ghost sm" type="button" data-fblista>${EN?`See what’s been sent`:`Visa det som skickats`}</button></div>`):'')+setSec('nytt',(EN?"What’s new":'Nytt i appen'),nyttHTML())
+   hj:()=>(aiAvail()?setSec('fb',(EN?"Contact":'Kontakt'),!SBUSER?(EN?"<p class=\"small muted\" style=\"margin:0\">Is something wrong, do you need help or is something missing? Write to the person who runs the app.</p><div><button class=\"btn sm\" type=\"button\" data-kontakt=\"\">Write a message</button></div>":'<p class="small muted" style="margin:0">Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.</p><div><button class="btn sm" type="button" data-kontakt="">Skriv ett meddelande</button></div>'):`<p class="small muted" style="margin:0">${EN?`Is something wrong, do you need help or is something missing? Write to the person who runs the app.`:`Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.`}</p><div class="row"><button class="btn sm" type="button" data-tyck>${EN?`Write a message`:`Skriv ett meddelande`}</button><button class="btn ghost sm" type="button" data-fblista>${EN?`See what’s been sent`:`Visa det som skickats`}</button></div>${utvJa()?(EN?"<div><button class=\"btn ghost sm\" type=\"button\" data-anvsida>How the app is used</button><p class=\"small muted\" style=\"margin:6px 0 0\">Only you, who develop the app, see this button.</p></div>":'<div><button class="btn ghost sm" type="button" data-anvsida>Så används appen</button><p class="small muted" style="margin:6px 0 0">Bara du som utvecklar appen ser den knappen.</p></div>'):''}`):'')+setSec('nytt',(EN?"What’s new":'Nytt i appen'),nyttHTML())
     +setSec('hem',(EN?"Add the app to your home screen":'Lägg appen på hemskärmen'),`<p class="small muted" style="margin:0">${EN?`iPhone: open the link in Safari, tap Share and choose Add to Home Screen. Android: the Chrome menu, then Add to Home screen.`:`iPhone: öppna länken i Safari, tryck på Dela och välj Lägg till på hemskärmen. Android: menyn i Chrome och Lägg till på startskärmen.`}</p>`)
     +`<details class="card" data-sec="dbg" ${setOpen.has('dbg')?'open':''}><summary><h3 style="display:inline">${EN?`Troubleshooting`:`Felsökning`}</h3></summary><div class="stack" style="margin-top:12px">${tapDbgHTML()}${seqHistHTML()}</div></details>
 `};
@@ -7813,7 +7816,7 @@ function bindSettings(root){
 
 /* ---------- AI-hjälp ----------
    settings.ai = {on, consentAt}: samtycke till AI-hjälp (förvalt av). settings.stats = {on, consentAt}: anonym statistik (eget samtycke, förvalt av).
-   settings.statsId = slumpat pseudonym-id för statistiken. settings.aiOffer används inte längre.
+   settings.statsId = äldre id för statistiken, töms (id:t ligger numera bara på enheten, EV_PID_K). settings.aiOffer används inte längre.
    AI-funktioner syns bara när AI-hjälpen är på och man är inloggad. Jobbet görs av serverfunktionen "ai" i Supabase – nyckeln och
    instruktionerna till AI-modellen ligger bara där. Appen räknar, AI:n formulerar: varje siffra i ett förslag måste gå att hitta i det
    användaren skrev, annars lämnas fältet tomt och markeras "fyll i". Inget sparas förrän användaren tryckt Spara. */
@@ -7938,16 +7941,19 @@ function showOtherDraft(p){const fx=fixedOtherKey(p.titel);const act=fx&&fx!=='s
    Händelser ur en fast lista med några korta koder, sparas i en kö på telefonen och skickas i klump högst en gång per dag.
    Fel ignoreras och påverkar aldrig appen. */
 const EV_K='rs-ev',EV_SENT_K='rs-ev-sent',EV_DAY_K='rs-ev-day';
-const EV_TYPES=['rorelsepaus','forslag_bytt','pass','kandes','golv_natt','inte_pa_topp','ai_forslag'];
+const EV_TYPES=['rorelsepaus','forslag_bytt','pass','kandes','golv_natt','inte_pa_topp','ai_forslag','anvant'];
 const statsOn=()=>!!(S.settings.stats&&S.settings.stats.on);
 function evLoad(k){try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function evSave(k,a){try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
 const evCode=v=>{if(v==null||v==='')return null;const s=String(v).toLocaleLowerCase('sv-SE').replace(/[åä]/g,'a').replace(/ö/g,'o').replace(/[^a-z0-9_]+/g,'_').slice(0,20);return /^[a-z0-9_]{1,20}$/.test(s)?s:null};
 function track(h,a,b,c){try{if(!statsOn()||!EV_TYPES.includes(h))return;const q=evLoad(EV_K);q.push({d:today(),h,f1:evCode(a),f2:evCode(b),f3:evCode(c)});evSave(EV_K,q.slice(-300))}catch(e){}}
 function newPid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`}
-function statsPid(){const st=S.settings;if(!st.statsId||!/^[0-9a-f-]{36}$/.test(st.statsId)){st.statsId=newPid();markDirty('settings')}return st.statsId}
+/* Id:t ligger bara på enheten. Förut låg det i inställningarna (settings.statsId) och gick då att koppla till kontot, så det gamla töms. */
+const EV_PID_K='rs-ev-id';
+function statsPid(){const st=S.settings;if(st.statsId){st.statsId='';markDirty('settings')}let p='';try{p=localStorage.getItem(EV_PID_K)||''}catch(e){}
+  if(!/^[0-9a-f-]{36}$/.test(p)){p=newPid();try{localStorage.setItem(EV_PID_K,p)}catch(e){}}return p}
 /* Sluta dela: stänger av, tömmer kön och byter pseudonym-id så att nya rader inte kan kopplas till gamla. */
-function evStop(){const st=S.settings;st.stats={on:false,consentAt:null};st.statsId=newPid();evSave(EV_K,[])}
+function evStop(){const st=S.settings;st.stats={on:false,consentAt:null};if(st.statsId)st.statsId='';try{localStorage.removeItem(EV_PID_K);localStorage.removeItem(ANV_K)}catch(e){}evSave(EV_K,[])}
 async function evFlush(){try{if(!statsOn()||!SBUSER||!aiAvail())return;let d0=null;try{d0=localStorage.getItem(EV_DAY_K)}catch(e){}if(d0===today())return;
   const q=evLoad(EV_K);if(!q.length)return;const c=sbCfg(),ss=await sbSession();if(!ss)return;const pid=statsPid();
   try{localStorage.setItem(EV_DAY_K,today())}catch(e){}
@@ -7959,11 +7965,90 @@ async function evFlush(){try{if(!statsOn()||!SBUSER||!aiAvail())return;let d0=nu
 const MOVE_WIN_KOD=['tidig','formiddag','lunch','eftermiddag','kvall','sen'];
 const moveWinKod=d=>MOVE_WIN_KOD[MOVE_WIN.indexOf(moveWin((d||new Date()).getHours()))]||null;
 const moveSort=id=>{const m=MV(id);return m?(m.gang?'gang':m.k||null):null};
-const EV_SV={rorelsepaus:(EN?"Movement break done":'Rörelsepaus gjord'),forslag_bytt:(EN?"Swapped movement break suggestion":'Bytte förslag på rörelsepaus'),pass:(EN?"Session":'Pass'),kandes:(EN?"How the session felt":'Hur passet kändes'),golv_natt:(EN?"Today’s minimum reached":'Dagens golv nått'),inte_pa_topp:(EN?"Started Not at my best":'Inte på topp startat'),ai_forslag:(EN?"AI suggestion":'AI-förslag')};
+const EV_SV={rorelsepaus:(EN?"Movement break done":'Rörelsepaus gjord'),forslag_bytt:(EN?"Swapped movement break suggestion":'Bytte förslag på rörelsepaus'),pass:(EN?"Session":'Pass'),kandes:(EN?"How the session felt":'Hur passet kändes'),golv_natt:(EN?"Today’s minimum reached":'Dagens golv nått'),inte_pa_topp:(EN?"Started Not at my best":'Inte på topp startat'),ai_forslag:(EN?"AI suggestion":'AI-förslag'),anvant:(EN?"Used":'Använde')};
 const EV_KOD={pt:(EN?"from the PT":'från PT:n'),program:(EN?"programme":'program'),bild:(EN?"from photo":'från bild'),mal:(EN?"goal":'mål'),beskrivning:(EN?"built from description":'byggt efter beskrivning'),schema:(EN?"in the schedule":'i schemat'),lopning_forklaring:(EN?"running explanation":'förklaring löpning'),lugn:(EN?"calm":'lugn'),puls:(EN?"heart rate up":'pulshöjande'),gang:(EN?"walk":'gång'),styrka:(EN?"strength":'styrka'),lopning:(EN?"running":'löpning'),rorlighet:(EN?"mobility":'rörlighet'),annat:(EN?"other training":'annan träning'),genomfort:(EN?"completed":'genomfört'),flyttat:(EN?"moved":'flyttat'),hoppat:(EN?"skipped":'hoppat över'),
   latt:(EN?"easy":'lätt'),lagom:(EN?"just right":'lagom'),tungt:(EN?"hard":'tungt'),idag:(EN?"just today":'bara idag'),d3:(EN?"3 days":'3 dagar'),d7:(EN?"7 days":'7 dagar'),d14:(EN?"14 days":'14 dagar'),sjuk:(EN?"ill":'sjuk'),resa:(EN?"travelling":'på resa'),tung:(EN?"busy period":'tung period'),
   oforandrat:(EN?"approved unchanged":'godkänt oförändrat'),andrat:(EN?"approved with changes":'godkänt ändrat'),forkastat:(EN?"rejected":'förkastat'),tidig:(EN?"before 9":'före 9'),formiddag:'9–12',lunch:'12–14',eftermiddag:'14–17',kvall:'17–21',sen:(EN?"after 21":'efter 21')};
-const evText=e=>[EV_SV[e.h]||e.h,...[e.f1,e.f2,e.f3].filter(Boolean).map(x=>EV_KOD[x]||x)].join(' · ');
+const evText=e=>e.h==='anvant'?[EV_SV.anvant,...(e.f1==='sida'?[(EN?"Pages":'Sidor'),ANV_SIDA[e.f2]||e.f2]:[ANV[e.f1]?ANV[e.f1][0]:e.f1,((ANV[e.f1]||[])[2]||[]).filter(x=>x[0]===e.f2).map(x=>x[1])[0]||e.f2])].join(' · '):[EV_SV[e.h]||e.h,...[e.f1,e.f2,e.f3].filter(Boolean).map(x=>EV_KOD[x]||x)].join(' · ');
+/* ---------- Vilka funktioner som används ----------
+   ANV: kod:[namn, huvudsteget, [[steg, text, knappar som räknas]]]. Huvudsteget är det som räknas som att funktionen används.
+   Steget 'gjort' utan knapp skickas där saken görs. Ett tryck på en knapp i listan räknas, högst en gång per steg och dag, och bara med samtycke.
+   En ny funktion får en rad här. Min hälsa, besvär, matval och vad någon svarar eller skriver räknas aldrig.
+   Koderna är nycklar i databasen: byt dem aldrig. */
+const ANV_K='rs-ev-anv';
+const ANV_SIDA={idag:(EN?"Today":'Idag'),kost:(EN?"Food":'Kost'),vecka:(EN?"Plan":'Plan'),pt:(EN?"PT":'PT'),framsteg:(EN?"Progress":'Framsteg'),jag:(EN?"Settings":'Inställningar')};
+const ANV={
+ styrka:[(EN?"Strength session":'Styrkepass'),'gjort',[['start',(EN?"Started a session":'Startade ett pass'),'[data-start]'],['gjort',(EN?"Logged a session":'Loggade ett pass')]]],
+ lopning:[(EN?"Run":'Löppass'),'gjort',[['start',(EN?"Started the timer":'Startade timern'),'[data-runstart]'],['gjort',(EN?"Logged a session":'Loggade ett pass')]]],
+ rorlighet:[(EN?"Mobility":'Rörlighet'),'gjort',[['start',(EN?"Started a routine":'Startade en rutin'),'[data-mobplay]'],['gjort',(EN?"Logged a routine":'Loggade en rutin')]]],
+ annat:[(EN?"Other training":'Annan träning'),'gjort',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-otherlog]'],['gjort',(EN?"Logged it":'Loggade')]]],
+ rorelsepaus:[(EN?"Movement breaks":'Rörelsepauser'),'gjort',[['gjort',(EN?"Took a break":'Gjorde en paus')]]],
+ lugn:[(EN?"Quiet period":'Lugn period'),'gjort',[['gjort',(EN?"Started a period":'Startade en period')]]],
+ dagsform:[(EN?"Today’s form":'Dagsform'),'svar',[['svar',(EN?"Answered":'Svarade'),'[data-form]'],['av',(EN?"Turned it off":'Stängde av'),'[data-formav]']]],
+ ptfraga:[(EN?"Ask the PT":'Fråga PT'),'fraga',[['sida',(EN?"Opened the page":'Öppnade sidan')],['fraga',(EN?"Sent a question":'Skickade en fråga'),'[data-ptfraga]'],['ja',(EN?"Accepted a suggestion":'Sade ja till ett förslag'),'[data-ptgor]']]],
+ ptbild:[(EN?"Read a session from a photo":'Läs in pass från bild'),'sparat',[['bild',(EN?"Chose a photo":'Valde en bild'),'[data-aiimg]'],['sparat',(EN?"Saved the session":'Sparade passet'),'[data-imgsave]']]],
+ monster:[(EN?"PT has noticed something":'PT har märkt något'),'ja',[['oppnat',(EN?"Opened the question":'Öppnade frågan'),'[data-larvisa]'],['ja',(EN?"Said yes":'Sade ja'),'[data-larja]'],['nej',(EN?"Said no":'Sade nej'),'[data-larnej]']]],
+ kostvana:[(EN?"Today’s food habits":'Dagens kostvanor'),'bock',[['bock',(EN?"Ticked one off":'Bockade av'),'[data-vana]']]],
+ veckansmat:[(EN?"This week’s food":'Veckans mat'),'bock',[['bock',(EN?"Filled it in":'Fyllde i'),'[data-veckansmat] [data-vana]']]],
+ matideer:[(EN?"Meal ideas":'Måltidsidéer'),'oppnat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-kostide]']]],
+ upplagg:[(EN?"Ready-made strength plans":'Färdiga styrkeupplägg'),'valt',[['oppnat',(EN?"Looked at the plans":'Tittade på uppläggen'),'[data-uppllista]'],['valt',(EN?"Chose one":'Valde ett'),'[data-upplvalj]']]],
+ byggpass:[(EN?"Build your own session":'Bygg ett eget pass'),'gjort',[['gjort',(EN?"Built a session":'Byggde ett pass'),'[data-genbuild]']]],
+ ovningar:[(EN?"The exercise list":'Övningslistan'),'oppnat',[['oppnat',(EN?"Opened an exercise":'Öppnade en övning'),'[data-ex]']]],
+ bytovning:[(EN?"Swap exercise":'Byta övning'),'gjort',[['gjort',(EN?"Swapped":'Bytte'),'[data-swpick]']]],
+ lopp:[(EN?"Train for a race":'Träna mot ett lopp'),'sparat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-loppopen]'],['sparat',(EN?"Saved a race":'Sparade ett lopp'),'[data-loppspara]']]],
+ rost:[(EN?"Voice during runs":'Röst under löppasset'),'tryck',[['tryck',(EN?"Tapped the button":'Tryckte på knappen'),'[data-rost]']]],
+ skivor:[(EN?"Plates on the bar":'Skivor på stången'),'oppnat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-skiv]>summary']]],
+ mobval:[(EN?"Choose your own mobility":'Välj rörlighet själv'),'oppnat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-mobval]']]],
+ manad:[(EN?"Your month in short":'Månaden i korthet'),'delat',[['oppnat',(EN?"Opened the image":'Öppnade bilden'),'[data-man=""]'],['delat',(EN?"Saved or shared it":'Sparade eller delade'),'[data-mandela]']]],
+ krets:[(EN?"My circle":'Min krets'),'heja',[['bjudin',(EN?"Invited someone":'Bjöd in någon'),'[data-kshare]'],['heja',(EN?"Cheered someone on":'Hejade på någon'),'[data-kpepp]']]],
+ avstamning:[(EN?"Check-in":'Avstämning'),'svar',[['svar',(EN?"Answered":'Svarade'),'[data-ciok],[data-ciopen]']]],
+ efterhand:[(EN?"Fill in another day":'Fylla i en annan dag'),'oppnat',[['oppnat',(EN?"Opened another day":'Öppnade en annan dag'),'[data-dayjump]:not([data-dayjump="0"])']]],
+ ord:[(EN?"Training terms explained":'Förklarade träningsord'),'oppnat',[['oppnat',(EN?"Tapped a term":'Tryckte på ett ord'),'[data-ord]']]],
+ kontakt:[(EN?"Contact":'Kontakt'),'skickat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-tyck]'],['skickat',(EN?"Sent it":'Skickade'),'[data-fbskicka]']]]
+};
+let anvMinne=null;
+function anv(f,s){try{if(!statsOn()||!SBUSER||document.hidden)return;const d=today(),k=f+':'+s;
+  if(!anvMinne||anvMinne.d!==d){let m=null;try{m=JSON.parse(localStorage.getItem(ANV_K)||'null')}catch(e){}anvMinne=m&&m.d===d&&Array.isArray(m.k)?m:{d,k:[]}}
+  if(anvMinne.k.includes(k))return;anvMinne.k.push(k);try{localStorage.setItem(ANV_K,JSON.stringify(anvMinne))}catch(e){}track('anvant',f,s)}catch(e){}}
+const anvSida=()=>{if(!S.settings.onb)return;anv('sida',tab);if(tab==='pt')anv('ptfraga','sida')};
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!statsOn())return;
+  const mat=t.closest('[data-veckansmat]');
+  for(const f in ANV)for(const [s,,sel] of ANV[f][2]){if(!sel||(f==='kostvana'&&mat))continue;const b=t.closest(sel);if(b&&!b.disabled)anv(f,s)}},true);
+/* Frågan på Idag, en gång, under dagens pass så att Starta passet alltid syns. Visas från dagen efter Kom igång och bara när Idag inte frågar något annat. */
+function statsFraga(){const st=S.settings,o=st.onb;if(!SBUSER||!aiAvail()||!o||st.stats||active||runState||mobState||(o.at&&dkey(new Date(o.at))===today()))return '';
+  return `<section class="card stack" data-statsfraga aria-labelledby="h-stats"><h3 id="h-stats">${EN?`May the app count what you use?`:`Får appen räkna vad du använder?`}</h3><p style="margin:0">${EN?`It shows the person who develops the app what is worth building on.`:`Då ser den som utvecklar appen vad som är värt att bygga vidare på.`}</p>
+   <ul style="margin:0;padding-left:20px"><li>${EN?`Counted: which pages and features you use, and on which day.`:`Räknas: vilka sidor och funktioner du använder, och vilken dag.`}</li><li>${EN?`Not counted: what you write, weights, what you eat or anything about your health.`:`Räknas inte: vad du skriver, vikter, vad du äter eller något om din hälsa.`}</li></ul>
+   <div class="row"><button class="btn" type="button" data-statsja>${EN?`Yes, count it`:`Ja, räkna`}</button><button class="btn ghost" type="button" data-statsnej>${EN?`No thanks`:`Nej tack`}</button></div>
+   <p class="small muted" style="margin:0">${EN?`Your name isn’t sent. You can change your mind under Settings, PT and AI.`:`Ditt namn skickas inte med. Du kan ändra dig under Inställningar, PT och AI.`}</p></section>`}
+/* ---------- Så används appen ----------
+   Bara för konton i tabellen utvecklare. Servern lämnar ut färdiga antal, aldrig enskilda rader. */
+let UTV=null,anvS={d:30,D:{},fel:false,f:''};
+async function utvKolla(){if(!SBUSER||!aiAvail()||(UTV&&UTV.id===SBUSER.id))return;const id=SBUSER.id;UTV={id,ja:false};
+  try{const j=await sbFetch('/rest/v1/rpc/ar_utvecklare',{method:'POST',body:'{}'});if(UTV.id!==id||j!==true)return;UTV.ja=true;if(tab==='jag'&&jagSida==='hj')softRender()}catch(e){if(UTV&&UTV.id===id)UTV=null}}
+const utvJa=()=>!!(SBUSER&&UTV&&UTV.id===SBUSER.id&&UTV.ja);
+async function showAnv(){if(!utvJa())return;const d=anvS.d;anvS.fel=false;anvS.f='';renderAnv();
+  try{const j=await sbFetch('/rest/v1/rpc/anvandning',{method:'POST',body:JSON.stringify({p_dagar:d})});anvS.D[d]={n:+j.enheter||0,r:Array.isArray(j.rader)?j.rader:[]}}catch(e){if(anvS.d===d)anvS.fel=true}
+  if(anvS.d===d&&arkHar('#anvLista'))renderAnv()}
+function renderAnv(){const D=anvS.D[anvS.d],N=D?D.n:0,tal=(f,s,k)=>{const x=D&&D.r.find(r=>r.f===f&&r.s===s);return x?+x[k||'n']||0:0},av=n=>`${EN?`${n} of ${N}`:`${n} av ${N}`}`;
+  if(anvS.f&&D){const [namn,huvud,steg]=ANV[anvS.f],F=anvS.f,m=tal(F,huvud),igen=tal(F,huvud,'igen'),fore=steg[0][0]!==huvud?tal(F,steg[0][0]):0,rad=(t,v)=>`<div class="setrow"><span>${t}</span><strong class="num">${v}</strong></div>`;
+    openSheet(`<header class="top"><div><button class="linkbtn small muted tall" type="button" data-anvut>${EN?`‹ How the app is used`:`‹ Så används appen`}</button><h1>${namn}</h1></div></header><p class="dayline">${EN?`The last ${anvS.d} days.`:`De senaste ${anvS.d} dagarna.`}</p>
+     <div class="stack" id="anvLista"><section class="card">${steg.map(([s,t])=>rad(t,av(tal(F,s)))).join('')}${m?rad((EN?"Came back another day":'Kom tillbaka en annan dag'),`${EN?`${igen} of ${m}`:`${igen} av ${m}`}`):''}</section>
+     ${fore>m?`<p class="note" style="margin:0">${EN?`At least ${fore-m} of ${fore} didn’t get past the first step.`:`Minst ${fore-m} av ${fore} gick inte vidare från första steget.`}</p>`:''}</div>`);return}
+  const L=Object.keys(ANV).map(f=>({f,t:ANV[f][0],n:tal(f,ANV[f][1])})).sort((a,b)=>b.n-a.n),topp=L.filter(x=>x.n).slice(0,8),rest=L.filter(x=>!topp.includes(x)).reverse();
+  const knapp=(x,bar)=>`<button class="jagrad" type="button" data-anvf="${x.f}"><span class="grow"><span class="row between" style="flex-wrap:nowrap"><strong>${x.t}</strong><span class="num">${av(x.n)}</span></span>${bar?`<span class="anvbar" aria-hidden="true"><i style="width:${Math.round(x.n/N*100)}%"></i></span>`:''}</span><span class="chev" aria-hidden="true">›</span></button>`;
+  openSheet(`<header class="top"><div><h1>${EN?`How the app is used`:`Så används appen`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
+   <p class="dayline">${D?`${EN?`${pl(N,(EN?"device":'enhet'),(EN?"devices":'enheter'))} counted.`:`${pl(N,(EN?"device":'enhet'),(EN?"devices":'enheter'))} har räknats.`}`:(EN?"Only you see this page.":'Bara du ser den här sidan.')}</p>
+   <div class="stack" id="anvLista"><div class="chips" role="group" aria-label="${EN?`Period`:`Period`}">${[7,30,90].map(d=>`<button class="chip" type="button" data-anvd="${d}" aria-pressed="${d===anvS.d}">${EN?`${d} days`:`${d} dagar`}</button>`).join('')}</div>
+   ${anvS.fel?(EN?"<p class=\"small muted\" style=\"margin:0\">The numbers couldn’t be loaded right now. Try again later.</p>":'<p class="small muted" style="margin:0">Det gick inte att hämta siffrorna just nu. Försök igen senare.</p>'):!D?(EN?"<p class=\"small muted\" style=\"margin:0\">Loading…</p>":'<p class="small muted" style="margin:0">Hämtar…</p>'):!N?(EN?"<section class=\"card\"><p style=\"margin:0\">No numbers yet. They arrive the day after someone has said yes and used the app.</p></section>":'<section class="card"><p style="margin:0">Inga siffror än. De kommer dagen efter att någon har sagt ja och använt appen.</p></section>'):
+   `${N<5?(EN?"<p class=\"note\" style=\"margin:0\">With so few devices the numbers don’t say much, and it’s often possible to guess who it is.</p>":'<p class="note" style="margin:0">Med så få enheter säger siffrorna inte så mycket, och det går ofta att gissa vem det är.</p>'):''}
+   ${topp.length?`<section class="card"><h3>${EN?`Used most`:`Används mest`}</h3><p class="small muted" style="margin:0">${EN?`How many have used the feature.`:`Hur många som har använt funktionen.`}</p>${topp.map(x=>knapp(x,1)).join('')}</section>`:''}
+   <section class="card"><h3>${EN?`Used least`:`Används minst`}</h3>${rest.map(x=>knapp(x)).join('')}</section>
+   <section class="card"><h3>${EN?`Pages opened`:`Sidor som öppnats`}</h3>${Object.keys(ANV_SIDA).map(k=>[ANV_SIDA[k],tal('sida',k)]).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<div class="setrow"><span>${t}</span><strong class="num">${av(n)}</strong></div>`).join('')}</section>
+   <p class="small muted" style="margin:0 6px">${EN?`Only those who said yes are counted. Someone using two devices is counted twice. The numbers are a day behind.`:`Bara de som har sagt ja räknas. Den som använder två enheter räknas två gånger. Siffrorna ligger en dag efter.`}</p>`}</div>`)}
+function bindAnv(root){const on=(sel,fn)=>root.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  on('[data-statsja]',()=>{S.settings.stats={on:true,consentAt:Date.now()};statsPid();markDirty('settings');render();toast((EN?"Thanks! What you use will be counted.":'Tack! Då räknas det du använder.'))});
+  on('[data-statsnej]',()=>{evStop();markDirty('settings');render();toast((EN?"Okay, nothing is counted.":'Okej, inget räknas.'))});
+  on('[data-anvsida]',showAnv);on('[data-anvd]',b=>{anvS.d=+b.dataset.anvd;showAnv()});on('[data-anvf]',b=>{anvS.f=b.dataset.anvf;renderAnv()});on('[data-anvut]',()=>{anvS.f='';renderAnv()})}
 function showEvents(){const q=evLoad(EV_K).map(e=>({...e,w:1})),all=evLoad(EV_SENT_K).concat(q).slice(-60).reverse();
   openSheet(`<header class="top"><div><div class="date">${EN?`AI help`:`AI-hjälp`}</div><h1>${EN?`This is what is sent`:`Det här skickas`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
    <div class="stack"><p class="small muted" style="margin:0">${EN?`Each line is sent with a random id and the date – no time of day, no free text and nothing that links the line to your account. ${statsOn()?(EN?"What is waiting is sent the next time you open the app on a new day.":'Det som väntar skickas nästa gång du öppnar appen en ny dag.'):(EN?"Sharing is off, so nothing more is sent.":'Delningen är avstängd, så inget mer skickas.')}`:`Varje rad skickas med ett slumpat id och datumet – inget klockslag, ingen fritext och inget som kopplar raden till ditt konto. ${statsOn()?(EN?"What is waiting is sent the next time you open the app on a new day.":'Det som väntar skickas nästa gång du öppnar appen en ny dag.'):(EN?"Sharing is off, so nothing more is sent.":'Delningen är avstängd, så inget mer skickas.')}`}</p>
@@ -7976,7 +8061,7 @@ function aiSetHTML(){const on=aiOn(),so=statsOn();
    ${on||ptPa()?(SBUSER?`<p class="small muted" style="margin:0" id="aiKvot">${tesc(aiKvotTxt())}</p>`:(EN?"<p class=\"small muted\" style=\"margin:0\">Requires login.</p>":'<p class="small muted" style="margin:0">Kräver inloggning.</p>')):''}
    <div style="border-top:1px solid var(--line);padding-top:12px" class="stack">
    ${sTog('stats',(EN?"Help make the app better":'Hjälp till att göra appen bättre'),so,(EN?"Off by default. A separate choice from AI help.":'Förvalt av. Ett eget val, skilt från AI-hjälpen.'))}
-   <p class="small muted" style="margin:0">${EN?`Sends anonymous statistics about how the app is used, for example that a movement break was done or a session was moved. Only dates and fixed codes – no free text, no weights, no names and no health values. The statistics have a random id that isn’t linked to your account and are sent once a day at most.`:`Skickar anonym statistik om hur appen används, till exempel att en rörelsepaus gjordes eller att ett pass flyttades. Bara datum och fasta koder – ingen fritext, inga vikter, inga namn och inga hälsovärden. Statistiken har ett slumpat id som inte kopplas till ditt konto och skickas högst en gång per dag.`}</p>
+   <p class="small muted" style="margin:0">${EN?`Sends anonymous statistics about how the app is used, for example which pages and features you use, that a movement break was done or a session was moved. Only dates and fixed codes – no free text, no weights, no names and no health values. The statistics have a random id that only exists on this device, are sent once a day at most and are deleted after 12 months.`:`Skickar anonym statistik om hur appen används, till exempel vilka sidor och funktioner du använder, att en rörelsepaus gjordes eller att ett pass flyttades. Bara datum och fasta koder – ingen fritext, inga vikter, inga namn och inga hälsovärden. Statistiken har ett slumpat id som bara finns på den här enheten, skickas högst en gång per dag och raderas efter 12 månader.`}</p>
    <div class="row"><button class="linkbtn small tall" type="button" data-evsee>${EN?`See what is sent`:`Se vad som skickas`}</button>${so?(EN?"<button class=\"linkbtn small tall\" type=\"button\" data-evstop>Stop sharing</button>":'<button class="linkbtn small tall" type="button" data-evstop>Sluta dela</button>'):''}</div></div>`}
 const aiSetSum=()=>`${EN?`PT ${ptPa()?(EN?"on":'på'):(EN?"off":'av')} · AI help ${aiOn()?(EN?"on":'på'):(EN?"off":'av')} · statistics ${statsOn()?(EN?"on":'på'):(EN?"off":'av')}`:`PT ${ptPa()?(EN?"on":'på'):(EN?"off":'av')} · AI-hjälp ${aiOn()?(EN?"on":'på'):(EN?"off":'av')} · statistik ${statsOn()?(EN?"on":'på'):(EN?"off":'av')}`}`;
 /* ======================================================================
@@ -8424,7 +8509,7 @@ const PT_GUIDE={
  krets:[(EN?"My circle":'Min krets'),(EN?"Settings, “My circle”: cheer each other on to move. You invite your partner or a few friends with “Invite someone”, at most six people, and send the link. On Today you see who has moved today and tap “Cheer”. The others only see your name and whether you have moved, never sessions, weights, food or health values. Under “Change name, pause or leave” you pause sharing or leave the circle.":'Inställningar, ”Min krets”: heja på varandra att röra på er. Man bjuder in partnern eller några vänner med ”Bjud in någon”, högst sex personer, och skickar länken. På Idag ser man vilka som har rört på sig i dag och trycker på ”Heja på”. De andra ser bara namnet och om man har rört på sig, aldrig pass, vikter, mat eller hälsovärden. Under ”Ändra namn, pausa eller lämna” pausar man delningen eller lämnar kretsen.'),()=>ptDel('c'),()=>BUILD==='public'&&!!SB],
  utseende:[(EN?"Appearance":'Utseende'),(EN?"Settings, “Language, appearance and sound”, switches between light and dark mode or follows your phone.":'Inställningar, ”Språk, utseende och ljud”, byter mellan ljust och mörkt läge eller följer telefonen.'),()=>ptDel('u')],
  sprak:[(EN?"Language":'Språk'),(EN?"Settings, “Language, appearance and sound”, switches between Swedish and English.":'Inställningar, ”Språk, utseende och ljud”, byter mellan svenska och engelska.'),()=>ptDel('sp')],
- ai:[(EN?"PT and AI":'PT och AI'),(EN?"Settings, “PT and AI”: the consent for the PT, whether your texts may be saved, “AI help in the schedule” (builds your next strength session and explains the sessions) and how many AI calls you have used this week. Everything can be turned off. Your name and email are never sent to the AI service.":'Inställningar, ”PT och AI”: samtycket för PT:n, om texterna får sparas, ”AI-hjälp i schemat” (bygger nästa styrkepass och förklarar passen) och hur många AI-anrop som är använda den här veckan. Allt går att stänga av. Namn och e-post skickas aldrig till AI-tjänsten.'),()=>ptDel('ai')],
+ ai:[(EN?"PT and AI":'PT och AI'),(EN?"Settings, “PT and AI”: the consent for the PT, whether your texts may be saved, “AI help in the schedule” (builds your next strength session and explains the sessions) and how many AI calls you have used this week. “Help make the app better” counts which pages and features you use, never what you write, eat or anything about your health. Everything can be turned off. Your name and email are never sent to the AI service.":'Inställningar, ”PT och AI”: samtycket för PT:n, om texterna får sparas, ”AI-hjälp i schemat” (bygger nästa styrkepass och förklarar passen) och hur många AI-anrop som är använda den här veckan. ”Hjälp till att göra appen bättre” räknar vilka sidor och funktioner man använder, aldrig vad man skriver, äter eller något om hälsan. Allt går att stänga av. Namn och e-post skickas aldrig till AI-tjänsten.'),()=>ptDel('ai')],
  pt:['',(EN?"The PT page: you write what you want to change, which session you did, which session you want, or a question about your training or the app. The PT makes a suggestion and nothing changes until you tap “Yes, change it”. You can adjust a suggestion by replying. The latest changes can be undone under “Latest changes” on the PT page. “Add picture” reads a training session from a picture. The PT is an AI and can be wrong.":'PT-sidan: man skriver vad man vill ändra, vilket pass man gjort, vilket pass man vill ha eller en fråga om träningen eller appen. PT:n lägger fram ett förslag och inget ändras förrän man trycker på ”Ja, ändra”. Ett förslag går att justera genom att svara. De senaste ändringarna ångras under ”Senast ändrat” på PT-sidan. ”Läs in bild” läser av ett träningspass på bild. PT:n är en AI och kan ha fel.'),null],
  feedback:[(EN?"Contact":'Kontakt'),(EN?"Anyone who needs help, has found a fault in the app or is missing something reaches the person who runs the app with “Write a message”, under Settings, “Help and contact”, or at the bottom of the PT page. Pictures can be attached. You get a reply by email if you leave your address. Anyone who is not logged in writes from the start page or the login page, with “Need help? Write a message”.":'Den som behöver hjälp, har hittat ett fel i appen eller saknar något når den som sköter appen med ”Skriv ett meddelande”, under Inställningar, ”Hjälp och kontakt”, eller längst ner på PT-sidan. Det går att skicka med bilder. Man får svar via e-post om man lämnar sin adress. Den som inte är inloggad skriver från startsidan eller inloggningen, med ”Behöver du hjälp? Skriv ett meddelande”.'),()=>ptDel('fb')],
  schema:[(EN?"Training and schedule":'Träning och schema'),(EN?"Settings, “Training and schedule”, has a row for each kind of training. There is also “Check-in”, a few short questions about how training feels that can lead to suggestions, and “Redo the questions”, which gives a new weekly schedule while your log stays.":'Inställningar, ”Träning och schema”, har en rad för varje träningsform. Där finns också ”Avstämning”, några korta frågor om hur träningen känns som kan ge förslag, och ”Gör om frågorna”, som ger ett nytt veckoschema medan loggen ligger kvar.'),()=>ptDel('av')],
@@ -8660,7 +8745,7 @@ async function fbRadera(id){try{await sbFetch('/rest/v1/feedback?id=eq.'+encodeU
 /* Länken #feedback i mejlnotisen öppnar listan. */
 function feedbackLankKolla(){if(!fbLank||!SBUSER||!aiAvail())return;fbLank=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(S.settings.onb&&!active&&!runState){go('jag');showFeedback()}}
-function bindPT(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b));
+function bindPT(root){bindAnv(root);const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b));
   on('[data-ptval]',b=>{ptVal[b.dataset.ptval]=b.checked;const k=document.querySelector('[data-ptstart]');if(k)k.disabled=!ptVal.a},'onchange');
   on('[data-ptstart]',()=>{if(!ptVal.a)return;const t=Date.now();S.settings.pt={on:true,consentAt:t};if(ptVal.b)S.settings.ptSpar={on:true,consentAt:t};ptVal={a:false,b:false};markDirty('settings');render();try{rulla(0)}catch(e){}});
   on('[data-ptfraga]',ptFraga);on('[data-ptgor]',ptGor);on('[data-ptom]',()=>{ptV=null;aiMsgs.pt='';render();const t=$('#ptTxt');if(t)t.focus()});on('[data-ptny]',()=>{ptV=null;aiMsgs.pt='';aiTxtSet('pt','');render();const t=$('#ptTxt');if(t)t.focus()});

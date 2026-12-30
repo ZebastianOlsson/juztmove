@@ -262,8 +262,8 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     const { ctx, page, net, errs } = await open({ scheme: 'dark' });
     await page.evaluate(() => { jagTill('ai') }); await page.waitForTimeout(150);
     await page.click('[data-settog="stats"]'); await page.waitForTimeout(200);
-    const st = await page.evaluate(() => ({ s: S.settings.stats, id: S.settings.statsId, ai: S.settings.ai }));
-    ok(st.s && st.s.on && st.s.consentAt > 0 && /^[0-9a-f-]{36}$/.test(st.id) && !(st.ai && st.ai.on), 'statistik på: eget samtycke, pseudonym-id skapas, AI-hjälpen påverkas inte');
+    const st = await page.evaluate(() => ({ s: S.settings.stats, id: localStorage.getItem('rs-ev-id'), moln: S.settings.statsId, ai: S.settings.ai }));
+    ok(st.s && st.s.on && st.s.consentAt > 0 && /^[0-9a-f-]{36}$/.test(st.id) && !st.moln && !(st.ai && st.ai.on), 'statistik på: eget samtycke, pseudonym-id skapas, AI-hjälpen påverkas inte');
     await shot(page, 'jag-statistik-morkt');
     await page.evaluate(() => {
       go('idag'); logMove('trappa', true); moveIdx = 0;
@@ -277,7 +277,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     ok(ev.every(e => Object.keys(e).sort().join() === 'd,f1,f2,f3,h' && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && [e.f1, e.f2, e.f3].every(f => f === null || /^[a-z0-9_]{1,20}$/.test(f))), 'bara datum, händelsetyp och korta koder');
     const rp = ev.find(e => e.h === 'rorelsepaus');
     ok(rp && rp.f1 === 'puls' && ['tidig', 'formiddag', 'lunch', 'eftermiddag', 'kvall', 'sen'].includes(rp.f2), `rörelsepaus: sort och tidsfönster (${rp && rp.f1}, ${rp && rp.f2})`);
-    ok(ev.some(e => e.h === 'inte_pa_topp' && e.f1 === 'd3' && e.f2 === 'resa'), '"Inte på topp": längd och skäl');
+    ok(ev.some(e => e.h === 'inte_pa_topp' && e.f1 === 'd3' && e.f2 === null) && !JSON.stringify(ev).includes('resa'), '"Inte på topp": bara längden, aldrig skälet');
     await page.evaluate(() => { localStorage.removeItem('rs-ev-day'); return evFlush() }); await page.waitForTimeout(200);
     ok(net.ev.length === 1, 'kön skickas i en klump');
     const rows = net.ev[0] ? net.ev[0].body : [];
@@ -290,11 +290,11 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     await page.evaluate(() => { jagTill('ai') }); await page.waitForTimeout(100);
     await page.click('[data-evsee]'); await page.waitForTimeout(100);
     const see = await sheetText(page);
-    ok(/Rörelsepaus gjord · pulshöjande/.test(see) && /skickad/.test(see) && /väntar/.test(see) && /Inte på topp startat · 3 dagar · på resa/.test(see), '"Se vad som skickas" visar händelserna i klartext');
+    ok(/Rörelsepaus gjord · pulshöjande/.test(see) && /skickad/.test(see) && /väntar/.test(see) && /Inte på topp startat · 3 dagar/.test(see), '"Se vad som skickas" visar händelserna i klartext');
     await shot(page, 'se-vad-som-skickas-morkt');
     await page.evaluate(() => closeSheet()); await page.evaluate(() => { jagTill('ai') });
     await page.click('[data-evstop]'); await page.waitForTimeout(150);
-    const st2 = await page.evaluate(() => ({ s: S.settings.stats, id: S.settings.statsId, q: evLoad('rs-ev').length }));
+    const st2 = await page.evaluate(() => ({ s: S.settings.stats, id: localStorage.getItem('rs-ev-id'), q: evLoad('rs-ev').length }));
     ok(!st2.s.on && st2.id !== st.id && st2.q === 0, '"Sluta dela" stänger av, tömmer kön och byter pseudonym-id');
     await page.evaluate(() => { logMove('trappa', true); localStorage.removeItem('rs-ev-day'); return evFlush() }); await page.waitForTimeout(150);
     ok(net.ev.length === 1 && await page.evaluate(() => evLoad('rs-ev').length === 0), 'efter "Sluta dela": inga nya händelser');

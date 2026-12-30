@@ -18,6 +18,7 @@
 --                  skriva: ingen klient – bara serverfunktionen "ai" via ai_ta_kvot()/ai_aterbetala() (service role).
 --   handelser      läsa: ingen klient.  skriva: inloggade får bara lägga till rader.
 --                  Ingen kolumn kopplar en rad till ett konto: pid är ett slumpat id som skapas i appen.
+--                  Användningsstatistiken (handelse 'anvant') och läsningen av den ligger i statistik.sql, som ska köras efter den här filen.
 --                  Bara fasta händelsetyper och korta koder (a–z, 0–9, _) – ingen fritext, inga vikter, inga namn.
 -- ============================================================================
 
