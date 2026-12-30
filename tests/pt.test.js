@@ -147,7 +147,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     net.fbSvar = { status: 502, body: { fel: 'serverfel' } }; await p.click('[data-fbskicka]'); await p.waitForTimeout(200);
     ok(/Texten finns kvar/.test(await p.textContent('#sheetBody')) && await p.$('.fbbild img'), scheme + ': fel vid skickandet, allt finns kvar');
     net.fbSvar = null; await p.click('[data-fbskicka]'); await p.waitForTimeout(200); const f = net.fb[1];
-    ok(f && f.typ === 'fel' && f.bilder.length === 1 && f.bilder[0].startsWith('/9j/') && f.bilder[0].length < 700000 && Object.keys(f).sort().join() === 'bilder,enhet,text,typ,version' && !JSON.stringify(f).includes(USER.email), scheme + ': skickas med text, bild, version och typ av telefon');
+    ok(f && f.typ === 'fel' && f.bilder.length === 1 && f.bilder[0].startsWith('/9j/') && f.bilder[0].length < 700000 && Object.keys(f).sort().join() === 'bilder,enhet,svar,text,typ,version' && f.svar === USER.email, scheme + ': skickas med text, bild, version och typ av telefon');
     ok(!net.aiCalls.length && !net.ptCalls.length && await p.evaluate(() => !arkHar('#fbTxt')), scheme + ': går aldrig till AI:n, arket stängs');
     slut(errs, 'tyck till ' + scheme); await ctx.close() }
 

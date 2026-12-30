@@ -128,8 +128,10 @@ Gäller allt som byggs med AI framöver.
 ### Tyck till om appen
 - Feedback skickas till den som utvecklar appen, aldrig till AI:n. Högst tre bilder, som kräver ett eget godkännande.
 - Ett mejl säger att feedback har kommit, vilken typ och var den går att läsa. Texten och bilderna står aldrig i mejlet.
-- Feedback är också appens kontaktväg och heter Kontakt i appen (Inställningar → Hjälp och kontakt, PT-sidan och på sidan som visas när något går fel). Den som sköter appen har ingen mejladress i appen, eftersom repot är publikt.
-- Glömt lösenord skickar inget mejl. Appen hänvisar till den som bjöd in, som ger ett tillfälligt lösenord. Byt lösenord finns under Konto och kräver det nuvarande.
+- Feedback är också appens kontaktväg och heter Kontakt i appen (Inställningar → Hjälp och kontakt, PT-sidan och på sidan som visas när något går fel). Inloggade kan lämna sin e-post för svar; den är ifylld och går att ta bort.
+- Den som inte är inloggad når samma Kontakt från startsidan och inloggningen. Då krävs en e-post och bilder går inte att skicka. Servern tar emot högst 20 sådana per dygn.
+- Appen visar aldrig en mejladress till den som sköter den, eftersom repot är publikt.
+- Glömt lösenord skickar inget mejl från Supabase, utan öppnar Kontakt ifyllt. Den som sköter appen ger ett tillfälligt lösenord och skickar det bara till kontots egen e-post. Byt lösenord finns under Konto och kräver det nuvarande.
 - Man ser och raderar sin egen feedback under Inställningar. Feedback och sparade PT-texter raderas efter 12 månader.
 
 ### Schemat under Plan
