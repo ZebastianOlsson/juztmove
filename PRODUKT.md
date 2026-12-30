@@ -118,6 +118,7 @@ Gäller allt som byggs med AI framöver.
 - I programläget ändrar PT aldrig programmet. Det som inte går att göra sägs i en rad.
 - PT svarar på hur appen används och visar en knapp till rätt sida. Allt den vet står i guiden `PT_GUIDE` i appen, som skickas med varje fråga. Den vet inget annat och hittar aldrig på knappar eller sidor.
 - **En ny eller ändrad funktion är inte klar förrän raden i `PT_GUIDE` stämmer**, på svenska och engelska. Raden `saknas` säger vad som inte finns. `tests/ptguide.test.js` ska köras före varje push. Den fäller namn på knappar som inte finns i appen, och den fäller en ny eller borttagen sida, del eller inställning tills guiden är genomgången (kör då med `GUIDE=klar`). Ändrat beteende i något som redan finns märker den inte, så det måste man själv skriva in.
+- PT-sidan visar tre exempel. Fler ligger per område bakom Visa fler förslag (`PT_EXF`) och ska visa bredden. Bara sådant PT klarar tas med, och ett tryck fyller i rutan utan att skicka.
 - Guiden innehåller aldrig uppgifter om användaren. Rader som inte gäller kontot (till exempel Min hälsa) skickas inte.
 - Skriver någon värden från en undersökning till PT skickas man vidare till Min hälsa med texten ifylld. PT kommenterar aldrig värdena och sparar dem inte. Avläsning och granskning sker där, med det egna samtycket.
 

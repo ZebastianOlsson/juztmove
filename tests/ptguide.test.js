@@ -32,6 +32,12 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     const K = await p.evaluate(() => Object.keys(PT_GUIDE).filter(k => ptVisa(k, '')));
     const fel = []; for (const k of K) { const f = await p.evaluate(async k => { const x = PT_GUIDE[k]; closeSheet(); go('pt'); ptVisa(k, '').ga(); await new Promise(r => setTimeout(r, 90)); const d = k => { const e = document.querySelector(`#view details[data-sec="${k}"]`); return !!e && e.open }, m = String(x[2]).match(/ptDel\('(\w+)'\)/); return m ? tab === 'jag' && d(m[1]) : k === 'upplagg' ? document.querySelector('#sheet').classList.contains('open') : tab !== 'pt' }, k); if (!f) fel.push(k) }
     ok(K.length >= 26 && !fel.length, `${lang}: alla ${K.length} sidor öppnas från svaret ${fel.join()}`);
+    /* Exemplen */
+    await p.evaluate(() => { closeSheet(); go('pt') }); const syns = () => p.$$eval('.ptex', L => L.filter(x => x.checkVisibility()).length);
+    if (process.env.SKARM) await p.screenshot({ path: `${process.env.SKARM}/pt-exempel-${lang}.png`, fullPage: true });
+    ok(await syns() === 3, `${lang}: tre exempel syns från början`); await p.click('[data-ptexmer]>summary'); await p.waitForTimeout(80); ok(await syns() >= 20 && await p.evaluate(() => ptExOpen), `${lang}: fler exempel bakom knappen`);
+    if (process.env.SKARM) await p.screenshot({ path: `${process.env.SKARM}/pt-exempel-fler-${lang}.png`, fullPage: true });
+    const sist = p.locator('.ptex').last(), st = await sist.locator('span').first().textContent(); await sist.click(); ok(await p.inputValue('#ptTxt') === st && !net.ptCalls.length, `${lang}: exemplet hamnar i rutan utan att skickas`);
     /* Ett svar om appen */
     net.pt = { svar: null, hjalp: en ? 'Tap the day at the top of Today and choose “Add a session”.' : 'Tryck på dagen överst på Idag och välj ”Lägg till ett pass”.', visa: 'glomt', undersokning: null };
     await fraga(p, 'Hur loggar jag ett pass jag glömde?');

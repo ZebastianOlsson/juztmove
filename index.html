@@ -121,6 +121,9 @@ h3{font-size:18px}
 .kpunkter{list-style:none;margin:6px 0 0;padding:0}.kpunkter li{border-top:1px solid var(--line)}.kpunkter li:first-child{border-top:0}
 .kpunkter summary{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:11px 0;min-height:44px;font-size:16px;line-height:1.35;color:var(--ink)}.kpunkter summary::-webkit-details-marker,.kval>summary::-webkit-details-marker{display:none}
 .kpunkter summary::before{content:'';flex:none;width:9px;height:9px;margin-top:7px;border-radius:50%;background:var(--spot)}.kpunkter summary::after{content:'▾';margin-left:auto;color:var(--muted)}.kpunkter details[open]>summary::after{content:'▴'}.kpunkter details>.stack{padding:0 0 14px 21px;gap:6px}
+.ptexk h3{margin:0 0 6px}.ptexk h4{margin:18px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
+.ptex{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.35;text-align:left;cursor:pointer}.ptex>span:last-child{color:var(--muted);flex:none}
+.ptexk details>.ptex:last-child{border-bottom:0}.ptexk summary{list-style:none;display:inline-flex;width:auto;min-height:44px;margin-top:14px}.ptexk summary::-webkit-details-marker{display:none}.ptexk details:not([open]) .farre,.ptexk details[open] .mer{display:none}
 .kbas>h3{line-height:1.2;margin-bottom:3px}.kvalkort{padding-top:4px;padding-bottom:4px}.kvalkort .kval:first-child{border-top:0}
 .kval{border-top:1px solid var(--line)}.kval>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;color:var(--ink);font-size:15px}.kval>summary .grow{flex:1}.kval>summary .d{display:block}.kval>summary::after{content:'▾';color:var(--muted)}.kval[open]>summary::after{content:'▴'}.kval>.stack{padding-bottom:14px}
 .kostrad{padding-top:12px;border-top:1px solid var(--line)}
@@ -620,7 +623,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='11ffb42a9f';
+const BUILD='public', VERSION='447ef72bf8';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -8173,7 +8176,19 @@ function ptAngra(at){const st=S.settings,h=ptHistL().find(x=>x.at===at),K=kostNu
     st.genCur=null;st.ptHist=ptHistL().filter(x=>x.at!==at);markDirty('settings')}
   if(m)kostSatt(k=>{['ater','undvik'].forEach(f=>{if(jeq(m.f[f],m.e[f]))return;if(jeq(k[f],m.e[f]))k[f]=ptKopia(m.f[f]);else kvar++});k.pt=k.pt.filter(x=>x.at!==at)},true);
   sugCache=null;toast(kvar?(EN?"Undone. Anything you’ve changed yourself since then is kept.":'Ångrat. Det du har ändrat själv sedan dess är kvar.'):(EN?"Undone":'Ångrat'));render()}
-const PT_EX=[(EN?"How am I doing?":'Hur går det för mig?'),(EN?"How do I log a session I forgot?":'Hur loggar jag ett pass jag glömde?'),(EN?"Switch to Volume":'Byt till Volym'),(EN?"I only have 30 minutes per session":'Jag har bara 30 minuter per pass'),(EN?"I ran 5 km yesterday in 28 minutes":'Jag sprang 5 km i går på 28 minuter'),(EN?"Build a 40-minute leg session":'Bygg ett benpass på 40 minuter'),(EN?"I’ve stopped eating meat":'Jag har slutat äta kött'),(EN?"My goal is to run 10 km in May":'Mitt mål är att klara 10 km i maj'),(EN?"I want more mobile hips":'Jag vill bli rörligare i höfterna')];
+/* Exemplen på PT-sidan: tre syns, resten ligger per område bakom en knapp. Ta bara med sådant PT:n klarar. */
+const PT_EX=[(EN?"How am I doing?":'Hur går det för mig?'),(EN?"I can only train on Tuesday and Thursday":'Jag kan bara träna tisdag och torsdag'),(EN?"Build a 40-minute leg session":'Bygg ett benpass på 40 minuter')];
+const PT_EXF=[[(EN?"Schedule":'Schemat'),[(EN?"I only have 30 minutes per session":'Jag har bara 30 minuter per pass'),(EN?"Switch to Volume":'Byt till Volym'),(EN?"I want to run today instead":'Jag vill springa i dag i stället'),(EN?"I’m ill and need a few quiet days":'Jag är sjuk och behöver några lugna dagar')]],
+ [(EN?"Log":'Logga'),[(EN?"I ran 5 km yesterday in 28 minutes":'Jag sprang 5 km i går på 28 minuter'),(EN?"I went for a 45 minute walk today":'Jag tog en promenad på 45 minuter i dag')]],
+ [(EN?"Sessions":'Passen'),[(EN?"I train at home with dumbbells now":'Jag tränar hemma med hantlar nu'),(EN?"I don’t want to do lunges":'Jag vill slippa utfall'),(EN?"My knee is giving me trouble":'Mitt knä krånglar')]],
+ [(EN?"Goals":'Mål'),[(EN?"My goal is to run 10 km in May":'Mitt mål är att klara 10 km i maj'),(EN?"I want more mobile hips":'Jag vill bli rörligare i höfterna'),(EN?"I want to keep my strength and run more":'Jag vill behålla styrkan och springa mer')]],
+ [(EN?"Food":'Mat'),[(EN?"I’ve stopped eating meat":'Jag har slutat äta kött'),(EN?"I can’t have lactose":'Jag tål inte laktos'),(EN?"I want to eat more vegetables":'Jag vill äta mer grönsaker')]],
+ [(EN?"Your progress":'Din utveckling'),[(EN?"Have I got stronger?":'Har jag blivit starkare?'),(EN?"Do I train more than last month?":'Tränar jag mer än förra månaden?')]],
+ [(EN?"The app":'Appen'),[(EN?"How do I log a session I forgot?":'Hur loggar jag ett pass jag glömde?'),(EN?"What is a superset?":'Vad är ett superset?'),(EN?"Switch to dark mode":'Byt till mörkt läge')]]];
+let ptExOpen=false;
+function ptExHTML(){const rad=x=>`<button class="ptex" type="button" data-ptex><span>${tesc(x)}</span><span aria-hidden="true">↑</span></button>`;
+  return `<section class="card ptexk"><h3>${EN?`Try asking`:`Prova att fråga`}</h3>${PT_EX.map(rad).join('')}
+   <details data-ptexmer ${ptExOpen?'open':''}><summary class="btn ghost sm"><span class="mer">${EN?`Show more suggestions`:`Visa fler förslag`}</span><span class="farre">${EN?`Show fewer`:`Visa färre`}</span></summary>${PT_EXF.map(([t,L])=>`<h4>${tesc(t)}</h4>${(t===PT_EXF[6][0]&&halsaPa()?[...L,(EN?"I want to add a check-up":'Jag vill lägga in en undersökning')]:L).map(rad).join('')}`).join('')}</details></section>`}
 const PT_KNAPP={logg:[(EN?"The session you’ve done":'Passet du har gjort'),(EN?"Review and save":'Granska och spara'),(EN?"Reading the session…":'Läser passet…')],pass:[(EN?"The session you’d like":'Passet du vill ha'),(EN?"Build the session":'Bygg passet'),(EN?"Building…":'Bygger…')],mal:[(EN?"Your goal":'Ditt mål'),(EN?"Review and save":'Granska och spara'),(EN?"Reading…":'Tolkar…')],undersokning:[(EN?"Your check-up":'Din undersökning'),(EN?"Continue in My health":'Fortsätt i Min hälsa'),''],feedback:[(EN?"This sounds like something about the app":'Det här låter som något om appen'),(EN?"Send it to the app’s developer":'Skicka till den som utvecklar appen'),'']};
 /* AI-symbolen, samma stjärna som på knappen i menyn. */
 const AI_STJ='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="flex:none"><path d="M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4zM19.500 1l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';
@@ -8200,7 +8215,7 @@ function viewPT(){const H=t=>`<header class="top"><div><h1>${EN?`PT`:`PT`}</h1><
     <div class="row"><button class="btn" type="button" data-ptfraga ${bz?'disabled':''}>${bz&&!bild?({logg:(EN?"Reading the session…":'Läser passet…'),pass:(EN?"Building…":'Bygger…'),mal:(EN?"Reading…":'Tolkar…')})[bz]||(EN?"Thinking…":'Tänker…'):(EN?"Send":'Skicka')}</button><label class="btn ghost filebtn${bz?' disabled':''}">${bild?(EN?"Reading the photo…":'Läser bilden…'):(EN?"Add picture":'Läs in bild')}<input type="file" accept="image/*" data-aiimg ${bz?'disabled':''}></label></div>${msg}
     <p class="small muted aimsg" role="status" aria-live="polite" ${mb?'':'hidden'}>${tesc(mb)}</p>
     <p class="small muted" style="margin:0">${EN?`If you have a picture of a training session you can read it in. The picture is sent to the AI service once and is not saved.`:`Har du ett träningspass på bild kan du läsa in det. Bilden skickas till AI-tjänsten en gång och sparas inte.`}</p>${halsaPa()?(EN?"<div><button class=\"linkbtn small tall\" type=\"button\" data-ptmhalsa>Add a check-up or your own text</button></div>":'<div><button class="linkbtn small tall" type="button" data-ptmhalsa>Lägg till undersökning eller egen text</button></div>'):''}</section>
-   <section class="card stack"><div class="lab">${EN?`For example`:`Till exempel`}</div><div class="chips wrap">${PT_EX.map((x,i)=>`<button class="chip" type="button" data-ptex="${i}">${x}</button>`).join('')}</div></section>
+   ${ptExHTML()}
    ${sen.length?`<section class="card stack"><div class="lab">${EN?`Latest changes`:`Senast ändrat`}</div>${sen.map(h=>`<div class="row between" style="flex-wrap:nowrap;align-items:center"><div class="grow">${h.r.map(([id,v])=>{const x=ptRad(id,v);return x?`<div><strong>${tesc(x.t)}:</strong> ${tesc(x.n)}</div>`:''}).join('')}<div class="small muted">${tesc(shortDate(dkey(new Date(h.at))))}</div></div><button class="btn ghost sm" type="button" data-ptangra="${h.at}">${EN?`Undo`:`Ångra`}</button></div>`).join('')}</section>`:''}
    ${tyck}</div>`}
 const wdNamn=k=>k===today()?(EN?"today":'idag'):new Date(k+'T12:00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
@@ -8264,7 +8279,8 @@ function bindPT(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel)
   on('[data-ptval]',b=>{ptVal[b.dataset.ptval]=b.checked;const k=document.querySelector('[data-ptstart]');if(k)k.disabled=!ptVal.a},'onchange');
   on('[data-ptstart]',()=>{if(!ptVal.a)return;const t=Date.now();S.settings.pt={on:true,consentAt:t};if(ptVal.b)S.settings.ptSpar={on:true,consentAt:t};ptVal={a:false,b:false};markDirty('settings');render();try{window.scrollTo(0,0)}catch(e){}});
   on('[data-ptfraga]',ptFraga);on('[data-ptgor]',ptGor);on('[data-ptom]',()=>{ptV=null;aiMsgs.pt='';render();const t=$('#ptTxt');if(t)t.focus()});on('[data-ptny]',()=>{ptV=null;aiMsgs.pt='';aiTxtSet('pt','');render();const t=$('#ptTxt');if(t)t.focus()});
-  on('[data-ptex]',b=>{const t=$('#ptTxt');if(!t)return;t.value=b.textContent;aiTxtSet('pt',t.value);t.focus()});
+  on('[data-ptexmer]',d=>{ptExOpen=d.open},'ontoggle');
+  on('[data-ptex]',b=>{const t=$('#ptTxt');if(!t)return;t.value=b.firstElementChild.textContent;aiTxtSet('pt',t.value);t.focus()});
   on('[data-ptrad]',b=>{const x=ptV&&ptV.rader[+b.dataset.ptrad];if(!x)return;x.pa=b.checked;const n=ptV.rader.filter(y=>y.pa).length,k=document.querySelector('[data-ptgor]');if(k){k.disabled=!n||!!aiBusy;k.textContent=ptGorTxt(n)}},'onchange');
   on('[data-ptjustera]',ptJustera);on('#ptSvar',b=>{ptSvarTxt=b.value.slice(0,AI_TEXT_MAX)},'oninput');
   on('[data-ptvisa]',()=>{const v=ptV&&ptV.visa;if(v)v.ga()});on('[data-ptmhalsa]',()=>ptHalsa(''));on('[data-ptvidare]',b=>ptVidare(b.dataset.ptvidare));on('[data-ptangra]',b=>ptAngra(+b.dataset.ptangra));
