@@ -160,7 +160,7 @@ ok(fsv.ok && fsv.v.fokus.length === 1 && fsv.v.andringar.length === 1, 'förslag
 
 // pt: fri text blir ändringar ur en fast lista
 const PT = UPPGIFTER.pt, ptU = { text: 'Bara tisdag och torsdag framöver', datum: '2026-12-29', veckodag: 'tisdag', nu: ['Styrkepass per vecka: 3'], ovningar: ['Knäböj'] };
-const ptS = (o = {}) => ({ andringar: [], logg: null, pass: null, mal: null, feedback: false, kan_inte: [], svar: null, ...o });
+const ptS = (o = {}) => ({ andringar: [], logg: null, pass: null, mal: null, feedback: false, kan_inte: [], hjalp: null, visa: null, undersokning: null, svar: null, hjalp: null, visa: null, undersokning: null, ...o });
 ok(arUppgift('pt') && PT.kostnad === 1 && PT.underlag(ptU, PT.maxTecken).ok, 'pt: uppgiften finns och tar emot underlaget');
 ok(!PT.underlag({ ...ptU, kost: 'veg' }, PT.maxTecken).ok && !PT.underlag({ ...ptU, text: ' ' }, PT.maxTecken).ok && !PT.underlag({ ...ptU, text: 'x'.repeat(1001) }, PT.maxTecken).ok && !PT.underlag({ ...ptU, veckodag: 'tuesday' }, PT.maxTecken).ok, 'pt: extra fält, tom eller för lång text nekas');
 const ptV = PT.svar(ptS({ andringar: [{ id: 'vecka', varde: 'msmsmmm' }, { id: 'vecka', varde: 'xxxxxxx' }, { id: 'radera', varde: 'allt' }, { id: 'langd', varde: '35' }, { id: 'toString', varde: 'x' }, { id: 'ovning_bort', varde: 'Knäböj' }, { id: 'ovning_bort', varde: 'Påhittad' }, { id: 'kost', varde: 'veg' }] }), ptU);
@@ -173,8 +173,12 @@ ok(sv('Du har gjort 50 % fler pass.') === '' && sv('Du har tränat elva pass.') 
 ok(['kom', 'grund', 'over', 'lop', 'vari', 'inget'].every(v => PT.svar(ptS({ andringar: [{ id: 'program', varde: v }] }), ptU).v.andringar.length === 1) && !PT.svar(ptS({ andringar: [{ id: 'program', varde: 'Volym' }] }), ptU).v.andringar.length, 'pt: styrkeupplägg ur en fast lista');
 { const sv = { ...ptU, tidigare: ['Max 30 minuter'], forslag: ['langd: 30', 'mal_pa: vikt'] }; ok(PT.underlag(sv, 14000).ok && PT.underlag(ptU, 14000).ok, 'pt: svar på ett förslag och en vanlig fråga tas emot');
   ok(!PT.underlag({ ...ptU, forslag: ['x'] }, 14000).ok && !PT.underlag({ ...sv, tidigare: Array(5).fill('a') }, 14000).ok && !PT.underlag({ ...sv, extra: 1 }, 14000).ok, 'pt: ofullständigt eller för stort svar nekas');
-  const g = PT.svar({ andringar: [['mal_pa', 'vikt'], ['mal_av', 'balans'], ['styrkemal', 'behall'], ['rormal', 'hoft'], ['mal', 'rorlig,vikt'], ['mal_pa', 'hej'], ['rormal', 'arm']].map(([id, varde]) => ({ id, varde })), logg: null, pass: null, mal: null, feedback: false, kan_inte: [], svar: null }, ptU); ok(g.ok && g.v.andringar.length === 5, 'pt: nya mål godtas, okända värden tas bort') }
+  const g = PT.svar({ andringar: [['mal_pa', 'vikt'], ['mal_av', 'balans'], ['styrkemal', 'behall'], ['rormal', 'hoft'], ['mal', 'rorlig,vikt'], ['mal_pa', 'hej'], ['rormal', 'arm']].map(([id, varde]) => ({ id, varde })), logg: null, pass: null, mal: null, feedback: false, kan_inte: [], hjalp: null, visa: null, undersokning: null, svar: null }, ptU); ok(g.ok && g.v.andringar.length === 5, 'pt: nya mål godtas, okända värden tas bort') }
 ok(!PT.svar({ andringar: [] }, ptU).ok && Object.keys(PT_ANDR).every(k => PT.system.includes('- ' + k + ':')), 'pt: fel form nekas och alla ändringar beskrivs för modellen');
+{ const g = { ...ptU, guide: ['idag: Tryck på dagen. Lugn period på 3, 7 eller 14 dagar.', 'kost: Bocka av.'] }, h = (o, u = g) => PT.svar(ptS(o), u).v;
+  ok(PT.underlag(g, PT.maxTecken).ok && !PT.underlag({ ...ptU, guide: ['utan nyckel'] }, PT.maxTecken).ok && !PT.underlag({ ...ptU, guide: Array(61).fill('a: b') }, PT.maxTecken).ok, 'pt: guiden tas emot, fel form nekas');
+  ok(h({ hjalp: 'Välj 3, 7 eller 14 dagar.', visa: 'idag' }).hjalp && h({ visa: 'idag' }).visa === 'idag' && h({ visa: 'annat' }).visa === null && h({ hjalp: 'Välj 21 dagar.' }).hjalp === '' && h({ hjalp: 'Fråga din läkare.' }).hjalp === '' && h({ hjalp: 'Tryck.' }, ptU).hjalp === '', 'pt: svar om appen bygger bara på guiden');
+  ok(h({ svar: 'Du har tränat 14 pass.' }).svar === '' && h({ undersokning: 'LDL 3,4' }).undersokning === 'LDL 3,4', 'pt: siffror ur guiden räknas inte som träningsdata') }
 ok(PT.system.includes('Du kan aldrig ändra något själv'), 'pt: modellen får veta att den bara föreslår');
 
 // språk: engelska läggs till sist i instruktionen, svenska är oförändrat

@@ -113,6 +113,10 @@ Gäller allt som byggs med AI framöver.
 - Med texten följer upplägget och övningsnamn, aldrig sparade kostval, kostvanor, besvär eller hälsovärden. Ändringar av maten sparas i kostraden, aldrig i inställningarna.
 - Två samtycken, båda av från början: att AI läser texten (krävs), och att texten sparas för att utveckla appen (frivilligt, PT fungerar lika bra utan). Slutar man spara raderas texterna direkt.
 - I programläget ändrar PT aldrig programmet. Det som inte går att göra sägs i en rad.
+- PT svarar på hur appen används och visar en knapp till rätt sida. Allt den vet står i guiden `PT_GUIDE` i appen, som skickas med varje fråga. Den vet inget annat och hittar aldrig på knappar eller sidor.
+- **En ny eller ändrad funktion är inte klar förrän raden i `PT_GUIDE` stämmer**, på svenska och engelska. Raden `saknas` säger vad som inte finns. `tests/ptguide.test.js` fäller namn på knappar som inte finns i appen, men märker inte att en ny funktion saknas i guiden.
+- Guiden innehåller aldrig uppgifter om användaren. Rader som inte gäller kontot (till exempel Min hälsa) skickas inte.
+- Skriver någon värden från en undersökning till PT skickas man vidare till Min hälsa med texten ifylld. PT kommenterar aldrig värdena och sparar dem inte. Avläsning och granskning sker där, med det egna samtycket.
 
 ### Tyck till om appen
 - Feedback skickas till den som utvecklar appen, aldrig till AI:n. Högst tre bilder, som kräver ett eget godkännande.

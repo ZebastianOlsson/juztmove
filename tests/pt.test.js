@@ -24,7 +24,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await shot(p, '2-skriv');
     await fraga(p, 'Jag har bara 30 minuter');
     ok(net.ptCalls.length === 1 && !net.texter.length, 'utan godkännande sparas ingen text');
-    ok(Object.keys(net.ptCalls[0].underlag).sort().join() === 'datum,nu,ovningar,text,veckodag' && !JSON.stringify(net.ptCalls[0]).includes(USER.email), 'bara text, dag, upplägg och övningsnamn skickas');
+    ok(Object.keys(net.ptCalls[0].underlag).sort().join() === 'datum,guide,nu,ovningar,text,veckodag' && !JSON.stringify(net.ptCalls[0]).includes(USER.email), 'bara text, dag, upplägg, övningsnamn och guiden till appen skickas');
     ok(!net.aiCalls.length, 'inga andra AI-anrop när AI-hjälpen är av');
     slut(errs, 'samtycke'); await ctx.close() }
 
