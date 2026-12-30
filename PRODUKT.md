@@ -118,6 +118,15 @@ Gäller allt som byggs med AI framöver.
 ### Rekord i passet
 - När ett set bockas av med den tyngsta vikten hittills visas Nytt rekord under övningen. Första gången en övning görs räknas inte. Försvinner om bocken tas bort.
 
+### Röst under löppasset
+- Telefonens egen uppläsning, avstängd tills man slår på den i timern eller i Inställningar (`settings.runRost`). Inget skickas någonstans. Säger varje del när den börjar, nästa del tio sekunder före bytet, när halva passet är klart och minuterna som är kvar var femte minut. Aldrig prat däremellan. Ute sägs tempot bara i de hårda delarna.
+
+### Skivor på stången
+- Visas hopfällt under seten i övningar med skivstång. Vikten räknas med stången, 20 kg om inget annat är valt. Stångens vikt sparas per övning (`settings.stang`), skivorna som finns gäller alla (`settings.skivor`). Går vikten inte att få ihop visas närmaste vikt under.
+
+### Månaden i korthet
+- En bild som ritas på telefonen och bara sparas eller delas av användaren själv. Innehåller pass, tid, kilometer, lyft vikt och rekord. Aldrig namn, kroppsvikt, mat, besvär, hälsovärden eller anteckningar, och inget om dagar utan träning.
+
 ### Menyn längst ner
 - Sex knappar: Idag, Kost, Plan, PT, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
 - Det man ska göra ligger överst på sidan: Starta passet på Idag, dagens kostvanor på Kost, veckan på Plan, skrivrutan på PT. Detaljer går att fälla ut.

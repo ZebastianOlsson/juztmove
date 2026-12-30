@@ -1,0 +1,60 @@
+// Röst under löppasset, skivor på stången och Månaden i korthet. All data är påhittad.
+// Kör: python src/build.py && node tests/rostskivormanad.test.js   (SKARM=mapp sparar skärmbilder)
+const { chromium } = require('playwright');
+const { serve, makeOpen } = require('./ai-harness.js');
+const BASE = { onb: { preset: true }, strength: 3, cardio: 2, stepGoal: 8000, moveGoal: 6, sound: false, mode: 'gen', level: 2, equip: 'gym', minutes: 45, aiOffer: 'nej', goals: ['styrka'], goal: 'styrka', vardag: 'lite', vardagVald: 1, runLevel: '10k', runPref: 'band', tenK: '50', v10: 12, issues: [], dagsform: false };
+const out = [], ok = (c, m) => out.push([!!c, m]);
+/* Påhittad logg i förra månaden: styrka, löpning, rörlighet, två sorter samma dag och ett rekord. */
+const nu = new Date(), ISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, F = n => ISO(new Date(nu.getFullYear(), nu.getMonth() - 1, n));
+const st = (n, kg) => ({ type: 'styrka', date: F(n), title: 'Helkropp', ex: [{ n: 'Bänkpress', sets: [[kg, '8'], [kg, '8']] }], vol: kg * 16, min: 45, ts: +new Date(F(n)), note: 'hemlig anteckning' }), lo = (n, km) => ({ type: 'löpning', date: F(n), title: 'Löppass', min: 40, km, avg: 9, rpe: 5, ts: +new Date(F(n)) }), mo = n => ({ type: 'rörlighet', date: F(n), title: 'Höfter', min: 5, ts: +new Date(F(n)) + 6e4 });
+const LOG = [st(2, 60), lo(4, 6), mo(5), st(9, 62.5), mo(9), lo(12, 7.5), st(16, 65), mo(20)];
+(async () => {
+  const srv = await serve(), browser = await chromium.launch(), open = makeOpen(browser, `http://localhost:${srv.address().port}/`);
+  await Promise.all([['sv', 'light'], ['sv', 'dark'], ['en', 'light']].map(async ([lang, scheme]) => {
+    const n = lang + ' ' + scheme, en = lang === 'en', { ctx, page: p, errs } = await open({ settings: { ...BASE, lang }, scheme, log: LOG }); p.setDefaultTimeout(6000);
+    const bild = async x => { if (process.env.SKARM) await p.screenshot({ path: `${process.env.SKARM}/${x}-${lang}-${scheme}.png` }) }, sv = async s => { if (en) { const t = await p.locator(s).first().innerText(); ok(!/[åäö]/i.test(t), `${n}: ingen svenska i ${s}: ${t.match(/.{0,20}[åäö].{0,20}/i)}`) } };
+    await p.waitForTimeout(300);
+    /* Röst: uppläsningen byts mot en lista, och klockan flyttas genom startedAt. */
+    await p.evaluate(() => { window.sagt = []; window.SpeechSynthesisUtterance = function (t) { this.text = t }; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speaking: false, pending: false, cancel() { sagt.push('X') }, getVoices: () => [{ lang: 'sv-SE' }, { lang: 'en-GB' }], speak(u) { sagt.push(u.text + '|' + u.lang) } } }) });
+    const T = await p.evaluate(() => { const r = runMake('m-i-5x3'); startRun(r.id); clearInterval(runT); return r.seg.map(x => x[0]) });
+    await p.click('[data-runplay]'); ok(!(await p.evaluate(() => sagt)).length, `${n}: tyst tills rösten slås på`);
+    ok(await p.getAttribute('[data-rost]', 'aria-pressed') === 'false', `${n}: knappen visar av`); await p.click('[data-rost]');
+    let L = await p.evaluate(() => sagt.splice(0)); ok(L.length === 1 && /10 minut/.test(L[0]) && (en ? /kilometres per hour/ : /kilometer i timmen/).test(L[0]) && L[0].endsWith(en ? '|en-GB' : '|sv-SE') && await p.evaluate(() => S.settings.runRost), `${n}: slås på och säger var man är: ${L}`);
+    const till = async sek => p.evaluate(x => { runState.startedAt = Date.now() - x * 1000; runState.pausedTotalMs = 0; clearInterval(runT); runSync(false); clearInterval(runT); return sagt.splice(0).filter(x => x !== 'X').map(x => x.split('|')[0]) }, sek);
+    L = await till(120); ok(!L.length, `${n}: tyst mitt i en del ${L}`); L = await till(301); ok(L.length === 1 && /minut/.test(L[0]), `${n}: minuter kvar var femte minut ${L}`); L = await till(302); ok(!L.length, `${n}: sägs bara en gång`);
+    L = await till(591); ok(L.length === 1 && (en ? /In ten seconds/ : /Om tio sekunder/).test(L[0]), `${n}: säger vad som kommer ${L}`); L = await till(592); ok(!L.length, `${n}: nästa sägs en gång`);
+    L = await till(601); ok(L.length === 1 && (en ? /1 of 5\. 3 minutes/ : /1 av 5\. 3 minuter/).test(L[0]), `${n}: ny del ${L}`); if (en) ok(!/[åäö]/i.test(L.join()), `${n}: rösten är engelsk`);
+    const tot = T.reduce((a, b) => a + b, 0) * 60; let alla = []; for (let t = 605; t < tot - 1; t += 1) alla.push(...await p.evaluate(x => { runState.startedAt = Date.now() - x * 1000; runSync(false); clearInterval(runT); return sagt.splice(0).filter(x => x !== 'X').map(x => x.split('|')[0]) }, t));
+    ok(alla.filter(x => /Halva|halfway/.test(x)).length <= 1 && alla.filter(x => /Om tio|In ten/.test(x)).length === T.length - 2 && !alla.some(x => /undefined|NaN|null/.test(x)), `${n}: hela passet låter rätt ${alla.length}`);
+    ok(await p.evaluate(() => { const s = runState, r = runR(); return rostTid(90) + '#' + rostTid(45) + '#' + rostTid(60) }) === (en ? '1 minute and 30 seconds#45 seconds#1 minute' : '1 minut och 30 sekunder#45 sekunder#1 minut'), `${n}: tider i ord`);
+    await p.evaluate(() => { runState.startedAt = Date.now() - 650000; runState.lastIdx = runPos(runState.durs, 650000).i; renderRun() }); await bild('rost'); await sv('#sheetBody');
+    await p.click('[data-runplay]'); L = await p.evaluate(() => sagt.splice(0)); ok(/Paus/.test(L.join()), `${n}: säger paus`); await p.click('[data-runplay]');
+    await p.click('[data-rost]'); await p.evaluate(() => { sagt.length = 0 }); L = await till(781); ok(!L.length && await p.evaluate(() => S.settings.runRost === false), `${n}: ett tryck tystar`);
+    ok(await p.evaluate(() => { S.settings.runRost = true; const s = runState; s.startedAt = Date.now() - 1e8; runSync(false); return sagt.some(x => /klart|complete/.test(x)) && !runState }), `${n}: säger till när passet är klart`);
+    await p.evaluate(() => { draftClear(); closeSheet(); jagTill('lj') }); ok(await p.isChecked('[data-settog="runRost"]'), `${n}: finns i Inställningar`);
+    ok(await p.evaluate(() => { S.settings.runPref = 'ute'; const r = runMake('m-i-5x3'), a = rostFart(r, runSegs(r)[1]), b = rostFart(r, runSegs(r)[0]); S.settings.runPref = 'band'; return /per kilomet/.test(a) && b === '' }), `${n}: ute sägs tempot bara i de hårda delarna`);
+    /* Skivor */
+    ok(await p.evaluate(() => { const f = (kg, s, F) => { const r = skivRakna(kg, s || 20, F || SKIVOR); return r && r.L.join('+') + '=' + r.kg }; return [f(60), f(62.5), f(20), f(15), f(61), f(182.5), f(100, 20, [20, 15]), f(60, 20, [15, 10])].join(' ') }) === '20=60 20+1.25=62.5 =20  20=60 25+25+25+5+1.25=182.5 20+20=100 10+10=60', `${n}: skivorna räknas rätt`);
+    ok(await p.evaluate(() => ['Bänkpress', 'Knäböj med skivstång', 'Marklyft', 'Militärpress', 'Skivstångsrodd', 'Hip thrust med skivstång', 'Barbell Bench Press'].every(medStang) && !['Hantelpress på bänk', 'Knäböj i smithmaskin', 'Benpress', 'Rumänska marklyft med hantlar', 'Enbens rumänska marklyft', 'Latsdrag', 'Planka', 'Axelpress i maskin', 'Dips'].some(medStang)), `${n}: bara övningar med stång`);
+    await p.evaluate(() => { setPlan(today(), 's'); const w = { i: 'test-w', p: 'GEN', t: 'Test', g: ['Bröst'], x: [['Bänkpress', '', '2 × 8', 'straight', '', '60 s', '', 0, 2, ['8', '8']], ['Benpress', '', '2 × 8', 'straight', '', '60 s', '', 0, 2, ['8', '8']], ['Bänkpress / Skivstångsrodd', '', '2 × 8', 'superset', '', '60 s', '', 0, 2, ['8/8', '8/8']]] }; WBYID[w.i] = w; startWorkout(w.i) }); await p.waitForTimeout(150);
+    ok(await p.locator('[data-skiv^="0:"]').count() === 1 && await p.locator('[data-skiv^="1:"]').count() === 0 && await p.locator('[data-skiv^="2:"]').count() === 2, `${n}: visas där den ska`);
+    await p.fill('[data-kg="0:0"]', '62,5'); await p.click('[data-skiv="0:0"] summary'); await p.waitForTimeout(80); let t = await p.locator('[data-skiv="0:0"]').innerText(); ok(/62[.,]5 kg/.test(t) && /20 \+ 1[.,]25/.test(t), `${n}: visar skivorna ${t.slice(0, 80)}`); await sv('[data-skiv="0:0"]');
+    await p.evaluate(() => document.querySelector('[data-skiv="0:0"]').scrollIntoView({ block: 'center' })); await bild('skivor');
+    await p.fill('[data-kg="0:0"]', '80'); ok(/80 kg/.test(await p.locator('[data-skiv="0:0"]').innerText()), `${n}: följer vikten man skriver`);
+    ok(!await p.isVisible('[data-skiv="0:0"] [data-stang]'), `${n}: valen ligger hopfällda`); await p.click('[data-skiv="0:0"] .flerval summary'); await p.click('[data-skiv="0:0"] [data-stang="15"]'); ok(await p.evaluate(() => S.settings.stang['Bänkpress'] === 15), `${n}: stångens vikt sparas per övning`); await p.click('[data-skiv="0:0"] [data-skivval="25"]'); ok(await p.evaluate(() => !S.settings.skivor.includes(25) && S.settings.skivor.length === 6), `${n}: skivor går att välja bort`);
+    await p.evaluate(() => renderActive()); await p.waitForTimeout(80); ok(/80 kg/.test(await p.locator('[data-skiv="0:0"]').innerText()), `${n}: ligger kvar öppen efter omritning`);
+    await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(60); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#sheetBody').scrollWidth <= innerWidth), `${n}: ryms på 320 px`); await p.setViewportSize({ width: 390, height: 844 });
+    await p.evaluate(() => { active = null; clearActive(); document.querySelector('.sticky')?.remove(); closeSheet() });
+    /* Månaden */
+    const M = F(1).slice(0, 7), D = await p.evaluate(m => manData(m), M); ok(D.n === 8 && D.T.length === 4 && D.T[0][1] === '3' && D.T[0][2] === (en ? 'strength sessions' : 'styrkepass') && D.T[2][1] === '3' && /13[.,]5 km/.test(D.T[1][1]) && /65 kg/.test(D.T[3][3]) && D.dag[9].join() === 's,m', `${n}: månaden räknas rätt ${JSON.stringify(D)}`);
+    await p.evaluate(() => go('framsteg')); await p.waitForTimeout(150); await sv('[data-mankort]'); await p.click('[data-mankort] [data-man]'); await p.waitForSelector('[data-manbild] img'); await p.waitForFunction(() => document.querySelector('[data-manbild] img').naturalWidth === 1080);
+    const alt = await p.getAttribute('[data-manbild] img', 'alt'); ok(!/hemlig|undefined|NaN/.test(alt) && (!en || !/[åäö]/i.test(alt)), `${n}: bilden har en beskrivning: ${alt}`); await sv('#sheetBody');
+    if (process.env.SKARM) { const b = await p.evaluate(async () => { const f = manNu.fil, a = new Uint8Array(await f.arrayBuffer()); let s = ''; a.forEach(x => s += String.fromCharCode(x)); return btoa(s) }); require('fs').writeFileSync(`${process.env.SKARM}/manad-${lang}-${scheme}.png`, Buffer.from(b, 'base64')) } await bild('manadvy');
+    ok(await p.evaluate(async () => { let d = null; navigator.canShare = () => true; navigator.share = async x => { d = x }; await manDela(); return d && d.files.length === 1 && /^juztmove-\d{4}-\d\d\.png$/.test(d.files[0].name) && Object.keys(d).join() === 'files' }), `${n}: delar bara bilden`);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => { navigator.canShare = () => false; manDela() })]); ok(/juztmove/.test(dl.suggestedFilename()), `${n}: sparas där delning saknas`);
+    ok(await p.evaluate(async () => { const L = S.log, m = manVal()[0]; try { const r = []; for (const f of [l => l.type === 'styrka', l => l.type === 'löpning', l => l.type === 'rörlighet']) { S.log = L.filter(f); const b = await manBild(m); r.push(b.blob.size > 5000 && !/undefined|NaN/.test(b.alt)) } S.log = []; r.push(manKort() === ''); return r.every(Boolean) } finally { S.log = L } }), `${n}: fungerar med bara en sorts träning och visas inte utan logg`);
+    ok(!errs.length, `${n}: inga JS-fel ${errs.join('|')}`); await ctx.close();
+  }));
+  await browser.close(); srv.close();
+  const fel = out.filter(r => !r[0]); fel.forEach(r => console.log('FEL ' + r[1])); console.log(`${out.length - fel.length} av ${out.length} godkända`); process.exit(fel.length ? 1 : 0);
+})().catch(e => { out.filter(r => !r[0]).forEach(r => console.log('FEL ' + r[1])); console.error(String(e).slice(0, 900)); process.exit(1) });
