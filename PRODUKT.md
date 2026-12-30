@@ -39,6 +39,7 @@ Hela appen finns på svenska och engelska. Svenska är förval, och språket vä
 - Dela med en liten grupp (partner, kompisar).
 - Visa om de andra klarat dagens minimum och låt dem skicka en enkel peppning.
 - Inga publika topplistor eller jämförelser.
+- Sidan Min krets börjar med vad den är till för. Pricken förklaras alltid i ord (har rört på sig i dag, inte än, vilar eller delar inte), och det står vad de andra ser och aldrig ser. Är man ensam är Bjud in den enda synliga knappen.
 
 5. Rörlighet för stela kroppar
 - Byggd för stela kontorskroppar, inte atleter.
