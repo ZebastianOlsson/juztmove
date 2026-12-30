@@ -11,7 +11,12 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=8">
 <meta name="apple-mobile-web-app-title" content="JuztMove">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">'''
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Styrka, löpning och vardagsrörelse på ditt sätt. Svara på några frågor och få ett schema.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JuztMove – träning på ditt sätt">
+<meta property="og:description" content="Styrka, löpning och vardagsrörelse på ditt sätt. Svara på några frågor och få ett schema.">
+<meta property="og:image" content="icons/icon-512.png">'''
 src, tolk = oversatt(src)  # engelskan ur src/en.json, se src/i18n.py
 if tolk.fel: raise SystemExit('Fel antal {n} i en.json: ' + '; '.join(k for k, _ in tolk.fel))
 out = (src.replace('__PUBLIC_HEAD__', head)
