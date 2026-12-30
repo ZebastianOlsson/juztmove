@@ -72,10 +72,10 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await p.locator('details:has-text("vecka 1 av 4") summary').first().click(); await p.locator('#h-run').scrollIntoViewIfNeeded(); await bild(p, scheme + '-plan');
     const t = await p.textContent('.card.hero'); ok(/Vecka 4 · lättare/.test(t) && !/undefined|NaN|null/.test(t), scheme + ': översikten är hel');
     await p.click('[data-dayedit]'); await p.click('.flerval summary'); await p.click('[data-nextrun]'); await p.waitForTimeout(100); ok(!/6 × 3 min/.test(await p.textContent('#h-run')), scheme + ': annat förslag fungerar');
-    await p.evaluate(() => { go('jag') }); await p.waitForTimeout(150); await p.click('details[data-sec="g"] summary'); await p.waitForTimeout(150);
+    await p.evaluate(() => jagTill('g')); await p.waitForTimeout(150);
     ok(await p.locator('[data-set="runGoal"][aria-pressed="true"]').textContent() === 'Bli snabbare på 5 eller 10 km' && await p.locator('[data-set="runStyle"]').count() === 0, scheme + ': målet syns under Jag'); await p.locator('[data-set="runGoal"]').first().scrollIntoViewIfNeeded(); await bild(p, scheme + '-jag');
     if (scheme === 'light') {
-      await p.click('[data-set="runGoal"][data-val=""]'); await p.waitForTimeout(100); ok(await p.locator('[data-set="runStyle"]').count() === 2, 'inget mål: valet Helst kommer tillbaka');
+      await p.click('[data-set="runGoal"][data-val=""]'); await p.waitForTimeout(100); await p.evaluate(() => jagTill('r')); ok(await p.locator('[data-set="runStyle"]').count() === 2, 'inget mål: valet Helst kommer tillbaka'); await p.evaluate(() => jagTill('g'));
       await p.click('[data-set="runGoal"][data-val="langre"]'); await p.waitForTimeout(100); ok(await p.evaluate(() => rankRuns()[0].long === true), 'orka längre börjar med långpasset');
       await p.evaluate(() => { startRun('m-i-6x3'); }); await p.click('[data-runplay]'); await p.evaluate(() => { runState.startedAt -= 700e3; runSave(); runSync(true) }); await bild(p, 'timer');
       await p.reload(); await p.waitForTimeout(700); ok(await p.evaluate(() => runState && runState.rid === 'm-i-6x3'), 'ett pågående pass ur planen överlever omladdning');

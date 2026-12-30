@@ -15,7 +15,7 @@ Hela appen finns på svenska och engelska. Svenska är förval, och språket vä
 - Inga skuldbeläggande texter, röda varningar eller "du missade"-notiser.
 - Låg friktion: dagens minimum ska gå att starta med ett tryck.
 
-- Vardagsrörelsen har tre lägen (`settings.vardag`, Inställningar → Vardagsmotion): stor del, liten påminnelse eller av. I de två senare ligger dagens pass först, veckan räknas i pass och en lugn dag blir hel av en promenad, stegmålet, lite rörlighet eller två pauser.
+- Vardagsrörelsen har tre lägen (`settings.vardag`, Inställningar → Träning och schema → Vardagsrörelse): stor del, liten påminnelse eller av. I de två senare ligger dagens pass först, veckan räknas i pass och en lugn dag blir hel av en promenad, stegmålet, lite rörlighet eller två pauser.
 - Ett byte av läge räknar aldrig om dagar som redan varit (`settings.vardagHist`).
 
 2. Rörelsesnacks med ett "varför"
@@ -29,7 +29,7 @@ Hela appen finns på svenska och engelska. Svenska är förval, och språket vä
 - Övningar kan heta vad som helst, på svenska eller engelska. `ovLik()` tolkar namnet till en övning i banken, så att figur, text och muskelgrupp kommer från samma ställe. Okända namn visas utan figur, hellre det än fel figur. Under Plan → Övningar → Mina övningar går användaren igenom sina egna namn och kan välja en annan figur (`settings.exFig`). Nya övningar ska ha engelskt namn i `EX_EN` och engelsk text i `HOWTO_EN`.
 - Träningsord som inte alla kan (superset, tempo, RPE, tröskelfart) är prickat understrukna och går att trycka på. Då visas en kort förklaring på två, tre meningar. Alla ord ligger i `ORD`, på svenska och engelska. Ett nytt upplägg eller en ny typ av löppass ska ha en förklaring, `tests/ordlista.test.js` kontrollerar det.
 - Byt övningar inom samma rörelsemönster (knäböj, höftfällning, press, drag, bål) och behåll progressionen (reps, vikt, tid) under ytan.
-- Användaren väljer själv: **Varierat** (förval; eget program, blandat från biblioteket eller pass som appen bygger, där övningar, vikter, set och tempo växlar) eller **Samma pass varje vecka** (`settings.upplagg`, Kom igång och Inställningar → Styrka).
+- Användaren väljer själv: **Varierat** (förval; eget program, blandat från biblioteket eller pass som appen bygger, där övningar, vikter, set och tempo växlar) eller **Samma pass varje vecka** (`settings.upplagg`, Kom igång och Inställningar → Mål).
 - Samma pass varje vecka: ett fast pass per styrkedag, raka set. Stora övningar ökar i vikt när alla reps är klara, små övningar och kroppsvikt ökar i reps först. Inget byts utan att användaren väljer det: ett byte kan göras varaktigt, efter tre pass utan ökning erbjuds sänkt vikt eller byte, och efter åtta veckor frågar appen en gång.
 - Hantlar: vikten skrivs och sparas alltid **per hantel** (fältet visar 2 × 10). Appen gissar 2 hantlar, 1 hantel eller annat på namnet, användaren kan ändra per övning (`settings.hantlar`), och loggen bär antalet (`ex[].h`). `log.vol` räknar en hantel som förut; visa alltid totalvikt med `logVol()`, som räknar båda.
 - Byte av upplägg ändrar aldrig loggen eller platsen i det egna programmet.
@@ -67,7 +67,7 @@ Gäller allt som byggs med AI framöver.
 - I programläget ändrar AI aldrig programmet. I löpningen väljer AI aldrig pass, fart eller längd – den formulerar bara en kort därför-rad.
 
 ### Appen lär sig hur man tränar
-- Appen räknar själv fram mönster ur loggen, utan AI: byten, ogjorda övningar, känsla, antal pass, överhoppade pass, tid och vanliga dagar. De visas under Inställningar → Det här har appen märkt, med vad raden bygger på.
+- Appen räknar själv fram mönster ur loggen, utan AI: byten, ogjorda övningar, känsla, antal pass, överhoppade pass, tid och vanliga dagar. De visas under Inställningar → PT och AI, med vad raden bygger på.
 - PT säger till när ett mönster har ett förslag: en prick på PT-knappen och en rad på Idag. Själva frågan ligger överst på PT-sidan och visas även utan AI-samtycke, eftersom den räknas i appen. Avstämningen visar inga mönster.
 - Man svarar med Ja, gör så, Ta bort övningen (när det gäller en övning), Ändra på annat sätt (egna ord till PT:n, som ger ett vanligt förslag) eller Nej tack. En fråga i taget, högst ett svar om dagen. Inget ändras utan ett tryck, och ett ja går att ångra. Ett nej gäller i åtta veckor.
 - "Inte nu" på Idag ger sju dagars vila från raden och pricken. Under en lugn period säger PT inte till. Det går att stänga av under Inställningar (`settings.lar.notis`).
@@ -107,8 +107,10 @@ Gäller allt som byggs med AI framöver.
 ### Menyn längst ner
 - Sex knappar: Idag, Kost, Plan, PT, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
 - Det man ska göra ligger överst på sidan: Starta passet på Idag, dagens kostvanor på Kost, veckan på Plan, skrivrutan på PT. Detaljer går att fälla ut.
+- Inställningar är en kort lista med högst nio knappar i tre grupper: Din träning, Hjälp på vägen och Appen. Varje knapp öppnar en egen sida, med en rad under knappen om vad som gäller nu. Allt sparas direkt.
+- Val som få behöver ligger under Fler val längst ner på sidan. Ett nytt val läggs på en sida som redan finns, inte som en ny knapp på första sidan.
 - Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
-- Inställningar → Nytt i appen är en lista med appens uppdateringar (`NYTT`), nyast först. En kort mening per nyhet i vanliga ord, det senaste datumet syns och äldre ligger bakom en knapp. Ingen prick och ingen ruta som säger till.
+- Inställningar → Hjälp och nytt i appen har en lista med appens uppdateringar (`NYTT`), nyast först. En kort mening per nyhet i vanliga ord, det senaste datumet syns och äldre ligger bakom en knapp. Ingen prick och ingen ruta som säger till.
 
 ### PT
 - Man skriver fritt om träning, mat eller annat, och får ett förslag. Ett förslag går att svara på med egna ord, och då kommer ett nytt helt förslag i stället. Det är ingen öppen chatt. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.
@@ -135,7 +137,7 @@ Gäller allt som byggs med AI framöver.
 - Dagar utan logg lämnas tomma. Siffrorna säger vad som gjorts, aldrig vad som missats.
 
 ### Upplägg att välja mellan
-- Fem färdiga upplägg, skrivna för appen: Start, Tung, Volym, Hybrid och Mix (`UPPL`, `UPPL_PASS`). Man väljer under Plan → Schema, i Kom igång eller under Inställningar → Styrka. Inget är förvalt.
+- Fem färdiga upplägg, skrivna för appen: Start, Tung, Volym, Hybrid och Mix (`UPPL`, `UPPL_PASS`). Man väljer under Plan → Schema, i Kom igång eller under Inställningar → Träning och schema → Styrka. Inget är förvalt.
 - Start, Tung och Hybrid har samma pass varje vecka. Volym har två fasta och två varierade pass. Mix väljer nya övningar varje gång.
 - Mix körs i perioder. En uppdelning av kroppen (`MIX_SPLIT`, tre eller fyra pass) ligger kvar i tolv pass, ungefär en månad, och byts sedan: bröst ligger med biceps i en period, med axlar och triceps i nästa och bara med axlar i den tredje. Varje varv i perioden har ett eget repsschema (`MIX_REPS`).
 - Varje pass i Mix har sju eller åtta övningar, oftast fyra set, korta vilor (30–75 s) och eget tempo i två till fyra övningar, aldrig i alla. Pyramid, dropset och superset hör till vissa varv. Platsen räknas ur `settings.splitIdx`, inget nytt sparas. Kortas passet tas övningar från den muskelgrupp som har flest.

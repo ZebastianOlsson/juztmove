@@ -27,19 +27,19 @@ const bytt = d => pass(d, [A, 'Marklyft', { n: C, swapOf: B }]);
       let m = (await M(page)).find(x => x.id === 'byt:' + B);
       ok(m && m.f === `Byt alltid ${B} mot ${C}` && /^3 av 4 gånger/.test(m.grund), 'byten: 3 av 4 ger förslag');
       ok(await page.evaluate(() => S.settings.fastaByten === undefined), 'byten: inget ändras utan ja');
-      await page.evaluate(() => go('jag')); await page.click('details[data-sec="l"] summary'); await page.waitForTimeout(150); await bild(page, 'jag-lista');
+      await page.evaluate(() => jagTill('l')); await page.waitForTimeout(150); await bild(page, 'jag-lista');
       await page.click(`[data-larja="byt:${B}"]`); await page.waitForTimeout(150);
       const ut = await page.evaluate(([W, B, C]) => { const w = AW(W), r = w.x.find(e => e[0] === C); return { n: w.x.map(e => e[0]), sw: r && r[10].sw, orort: W.x.some(e => e[0] === B), s: r && r[8] } }, [W('gen-n', [A, B, 'Marklyft']), B, C]);
       ok(ut.n.join() === [A, C, 'Marklyft'].join() && ut.orort && ut.s === 3, 'ja: passet visar ersättaren, originalet är orört');
       ok(await page.evaluate(([W, B]) => AW(W).x.some(e => e[0] === B), [W('gen-n2', [C, B]), B]), 'ja: ingen dubblett när ersättaren redan finns i passet');
       ok(!(await M(page)).some(x => x.id === 'byt:' + B), 'ja: förslaget är borta');
-      ok(/byts alltid mot/.test(await page.textContent('details[data-sec="l"]')), 'ja: bytet syns under Jag'); await bild(page, 'jag-godkant');
+      ok(/byts alltid mot/.test(await page.textContent('[data-sec="l"]')), 'ja: bytet syns under Jag'); await bild(page, 'jag-godkant');
       // Kör passet: loggen markerar bytet som automatiskt
       await page.evaluate(w => { regW(w); startWorkout(w.i) }, W('gen-k', [A, B, 'Marklyft'])); await page.waitForTimeout(200);
       ok(await page.evaluate(([B]) => [...document.querySelectorAll('[data-unavoid]')].some(b => b.dataset.unavoid === B), [B]), 'pass: Ångra byte finns på övningen'); 
       const l = await page.evaluate(() => { active.sets.forEach(s => s.forEach(x => { x[0] = '50'; x[1] = '10'; x[2] = true })); finishWorkout(); return S.log[S.log.length - 1].ex[1] });
       ok(l.n === C && l.swapOf === B && l.swapAuto === 1, 'pass: loggen skiljer fast byte från byte för dagen');
-      await page.evaluate(() => { closeSheet(); go('jag') }); await page.waitForTimeout(150);
+      await page.evaluate(() => { closeSheet(); jagTill('l') }); await page.waitForTimeout(150);
       await page.click(`[data-larfast="${B}"]`); await page.waitForTimeout(100);
       ok(await page.evaluate(B => !(B in S.settings.fastaByten), B), 'ångra: bytet är borta');
       ok((await M(page)).every(x => !x.f || x.id !== 'byt:' + B), 'ångra: samma förslag kommer inte direkt tillbaka');
@@ -135,10 +135,10 @@ const bytt = d => pass(d, [A, 'Marklyft', { n: C, swapOf: B }]);
       ok(!sv.test(await e.page.textContent('[data-larkort]')), 'engelska: frågan'); await bild(e.page, 'notis-en-pt'); ok(!e.errs.length, 'engelska: inga JS-fel ' + e.errs.join('|'));
     })(),
     (async () => { // Tom logg
-      const t = await start([]); await t.page.evaluate(() => go('jag')); await t.page.click('details[data-sec="l"] summary');
-      ok(/Inget tydligt mönster än/.test(await t.page.textContent('details[data-sec="l"]')), 'tom logg: lugnt tomt läge');
+      const t = await start([]); await t.page.evaluate(() => jagTill('l'));
+      ok(/Inget tydligt mönster än/.test(await t.page.textContent('[data-sec="l"]')), 'tom logg: lugnt tomt läge');
       for (const x of ['idag', 'kost', 'vecka', 'bibliotek', 'framsteg', 'jag']) { await t.page.evaluate(x => go(x), x); ok(!/Sidan kunde inte visas/.test(await t.page.textContent('#view')), x + ' ritas') } ok(!t.errs.length, 'tomt: inga JS-fel ' + t.errs.join('|'));
-      const m = await start([bytt(20), bytt(13), bytt(3)], {}, { scheme: 'dark' }); await m.page.evaluate(() => go('jag')); await m.page.click('details[data-sec="l"] summary'); await m.page.waitForTimeout(100); await bild(m.page, 'jag-morkt');
+      const m = await start([bytt(20), bytt(13), bytt(3)], {}, { scheme: 'dark' }); await m.page.evaluate(() => jagTill('l')); await m.page.waitForTimeout(100); await bild(m.page, 'jag-morkt');
     })(),
   ]);
   const fel = out.filter(x => !x[0]); fel.forEach(x => console.log('FEL', x[1]));

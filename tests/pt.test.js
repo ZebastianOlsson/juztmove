@@ -154,10 +154,10 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
   /* 6. Inställningar, listan och utvecklaren */
   const nu = new Date().toISOString(), RAD = [{ id: 'a1', user_id: USER.id, typ: 'fel', text: 'Mitt <b>fel</b>', version: 'v1', enhet: 'iPhone', skapad: nu }, { id: 'a2', user_id: 'annan', typ: 'ide', text: 'Någon annans idé', version: 'v1', enhet: 'Android', skapad: nu }];
   { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, ptSpar: { on: true, consentAt: 1 } } }); net.fbLista = RAD.slice(0, 1); net.texter = [{ text: 'x' }];
-    await p.evaluate(() => { go('jag'); setOpen.add('ai'); setOpen.add('fb'); render() });
+    await p.evaluate(() => { jagTill('ai') });
     await p.click('[data-settog="ptSpar"]'); await p.waitForTimeout(200); ok(!net.texter.length && net.rest.some(x => x.startsWith('DELETE pt_texter?user_id=eq.' + USER.id)) && await p.evaluate(() => S.settings.ptSpar.on === false && ptPa()), 'slutar man spara raderas texterna direkt, PT:n fungerar som förut');
     await p.click('[data-settog="pt"]'); await p.waitForTimeout(100); await p.evaluate(() => go('pt')); ok(await p.$('[data-ptstart]'), 'stänger man av PT:n frågar den igen');
-    await p.evaluate(() => go('jag')); await p.click('[data-fblista]'); await p.waitForTimeout(250);
+    await p.evaluate(() => jagTill('fb')); await p.click('[data-fblista]'); await p.waitForTimeout(250);
     ok(/Det du har skickat/.test(await p.textContent('#sheetBody')) && /Mitt <b>fel/.test(await p.textContent('#fbLista')) && !/Sparade PT-texter/.test(await p.textContent('#fbLista')), 'man ser sin egen feedback, och text visas som text');
     await p.click('[data-fbradera]'); await p.waitForTimeout(150); ok(net.rest.some(x => x === 'DELETE feedback?id=eq.a1') && /tomt än så länge/.test(await p.textContent('#fbLista')), 'och kan radera den');
     slut(errs, 'inställningar'); await ctx.close() }

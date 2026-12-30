@@ -40,9 +40,9 @@ const AI = (u, U) => {
   const open0 = makeOpen(browser, `http://localhost:${srv.address().port}/`), open = async o => { const x = await open0(o); x.page.setDefaultTimeout(4000); return x };
   const shot = async (p, n, full) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png'), fullPage: !!full }) };
   const sheet = p => p.evaluate(() => document.getElementById('sheetBody').textContent.replace(/\s+/g, ' '));
-  const jag = p => p.evaluate(() => (document.querySelector('details[data-sec="h"]') || { textContent: '' }).textContent.replace(/\s+/g, ' '));
+  const jag = p => p.evaluate(() => (document.querySelector('[data-sec="h"]') || { textContent: '' }).textContent.replace(/\s+/g, ' '));
   const W = (p, ms = 250) => p.waitForTimeout(ms);
-  const oppnaJag = p => p.evaluate(() => { setOpen.add('h'); ['us', 'forslag', 'integritet', 'o-fetter', 'o-kondition', 'o-vardagsrorelse'].forEach(k => hOpen.add(k)); go('jag'); render() });
+  const oppnaJag = p => p.evaluate(() => { ['us', 'forslag', 'integritet', 'o-fetter', 'o-kondition', 'o-vardagsrorelse'].forEach(k => hOpen.add(k)); jagTill('h') });
 
   { // Avstängt som förval: inget syns
     const { ctx, page, net, errs } = await open({ settings: BASE });
@@ -118,7 +118,7 @@ const AI = (u, U) => {
     const x = (id, k, v, f, st, text) => ({ id, k, v, f, st, text, d: '', fore: null }), us = [{ id: 'a', titel: 'T', datum: '2025-03-04', ts: 1, varden: [], rad: [] }];
     const plan = { ts: 1, fokus: [{ o: 'fetter', d: 'Mer omättat fett.' }, { o: 'kondition', d: '' }], andr: [x('lopning_upp', 'cardio', 3, 'kondition', 'ja', 'Löppass per vecka: 2 blir 3'), x('lopning_lugn', 'runStyle', 'lugnt', 'kondition', 'ja', 'Löpningen börjar'), x('vana_rapsolja', 'vana', 'rapsolja', 'fetter', 'ja', 'Kostvana: Olja'), x('vana_fullkorn', 'vana', 'fullkorn', 'jamn_energi', 'ja', 'Kostvana: Fullkorn'), x('stund_lunch', 'stund', { id: 'efterlunch', label: 'efter lunch', time: '12:45', kind: 'gang' }, 'fetter', 'ny', 'Gångpaus varje dag efter lunch'), x('steg_upp', 'stepGoal', 9000, 'fetter', 'ny', 'Stegmål per dag: 8 000 blir 9 000')] };
     const { ctx, page, net, errs } = await open({ settings: { ...SAM, cardio: 2, runStyle: 'lugnt', vanor: [{ id: 'rapsolja', fran: '2025-03-05' }] }, halsa: { v: 1, us, plan } });
-    await page.evaluate(() => { setOpen.add('h'); go('jag') }); await W(page); const t = await jag(page);
+    await page.evaluate(() => { jagTill('h') }); await W(page); const t = await jag(page);
     ok(/Första löppasset i veckan är lugnt/.test(t) && /Olja i stället för smör/.test(t), 'det som gäller visas under sitt område'); ok(!/2 blir 3|Löppass per vecka|Fullkorn/.test(t), 'godkännanden som inte gäller längre visas inte');
     ok(net.halsa.plan.andr.length === 6 && !net.halsaWrites.length, 'och sparad data rörs inte'); ok(await page.isVisible('[data-hstart]') && !(await page.isVisible('[data-hvisa]')) && !(await page.isVisible('[data-hsam]')), 'lägga till syns direkt, resten är hopfällt');
     ok(/2 nya förslag/.test(t) && await page.$$eval('[data-hja]', L => L.length === 1), 'nya förslag visas ett i taget'); await page.click('[data-hnej]'); await W(page); ok(await page.$('[data-hja="steg_upp"]'), 'nästa förslag kommer fram');

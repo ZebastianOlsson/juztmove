@@ -46,7 +46,7 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     ok(!g0.ai && g0.p === 'GEN' && g0.n > 0, `utan AI (${scheme}): dagens pass byggs av generatorn`);
     await page.evaluate(() => showSwap()); await page.waitForTimeout(100);
     ok(!(await page.$('#sheetBody textarea')), `utan AI (${scheme}): inget fält i Byt pass`);
-    await page.evaluate(() => { closeSheet(); go('jag'); setOpen.add('s'); setOpen.add('r'); render() }); await page.waitForTimeout(100);
+    await page.evaluate(() => { jagTill('s') }); await page.waitForTimeout(100);
     ok(!(await page.$('[data-malkort]')), `utan AI (${scheme}): inget målfält under Jag`);
     await page.evaluate(() => { go('bibliotek'); passTab = 'find'; render() }).catch(() => {}); await page.waitForTimeout(100);
     ok(!(await page.$('#view [data-aitxt]')), `utan AI (${scheme}): inget fält under Hitta pass`);
@@ -58,8 +58,8 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
   // --- 1.1 mål med egna ord ---
   {
     const { ctx, page, net, errs } = await open({ settings: AI_ON });
-    await page.evaluate(() => { go('jag'); setOpen.add('s'); render() }); await page.waitForTimeout(100);
-    ok(!(await page.$('[data-malkort]')) && !(await page.$('details[data-sec="s"] textarea')), 'Inställningar → Styrka: inget fält, målet skrivs hos PT:n');
+    await page.evaluate(() => { jagTill('s') }); await page.waitForTimeout(100);
+    ok(!(await page.$('[data-malkort]')) && !(await page.$('[data-sec="s"] textarea')), 'Inställningar → Styrka: inget fält, målet skrivs hos PT:n');
     
     net.ai = (upp, U) => upp === 'tolka_mal' ? { body: { resultat: { tolkbart: true, prioritet: ['lopning_fart', 'lopning_distans'], mal_datum: '2027-05-31', mening: 'Du vill klara 10 km under 50 minuter i maj.' }, kvot: { anvant: 1, max: 40 } } } : null;
     net.ptTyp = 'mal'; await ptSkriv(page, 'klara 10 km under 50 min i maj'); await page.waitForTimeout(400);
@@ -75,9 +75,9 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     ok(await page.evaluate(() => evLoad('rs-ev').some(e => e.h === 'ai_forslag' && e.f1 === 'andrat' && e.f2 === 'mal')), 'händelse: målförslag godkänt ändrat');
     ok(await page.evaluate(() => goalsOf().length >= 1), 'det vanliga målvalet finns kvar');
     ok(await page.evaluate(() => !aiTxt.pt && !ptV), 'texten rensas när målet är sparat');
-    await page.evaluate(() => { go('jag'); setOpen.add('s'); render() });
-    ok(/Du vill klara 10 km/.test(await page.textContent('details[data-sec="s"] [data-malkort]')), 'målet visas under Inställningar');
-    await page.click('details[data-sec="s"] [data-ptmal]');
+    await page.evaluate(() => { jagTill('s') });
+    ok(/Du vill klara 10 km/.test(await page.textContent('[data-sec="s"] [data-malkort]')), 'målet visas under Inställningar');
+    await page.click('[data-sec="s"] [data-ptmal]');
     ok(await page.inputValue('#ptTxt') === 'klara 10 km under 50 min i maj', 'Ändra öppnar PT:n med målets text');
     // Siffra som inte står i texten: meningen ersätts med användarens egna ord
     await page.evaluate(() => { S.settings.mal = null; render() });
@@ -163,7 +163,7 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
       await page.evaluate(() => { closeSheet(); showSwap() }); 
       net.ptTyp = 'pass'; await ptSkriv(page, 'ben 30 min'); await page.waitForTimeout(350);
       ok(re.test(await page.textContent('.aimsg')) && await page.inputValue('#ptTxt') === 'ben 30 min' && await page.evaluate(g => genCurrent().i === g, g0), `${name}: lugn rad, texten finns kvar`);
-      await page.evaluate(() => { closeSheet(); go('jag'); setOpen.add('s'); render() });
+      await page.evaluate(() => { closeSheet(); jagTill('s') });
       
       net.ptTyp = 'mal'; await ptSkriv(page, 'starkare rygg'); await page.waitForTimeout(350);
       ok(re.test(await page.textContent('.aimsg')) && await page.evaluate(() => !S.settings.mal), `${name}: målet – lugn rad, inget sparas`);

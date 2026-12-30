@@ -7,7 +7,7 @@ Läs PRODUKT.md innan du bygger nya funktioner eller ändrar flöden.
 
 När en funktion, sida eller knapp läggs till eller ändras: uppdatera `PT_GUIDE` i `src/index.src.html` samtidigt. Det är allt PT:n vet om appen. Kör `node tests/ptguide.test.js` före varje push.
 
-När en ändring märks för användaren: lägg till en kort mening överst i `NYTT` i `src/index.src.html` (och engelskan i `src/en.json`) under dagens datum. Det är listan under Inställningar → Nytt i appen. Rättningar och sådant som bara syns i koden tas inte med.
+När en ändring märks för användaren: lägg till en kort mening överst i `NYTT` i `src/index.src.html` (och engelskan i `src/en.json`) under dagens datum. Det är listan under Inställningar → Hjälp och nytt i appen. Rättningar och sådant som bara syns i koden tas inte med.
 
 ## Filer
 - `src/index.src.html` – **källkoden. Ändra bara här.** Innehåller platshållarna `__BUILD__`, `__LIBRARY__`, `__PUBLIC_HEAD__`, `__VERSION__`.
@@ -31,7 +31,7 @@ När en ändring märks för användaren: lägg till en kort mening överst i `N
 - Runda former: kort 28px utan ram, runda knappar, svävande meny med gul markering.
 - Rubriker och siffror i Manrope 700/800 med tätt teckenavstånd, brödtext i IBM Plex Sans. Inga versaler i rubriker.
 - Inga röda varningar, inga tonade gradienter.
-- Tema: Auto/Ljust/Mörkt (`settings.theme`, Inställningar → Utseende). Varje regel för mörkt läge finns både som `:root[data-theme="dark"]` och under `prefers-color-scheme: dark` med `:root:not([data-theme="light"])`. Inga hårdkodade färger utanför variablerna.
+- Tema: Auto/Ljust/Mörkt (`settings.theme`, Inställningar → Språk, utseende och ljud). Varje regel för mörkt läge finns både som `:root[data-theme="dark"]` och under `prefers-color-scheme: dark` med `:root:not([data-theme="light"])`. Inga hårdkodade färger utanför variablerna.
 
 ## Språk
 - Valet ligger i `settings.lang` (`sv` förval, `en`) och på enheten i `rs-lang`. Byte laddar om sidan. `EN`, `LOC` och `DEC` finns som konstanter.

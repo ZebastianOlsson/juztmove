@@ -30,7 +30,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     ok(P.underlag(U, P.maxTecken).ok && U.guide.some(r => /^ord: Superset/.test(r)) && U.guide.some(r => /^ovning: /.test(r)), `${lang}: servern tar emot guiden, ord och övningar i frågan förklaras`);
     /* Varje sida går att öppna */
     const K = await p.evaluate(() => Object.keys(PT_GUIDE).filter(k => ptVisa(k, '')));
-    const fel = []; for (const k of K) { const f = await p.evaluate(async k => { const x = PT_GUIDE[k]; closeSheet(); go('pt'); ptVisa(k, '').ga(); await new Promise(r => setTimeout(r, 90)); const d = k => { const e = document.querySelector(`#view details[data-sec="${k}"]`); return !!e && e.open }, m = String(x[2]).match(/ptDel\('(\w+)'\)/); return m ? tab === 'jag' && d(m[1]) : k === 'upplagg' ? document.querySelector('#sheet').classList.contains('open') : tab !== 'pt' }, k); if (!f) fel.push(k) }
+    const fel = []; for (const k of K) { const f = await p.evaluate(async k => { const x = PT_GUIDE[k]; closeSheet(); go('pt'); ptVisa(k, '').ga(); await new Promise(r => setTimeout(r, 90)); const d = k => { const e = document.querySelector(`#view [data-sec="${k}"]`); return !!e && (e.tagName !== 'DETAILS' || e.open) }, m = String(x[2]).match(/ptDel\('(\w+)'\)/); return m ? tab === 'jag' && d(m[1]) : k === 'upplagg' ? document.querySelector('#sheet').classList.contains('open') : tab !== 'pt' }, k); if (!f) fel.push(k) }
     ok(K.length >= 26 && !fel.length, `${lang}: alla ${K.length} sidor öppnas från svaret ${fel.join()}`);
     /* Exemplen */
     await p.evaluate(() => { closeSheet(); go('pt') }); const syns = () => p.$$eval('.ptex', L => L.filter(x => x.checkVisibility()).length);

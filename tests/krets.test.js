@@ -19,8 +19,8 @@ const JAG = rad(USER.id, 'Test', 'tom', true), ALLA = [JAG, rad('u2', 'Alva', 'h
       if (/ga_med/.test(u)) { k.rows = ALLA; return r.fulfill({ headers: CORS, json: { namn: 'Min krets' } }) }
       return m === 'GET' ? r.fulfill({ headers: CORS, json: [] }) : r.fulfill({ status: 204, headers: CORS, body: '' }) });
     await o.page.evaluate(async l => { if (l === 'en' && !EN) { localStorage.setItem('rs-lang', 'en'); location.reload() } }, lang); await o.page.waitForTimeout(600);
-    await o.page.evaluate(async () => { window.__delat = []; navigator.share = async x => { __delat.push(x) }; setOpen.add('c'); go('jag'); await kLoad(true); render() }); await o.page.waitForTimeout(150);
-    return { ...o, k, p: o.page, bild: async (n, sel = '.sec-c') => { if (process.env.SKARM) await o.page.locator(sel).first().screenshot({ path: `${process.env.SKARM}/${n}-${lang}-${scheme}.png` }) } } };
+    await o.page.evaluate(async () => { window.__delat = []; navigator.share = async x => { __delat.push(x) }; jagTill('c'); await kLoad(true); render() }); await o.page.waitForTimeout(150);
+    return { ...o, k, p: o.page, bild: async (n, sel = '[data-sec="c"]') => { if (process.env.SKARM) await o.page.locator(sel).first().screenshot({ path: `${process.env.SKARM}/${n}-${lang}-${scheme}.png` }) } } };
   const ryms = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
   for (const [lang, scheme] of [['sv', 'light'], ['sv', 'dark'], ['en', 'light']]) {
@@ -29,13 +29,13 @@ const JAG = rad(USER.id, 'Test', 'tom', true), ALLA = [JAG, rad('u2', 'Alva', 'h
       ok(await p.locator('#kBox .btn:visible').count() === 1, n + ': ensam har en enda synlig knapp');
       ok(await p.locator('#kBox .kex .kd').count() === 3, n + ': exemplet visar de tre prickarna');
       await p.evaluate(() => document.querySelectorAll('#kBox details').forEach(d => d.open = true)); await bild('ensam-oppen');
-      if (lang === 'en') { const t = await p.locator('.sec-c').innerText(); ok(!/[åäöÅÄÖ]|krets/i.test(t), 'engelska: ingen svensk text ' + t.match(/.*([åäöÅÄÖ]|krets).*/i)) }
+      if (lang === 'en') { const t = await p.locator('#view').innerText(); ok(!/[åäöÅÄÖ]|krets/i.test(t), 'engelska: ingen svensk text ' + t.match(/.*([åäöÅÄÖ]|krets).*/i)) }
       ok(await ryms(p), n + ': ryms på bredden'); ok(!errs.length, n + ': inga JS-fel ' + errs.join('|')); await ctx.close() }
     { const { p, errs, ctx, k, bild } = await start(ALLA, { lang, scheme }); await p.setViewportSize({ width: 390, height: 1500 }); await bild('flera');
       ok(await p.locator('#kBox .klist li').count() === 4 && await p.locator('#kBox .kex').count() === 0, n + ': listan visar alla i ord, utan exempel');
       await p.click('#kBox [data-kpepp="u2"]'); await p.waitForTimeout(200);
       ok(k.anrop.some(a => /krets_pepp/.test(a.u) && a.m === 'POST' && /"till":"u2"/.test(a.b)), n + ': hejarop skickas från listan');
-      ok(await p.locator('#kBox [data-kpepp="u2"]').count() === 0 && await p.locator('.sec-c[open]').count() === 1, n + ': skickat visas och sidan ligger kvar öppen');
+      ok(await p.locator('#kBox [data-kpepp="u2"]').count() === 0 && await p.evaluate(() => tab === 'jag' && jagSida === 'c'), n + ': skickat visas och sidan ligger kvar öppen');
       await p.evaluate(() => go('idag')); await p.click('.kp[data-kp="u3"]');
       ok(/Bo: (Inte än i dag|Not yet today)/.test(await p.locator('.ksel').innerText()), n + ': pricken på Idag förklaras i ord'); await bild('idag', '#view');
       ok(await ryms(p), n + ': Idag ryms'); ok(!errs.length, n + ': flera, inga JS-fel ' + errs.join('|')); await ctx.close() }

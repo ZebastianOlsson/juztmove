@@ -67,7 +67,7 @@ function serve() {
   let L = await page.evaluate(() => S.log.filter(l => l.type === 'löpning').pop());
   ok(L.steps === 4200 && L.stepsSource === 'estimated', `sparat på passet: steps ${L.steps}, stepsSource ${L.stepsSource}`);
   // Längd under Jag
-  await page.click('[data-gojag]'); await page.waitForTimeout(200);
+  await page.click('#sheet [data-gojagsec="k"]'); await page.waitForTimeout(200);
   const inp = await page.$('[data-setin="heightCm"]');
   if (inp && !(await inp.isVisible())) await page.evaluate(() => { const d = document.querySelector('[data-setin="heightCm"]').closest('details'); if (d) d.open = true });
   await page.fill('[data-setin="heightCm"]', '185'); await page.press('[data-setin="heightCm"]', 'Tab'); await page.waitForTimeout(200);

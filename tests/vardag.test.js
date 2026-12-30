@@ -39,12 +39,12 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
       ok(!/Sidan kunde inte visas/.test(await page.textContent('#view')), `nedtonat: ${t} ritas`);
       if (t === 'vecka') { ok(/av 5 pass den här veckan/.test(await page.textContent('#view')), 'Vecka leder med passen'); await bild(page, 'vecka') }
     }
-    await page.click('details[data-sec="v"] summary'); await bild(page, 'jag');
+    await page.evaluate(() => jagTill('v')); await bild(page, 'jag');
     await page.click('[data-set="vardag"][data-val="av"]'); await page.waitForTimeout(150);
     ok(!await page.$('[data-setstep="moveGoal"]') && !await page.$('[data-setstep="stepGoal"]'), 'av: mål för pauser och steg döljs');
     await page.click('.tab[data-tab="idag"]'); await page.waitForTimeout(150);
     ok(!await page.$('[data-vlite]') && !await page.$('#h-move'), 'av: ingen vardagsrörelse på Idag');
-    await page.evaluate(() => go('jag')); await page.click('[data-set="vardag"][data-val="full"]'); await page.evaluate(() => go('idag')); await page.waitForTimeout(150);
+    await page.evaluate(() => jagTill('v')); await page.click('[data-set="vardag"][data-val="full"]'); await page.evaluate(() => go('idag')); await page.waitForTimeout(150);
     ok(await page.isVisible('#h-move') && await page.evaluate(() => S.settings.moveGoal === 6 && S.settings.stepGoal === 8000 && movesToday().length === 2 && day().steps === 4200), 'tillbaka till stor del: mål och loggar är kvar');
     ok(!errs.length, 'inga JS-fel ' + errs.join(' | '));
   }

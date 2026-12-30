@@ -39,7 +39,7 @@ const svenskt = page => page.evaluate(() => {
   { const { page: p, errs, ctx, net } = await open({ settings: BASE, log: LOG });
     ok(await p.evaluate(() => lang() === 'sv' && document.documentElement.lang === 'sv'), 'förval: svenska');
     const fore = await p.evaluate(() => JSON.stringify([S.log, S.days]));
-    await p.evaluate(() => { go('jag'); document.querySelectorAll('details').forEach(d => d.open = true) });
+    await p.evaluate(() => { jagTill('sp') });
     await Promise.all([p.waitForNavigation(), p.evaluate(() => [...document.querySelectorAll('[data-lang="en"]')].pop().click())]); await p.waitForTimeout(900);
     ok(net.writes.some(w => /"lang":"en"/.test(w)), 'byte: valet sparas i kontot');
     ok(await p.evaluate(() => document.documentElement.lang) === 'en' && (await p.locator('nav.tabs').innerText()).includes('Progress'), 'byte: menyn är på engelska');

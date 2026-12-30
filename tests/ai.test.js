@@ -99,8 +99,8 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     ok(net.aiCalls.length === 0 && net.ev.length === 0, 'utan samtycke: inga anrop görs och inga händelser skickas');
     ok(await page.evaluate(async () => { try { await aiCall('tolka_logg', { text: 'x', datum: today(), ovningar: [] }); return false } catch (e) { return e.fel === 'ej_inloggad' } }) && net.aiCalls.length === 0, 'aiCall vägrar när AI-hjälpen är av');
     // Inställningar: AI-hjälp under Jag
-    await page.evaluate(() => { go('jag'); setOpen.add('ai'); render() }); await page.waitForTimeout(150);
-    const jag = await page.evaluate(() => document.querySelector('details[data-sec="ai"]').textContent.replace(/\s+/g, ' '));
+    await page.evaluate(() => { jagTill('ai') }); await page.waitForTimeout(150);
+    const jag = await page.evaluate(() => document.querySelector('[data-sec="ai"]').textContent.replace(/\s+/g, ' '));
     ok(/AI-hjälp/.test(jag) && /ingenting ändras eller sparas förrän du har godkänt förslaget/i.test(jag) && /stänga av när som helst/.test(jag), 'Jag → AI-hjälp förklarar i klartext');
     ok(/Hjälp till att göra appen bättre/.test(jag) && /Se vad som skickas/.test(jag), 'egen rad för anonym statistik och "Se vad som skickas"');
     ok(await page.evaluate(() => !document.querySelector('[data-settog="ai"]').checked && !document.querySelector('[data-settog="stats"]').checked), 'båda reglagen är av');
@@ -260,7 +260,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
   // ---------- 7. Anonym statistik ----------
   {
     const { ctx, page, net, errs } = await open({ scheme: 'dark' });
-    await page.evaluate(() => { go('jag'); setOpen.add('ai'); render() }); await page.waitForTimeout(150);
+    await page.evaluate(() => { jagTill('ai') }); await page.waitForTimeout(150);
     await page.click('[data-settog="stats"]'); await page.waitForTimeout(200);
     const st = await page.evaluate(() => ({ s: S.settings.stats, id: S.settings.statsId, ai: S.settings.ai }));
     ok(st.s && st.s.on && st.s.consentAt > 0 && /^[0-9a-f-]{36}$/.test(st.id) && !(st.ai && st.ai.on), 'statistik på: eget samtycke, pseudonym-id skapas, AI-hjälpen påverkas inte');
@@ -287,12 +287,12 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     ok(await page.evaluate(() => evLoad('rs-ev').length === 0 && evLoad('rs-ev-sent').length > 0), 'skickade flyttas till "skickade"');
     await page.evaluate(() => { logMove('trappa', true); return evFlush() }); await page.waitForTimeout(150);
     ok(net.ev.length === 1 && await page.evaluate(() => evLoad('rs-ev').length === 1), 'högst en gång per dag: nya händelser väntar till i morgon');
-    await page.evaluate(() => { go('jag'); setOpen.add('ai'); render() }); await page.waitForTimeout(100);
+    await page.evaluate(() => { jagTill('ai') }); await page.waitForTimeout(100);
     await page.click('[data-evsee]'); await page.waitForTimeout(100);
     const see = await sheetText(page);
     ok(/Rörelsepaus gjord · pulshöjande/.test(see) && /skickad/.test(see) && /väntar/.test(see) && /Inte på topp startat · 3 dagar · på resa/.test(see), '"Se vad som skickas" visar händelserna i klartext');
     await shot(page, 'se-vad-som-skickas-morkt');
-    await page.evaluate(() => closeSheet()); await page.evaluate(() => { go('jag'); setOpen.add('ai'); render() });
+    await page.evaluate(() => closeSheet()); await page.evaluate(() => { jagTill('ai') });
     await page.click('[data-evstop]'); await page.waitForTimeout(150);
     const st2 = await page.evaluate(() => ({ s: S.settings.stats, id: S.settings.statsId, q: evLoad('rs-ev').length }));
     ok(!st2.s.on && st2.id !== st.id && st2.q === 0, '"Sluta dela" stänger av, tömmer kön och byter pseudonym-id');
