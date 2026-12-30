@@ -177,6 +177,7 @@ h3{font-size:18px}
 .setsec{padding:0;--sc:var(--c-o)}.setsec.sec-s{--sc:var(--c-s)}.setsec.sec-r{--sc:var(--c-r)}.setsec.sec-m{--sc:var(--c-m)}.setsec.sec-v{--sc:var(--spot)}
 .setsec>summary::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc)}
 .setsec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;color:var(--ink)}.setsec>summary .grow{flex:1;min-width:0}.setsec .sectitle{color:var(--ink)}.setsec>summary::-webkit-details-marker{display:none}
+.nytt{margin:6px 0 0;padding-left:20px}.nytt li{margin:0 0 6px;line-height:1.45}
 .setsec>summary::after{content:'▾';color:var(--muted);font-size:18px}.setsec[open]>summary::after{content:'▴'}
 .sectitle{font-family:var(--display);font-size:18px;letter-spacing:.02em}
 .secbody{padding:0 16px 16px;gap:16px}
@@ -7277,6 +7278,52 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
   else if(!st.adaptSteps)f=['adaptSteps',1,'Låt stegmålet öka i din takt'];
   return `<div class="note stack" style="gap:8px" data-malhjalp>${L.map(([t,d])=>`<div><strong>${t}</strong><div class="small">${d}</div></div>`).join('')}${f?`<div><button class="btn ghost sm" type="button" data-set="${f[0]}" data-val="${f[1]}">${f[2]}</button></div>`:''}</div>`}
 /* Inställningarna är fliken jag. showSettings() ritar om den (och står kvar på samma ställe) eller byter till den. */
+/* ---------- Nytt i appen ----------
+   Appens uppdateringar, nyast först: [datum eller månad, [en mening per nyhet]]. Bara sådant användaren märker, i vanliga ord.
+   Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
+const NYTT=[
+ ['2026-12-30',[
+  'PT svarar på frågor om hur appen fungerar och öppnar rätt sida åt dig.',
+  'PT säger till när appen har märkt ett mönster i din träning.',
+  'Min krets är tydligare, och du kan heja på någon direkt i listan.',
+  ['Min hälsa har en enklare översikt och visar ett förslag i taget.',()=>halsaPa()],
+  'Den här listan med appens uppdateringar.']],
+ ['2026-12-29',[
+  'Ny sida: PT. Skriv fritt vad du vill ändra och få ett förslag att säga ja eller nej till.',
+  'Ny sida: Kost, med kostråd, måltidsidéer och kostvanor.',
+  'Tydligare meny: Vecka och Pass blev Plan, och Jag blev Inställningar.',
+  'Fem färdiga styrkeupplägg att välja mellan: Start, Tung, Volym, Hybrid och Mix.',
+  'Mål för varje del av träningen, till exempel att öka styrkan eller bli rörligare.',
+  'Välj löpband eller ute för dagens löppass.',
+  'Tryck på ett prickat träningsord för att få det förklarat.',
+  'Tyck till om appen och skicka med bilder.']],
+ ['2026-12-28',[
+  'Hela appen finns på svenska och engelska.',
+  'Enklare start för den som är ny, med första passet direkt.',
+  'Välj hur du äter och vad du undviker, så anpassas kostråden.',
+  'Fler övningar har en figur som visar rörelsen.']],
+ ['2026-12-27',[
+  'Nytt utseende med en egen färg för varje sorts träning.',
+  ['Min hälsa: läs in en hälsoundersökning och få förslag utifrån den.',()=>halsaPa()],
+  'Löpmål med en plan på fyra veckor i taget.',
+  'Välj om styrkepassen ska variera eller vara samma varje vecka.',
+  'Appen märker mönster i din träning och föreslår ändringar.',
+  'Välj hur stor plats vardagsrörelsen ska ta i appen.',
+  'I hantelövningar anges vikten per hantel.']],
+ ['2026-12-08',[
+  'AI-hjälp: beskriv ett pass med egna ord eller en bild.',
+  'Skärmen hålls tänd under löppass.']],
+ ['2026-11',[
+  'Första versionen av appen, med styrka, löpning, rörlighet och vardagsrörelse.',
+  'Löppass med timer och fartkurva som visar varje del.',
+  'Byt, flytta eller hoppa över dagens pass med Ändra.',
+  'Ljust och mörkt läge.',
+  'Min krets: heja på varandra att röra på er.']]
+];
+const NYTT_VISA=1;
+function nyttDatum(k){const m=k.length<8,d=new Date((m?k+'-01':k)+'T12:00:00');return d.toLocaleDateString('sv-SE',m?{month:'long',year:'numeric'}:{day:'numeric',month:'long',year:'numeric'})}
+function nyttHTML(){const del=([k,L])=>`<div><strong>${nyttDatum(k)}</strong><ul class="nytt">${L.filter(t=>typeof t==='string'||t[1]()).map(t=>`<li>${typeof t==='string'?t:t[0]}</li>`).join('')}</ul></div>`;
+  return NYTT.slice(0,NYTT_VISA).map(del).join('')+`<details class="flerval" data-nyttmer><summary>Visa äldre uppdateringar</summary><div class="stack">${NYTT.slice(NYTT_VISA).map(del).join('')}</div></details>`}
 function showSettings(){
   const same=tab==='jag'&&!document.querySelector('#sheet.open'),y=same?window.scrollY:0;
   if(document.querySelector('#sheet.open'))closeSheet();
@@ -7381,6 +7428,7 @@ function viewJag(){
    ${setSec('u','Utseende',({auto:'Följer telefonen',light:'Ljust',dark:'Mörkt'})[S.settings.theme||'auto']||'Följer telefonen',`<div class="setfield"><div class="lab">Tema</div><div class="seg" role="radiogroup" aria-label="Tema">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Auto följer telefonens inställning för ljust och mörkt läge.</p></div>`)}
    ${aiAvail()?setSec('ai','PT och AI-hjälp',aiSetSum(),aiSetHTML())+(SBUSER?setSec('fb','Tyck till om appen','Skicka feedback och se det du har skickat',`<p class="small muted" style="margin:0">Berätta om något som är fel eller som du saknar. Det går till den som utvecklar appen.</p><div class="row"><button class="btn sm" type="button" data-tyck>Skriv feedback</button><button class="btn ghost sm" type="button" data-fblista>Visa det som skickats</button></div>`):''):''}
    ${setSec('a','Appen',aSum,app)}
+   ${setSec('nytt','Nytt i appen','Senast uppdaterad '+nyttDatum(NYTT[0][0]),nyttHTML())}
    ${setSec('dbg','Felsökning',TAPDBG.length?TAPDBG.length+' tryck i loggen':'Tom logg',tapDbgHTML())}
    ${seqHistHTML()}
    <p class="small muted num" style="text-align:center;margin:8px 0 0">Version 1.2${VERSION.indexOf('VERSION')<0?' · '+esc(VERSION):''}</p>
@@ -8064,6 +8112,7 @@ const PT_GUIDE={
  pt:['','PT-sidan: man skriver vad man vill ändra, vilket pass man gjort, vilket pass man vill ha eller en fråga om träningen eller appen. PT:n lägger fram ett förslag och inget ändras förrän man trycker på ”Ja, ändra”. Ett förslag går att justera genom att svara. De senaste ändringarna ångras under ”Senast ändrat” på PT-sidan. ”Läs in bild” läser av ett träningspass på bild. PT:n är en AI och kan ha fel.',null],
  feedback:['Tyck till om appen','Fel i appen eller önskemål skickas med ”Skriv feedback”, längst ner på PT-sidan eller under Inställningar, ”Tyck till om appen”. Det går att skicka med bilder.',()=>ptDel('fb')],
  appen:['Appen','Inställningar, ”Appen”: ”Avstämning” (några korta frågor om hur träningen känns, som kan ge förslag), ”Ljud”, konto och ”Logga ut”, ”Läs in programfil” för ett eget träningsprogram, ”Säkerhetskopia” med ”Kopiera all data”, ”Lägg appen på hemskärmen” och ”Gör om frågorna”, som ger ett nytt veckoschema medan loggen ligger kvar. Glömt lösenord: logga ut och tryck på ”Glömt lösenordet?”.',()=>ptDel('a')],
+ nytt:['Nytt i appen','Inställningar, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”.',()=>ptDel('nytt')],
  konto:['Appen','Är man inloggad sparas träningen i kontot och följer med mellan enheter. Logga in med samma e-post på den nya telefonen. Utan konto sparas allt bara på telefonen. När en ny version finns visas det i appen, och då laddar man om. Det finns ingen knapp för att ta bort kontot, det ber man om med ”Skriv feedback”.',()=>ptDel('a')],
  saknas:['','Det här finns inte i appen: pushnotiser, koppling till klocka, pulsband eller telefonens hälsoapp, automatisk stegräkning, GPS och karta, kaloriräkning, matdagbok, topplistor och betalning.',null]
 };
