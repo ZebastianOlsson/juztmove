@@ -110,7 +110,7 @@ Gäller allt som byggs med AI framöver.
 - Inställningar är en kort lista med högst nio knappar i tre grupper: Din träning, Hjälp på vägen och Appen. Varje knapp öppnar en egen sida, med en rad under knappen om vad som gäller nu. Allt sparas direkt.
 - Val som få behöver ligger under Fler val längst ner på sidan. Ett nytt val läggs på en sida som redan finns, inte som en ny knapp på första sidan.
 - Samma sak visas inte på flera sidor. Schemat ändras under Plan, statistiken ligger under Framsteg och grundvalen under Inställningar.
-- Inställningar → Hjälp och nytt i appen har en lista med appens uppdateringar (`NYTT`), nyast först. En kort mening per nyhet i vanliga ord, det senaste datumet syns och äldre ligger bakom en knapp. Ingen prick och ingen ruta som säger till.
+- Inställningar → Hjälp och kontakt har en lista med appens uppdateringar (`NYTT`), nyast först. En kort mening per nyhet i vanliga ord, det senaste datumet syns och äldre ligger bakom en knapp. Ingen prick och ingen ruta som säger till.
 
 ### PT
 - Man skriver fritt om träning, mat eller annat, och får ett förslag. Ett förslag går att svara på med egna ord, och då kommer ett nytt helt förslag i stället. Det är ingen öppen chatt. PT ersätter rutorna för att logga, sätta mål, beskriva ett pass och läsa in ett pass från bild.
@@ -128,6 +128,8 @@ Gäller allt som byggs med AI framöver.
 ### Tyck till om appen
 - Feedback skickas till den som utvecklar appen, aldrig till AI:n. Högst tre bilder, som kräver ett eget godkännande.
 - Ett mejl säger att feedback har kommit, vilken typ och var den går att läsa. Texten och bilderna står aldrig i mejlet.
+- Feedback är också appens kontaktväg och heter Kontakt i appen (Inställningar → Hjälp och kontakt, PT-sidan och på sidan som visas när något går fel). Den som sköter appen har ingen mejladress i appen, eftersom repot är publikt.
+- Glömt lösenord skickar inget mejl. Appen hänvisar till den som bjöd in, som ger ett tillfälligt lösenord. Byt lösenord finns under Konto och kräver det nuvarande.
 - Man ser och raderar sin egen feedback under Inställningar. Feedback och sparade PT-texter raderas efter 12 månader.
 
 ### Schemat under Plan

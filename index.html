@@ -625,7 +625,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='7598c33e2c';
+const BUILD='public', VERSION='4be3a7d483';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1171,7 +1171,7 @@ async function initSupabase(){
       sbStore({...tmp,user});if(p.get('type')==='recovery')loginState.mode='newpw'}catch(e){}
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   /* Länken i mejlet har gått ut eller redan använts: säg det i stället för att bara visa inloggningen. */
-  else if(/error(_code|_description)?=/.test(location.hash)){loginState.info=(EN?"The link has expired or has already been used. Enter your email and tap Forgot password to get a new one.":'Länken har gått ut eller redan använts. Skriv din e-post och tryck på Glömt lösenordet så skickas en ny.');
+  else if(/error(_code|_description)?=/.test(location.hash)){loginState.info=(EN?"The link has expired or has already been used. Tap Forgot password to see what to do.":'Länken har gått ut eller redan använts. Tryck på Glömt lösenordet så ser du hur du gör.');
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   const x=await sbSession(); if(x&&x.user){SBUSER=x.user;await loadSB()}
   setTimeout(evFlush,5000);
@@ -1179,7 +1179,8 @@ async function initSupabase(){
 }
 let loginState={mode:'login',email:''};
 /* Inloggning med e-post och lösenord – inga mejl behövs (”Confirm email” avstängt i Supabase).
-   Glömt lösenord: ett mejl med länk, länken öppnar appen där man väljer nytt lösenord. */
+   Glömt lösenord: Supabases inbyggda mejl når bara projektets egna medlemmar, så appen hänvisar till den som bjöd in.
+   Personen får ett tillfälligt lösenord och byter det under Konto (showBytPw). Länken från ett mejl öppnar fortfarande showNewPw. */
 /* Första mötet med appen: vad den är, Skapa konto som huvudval. Den som har loggat in på enheten förut får inloggningen direkt (KONTOK). */
 const KONTOK='rs-konto';let valkommenSedd=false;
 const harLoggatIn=()=>{try{return !!localStorage.getItem(KONTOK)}catch(e){return false}};
@@ -1240,9 +1241,29 @@ async function lgGo(){if(lgBusy)return;
   finally{lgBusy=false;if(btn){btn.disabled=false;btn.textContent=bt}}
   loginState.pw='';loginState.info='';closeSheet();toast(loginState.mode==='signup'?(EN?"Your account is ready – your training is saved to the cloud":'Kontot är skapat – din träning sparas i molnet'):(EN?"Logged in":'Inloggad'));
   await loadSB()}
-async function lgForgot(){const email=($('#lgEmail').value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast((EN?"Enter your email first":'Skriv din e-post först'));return}
-  try{await sbFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email})},false)}catch(e){toast(lgErr(e.message));return}
-  toast((EN?"Check your email – tap the link to choose a new password":'Kolla mejlen – tryck på länken för att välja nytt lösenord'))}
+function lgForgot(){loginState.email=($('#lgEmail').value||'').trim();loginState.pw='';
+  loginState.info=(EN?"Contact the person who invited you to the app to get a temporary password. Log in with it, then change it to your own under Settings, Account and backup.":'Hör av dig till den som bjöd in dig till appen, så får du ett tillfälligt lösenord. Logga in med det och byt sedan till ett eget under Inställningar, Konto och säkerhetskopia.');
+  showLogin();loginState.info=''}
+/* Byt lösenord som inloggad. Det nuvarande kontrolleras genom en ny inloggning, så att ingen annan kan byta på en olåst telefon. */
+function showBytPw(){openSheet(`<header class="top"><div><div class="date">${EN?`Account`:`Konto`}</div><h1>${EN?`Change password`:`Byt lösenord`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
+  <div class="stack login"><section class="card stack"><input type="email" autocomplete="username" value="${esc((SBUSER&&SBUSER.email)||'')}" hidden>
+  <div><label class="f" for="bpwNu">${EN?`Current password`:`Nuvarande lösenord`}</label>${pwFalt('bpwNu','current-password')}</div>
+  <div><label class="f" for="bpwNy">${EN?`New password (at least 6 characters)`:`Nytt lösenord (minst 6 tecken)`}</label>${pwFalt('bpwNy','new-password')}</div>
+  <p class="small muted" id="bpwFel" role="alert" style="margin:0" hidden></p>
+  <button class="btn" type="button" data-bpw>${EN?`Save password`:`Spara lösenord`}</button></section></div>`)}
+let bpwBusy=false;
+async function saveBytPw(){if(bpwBusy||!SBUSER)return;const nu=$('#bpwNu').value||'',ny=$('#bpwNy').value||'',btn=$('[data-bpw]'),f=$('#bpwFel'),fel=m=>{if(f&&f.isConnected){f.textContent=m;f.hidden=false}else toast(m)};
+  if(f)f.hidden=true;
+  if(!nu){fel((EN?"Enter your current password":'Skriv ditt nuvarande lösenord'));return}
+  if(ny.length<6){fel((EN?"The new password must be at least 6 characters":'Det nya lösenordet måste vara minst 6 tecken'));return}
+  if(nu===ny){fel((EN?"Choose a different password from your old one":'Välj ett annat lösenord än det gamla'));return}
+  pwVisa('bpwNu',false);pwVisa('bpwNy',false);bpwBusy=true;if(btn)btn.disabled=true;
+  try{
+    try{sbStore(await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:SBUSER.email,password:nu})},false))}
+    catch(e){fel(/invalid login|invalid_credentials/i.test(e.message)?(EN?"The current password is incorrect":'Det nuvarande lösenordet stämmer inte'):lgErr(e.message));return}
+    try{await sbFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:ny,current_password:nu})})}catch(e){fel(lgErr(e.message));return}
+  }finally{bpwBusy=false;if(btn)btn.disabled=false}
+  if(btn&&btn.isConnected)closeSheet();toast((EN?"Your password has been changed":'Lösenordet är bytt'))}
 function showNewPw(){openSheet(`<header class="top"><div><div class="date">JuztMove</div><h1>${EN?`New password`:`Nytt lösenord`}</h1></div></header>
   <div class="stack login"><section class="card stack"><div><label class="f" for="npw">${EN?`New password (at least 6 characters)`:`Nytt lösenord (minst 6 tecken)`}</label>${pwFalt('npw','new-password')}</div>
   <button class="btn" type="button" data-npw>${EN?`Save password`:`Spara lösenord`}</button></section></div>`)}
@@ -4189,7 +4210,7 @@ function go(t){
   if(t==='jag')jagSida='';
   tab=t;
   if(!$('#sheet').classList.contains('open')){document.querySelectorAll('.sticky').forEach(x=>x.remove())}
-  render();try{window.scrollTo(0,0)}catch(e){}
+  render();try{rulla(0)}catch(e){}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();go(b.dataset.tab)}));
 
@@ -4211,8 +4232,9 @@ function render(){ordClose();
     celeCheck();
     kTick();
   }catch(e){
-    v.innerHTML=`<section class="card stack"><h2>${EN?`The page couldn’t be shown`:`Sidan kunde inte visas`}</h2><p class="muted">${EN?`Something went wrong when drawing the page. Your logs are still there. Please send the text below to Claude.`:`Något gick fel när sidan ritades. Dina loggar är kvar. Skicka gärna texten nedan till Claude.`}</p><div class="note">${tesc(tab+': '+(e&&e.message||e))}</div><button class="btn" type="button" data-gohome>${EN?`To Today`:`Till Idag`}</button></section>`;
+    v.innerHTML=`<section class="card stack"><h2>${EN?`The page couldn’t be shown`:`Sidan kunde inte visas`}</h2><p class="muted">${EN?`Something went wrong when the page was drawn. Your logs are still there.`:`Något gick fel när sidan ritades. Dina loggar är kvar.`}</p><div class="note">${tesc(tab+': '+(e&&e.message||e))}</div><button class="btn" type="button" data-gohome>${EN?`To Today`:`Till Idag`}</button>${SBUSER?`<button class="btn ghost" type="button" data-tyckfel="${esc(tab+': '+(e&&e.message||e))}">${EN?`Report the problem`:`Berätta om felet`}</button>`:''}</section>`;
     const b=v.querySelector('[data-gohome]');if(b)b.onclick=()=>go('idag');
+    const f=v.querySelector('[data-tyckfel]');if(f)f.onclick=()=>{fbD=fbD&&(fbD.text||fbD.bilder.length)?fbD:fbNy('Sidan kunde inte visas. '+f.dataset.tyckfel);showTyck()};
     try{console.error(e)}catch(_){}
   }
 }
@@ -4781,7 +4803,7 @@ function toggleMoveTimer(){
   const db=document.querySelector('[data-mvdone]');if(db)db.textContent=(EN?"Done":'Klar');
 }
 function finishMove(){const id=mvState.id;clearInterval(mvState.t);mvState=null;
-  if(firstMv){firstMv=false;tab='idag';dayOff=0;closeSheet();logMove(id,true);try{window.scrollTo(0,0)}catch(e){}celebrate((EN?"Your first movement break is done.":'Första rörelsepausen är gjord.'),true);return}
+  if(firstMv){firstMv=false;tab='idag';dayOff=0;closeSheet();logMove(id,true);try{rulla(0)}catch(e){}celebrate((EN?"Your first movement break is done.":'Första rörelsepausen är gjord.'),true);return}
   closeSheet();logMove(id)}
 /* Kontroll av en inklistrad säkerhetskopia. Ger en feltext, eller '' om den går att läsa in. */
 function backupError(v){const bad=(EN?"That doesn’t look like a backup":'Det där ser inte ut som en säkerhetskopia'),isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),dk=/^\d{4}-\d{2}-\d{2}$/;
@@ -6016,7 +6038,7 @@ function larAngra(ts){const j=(larSt().ja||[]).find(x=>x.ts===+ts);if(!j)return;
   larSpar({ja:larSt().ja.filter(x=>x!==j),nej:{...larSt().nej,[j.id]:today()}});sugCache=null;larRita();toast((EN?"The change is removed":'Ändringen är borttagen'))}
 function larNej(id,bort){const k=bort?'bort':'nej';larSpar({svar:today(),[k]:{...larSt()[k],[id]:today()}});larRita();toast(bort?(EN?"The line is removed":'Raden är borttagen'):(EN?"Okay – the suggestion won’t come back for eight weeks":'Okej – förslaget kommer inte tillbaka på åtta veckor'))}
 /* Ritar om fliken där man står, med samma scrolläge. */
-function larRita(){const y=window.scrollY;render();try{window.scrollTo(0,y)}catch(e){}}
+function larRita(){const y=rullY();render();try{rulla(y)}catch(e){}}
 const larKnappar=m=>`<div class="row" style="gap:6px"><button class="btn sm" type="button" data-larja="${esc(m.id)}">${EN?`Yes, do it`:`Ja, gör så`}</button><button class="btn ghost sm" type="button" data-larnej="${esc(m.id)}">${EN?`No thanks`:`Nej tack`}</button></div>`;
 /* PT säger till: en prick på PT-knappen och en rad på Idag, frågan ligger på PT-sidan. Räknas i appen, utan AI.
    Högst en fråga åt gången och högst ett svar om dagen. "Inte nu" ger sju dagars vila från raden, men frågan ligger kvar på PT-sidan. */
@@ -6049,7 +6071,7 @@ async function larSkicka(){const m=larFraga(),sv=larSv;if(aiBusy||!m||!sv||sv.id
   aiBusy=null;if(fel){sv.msg=AI_FEL_P[fel]||AI_FEL_P.serverfel;return ptRita()}
   ptSpara(text);const V=ptTolka(r,hel);
   if(!V.svar&&!V.hjalp&&!V.visa&&!V.rader.length&&!Object.keys(V.extra).length){sv.msg=V.nej.length?V.nej.join(' '):V.redan?(EN?"That is already set, so nothing needs to change.":'Så är det redan inställt, så inget behöver ändras.'):AI_FEL_P.otolkbart;return ptRita()}
-  ptV={...V,text,trad:[hel],lar:m.id};ptSvarTxt='';aiMsgs.pt='';ptRita();if(tab==='pt')try{window.scrollTo(0,0)}catch(e){}}
+  ptV={...V,text,trad:[hel],lar:m.id};ptSvarTxt='';aiMsgs.pt='';ptRita();if(tab==='pt')try{rulla(0)}catch(e){}}
 /* Det som godkänts och fortfarande gäller */
 function larGaller(){const JA=larSt().ja||[],R=Object.entries(fastaByten()).map(([o,n])=>({t:`${EN?`${exNamn(o)} is always swapped for ${exNamn(n)}`:`${exNamn(o)} byts alltid mot ${exNamn(n)}`}`,a:`data-larfast="${tesc(o)}"`})),j=setJust();
   if(j){const e=[...JA].reverse().find(x=>x.k==='just');if(e)R.push({t:justTxt(),a:`data-larangra="${e.ts}"`})}
@@ -6230,7 +6252,10 @@ function ciHistoryCard(){const H=(S.settings.checkins||[]).slice().reverse();if(
   return `<section class="card stack"><h3>${EN?`Check-ins`:`Avstämningar`}</h3><div class="list">${H.slice(0,6).map(h=>`<div class="li" style="cursor:default"><div class="grow"><strong>${tesc(new Date(h.date+'T12:00:00').toLocaleDateString(LOC,{day:'numeric',month:'short'}))} · ${tesc(h.quick?(EN?"Works well":'Funkar bra'):CI_FEEL[h.feel]||(EN?"Answered":'Besvarad'))}</strong>${h.applied&&h.applied.length?`<div class="small muted">${h.applied.map(esc).join(' · ')}</div>`:h.quick?'':(EN?"<div class=\"small muted\">No changes</div>":'<div class="small muted">Inga ändringar</div>')}${h.note?`<div class="small muted">”${tesc(h.note)}”</div>`:''}</div></div>`).join('')}</div></section>`}
 
 /* ---------- Sheets: pass, löpning, rörlighet, inställningar ---------- */
-function openSheet(html,after){ordClose();const s=$('#sheet');$('#sheetBody').innerHTML=html;s.classList.add('open');s.scrollTop=0;s.scrollLeft=0;try{window.scrollTo(0,window.scrollY)}catch(e){};document.body.style.overflow='hidden';bind($('#sheetBody'));after&&after();wakeSync()}
+/* Både html och body har overflow-x:hidden, och då är det body som rullar, inte fönstret. */
+function rullY(){return window.scrollY||document.body.scrollTop||0}
+function rulla(y){window.scrollTo(0,y);document.body.scrollTop=y}
+function openSheet(html,after){ordClose();const s=$('#sheet');$('#sheetBody').innerHTML=html;s.classList.add('open');s.scrollTop=0;s.scrollLeft=0;try{rulla(rullY())}catch(e){};document.body.style.overflow='hidden';bind($('#sheetBody'));after&&after();wakeSync()}
 function closeSheet(){ordClose();aiDiscard();sheetCtx=null;swapS=null;figS=null;$('#sheet').classList.remove('open');document.body.style.overflow='';const st=document.querySelector('.sticky');st&&st.remove();if(!active)stopRest();wakeSync();render()}
 function lastSetsFor(name){for(let i=S.log.length-1;i>=0;i--){const e=flatEx(S.log[i]).find(x=>x.n===name);if(e&&e.sets?.some(s=>s[0]))return e.sets}return null}
 
@@ -7282,7 +7307,7 @@ let jagSida='';
 const jagSidaFor=k=>Object.keys(JAG_DEL).find(x=>JAG_DEL[x].includes(k))||(k in JAG_DEL?k:'');
 /* Öppnar sidan där delen k ligger och visar delen. */
 function jagTill(k){if(document.querySelector('#sheet.open'))closeSheet();go('jag');jagSida=jagSidaFor(k);setOpen.add(k);render();
-  const L=[...document.querySelectorAll('#view [data-sec]')],d=L.find(x=>x.dataset.sec===k);if(d&&d!==L[0])d.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
+  const L=[...document.querySelectorAll('#view [data-sec]')],d=L.find(x=>x.dataset.sec===k);if(d&&d!==L[0])d.scrollIntoView({block:'start'});else rulla(0)}
 function setSec(k,title,body){return `<section class="card stack" data-sec="${k}">${title?`<h3>${title}</h3>`:''}${body}</section>`}
 const setMer=(k,vad,body)=>`<details class="flerval" data-sec="${k}" ${setOpen.has(k)?'open':''}><summary>${EN?`More options `:`Fler val `}<span class="small muted">${vad}</span></summary><div class="stack setmer">${body}</div></details>`;
 const jagRad=(k,t,sub,c)=>`<button class="jagrad" type="button" data-jagsida="${k}">${c?`<i style="background:var(--${c})" aria-hidden="true"></i>`:''}<span class="grow"><strong>${t}</strong><span class="small muted">${sub}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -7303,6 +7328,8 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
  ['2026-12-30',[
+  (EN?"You can change your password under Account and backup.":'Du kan byta lösenord under Konto och säkerhetskopia.'),
+  (EN?"Under Help and contact you can write to the person who runs the app if something is wrong.":'Under Hjälp och kontakt kan du skriva till den som sköter appen om något är fel.'),
   (EN?"Settings has fewer buttons, and less common choices are under More options.":'Inställningar har färre knappar, och ovanliga val ligger under Fler val.'),
   (EN?"PT answers questions about how the app works and opens the right page for you.":'PT svarar på frågor om hur appen fungerar och öppnar rätt sida åt dig.'),
   (EN?"PT lets you know when the app has noticed a pattern in your training.":'PT säger till när appen har märkt ett mönster i din träning.'),
@@ -7346,10 +7373,10 @@ function nyttDatum(k){const m=k.length<8,d=new Date((m?k+'-01':k)+'T12:00:00');r
 function nyttHTML(){const del=([k,L])=>`<div><strong>${nyttDatum(k)}</strong><ul class="nytt">${L.filter(t=>typeof t==='string'||t[1]()).map(t=>`<li>${typeof t==='string'?t:t[0]}</li>`).join('')}</ul></div>`;
   return NYTT.slice(0,NYTT_VISA).map(del).join('')+`<details class="flerval" data-nyttmer><summary>${EN?`Show older updates`:`Visa äldre uppdateringar`}</summary><div class="stack">${NYTT.slice(NYTT_VISA).map(del).join('')}</div></details>`}
 function showSettings(){
-  const same=tab==='jag'&&!document.querySelector('#sheet.open'),y=same?window.scrollY:0;
+  const same=tab==='jag'&&!document.querySelector('#sheet.open'),y=same?rullY():0;
   if(document.querySelector('#sheet.open'))closeSheet();
   if(tab!=='jag'){ciState=null;tab='jag';jagSida=''}
-  render();try{window.scrollTo(0,y)}catch(e){}
+  render();try{rulla(y)}catch(e){}
 }
 function viewJag(){
   const st=S.settings,lib=WORKOUTS.length>0,gen=st.mode==='gen'||!lib,tpl=weekTemplate();
@@ -7421,7 +7448,7 @@ function viewJag(){
   const kSum=({k:(EN?"Woman · ":'Tjej / kvinna · '),m:(EN?"Man · ":'Kille / man · ')}[st.sex]||'')+(iss.filter(k=>ISSUE_SV[k]).length?iss.filter(k=>ISSUE_SV[k]).map(k=>ISSUE_SV[k]).join(', '):(EN?"Nothing in particular":'Inget särskilt'));
   /* Appen */
   const ci=ciConf().every??7;
-  const kontoS=`${BUILD==='public'&&SB?`<div class="setfield">${SBUSER?`<p class="small" style="margin:0">${EN?`Logged in as `:`Inloggad som `}<strong>${tesc(SBUSER.email||'')}</strong>${EN?`. Your training is saved to the cloud.`:`. Din träning sparas i molnet.`}</p><div><button class="btn ghost sm" type="button" data-logout>${EN?`Log out`:`Logga ut`}</button></div>`:`<p class="small" style="margin:0">${utanKonto()?(EN?"You are trying the app without an account. Everything is saved on this phone only and disappears if you change phones or clear your browser. Create an account if you want to use the app for real. What you have already done comes with you.":'Du testar utan konto. Allt sparas bara på den här telefonen och försvinner om du byter telefon eller rensar webbläsaren. Skapa ett konto om du vill använda appen på riktigt. Det du redan har gjort följer med.'):(EN?"You are not logged in – your training is saved on this phone only.":'Du är inte inloggad – träningen sparas bara på den här telefonen.')}</p><div class="row">${utanKonto()?(EN?"<button class=\"btn sm\" type=\"button\" data-lgmode=\"signup\">Create account</button><button class=\"btn ghost sm\" type=\"button\" data-login>Log in</button>":'<button class="btn sm" type="button" data-lgmode="signup">Skapa konto</button><button class="btn ghost sm" type="button" data-login>Logga in</button>'):(EN?"<button class=\"btn sm\" type=\"button\" data-login>Log in</button>":'<button class="btn sm" type="button" data-login>Logga in</button>')}</div>`}</div>`:''}`,prog=`${BUILD==='public'&&SB&&SBUSER?`<div class="setfield"><div class="lab">${EN?`Your own training programme`:`Eget träningsprogram`}</div>${WORKOUTS.some(w=>w.p!=='EGEN')?`<p class="small muted" style="margin:0">${EN?`Loaded: ${LIB.programs.filter(p=>p.k!=='EGEN').length} programmes, ${plP(WORKOUTS.filter(w=>w.p!=='EGEN').length)}. The programme is only in your account – nobody else can see it.`:`Inläst: ${LIB.programs.filter(p=>p.k!=='EGEN').length} program, ${plP(WORKOUTS.filter(w=>w.p!=='EGEN').length)}. Programmet ligger bara i ditt konto – ingen annan kan se det.`}</p>
+  const kontoS=`${BUILD==='public'&&SB?`<div class="setfield">${SBUSER?`<p class="small" style="margin:0">${EN?`Logged in as `:`Inloggad som `}<strong>${tesc(SBUSER.email||'')}</strong>${EN?`. Your training is saved to the cloud.`:`. Din träning sparas i molnet.`}</p><div class="chips"><button class="btn ghost sm" type="button" data-bytpw>${EN?`Change password`:`Byt lösenord`}</button><button class="btn ghost sm" type="button" data-logout>${EN?`Log out`:`Logga ut`}</button></div>`:`<p class="small" style="margin:0">${utanKonto()?(EN?"You are trying the app without an account. Everything is saved on this phone only and disappears if you change phones or clear your browser. Create an account if you want to use the app for real. What you have already done comes with you.":'Du testar utan konto. Allt sparas bara på den här telefonen och försvinner om du byter telefon eller rensar webbläsaren. Skapa ett konto om du vill använda appen på riktigt. Det du redan har gjort följer med.'):(EN?"You are not logged in – your training is saved on this phone only.":'Du är inte inloggad – träningen sparas bara på den här telefonen.')}</p><div class="row">${utanKonto()?(EN?"<button class=\"btn sm\" type=\"button\" data-lgmode=\"signup\">Create account</button><button class=\"btn ghost sm\" type=\"button\" data-login>Log in</button>":'<button class="btn sm" type="button" data-lgmode="signup">Skapa konto</button><button class="btn ghost sm" type="button" data-login>Logga in</button>'):(EN?"<button class=\"btn sm\" type=\"button\" data-login>Log in</button>":'<button class="btn sm" type="button" data-login>Logga in</button>')}</div>`}</div>`:''}`,prog=`${BUILD==='public'&&SB&&SBUSER?`<div class="setfield"><div class="lab">${EN?`Your own training programme`:`Eget träningsprogram`}</div>${WORKOUTS.some(w=>w.p!=='EGEN')?`<p class="small muted" style="margin:0">${EN?`Loaded: ${LIB.programs.filter(p=>p.k!=='EGEN').length} programmes, ${plP(WORKOUTS.filter(w=>w.p!=='EGEN').length)}. The programme is only in your account – nobody else can see it.`:`Inläst: ${LIB.programs.filter(p=>p.k!=='EGEN').length} program, ${plP(WORKOUTS.filter(w=>w.p!=='EGEN').length)}. Programmet ligger bara i ditt konto – ingen annan kan se det.`}</p>
     ${LIB.programs.filter(p=>p.k!=='EGEN').map((p,i)=>`<label class="f">${EN?`Name of programme ${i+1}`:`Namn på program ${i+1}`}<input type="text" maxlength="40" autocomplete="off" data-progn="${esc(p.k)}" value="${esc(progN(p.k))}"></label>`).join('')}
     <div><button class="btn ghost sm" type="button" data-prognforslag>${EN?`Suggest new names`:`Föreslå nya namn`}</button></div><div><button class="btn ghost sm" type="button" data-libremove>${EN?`Remove the programme`:`Ta bort programmet`}</button></div>`:`<p class="small muted" style="margin:0">${EN?`Do you have a programme file? Load it and the app follows your own programme. It is saved in your account only.`:`Har du en programfil? Läs in den så följer appen ditt eget program. Den sparas bara i ditt konto.`}</p><label class="btn ghost sm" style="align-self:flex-start;cursor:pointer">${EN?`Load programme file`:`Läs in programfil`}<input type="file" accept=".json,application/json" data-libfile hidden></label>`}</div>`:''}`,kopia=`<div class="setfield"><p class="small muted" style="margin:0">${EN?`Your logs are saved ${cloud==='moln'?(BUILD==='public'?(EN?"in your account and follow you between devices":'i ditt konto och följer med mellan enheter'):(EN?"in your Claude account and follow you between devices":'i ditt Claude-konto och följer med mellan enheter')):(EN?"in this browser only":'bara i den här webbläsaren')}.`:`Dina loggar sparas ${cloud==='moln'?(BUILD==='public'?(EN?"in your account and follow you between devices":'i ditt konto och följer med mellan enheter'):(EN?"in your Claude account and follow you between devices":'i ditt Claude-konto och följer med mellan enheter')):(EN?"in this browser only":'bara i den här webbläsaren')}.`}</p>
     <div class="row"><button class="btn ghost sm" type="button" data-export>${EN?`Copy all data`:`Kopiera all data`}</button></div>
@@ -7429,7 +7456,7 @@ function viewJag(){
   const moln=BUILD==='public'&&SB,tr=[[+st.strength||0,'styrka'],[+st.cardio||0,'löpning']].filter(x=>x[0]);
   const tSum=!tr.length?(EN?"Mobility and everyday movement":'Rörlighet och vardagsrörelse'):tr.length>1?`${EN?`${+st.strength} strength and ${+st.cardio} running a week`:`${+st.strength} styrka och ${+st.cardio} löpning i veckan`}`:+st.strength?`${EN?`${plP(+st.strength,'styrkepass')} a week`:`${plP(+st.strength,'styrkepass')} i veckan`}`:`${EN?`${plP(+st.cardio,(EN?"run":'löppass'))} a week`:`${plP(+st.cardio,(EN?"run":'löppass'))} i veckan`}`;
   const temaS=({auto:(EN?"follows your phone":'följer telefonen'),light:(EN?"light mode":'ljust läge'),dark:(EN?"dark mode":'mörkt läge')})[st.theme||'auto']||(EN?"follows your phone":'följer telefonen'),ljud=st.sound!==false?(EN?"sound on":'ljud på'):(EN?"sound off":'ljud av');
-  const RUB={g:(EN?"Goals":'Mål'),tr:(EN?"Training and schedule":'Träning och schema'),s:(EN?"Strength":'Styrka'),r:(EN?"Running":'Löpning'),m:(EN?"Mobility":'Rörlighet'),v:(EN?"Everyday movement":'Vardagsrörelse'),k:(EN?"About you and your body":'Om dig och kroppen'),h:(EN?"My health":'Min hälsa'),ai:(EN?"PT and AI":'PT och AI'),c:(EN?"My circle":'Min krets'),app:(EN?"Language, appearance and sound":'Språk, utseende och ljud'),a:(EN?"Account and backup":'Konto och säkerhetskopia'),hj:(EN?"Help and what’s new":'Hjälp och nytt i appen')};
+  const RUB={g:(EN?"Goals":'Mål'),tr:(EN?"Training and schedule":'Träning och schema'),s:(EN?"Strength":'Styrka'),r:(EN?"Running":'Löpning'),m:(EN?"Mobility":'Rörlighet'),v:(EN?"Everyday movement":'Vardagsrörelse'),k:(EN?"About you and your body":'Om dig och kroppen'),h:(EN?"My health":'Min hälsa'),ai:(EN?"PT and AI":'PT och AI'),c:(EN?"My circle":'Min krets'),app:(EN?"Language, appearance and sound":'Språk, utseende och ljud'),a:(EN?"Account and backup":'Konto och säkerhetskopia'),hj:(EN?"Help and contact":'Hjälp och kontakt')};
   const harKrets=moln&&sbCfg();
   const sida={
    g:()=>setSec('g','',malS),
@@ -7448,7 +7475,7 @@ function viewJag(){
     +setSec('u',(EN?"Appearance":'Utseende'),`<div class="setfield"><div class="seg" role="radiogroup" aria-label="${EN?`Theme`:`Tema`}">${[['auto',(EN?"Auto":'Auto')],['light',(EN?"Light":'Ljust')],['dark',(EN?"Dark":'Mörkt')]].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">${EN?`Auto follows your phone’s setting for light and dark mode.`:`Auto följer telefonens inställning för ljust och mörkt läge.`}</p></div>`)
     +setSec('lj','',sTog('sound',(EN?"Sound":'Ljud'),S.settings.sound!==false,(EN?"Short signals in the timer and a soft sound when the day is complete.":'Korta signaler i timern och ett mjukt ljud när dagen är hel.'))),
    a:()=>(moln?setSec('a',(EN?"Account":'Konto'),kontoS):'')+setSec('kopia',(EN?"Backup":'Säkerhetskopia'),kopia),
-   hj:()=>(aiAvail()&&SBUSER?setSec('fb',(EN?"Tell us about the app":'Tyck till om appen'),`<p class="small muted" style="margin:0">${EN?`Tell us about something that’s wrong or missing. It goes to the person who develops the app.`:`Berätta om något som är fel eller som du saknar. Det går till den som utvecklar appen.`}</p><div class="row"><button class="btn sm" type="button" data-tyck>${EN?`Write feedback`:`Skriv feedback`}</button><button class="btn ghost sm" type="button" data-fblista>${EN?`See what’s been sent`:`Visa det som skickats`}</button></div>`):'')+setSec('nytt',(EN?"What’s new":'Nytt i appen'),nyttHTML())
+   hj:()=>(aiAvail()?setSec('fb',(EN?"Contact":'Kontakt'),!SBUSER?(EN?"<p class=\"small muted\" style=\"margin:0\">Log in to write to the person who runs the app. If you can’t log in, contact the person who invited you.</p>":'<p class="small muted" style="margin:0">Logga in för att skriva till den som sköter appen. Kommer du inte in, hör av dig till den som bjöd in dig.</p>'):`<p class="small muted" style="margin:0">${EN?`Is something wrong, do you need help or is something missing? Write to the person who runs the app.`:`Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.`}</p><div class="row"><button class="btn sm" type="button" data-tyck>${EN?`Write a message`:`Skriv ett meddelande`}</button><button class="btn ghost sm" type="button" data-fblista>${EN?`See what’s been sent`:`Visa det som skickats`}</button></div>`):'')+setSec('nytt',(EN?"What’s new":'Nytt i appen'),nyttHTML())
     +setSec('hem',(EN?"Add the app to your home screen":'Lägg appen på hemskärmen'),`<p class="small muted" style="margin:0">${EN?`iPhone: open the link in Safari, tap Share and choose Add to Home Screen. Android: the Chrome menu, then Add to Home screen.`:`iPhone: öppna länken i Safari, tryck på Dela och välj Lägg till på hemskärmen. Android: menyn i Chrome och Lägg till på startskärmen.`}</p>`)
     +`<details class="card" data-sec="dbg" ${setOpen.has('dbg')?'open':''}><summary><h3 style="display:inline">${EN?`Troubleshooting`:`Felsökning`}</h3></summary><div class="stack" style="margin-top:12px">${tapDbgHTML()}${seqHistHTML()}</div></details>
     <p class="small muted num" style="text-align:center;margin:8px 0 0">${EN?`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`:`Version 1.2${VERSION.indexOf('VERSION')<0?' · '+tesc(VERSION):''}`}</p>`};
@@ -7461,7 +7488,7 @@ function viewJag(){
    ${moln&&utanKonto()?`<section class="card stack">${kontoS}</section>`:''}
    <h2 class="jagrub">${EN?`Your training`:`Din träning`}</h2><div class="card jaggrupp">${jagRad('g',RUB.g,G.map(g=>tesc(GOAL_SV[g])).join(' · '))}${jagRad('tr',RUB.tr,tSum)}${jagRad('k',RUB.k,kSum)}${halsaPa()?jagRad('h',RUB.h,tesc(hSum())):''}</div>
    <h2 class="jagrub">${EN?`Help along the way`:`Hjälp på vägen`}</h2><div class="card jaggrupp">${jagRad('ai',RUB.ai,(EN?"What AI may read, and what the app has noticed":'Vad AI får läsa, och vad appen har märkt'))}${harKrets?jagRad('c',RUB.c,!SBUSER?(EN?"Requires login":'Kräver inloggning'):kPeople().length?(EN?"You and ":'Du och ')+kPeople().map(p=>tesc(p.namn)).join(', '):(EN?"Cheer each other on to move":'Heja på varandra att röra på er')):''}</div>
-   <h2 class="jagrub">${EN?`The app`:`Appen`}</h2><div class="card jaggrupp">${jagRad('app',RUB.app,`${EN?'English':'Svenska'} · ${temaS} · ${ljud}`)}${jagRad('a',RUB.a,SBUSER?tesc(SBUSER.email||''):utanKonto()?(EN?"You’re trying without an account":'Du testar utan konto'):(EN?"You’re not logged in":'Du är inte inloggad'))}${jagRad('hj',RUB.hj,(EN?"News, feedback and troubleshooting":'Nyheter, feedback och felsökning'))}</div>
+   <h2 class="jagrub">${EN?`The app`:`Appen`}</h2><div class="card jaggrupp">${jagRad('app',RUB.app,`${EN?'English':'Svenska'} · ${temaS} · ${ljud}`)}${jagRad('a',RUB.a,SBUSER?tesc(SBUSER.email||''):utanKonto()?(EN?"You’re trying without an account":'Du testar utan konto'):(EN?"You’re not logged in":'Du är inte inloggad'))}${jagRad('hj',RUB.hj,(EN?"Something wrong? Write to us. News is here too":'Något fel? Skriv till oss. Här finns också nyheter'))}</div>
   </div>`;
 }
 function applySetting(k,v,silent){
@@ -8140,14 +8167,14 @@ const PT_GUIDE={
  sprak:[(EN?"Language":'Språk'),(EN?"Settings, “Language, appearance and sound”, switches between Swedish and English.":'Inställningar, ”Språk, utseende och ljud”, byter mellan svenska och engelska.'),()=>ptDel('sp')],
  ai:[(EN?"PT and AI":'PT och AI'),(EN?"Settings, “PT and AI”: the consent for the PT, whether your texts may be saved, “AI help in the schedule” (builds your next strength session and explains the sessions) and how many AI calls you have used this week. Everything can be turned off. Your name and email are never sent to the AI service.":'Inställningar, ”PT och AI”: samtycket för PT:n, om texterna får sparas, ”AI-hjälp i schemat” (bygger nästa styrkepass och förklarar passen) och hur många AI-anrop som är använda den här veckan. Allt går att stänga av. Namn och e-post skickas aldrig till AI-tjänsten.'),()=>ptDel('ai')],
  pt:['',(EN?"The PT page: you write what you want to change, which session you did, which session you want, or a question about your training or the app. The PT makes a suggestion and nothing changes until you tap “Yes, change it”. You can adjust a suggestion by replying. The latest changes can be undone under “Latest changes” on the PT page. “Add picture” reads a training session from a picture. The PT is an AI and can be wrong.":'PT-sidan: man skriver vad man vill ändra, vilket pass man gjort, vilket pass man vill ha eller en fråga om träningen eller appen. PT:n lägger fram ett förslag och inget ändras förrän man trycker på ”Ja, ändra”. Ett förslag går att justera genom att svara. De senaste ändringarna ångras under ”Senast ändrat” på PT-sidan. ”Läs in bild” läser av ett träningspass på bild. PT:n är en AI och kan ha fel.'),null],
- feedback:[(EN?"Tell us about the app":'Tyck till om appen'),(EN?"Faults in the app or wishes are sent with “Write feedback”, at the bottom of the PT page or under Settings, “Help and what’s new”. You can include pictures.":'Fel i appen eller önskemål skickas med ”Skriv feedback”, längst ner på PT-sidan eller under Inställningar, ”Hjälp och nytt i appen”. Det går att skicka med bilder.'),()=>ptDel('fb')],
+ feedback:[(EN?"Contact":'Kontakt'),(EN?"Anyone who needs help, has found a fault in the app or is missing something reaches the person who runs the app with “Write a message”, under Settings, “Help and contact”, or at the bottom of the PT page. Pictures can be attached. Anyone who wants a reply also writes who they are and how to reach them. You have to be logged in.":'Den som behöver hjälp, har hittat ett fel i appen eller saknar något når den som sköter appen med ”Skriv ett meddelande”, under Inställningar, ”Hjälp och kontakt”, eller längst ner på PT-sidan. Det går att skicka med bilder. Den som vill ha svar skriver också vem man är och hur man nås. Man måste vara inloggad.'),()=>ptDel('fb')],
  schema:[(EN?"Training and schedule":'Träning och schema'),(EN?"Settings, “Training and schedule”, has a row for each kind of training. There is also “Check-in”, a few short questions about how training feels that can lead to suggestions, and “Redo the questions”, which gives a new weekly schedule while your log stays.":'Inställningar, ”Träning och schema”, har en rad för varje träningsform. Där finns också ”Avstämning”, några korta frågor om hur träningen känns som kan ge förslag, och ”Gör om frågorna”, som ger ett nytt veckoschema medan loggen ligger kvar.'),()=>ptDel('av')],
  om:[(EN?"Training and schedule":'Träning och schema'),(EN?"To start over with the schedule, tap “Redo the questions” under Settings, “Training and schedule”. Your log stays.":'Vill man börja om med schemat trycker man på ”Gör om frågorna” under Inställningar, ”Träning och schema”. Loggen ligger kvar.'),()=>ptDel('om')],
  ljud:[(EN?"Language, appearance and sound":'Språk, utseende och ljud'),(EN?"Settings, “Language, appearance and sound”: “Sound” turns the signals in the timer on or off.":'Inställningar, ”Språk, utseende och ljud”: ”Ljud” slår på eller av signalerna i timern.'),()=>ptDel('lj')],
- kopia:[(EN?"Account and backup":'Konto och säkerhetskopia'),(EN?"Settings, “Account and backup”: “Log out” and “Backup” with “Copy all data”. Forgotten password: log out and tap “Forgot password?”.":'Inställningar, ”Konto och säkerhetskopia”: ”Logga ut” och ”Säkerhetskopia” med ”Kopiera all data”. Glömt lösenord: logga ut och tryck på ”Glömt lösenordet?”.'),()=>ptDel('kopia')],
- hemskarm:[(EN?"Help and what’s new":'Hjälp och nytt i appen'),(EN?"Settings, “Help and what’s new”, “Add the app to your home screen”, shows how to add the app to your home screen on iPhone and Android.":'Inställningar, ”Hjälp och nytt i appen”, ”Lägg appen på hemskärmen”, visar hur man lägger appen på hemskärmen på iPhone och Android.'),()=>ptDel('hem')],
- nytt:[(EN?"What’s new":'Nytt i appen'),(EN?"Settings, “Help and what’s new”, “What’s new”, is a list of the app’s updates, latest first. Older ones are under “Show older updates”.":'Inställningar, ”Hjälp och nytt i appen”, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”.'),()=>ptDel('nytt')],
- konto:[(EN?"Account and backup":'Konto och säkerhetskopia'),(EN?"If you are logged in, your training is saved in your account and follows you between devices. Log in with the same email on the new phone. Without an account everything is saved only on the phone. When there is a new version the app shows it, and you reload. There is no button for deleting your account, you ask for that with “Write feedback”.":'Är man inloggad sparas träningen i kontot och följer med mellan enheter. Logga in med samma e-post på den nya telefonen. Utan konto sparas allt bara på telefonen. När en ny version finns visas det i appen, och då laddar man om. Det finns ingen knapp för att ta bort kontot, det ber man om med ”Skriv feedback”.'),()=>ptDel('a')],
+ kopia:[(EN?"Account and backup":'Konto och säkerhetskopia'),(EN?"Settings, “Account and backup”: “Change password” (you enter the current one and the new one), “Log out” and “Backup” with “Copy all data”. Anyone who has forgotten their password contacts the person who invited them to the app and gets a temporary password, which they then change to their own. The app does not send an email about it.":'Inställningar, ”Konto och säkerhetskopia”: ”Byt lösenord” (man anger det nuvarande och det nya), ”Logga ut” och ”Säkerhetskopia” med ”Kopiera all data”. Den som har glömt sitt lösenord hör av sig till den som bjöd in till appen och får ett tillfälligt lösenord, som man sedan byter till ett eget. Appen skickar inget mejl om det.'),()=>ptDel('kopia')],
+ hemskarm:[(EN?"Help and contact":'Hjälp och kontakt'),(EN?"Settings, “Help and contact”, “Add the app to your home screen”, shows how to add the app to your home screen on iPhone and Android.":'Inställningar, ”Hjälp och kontakt”, ”Lägg appen på hemskärmen”, visar hur man lägger appen på hemskärmen på iPhone och Android.'),()=>ptDel('hem')],
+ nytt:[(EN?"What’s new":'Nytt i appen'),(EN?"Settings, “Help and contact”, “What’s new”, is a list of the app’s updates, latest first. Older ones are under “Show older updates”.":'Inställningar, ”Hjälp och kontakt”, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”.'),()=>ptDel('nytt')],
+ konto:[(EN?"Account and backup":'Konto och säkerhetskopia'),(EN?"If you are logged in, your training is saved in your account and follows you between devices. Log in with the same email on the new phone. Without an account everything is saved only on the phone. When there is a new version the app shows it, and you reload. There is no button for deleting your account, you ask for that with “Write a message”.":'Är man inloggad sparas träningen i kontot och följer med mellan enheter. Logga in med samma e-post på den nya telefonen. Utan konto sparas allt bara på telefonen. När en ny version finns visas det i appen, och då laddar man om. Det finns ingen knapp för att ta bort kontot, det ber man om med ”Skriv ett meddelande”.'),()=>ptDel('a')],
  saknas:['',(EN?"These are not in the app: push notifications, connection to a watch, heart rate strap or the phone’s health app, automatic step counting, GPS and maps, calorie counting, a food diary, leaderboards and payment.":'Det här finns inte i appen: pushnotiser, koppling till klocka, pulsband eller telefonens hälsoapp, automatisk stegräkning, GPS och karta, kaloriräkning, matdagbok, topplistor och betalning.'),null]
 };
 /* Raderna som skickas, som "nyckel: text". Ord och övningar som nämns i frågan får med sin förklaring ur appen. */
@@ -8200,7 +8227,7 @@ async function ptJustera(){if(aiBusy||!ptV)return;const V=ptV,text=ptSvarTxt.tri
   if(!N.rader.length&&!N.svar&&!N.hjalp&&!N.visa&&!Object.keys(N.extra).length){aiMsgs.pt=N.nej.length?N.nej.join(' ')+(EN?" The suggestion is unchanged.":' Förslaget är som förut.'):(EN?"Your reply could not be turned into a new suggestion. The suggestion is unchanged.":'Det gick inte att göra ett nytt förslag av svaret. Förslaget är som förut.');return ptRita()}
   /* Samma förslag igen, till exempel efter ett ja i text: bara knappen ändrar något. */
   if(!N.svar&&!N.hjalp&&!N.visa&&N.rader.length===L.length&&N.rader.every(x=>L.some(y=>y.id===x.id&&y.v===x.v))&&!Object.keys(N.extra).length){ptSvarTxt='';aiMsgs.pt=(EN?"The suggestion is the same. Press the Yes button if you want it.":'Förslaget är detsamma. Tryck på Ja, ändra om du vill ha det så.');return ptRita()}
-  ptSvarTxt='';ptV={...N,text:V.text,...(V.lar?{lar:V.lar}:{}),trad:[...T,text],rader:N.rader.length?N.rader:V.rader,extra:{...V.extra,...N.extra},nytt:N.rader.length>0};render();try{window.scrollTo(0,0)}catch(e){}}
+  ptSvarTxt='';ptV={...N,text:V.text,...(V.lar?{lar:V.lar}:{}),trad:[...T,text],rader:N.rader.length?N.rader:V.rader,extra:{...V.extra,...N.extra},nytt:N.rader.length>0};render();try{rulla(0)}catch(e){}}
 const ptTom=()=>!ptV||(!ptV.svar&&!ptV.hjalp&&!ptV.visa&&!ptV.rader.length&&!Object.keys(ptV.extra).length);
 /* Ritar om sidan utan att flytta den. */
 function ptRita(){if(tab==='pt'&&!$('#sheet').classList.contains('open'))render()}
@@ -8215,7 +8242,7 @@ async function ptFraga(){if(aiBusy)return;const ta=$('#ptTxt');if(ta)aiTxtSet('p
   const X=Object.keys(ptV.extra);
   /* Är ett pass eller mål det enda i texten går det vidare direkt till sitt eget förslag, och texten ligger kvar här tills det är sparat. */
   if(!ptV.svar&&!ptV.hjalp&&!ptV.visa&&!ptV.rader.length&&X.length===1&&X[0]!=='feedback'&&X[0]!=='undersokning'){ptV.direkt=true;await ptVidare(X[0],true);return}
-  render();try{window.scrollTo(0,0)}catch(e){}}
+  render();try{rulla(0)}catch(e){}}
 /* Sparas bara när användaren har valt det. Ett fel här stör aldrig PT:n. */
 async function ptSpara(text){if(!ptSparPa())return;try{await sbFetch('/rest/v1/pt_texter',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([{text}])})}catch(e){}}
 async function ptTexterBort(){if(!SBUSER)return false;try{await sbFetch('/rest/v1/pt_texter?user_id=eq.'+encodeURIComponent(SBUSER.id),{method:'DELETE',headers:{Prefer:'return=minimal'}});return true}catch(e){return false}}
@@ -8242,7 +8269,7 @@ function ptGor(){if(!ptV)return;const V=ptV.rader.filter(x=>x.pa);if(!V.length)r
   sugCache=null;sugIdx=0;markDirty('settings');const n=L.length+M.length;track('ai_forslag',n<ptV.rader.length?'andrat':'oforandrat','pt');
   const lid=ptV.lar;if(lid&&n){larSv=null;larSpar({svar:today(),nej:{...larSt().nej,[lid]:today()}})}
   ptV.rader=[];if(ptTom()){ptV=null;if(!lid)aiTxtSet('pt','')}
-  toast(miss&&!n?(EN?"You can have up to three goals. Remove one first.":'Du kan ha högst tre mål. Ta bort ett först.'):n===1?(EN?"The change is made. You can undo it under Latest changes.":'Ändringen är gjord. Du kan ångra under Senast ändrat.'):n?`${EN?`${n} changes are made. You can undo them under Latest changes.`:`${n} ändringar är gjorda. Du kan ångra under Senast ändrat.`}`:(EN?"That’s already how it is":'Det gäller redan'));render();try{window.scrollTo(0,0)}catch(e){}}
+  toast(miss&&!n?(EN?"You can have up to three goals. Remove one first.":'Du kan ha högst tre mål. Ta bort ett först.'):n===1?(EN?"The change is made. You can undo it under Latest changes.":'Ändringen är gjord. Du kan ångra under Senast ändrat.'):n?`${EN?`${n} changes are made. You can undo them under Latest changes.`:`${n} ändringar är gjorda. Du kan ångra under Senast ändrat.`}`:(EN?"That’s already how it is":'Det gäller redan'));render();try{rulla(0)}catch(e){}}
 const ptHistL=()=>Array.isArray(S.settings.ptHist)?S.settings.ptHist.filter(h=>h&&h.at&&Array.isArray(h.r)):[];
 function ptSenast(){const K=Array.isArray(kostNu().pt)?kostNu().pt:[],T=[...new Set([...ptHistL(),...K].map(h=>h.at))].sort((a,b)=>b-a).slice(0,3);
   return T.map(at=>({at,r:[...ptHistL().filter(h=>h.at===at),...K.filter(h=>h.at===at)].flatMap(h=>h.r)}))}
@@ -8267,10 +8294,10 @@ let ptExOpen=false;
 function ptExHTML(){const rad=x=>`<button class="ptex" type="button" data-ptex><span>${tesc(x)}</span><span aria-hidden="true">↑</span></button>`;
   return `<section class="card ptexk"><h3>${EN?`Try asking`:`Prova att fråga`}</h3>${PT_EX.map(rad).join('')}
    <details data-ptexmer ${ptExOpen?'open':''}><summary class="btn ghost sm"><span class="mer">${EN?`Show more suggestions`:`Visa fler förslag`}</span><span class="farre">${EN?`Show fewer`:`Visa färre`}</span></summary>${PT_EXF.map(([t,L])=>`<h4>${tesc(t)}</h4>${(t===PT_EXF[6][0]&&halsaPa()?[...L,(EN?"I want to add a check-up":'Jag vill lägga in en undersökning')]:L).map(rad).join('')}`).join('')}</details></section>`}
-const PT_KNAPP={logg:[(EN?"The session you’ve done":'Passet du har gjort'),(EN?"Review and save":'Granska och spara'),(EN?"Reading the session…":'Läser passet…')],pass:[(EN?"The session you’d like":'Passet du vill ha'),(EN?"Build the session":'Bygg passet'),(EN?"Building…":'Bygger…')],mal:[(EN?"Your goal":'Ditt mål'),(EN?"Review and save":'Granska och spara'),(EN?"Reading…":'Tolkar…')],undersokning:[(EN?"Your check-up":'Din undersökning'),(EN?"Continue in My health":'Fortsätt i Min hälsa'),''],feedback:[(EN?"This sounds like something about the app":'Det här låter som något om appen'),(EN?"Send it to the app’s developer":'Skicka till den som utvecklar appen'),'']};
+const PT_KNAPP={logg:[(EN?"The session you’ve done":'Passet du har gjort'),(EN?"Review and save":'Granska och spara'),(EN?"Reading the session…":'Läser passet…')],pass:[(EN?"The session you’d like":'Passet du vill ha'),(EN?"Build the session":'Bygg passet'),(EN?"Building…":'Bygger…')],mal:[(EN?"Your goal":'Ditt mål'),(EN?"Review and save":'Granska och spara'),(EN?"Reading…":'Tolkar…')],undersokning:[(EN?"Your check-up":'Din undersökning'),(EN?"Continue in My health":'Fortsätt i Min hälsa'),''],feedback:[(EN?"This sounds like something about the app":'Det här låter som något om appen'),(EN?"Send to the person who runs the app":'Skicka till den som sköter appen'),'']};
 /* AI-symbolen, samma stjärna som på knappen i menyn. */
 const AI_STJ='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="flex:none"><path d="M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4zM19.500 1l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';
-function viewPT(){const H=t=>`<header class="top"><div><h1>${EN?`PT`:`PT`}</h1></div></header><p class="dayline">${t}</p><p class="small muted" data-ptai style="display:flex;gap:8px;align-items:center;margin:0 0 14px">${AI_STJ}<span>${EN?`PT is an AI, not a person. It can be wrong.`:`PT är en AI, inte en människa. Den kan ha fel.`}</span></p>`,tyck=aiAvail()&&SBUSER?`<section class="card stack"><div><h3 style="margin:0 0 4px">${EN?`Tell us about the app`:`Tyck till om appen`}</h3><p class="small" style="margin:0">${EN?`Tell us about something that’s wrong or missing.`:`Berätta om något som är fel eller som du saknar.`}</p></div><div><button class="btn ghost" type="button" data-tyck>${EN?`Write feedback`:`Skriv feedback`}</button></div></section>`:'';
+function viewPT(){const H=t=>`<header class="top"><div><h1>${EN?`PT`:`PT`}</h1></div></header><p class="dayline">${t}</p><p class="small muted" data-ptai style="display:flex;gap:8px;align-items:center;margin:0 0 14px">${AI_STJ}<span>${EN?`PT is an AI, not a person. It can be wrong.`:`PT är en AI, inte en människa. Den kan ha fel.`}</span></p>`,tyck=aiAvail()&&SBUSER?`<section class="card stack"><div><h3 style="margin:0 0 4px">${EN?`Contact`:`Kontakt`}</h3><p class="small" style="margin:0">${EN?`Is something wrong in the app, or is something missing? Write to the person who runs it.`:`Är något fel i appen, eller saknar du något? Skriv till den som sköter den.`}</p></div><div><button class="btn ghost" type="button" data-tyck>${EN?`Write a message`:`Skriv ett meddelande`}</button></div></section>`:'';
   if(!aiAvail()||!SBUSER)return H((EN?"Write what you want to change or know about your training.":'Skriv vad du vill ändra eller veta om din träning.'))+`<div class="stack">${larKort()}<section class="card stack"><p style="margin:0">${EN?`You need to be logged in to use the PT.`:`Du behöver vara inloggad för att använda PT:n.`}</p>${BUILD==='public'&&SB?(EN?"<div><button class=\"btn\" type=\"button\" data-login>Log in</button></div>":'<div><button class="btn" type="button" data-login>Logga in</button></div>'):''}</section></div>`;
   if(!ptPa())return H((EN?"Two choices before you start.":'Två val innan du börjar.'))+`<div class="stack">${larKort()}<section class="card"><label class="setrow tog"><span><strong>${EN?`Let AI read what I write`:`Låt AI läsa det jag skriver`}</strong><span class="small muted d">${EN?`Needed for the PT to work. The text is sent to an AI service, including what you write about injuries and health. Your training setup and parts of your training log are included. Your name and email are not sent.`:`Behövs för att PT:n ska fungera. Texten skickas till en AI-tjänst, även det du skriver om skador och hälsa. Ditt upplägg och delar av din träningslogg följer med. Ditt namn och din e-post skickas inte.`}</span></span><input type="checkbox" class="sw" data-ptval="a" ${ptVal.a?'checked':''}></label></section>
    <section class="card"><label class="setrow tog"><span><strong>${EN?`Save my texts to improve the app`:`Spara mina texter för att förbättra appen`}</strong><span class="small muted d">${EN?`Optional. The PT works just as well without it. The texts may include what you write about injuries and health. They are read by the person who develops the app and deleted after 12 months.`:`Frivilligt. PT:n fungerar lika bra utan. Texterna kan innehålla det du skriver om skador och hälsa. De läses av den som utvecklar appen och raderas efter 12 månader.`}</span></span><input type="checkbox" class="sw" data-ptval="b" ${ptVal.b?'checked':''}></label></section>
@@ -8303,7 +8330,7 @@ const ptSetHTML=()=>`${sTog('pt',(EN?"Let AI read what I write to the PT":'Låt 
    ${sTog('ptSpar',(EN?"Save my PT texts to improve the app":'Spara mina PT-texter för att förbättra appen'),ptSparPa(),(EN?"Off by default and optional. They are read by the person who develops the app and deleted after 12 months. If you turn this off they are deleted straight away.":'Förvalt av och frivilligt. De läses av den som utvecklar appen och raderas efter 12 månader. Stänger du av raderas de direkt.'))}
    ${S.settings.ptSpar&&SBUSER?(EN?"<div><button class=\"btn ghost sm\" type=\"button\" data-ptrensa>Delete my saved texts</button></div>":'<div><button class="btn ghost sm" type="button" data-ptrensa>Radera mina sparade texter</button></div>'):''}`;
 
-/* ---------- Tyck till: feedback om appen ----------
+/* ---------- Kontakt: meddelanden till den som sköter appen ----------
    Går till den som utvecklar appen via serverfunktionen "feedback", aldrig till AI-tjänsten. Bilder kräver ett eget godkännande.
    Alla ser och raderar det egna. Kontot som är utvecklare i databasen (ar_utvecklare) ser all feedback och de sparade PT-texterna. */
 const FB_MAX=2000,FB_BILDER=3;
@@ -8311,29 +8338,29 @@ const fbNy=t=>({typ:'fel',text:t||'',bilder:[],ok:false,busy:false,msg:''});
 /* Arkets innehåll ligger kvar i sidan när det stängs, så fråga både om det är öppet och vad det visar. */
 const arkHar=sel=>$('#sheet').classList.contains('open')&&!!document.querySelector('#sheetBody '+sel);
 let fbD=null,fbLank=/^#feedback$/.test(location.hash),fbL=null;
-function showTyck(){if(!SBUSER||!aiAvail()){toast((EN?"Log in to send feedback":'Logga in för att skicka feedback'));return}fbD=fbD||fbNy();fbD.msg='';renderTyck()}
+function showTyck(){if(!SBUSER||!aiAvail()){toast((EN?"Log in to write a message":'Logga in för att skriva ett meddelande'));return}fbD=fbD||fbNy();fbD.msg='';renderTyck()}
 const fbKan=()=>!!fbD&&!fbD.busy&&!!fbD.text.trim()&&(!fbD.bilder.length||fbD.ok);
 function renderTyck(){const D=fbD,b=D.busy;
-  openSheet(`<header class="top"><div><h1>${EN?`Feedback`:`Tyck till`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header><p class="dayline">${EN?`Goes to the person who develops the app, not to the PT.`:`Går till den som utvecklar appen, inte till PT:n.`}</p>
+  openSheet(`<header class="top"><div><h1>${EN?`Write a message`:`Skriv ett meddelande`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header><p class="dayline">${EN?`Goes to the person who runs the app, not to the PT. If you want a reply, also write who you are and how to reach you.`:`Går till den som sköter appen, inte till PT:n. Vill du ha svar skriver du också vem du är och hur du nås.`}</p>
    <div class="stack"><section class="card stack"><div class="chips wrap">${[['fel',(EN?"Something’s wrong":'Något är fel')],['ide',(EN?"I have an idea":'Jag har en idé')]].map(([k,t])=>`<button class="chip" type="button" data-fbtyp="${k}" aria-pressed="${D.typ===k}">${t}</button>`).join('')}</div>
     <label class="f" for="fbTxt">${D.typ==='fel'?(EN?"What happened?":'Vad har hänt?'):(EN?"What’s missing?":'Vad saknar du?')}<textarea id="fbTxt" rows="5" maxlength="${FB_MAX}" autocomplete="off">${tesc(D.text)}</textarea></label>
     ${D.bilder.length?`<div class="row" style="gap:12px;align-items:flex-end">${D.bilder.map((s,i)=>`<div class="fbbild"><img src="${s}" alt="${EN?`Picture ${i+1}`:`Bild ${i+1}`}"><button class="linkbtn small tall" type="button" data-fbbort="${i}" aria-label="${EN?`Remove picture ${i+1}`:`Ta bort bild ${i+1}`}">${EN?`Remove`:`Ta bort`}</button></div>`).join('')}</div>`:''}
     ${D.bilder.length<FB_BILDER?`<label class="btn ghost sm filebtn${b?' disabled':''}">${EN?`Add a picture`:`Lägg till en bild`}<input type="file" accept="image/*" data-fbbild ${b?'disabled':''}></label>`:''}
     ${D.bilder.length?`<label class="setrow tog"><span><strong>${EN?`The picture may be saved`:`Bilden får sparas`}</strong><span class="small muted d">${EN?`Check it first. It may show things about your health.`:`Kontrollera den först. Den kan visa sådant om din hälsa.`}</span></span><input type="checkbox" class="sw" data-fbok ${D.ok?'checked':''}></label>`:''}
     <button class="btn" type="button" data-fbskicka ${fbKan()?'':'disabled'}>${b?(EN?"Sending…":'Skickar…'):(EN?"Send":'Skicka')}</button><p class="small muted aimsg" role="status" aria-live="polite" ${D.msg?'':'hidden'}>${tesc(D.msg)}</p></section>
-   <p class="small muted" style="margin:0 6px">${EN?`The app version and the type of phone you have are included. The feedback is deleted after 12 months, and you can delete it earlier in Settings.`:`Appens version och vilken typ av telefon du har skickas med. Feedbacken raderas efter 12 månader, och du kan radera den tidigare under Inställningar.`}</p></div>`)}
+   <p class="small muted" style="margin:0 6px">${EN?`The app version and the type of phone you have are included. The message is deleted after 12 months, and you can delete it earlier under Settings.`:`Appens version och vilken typ av telefon du har skickas med. Meddelandet raderas efter 12 månader, och du kan radera det tidigare under Inställningar.`}</p></div>`)}
 const fbRita=()=>{const y=$('#sheet').scrollTop;renderTyck();$('#sheet').scrollTop=y};
 async function fbLaggBild(file){if(!file||!fbD||fbD.busy||fbD.bilder.length>=FB_BILDER)return;fbD.msg='';const D=fbD;
   try{const s=await aiImgScale(file,1280,690000);D.bilder.push(s);D.ok=false}catch(e){D.msg=(EN?"The photo couldn’t be opened. Try another one.":'Bilden gick inte att öppna. Prova en annan bild.')}
   if(arkHar('#fbTxt'))fbRita()}
-const FB_FEL={for_manga:(EN?"You’ve sent a lot of feedback today. Try again tomorrow.":'Du har skickat mycket feedback i dag. Försök igen i morgon.'),natverk:(EN?"No connection right now. Your text is kept, try again later.":'Ingen anslutning just nu. Texten finns kvar, försök igen senare.'),ej_inloggad:(EN?"Log in again to send feedback.":'Logga in igen för att skicka feedback.'),serverfel:(EN?"It couldn’t be sent right now. Your text is kept, try again later.":'Det gick inte att skicka just nu. Texten finns kvar, försök igen senare.')};
+const FB_FEL={for_manga:(EN?"You have sent many messages today. Try again tomorrow.":'Du har skickat många meddelanden i dag. Försök igen i morgon.'),natverk:(EN?"No connection right now. Your text is kept, try again later.":'Ingen anslutning just nu. Texten finns kvar, försök igen senare.'),ej_inloggad:(EN?"Log in again to send the message.":'Logga in igen för att skicka meddelandet.'),serverfel:(EN?"It couldn’t be sent right now. Your text is kept, try again later.":'Det gick inte att skicka just nu. Texten finns kvar, försök igen senare.')};
 async function fbSkicka(){if(!fbKan())return;const D=fbD;D.busy=true;D.msg='';fbRita();let fel=null;
   try{const c=sbCfg(),ss=await sbSession();if(!ss)fel='ej_inloggad';else{const r=await fetch(c.supabaseUrl+'/functions/v1/feedback',{method:'POST',headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+ss.access_token,'Content-Type':'application/json'},
       body:JSON.stringify({typ:D.typ,text:D.text.trim(),version:VERSION.slice(0,40),enhet:devNamn(),bilder:D.bilder.map(s=>s.slice(s.indexOf(',')+1))})});
       if(!r.ok){let j=null;try{j=await r.json()}catch(e){}fel=j&&FB_FEL[j.fel]?j.fel:'serverfel'}}}catch(e){fel='natverk'}
   D.busy=false;const oppen=arkHar('#fbTxt');
   if(fel){D.msg=FB_FEL[fel];if(oppen)fbRita();else toast(D.msg);return}
-  fbD=null;fbL=null;ptKlar('feedback');if(oppen)closeSheet();else ptRita();toast((EN?"Thank you! Your feedback has been sent.":'Tack! Din feedback är skickad.'))}
+  fbD=null;fbL=null;ptKlar('feedback');if(oppen)closeSheet();else ptRita();toast((EN?"Thank you! Your message has been sent.":'Tack! Ditt meddelande är skickat.'))}
 const FB_TYP={fel:(EN?"Something’s wrong":'Något är fel'),ide:(EN?"Idea":'Idé')};
 async function showFeedback(){if(!SBUSER||!aiAvail())return;fbL=fbL||{L:null,T:[],u:false,B:{},fel:false};renderFeedback();
   try{const [L,u]=await Promise.all([sbFetch('/rest/v1/feedback?select=id,user_id,typ,text,version,enhet,skapad&order=skapad.desc&limit=100'),sbFetch('/rest/v1/rpc/ar_utvecklare',{method:'POST',body:'{}'})]);
@@ -8355,7 +8382,7 @@ function feedbackLankKolla(){if(!fbLank||!SBUSER||!aiAvail())return;fbLank=false
   if(S.settings.onb&&!active&&!runState){go('jag');showFeedback()}}
 function bindPT(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(sel).forEach(b=>b[ev]=()=>fn(b));
   on('[data-ptval]',b=>{ptVal[b.dataset.ptval]=b.checked;const k=document.querySelector('[data-ptstart]');if(k)k.disabled=!ptVal.a},'onchange');
-  on('[data-ptstart]',()=>{if(!ptVal.a)return;const t=Date.now();S.settings.pt={on:true,consentAt:t};if(ptVal.b)S.settings.ptSpar={on:true,consentAt:t};ptVal={a:false,b:false};markDirty('settings');render();try{window.scrollTo(0,0)}catch(e){}});
+  on('[data-ptstart]',()=>{if(!ptVal.a)return;const t=Date.now();S.settings.pt={on:true,consentAt:t};if(ptVal.b)S.settings.ptSpar={on:true,consentAt:t};ptVal={a:false,b:false};markDirty('settings');render();try{rulla(0)}catch(e){}});
   on('[data-ptfraga]',ptFraga);on('[data-ptgor]',ptGor);on('[data-ptom]',()=>{ptV=null;aiMsgs.pt='';render();const t=$('#ptTxt');if(t)t.focus()});on('[data-ptny]',()=>{ptV=null;aiMsgs.pt='';aiTxtSet('pt','');render();const t=$('#ptTxt');if(t)t.focus()});
   on('[data-ptexmer]',d=>{ptExOpen=d.open},'ontoggle');
   on('[data-ptex]',b=>{const t=$('#ptTxt');if(!t)return;t.value=b.firstElementChild.textContent;aiTxtSet('pt',t.value);t.focus()});
@@ -8677,7 +8704,7 @@ function showKostIdeer(ny){if(ny)kostVisa={mal:kostStund(),fran:0};
 
 /* ---------- Sidan Kost, en egen flik ---------- */
 /* Ritar om sidan och står kvar på samma ställe. */
-function kostRita(){const y=window.scrollY;if(document.querySelector('#sheet.open'))closeSheet();if(tab!=='kost')return go('kost');render();try{window.scrollTo(0,y)}catch(e){}}
+function kostRita(){const y=rullY();if(document.querySelector('#sheet.open'))closeSheet();if(tab!=='kost')return go('kost');render();try{rulla(y)}catch(e){}}
 function kostValt(){const k=kostNu(),u=K_UNDVIK.filter(x=>k.undvik.includes(x[0])).map(x=>tx(x[1]));if(k.ater==='allt'&&!u.length)return (EN?"Everything, nothing to avoid":'Allt, undviker inget');return [tx(K_ATER.find(x=>x[0]===k.ater)[1]),u.length?(EN?"avoiding ":'undviker ')+u.join(', '):''].filter(Boolean).join(' · ')}
 /* Står en kost i råden från en undersökning, men inte bland valen, frågar appen. Inget väljs av sig självt. */
 function kostTips(){if(!halsaPa()||!HALSA||!HALSA.us.length)return null;const k=kostNu(),t=(halsaSenaste().rad||[]).map(r=>r.t).join(' ');
@@ -9116,7 +9143,7 @@ function bind(root){
   root.querySelectorAll('[data-prognforslag]').forEach(b=>b.onclick=()=>{const fore=S.settings.progNamn||null;S.settings.progNamn={...(fore||{}),...progForslag()};markDirty('settings');showSettings();toastUndo((EN?"The programmes have new names":'Programmen har nya namn'),()=>{S.settings.progNamn=fore;markDirty('settings');showSettings()})});
   root.querySelectorAll('[data-goframsteg]').forEach(b=>b.onclick=()=>go('framsteg'));
   root.querySelectorAll('[data-gojagsec]').forEach(b=>b.onclick=()=>jagTill(b.dataset.gojagsec));
-  root.querySelectorAll('[data-jagsida]').forEach(b=>b.onclick=()=>{jagSida=b.dataset.jagsida;render();window.scrollTo(0,0)});
+  root.querySelectorAll('[data-jagsida]').forEach(b=>b.onclick=()=>{jagSida=b.dataset.jagsida;render();rulla(0)});
   bindKrets(root);bindAI(root);bindKost(root);bindHalsa(root);bindPT(root);
   if(root.querySelector&&root.querySelector('#ancBox'))bindAnchors(root);
   root.querySelectorAll('[data-addsteps]').forEach(b=>b.onclick=()=>{const k=today();setDay(k,{steps:Math.min(100000,Math.max(0,(+day(k).steps||0)+ +b.dataset.addsteps))})});
@@ -9136,7 +9163,7 @@ function bind(root){
   bindPast(root);bindOther(root);
   bindSettings(root);
   root.querySelectorAll('details.donemore').forEach(d=>d.addEventListener('toggle',()=>{const k=d.dataset.donekey;d.open?doneOpen.add(k):doneOpen.delete(k);const sm=d.querySelector('summary');if(sm)sm.setAttribute('aria-expanded',String(d.open))}));
-  root.querySelectorAll('[data-weekoff]').forEach(b=>b.onclick=()=>{const v=+b.dataset.weekoff;weekOff=v===0?0:Math.max(-8,Math.min(3,weekOff+v));render();try{window.scrollTo(0,0)}catch(e){}});
+  root.querySelectorAll('[data-weekoff]').forEach(b=>b.onclick=()=>{const v=+b.dataset.weekoff;weekOff=v===0?0:Math.max(-8,Math.min(3,weekOff+v));render();try{rulla(0)}catch(e){}});
   root.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{closeSheet();dayOff=+b.dataset.peek;go('idag')});
   root.querySelectorAll('[data-progp]').forEach(b=>b.onclick=()=>{progP=b.dataset.progp;render()});
   root.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.tipfor);if(t){t.textContent=b.dataset.tip;t.classList.add('tipon')}root.querySelectorAll('[data-tipfor="'+b.dataset.tipfor+'"]').forEach(x=>x.classList.toggle('tipsel',x===b))});
@@ -9150,7 +9177,7 @@ function bind(root){
   root.querySelectorAll('[data-mvclose]').forEach(b=>b.onclick=()=>{if(mvState){clearInterval(mvState.t);mvState=null}if(firstMv){firstMv=false;go('idag')}closeSheet()});
   root.querySelectorAll('[data-fmnow]').forEach(b=>b.onclick=()=>{firstMv=true;showMove('marsch',true)});
   root.querySelectorAll('[data-fmlater]').forEach(b=>b.onclick=()=>{closeSheet();go('idag');toast((EN?"Your schedule is ready":'Ditt schema är klart'))});
-  root.querySelectorAll('[data-vardag]').forEach(b=>b.onclick=()=>{setVardag(b.dataset.vardag);markDirty('settings');render();try{window.scrollTo(0,0)}catch(e){}toast((EN?"Saved. Change it under Settings → Everyday movement":'Sparat. Ändra under Inställningar → Vardagsrörelse'))});
+  root.querySelectorAll('[data-vardag]').forEach(b=>b.onclick=()=>{setVardag(b.dataset.vardag);markDirty('settings');render();try{rulla(0)}catch(e){}toast((EN?"Saved. Change it under Settings → Everyday movement":'Sparat. Ändra under Inställningar → Vardagsrörelse'))});
   root.querySelectorAll('[data-vldet]').forEach(x=>x.addEventListener('toggle',()=>{vlOpen=x.open}));
   root.querySelectorAll('[data-movenext]').forEach(b=>b.onclick=()=>{moveIdx++;track('forslag_bytt',moveWinKod());render()});
   root.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{sugFocus=b.dataset.focus;sugIdx=0;sugCache=null;render()});
@@ -9159,6 +9186,8 @@ function bind(root){
   root.querySelectorAll('[data-lgmode]').forEach(b=>b.onclick=()=>{loginState.email=($('#lgEmail')?.value||'').trim();loginState.pw=$('#lgPw')?.value||'';loginState.mode=b.dataset.lgmode;showLogin()});
   root.querySelectorAll('[data-lgforgot]').forEach(b=>b.onclick=lgForgot);
   root.querySelectorAll('[data-npw]').forEach(b=>b.onclick=saveNewPw);
+  root.querySelectorAll('[data-bytpw]').forEach(b=>b.onclick=showBytPw);
+  root.querySelectorAll('[data-bpw]').forEach(b=>b.onclick=saveBytPw);
   /* mousedown stoppas så att fältet behåller markören och tangentbordet ligger kvar. */
   root.querySelectorAll('[data-pwvisa]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();const id=b.dataset.pwvisa;pwVisa(id,$('#'+id).type==='password')}});
   {const pw=root.querySelector('#lgPw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')lgGo()}}
@@ -9171,10 +9200,10 @@ function bind(root){
   root.querySelectorAll('[data-gentlew]').forEach(b=>b.onclick=()=>{const v=b.dataset.gentlew,i=v.lastIndexOf(':'),id=v.slice(0,i),on=v.slice(i+1)==='1';
     if(gentleOn.date!==today())gentleOn={date:today(),s:false,r:false};gentleOn.s=on;const w=WBYID[id];if(!w)return;
     if(on){const g=gentleW(w,painLeg());if(g)showWorkout(g.i)}else showWorkout(progBase(id)&&WBYID[progBase(id)]?progBase(id):id)});
-  root.querySelectorAll('[data-dayjump]').forEach(b=>b.onclick=()=>{dayOff=Math.max(-14,Math.min(13,+b.dataset.dayjump));render();try{window.scrollTo(0,0)}catch(e){}});
-  root.querySelectorAll('[data-dayoff]').forEach(b=>b.onclick=()=>{const v=+b.dataset.dayoff;dayOff=v===0?0:Math.max(-14,Math.min(13,dayOff+v));render();try{window.scrollTo(0,0)}catch(e){}});
+  root.querySelectorAll('[data-dayjump]').forEach(b=>b.onclick=()=>{dayOff=Math.max(-14,Math.min(13,+b.dataset.dayjump));render();try{rulla(0)}catch(e){}});
+  root.querySelectorAll('[data-dayoff]').forEach(b=>b.onclick=()=>{const v=+b.dataset.dayoff;dayOff=v===0?0:Math.max(-14,Math.min(13,dayOff+v));render();try{rulla(0)}catch(e){}});
   root.querySelectorAll('[data-takeahead]').forEach(b=>b.onclick=()=>{const off=+b.dataset.takeahead,dt=addDays(new Date(),off),k=dkey(dt);const t0=plannedFor(new Date()),t1=plannedFor(dt);
-    swap=null;S.days[k]=S.days[k]||{steps:0,walk:false,mob:false};setDay(k,{plan:t0});setDay(today(),{plan:t1});dayOff=0;render();try{window.scrollTo(0,0)}catch(e){}toast((EN?"Done – the days have swapped places":'Klart – dagarna har bytt plats'))});
+    swap=null;S.days[k]=S.days[k]||{steps:0,walk:false,mob:false};setDay(k,{plan:t0});setDay(today(),{plan:t1});dayOff=0;render();try{rulla(0)}catch(e){}toast((EN?"Done – the days have swapped places":'Klart – dagarna har bytt plats'))});
   root.querySelectorAll('[data-kand]').forEach(b=>b.onclick=()=>{const [ts,v]=b.dataset.kand.split(':');setKand(ts,v)});
   root.querySelectorAll('[data-expref]').forEach(b=>b.onclick=()=>{const [n,v]=b.dataset.expref.split('|'),st=S.settings,P={...(st.exPref||{})};if(exPrefOf(n)===+v)delete P[n];else P[n]=+v;st.exPref=P;markDirty('settings');
     toast(P[n]>0?exNamn(n)+(EN?" will be chosen more often":' väljs oftare framöver'):P[n]<0?exNamn(n)+(EN?" will be chosen less often":' väljs mer sällan framöver'):(EN?"Back to normal":'Som vanligt igen'));b.closest('.exacts').querySelectorAll('[data-expref]').forEach(x=>{const on=exPrefOf(n)===+x.dataset.expref.split('|')[1];x.setAttribute('aria-pressed',String(on));x.textContent=(on?'✓ ':'')+(x.dataset.expref.endsWith('|-1')?(EN?"Less of this one":'Mindre av den här'):(EN?"More of this one":'Mer av den här'))})});
@@ -9239,7 +9268,7 @@ function bind(root){
   root.querySelectorAll('[data-dayset]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.dayset.split('|'),dt=new Date(k+'T12:00:00'),base=plannedFor(dt,true),d=day(k);swap=null;{const cur=plannedFor(dt);if(v!=='reset'&&v!==cur)track('pass','flyttat',evTyp(T_SV[cur]))}
     setPlan(k,v==='reset'||v===base?null:v);closeSheet();toast(v==='reset'||v===base?(EN?"The day follows the schedule again":'Dagen följer schemat igen'):(EN?"The day is changed":'Dagen är ändrad'))});
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showWorkout(b.dataset.open));
-  root.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{passTab=b.dataset.ptab;libShow=20;render();try{window.scrollTo(0,0)}catch(e){}});
+  root.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{passTab=b.dataset.ptab;libShow=20;render();try{rulla(0)}catch(e){}});
   root.querySelectorAll('[data-psplit]').forEach(b=>b.onclick=()=>{const sp=[...new Set(DP_SEQ.map(w=>w.s))];const i=sp.indexOf(progSplit)+ +b.dataset.psplit;if(sp[i]!=null){progSplit=sp[i];render()}});
   {const pv=root.querySelector('#progView');if(pv)pv.onchange=()=>{progView=pv.value;progSplit=null;render()}}
   {const fp=root.querySelector('#findProg');if(fp)fp.onchange=()=>{findProg=fp.value;libShow=20;render()}}
