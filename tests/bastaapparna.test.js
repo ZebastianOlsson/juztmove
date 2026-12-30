@@ -1,0 +1,67 @@
+// Dagsform, lopp med datum, välj rörlighet själv, rekord direkt i passet och Veckans mat. All data är påhittad.
+// Kör: python src/build.py && node tests/bastaapparna.test.js   (SKARM=mapp sparar skärmbilder)
+const { chromium } = require('playwright');
+const { serve, makeOpen } = require('./ai-harness.js');
+const BASE = { onb: { preset: true }, strength: 3, cardio: 2, stepGoal: 8000, moveGoal: 6, sound: false, mode: 'gen', level: 2, equip: 'gym', minutes: 45, aiOffer: 'nej', goals: ['styrka'], goal: 'styrka', vardag: 'lite', vardagVald: 1, runLevel: '10k', runPref: 'ute', tenK: '50', v10: 12, issues: [] };
+const out = [], ok = (c, m) => out.push([!!c, m]);
+const dag = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
+const LOG = [{ type: 'styrka', date: dag(-3), title: 'Helkropp', ex: [{ n: 'Bänkpress', sets: [['60', '8'], ['60', '8']] }], vol: 960, min: 40, ts: Date.now() - 3 * 864e5 },
+  { type: 'löpning', date: dag(-2), title: 'Löppass', min: 50, km: 7.5, avg: 9, rpe: 5, ts: Date.now() - 2 * 864e5 }];
+(async () => {
+  const srv = await serve(), browser = await chromium.launch(), open = makeOpen(browser, `http://localhost:${srv.address().port}/`);
+  await Promise.all([['sv', 'light'], ['sv', 'dark'], ['en', 'light']].map(async ([lang, scheme]) => {
+    const n = lang + ' ' + scheme, en = lang === 'en', { ctx, page: p, net, errs } = await open({ settings: { ...BASE, lang }, scheme, log: LOG }); p.setDefaultTimeout(6000);
+    const bild = async (x, f) => { if (process.env.SKARM) await p.screenshot({ path: `${process.env.SKARM}/${x}-${lang}-${scheme}.png`, fullPage: !!f }) };
+    const txt = s => p.locator(s).first().innerText(), sv = async s => { if (en) ok(!/[åäö]/i.test(await txt(s)), `${n}: ingen svenska i ${s}: ${(await txt(s)).match(/.{0,20}[åäö].{0,20}/i)}`) };
+    await p.waitForTimeout(400);
+    /* Dagsform */
+    await p.evaluate(() => { setPlan(today(), 's'); go('idag') }); ok(await p.isVisible('[data-dagsform]'), `${n}: Dagsform visas när ett pass väntar`); await sv('[data-dagsform]'); await bild('form-fraga');
+    await p.click('[data-form="s:0"]'); ok(await p.getAttribute('[data-form="s:0"]', 'aria-pressed') === 'true', `${n}: ett svar markeras`); await p.click('[data-form="k:0"]');
+    ok((await txt('[data-dagsform] h3')) === (en ? 'Take it easier today' : 'Ta det lättare i dag') && !await p.evaluate(() => day().low), `${n}: rådet visas utan att passet ändras`); await sv('[data-dagsform]'); await bild('form-svar');
+    await p.click('[data-dagsform] [data-low]'); ok(await p.evaluate(() => day().low === true), `${n}: passet blir lättare med ett tryck`); await sv('[data-dagsform]'); await p.click('[data-dagsform] [data-low]'); ok(await p.evaluate(() => !day().low), `${n}: går att ta tillbaka`);
+    await p.click('[data-formom]'); await p.click('[data-form="s:2"]'); await p.click('[data-form="k:2"]'); ok(!await p.$('[data-dagsform] [data-low]'), `${n}: bra dag ger ingen knapp för lättare pass`);
+    await p.evaluate(() => jagTill('df')); ok(await p.isChecked('[data-settog="dagsform"]'), `${n}: valet är på i Inställningar`); await sv('#view');
+    await p.evaluate(() => { go('idag') }); await p.click('[data-formav]'); ok(!await p.$('[data-dagsform]') && await p.evaluate(() => S.settings.dagsform === false), `${n}: ett tryck stänger av`);
+    await p.evaluate(() => jagTill('df')); await p.click('[data-settog="dagsform"]'); await p.evaluate(() => { day().form = null; go('idag') }); ok(await p.isVisible('[data-dagsform]'), `${n}: går att slå på igen`);
+    await p.click('[data-formbort]'); ok(!await p.$('[data-dagsform]') && await p.evaluate(() => S.settings.dagsform === true), `${n}: hoppa över gäller bara i dag`);
+    ok(await p.evaluate(() => { const f = (s, k, L = []) => { const o = S.log; S.log = L; const r = formRad({ s, k }); S.log = o; return r.l }, g = n => dkey(addDays(new Date(), -n)), T = [{ type: 'löpning', date: g(1), rpe: 9 }], R = [1, 2, 3].map(n => ({ type: 'styrka', date: g(n) }));
+      return f(1, 1) === 0 && f(0, 2) === 1 && f(0, 0) === 2 && f(0, 1, T) === 2 && f(1, 1, T) === 0 && f(1, 0, R) === 2 && f(2, 2, R) === 0 }), `${n}: reglerna för rådet`);
+    ok(await p.evaluate(() => { const L = S.log; S.log = []; const a = formLage('s', [], null); S.log = L; return a === '' && formLage('m', [], null) === '' && formLage('s', [{ type: 'styrka' }], null) === '' }), `${n}: ingen fråga för nya, på vilodag eller efter passet`);
+    ok(!net.aiCalls.length && !net.ptCalls.length, `${n}: inget skickas till AI`);
+    /* Rörlighet */
+    await p.evaluate(() => { setPlan(today(), 'm'); go('idag') }); await p.locator('[data-mobval]').first().click(); await sv('#sheetBody'); await p.click('[data-mv="o:hoft"]'); await p.click('[data-mv="m:3"]'); await bild('rorlighet');
+    ok(await p.locator('#sheetBody .list .li').count() === 3, `${n}: tre minuter ger tre rörelser`); await sv('#sheetBody');
+    await p.click('.sticky [data-mob]'); ok(await p.evaluate(() => mobState && mobState.m.id === 'v-hoft-3' && mobState.m.items.length === 3), `${n}: den valda rutinen startar`); await sv('#sheetBody');
+    await p.evaluate(() => { const s = mobState; s.i = s.m.items.length - 1; mobNext() }); ok(await p.evaluate(() => { const l = S.log[S.log.length - 1]; return l.type === 'rörlighet' && l.title === 'Höfter' && l.min === 3 && day().mob === true && S.settings.mobVal.o === 'hoft' }), `${n}: loggas på svenska och räknas för dagen`);
+    const R = await p.evaluate(() => { closeSheet(); const fel = []; const i0 = S.settings.issues; for (const iss of [[], ['knä'], ['rygg'], ['axel'], ['gravid'], ['knä', 'rygg', 'axel', 'gravid']]) { S.settings.issues = iss; for (const o in MOB_VAL) for (const m of MOB_VMIN) { const r = mobBygg(o, m), N = r.items.map(x => x[0]); if (new Set(N).size !== N.length || N.some(x => !x || !exAnimKey(x) || !howTo(x)) || iss.some(k => N.some(x => MOB_VUTAN[k].includes(x)))) fel.push([iss, o, m, N]); if (iss.length < 2 && r.min !== m) fel.push([iss, o, m, r.min]) } } S.settings.issues = i0; return JSON.stringify(fel) }); ok(R === '[]', `${n}: alla rutiner har figur, text, rätt längd och hoppar över det som krånglar ${R.slice(0, 600)}`);
+    /* Rekord */
+    await p.evaluate(() => { setPlan(today(), 's'); const w = { i: 'test-w', p: 'GEN', t: 'Test', g: ['Bröst'], x: [['Bänkpress', '', '2 × 8', 'straight', '', '60 s', '', 0, 2, ['8', '8']], ['Benpress', '', '2 × 8', 'straight', '', '60 s', '', 0, 2, ['8', '8']]] }; WBYID[w.i] = w; startWorkout(w.i) }); await p.waitForTimeout(150);
+    const set = async (a, kg) => { await p.fill(`[data-kg="${a}"]`, kg); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(700); await p.evaluate(a => toggleSet(document.querySelector(`[data-ok="${a}"]`)), a) };
+    await set('0:0', '60'); ok(!await p.$('.rek'), `${n}: samma vikt är inget rekord`); await set('0:1', '62,5'); ok(await p.locator('.rek').count() === 1 && /62[.,]5/.test(await txt('.rek')) && /62[.,]5/.test(await txt('#toast')), `${n}: rekordet syns direkt`); await sv('.rek');
+    await p.evaluate(() => document.querySelector('.rek').scrollIntoView({ block: 'center' })); await bild('rekord');
+    await p.evaluate(() => renderActive()); ok(await p.locator('.rek').count() === 1, `${n}: ligger kvar efter omritning`); await p.evaluate(() => toggleSet(document.querySelector('[data-ok="0:1"]'))); ok(!await p.$('.rek'), `${n}: försvinner när bocken tas bort`);
+    await set('1:0', '100'); ok(!await p.$('.rek'), `${n}: första gången en övning görs är inget rekord`); await p.evaluate(() => { stopRest(); active = null; clearActive(); document.querySelector('.sticky')?.remove(); closeSheet() });
+    /* Veckans mat */
+    await p.evaluate(() => { go('kost') }); ok(await p.locator('[data-veckansmat] .mvrad').count() === 4, `${n}: fyra sorters mat`); await sv('[data-veckansmat]'); await p.click('[data-veckansmat] [data-vana="fisk"]'); ok(await p.evaluate(() => vanaVecka('fisk')) === 1 && await p.getAttribute('[data-veckansmat] [data-vana="fisk"]', 'aria-pressed') === 'true', `${n}: ett tryck fyller i dagen`);
+    await p.evaluate(() => { document.querySelector('[data-veckansmat]').scrollIntoView({ block: 'start' }); scrollBy(0, -20) }); await bild('mat');
+    ok(await p.evaluate(() => { const K = KOST; KOST = { ...kostTom(), ater: 'vegan' }; const r = vmRader(), h = veckansMatHTML(), B = kostStopp(), ide = vmIde(r); KOST = K; const i = K_IDEER.find(x => kostOrd(x[0], B) === ide.t); return r.includes('omega') && !r.includes('fisk') && kostPassar(i[2], B) && !/undefined/.test(h) }), `${n}: följer kosten`);
+    /* Lopp */
+    const L = await p.evaluate(() => { go('jag'); jagTill('g'); return !!document.querySelector('#view [data-loppopen]') }); ok(L, `${n}: finns under Mål`); await p.click('#view [data-loppopen]'); await p.click('[data-loppkm="21.1"]');
+    const D = dag(70); await p.fill('[data-loppdatum]', D); await p.evaluate(() => document.querySelector('[data-loppdatum]').dispatchEvent(new Event('change'))); ok(await p.isVisible('[data-loppinfo]'), `${n}: säger om tiden räcker: ${await txt('[data-loppinfo]')}`); await sv('#sheetBody'); await bild('lopp-val');
+    const nar = await p.evaluate(d => loppNar(21.1, d), D); ok(nar.km > 9 && await p.evaluate(() => S.settings.runGoal === undefined || !S.settings.runGoal), `${n}: svaret räknar med planen som loppet ger, utan att spara något ${JSON.stringify(nar)}`);
+    await p.click('[data-loppspara]'); ok(await p.evaluate(d => S.settings.runLopp.datum === d && S.settings.runLopp.km === 21.1 && runGoal() === 'langre', D), `${n}: loppet sparas och ger ett löpmål`);
+    await p.evaluate(() => { setPlan(today(), 'r'); S.settings.dagsform = false; go('idag') }); ok(Math.abs(await p.evaluate(d => loppNar(21.1, d).km, D) - nar.km) < .01, `${n}: samma svar före och efter att loppet sparats`); ok(await p.isVisible('[data-lopp]'), `${n}: syns vid löppasset`); await sv('[data-lopp]'); await p.evaluate(() => { document.querySelector('[data-lopp]').scrollIntoView({ block: 'center' }) }); await bild('lopp-idag');
+    const V = await p.evaluate(() => { const st = S.settings, id = (d, km, k, lv) => { st.runLopp = { datum: dkey(addDays(monday(new Date()), d)), km }; return runSlotId(k, 1, 0, lv) }, m = x => +x.split('-')[2];
+      const vanlig = m(id(100, 10, 'long')), r = { vanlig, ner: m(id(7 * 1 + 6, 10, 'long')), halv2: m(id(7 * 2 + 6, 21.1, 'long')), halv1: m(id(7 + 6, 21.1, 'long')), v0: id(6, 10, 'int'), efter: id(6, 10, 'int', 1), langt: loppNar(42.2, dkey(addDays(new Date(), 28))).km, kvar: st.runLopp.km };
+      st.runLopp = { datum: dkey(addDays(monday(new Date()), 6)), km: 10 }; const C = runGoalHTML(); st.runLopp = { datum: 'x', km: 10 }; r.trasig = loppNu(); st.runLopp = { datum: dkey(addDays(new Date(), -20)), km: 10 }; r.gammal = loppNu(); r.C = /undefined|NaN/.test(C); return r });
+    ok(V.ner < V.vanlig && V.halv2 < V.vanlig && V.halv1 <= V.halv2, `${n}: kortare före loppet ${JSON.stringify(V)}`); ok(V.v0 === 'm-i-5x1' && V.efter === 'm-e-20' && !V.trasig && !V.gammal && !V.C, `${n}: loppvecka, lugn vecka efter, gamla och trasiga datum räknas inte`); ok(V.langt < 28, `${n}: maraton om fyra veckor sägs vara kort om tid`);
+    await p.evaluate(() => { S.settings.runLopp = { datum: today(), km: 10 }; go('idag') }); ok(await p.isVisible('[data-loppdag]') && await p.locator('.hero').count() === 1, `${n}: loppdagen ersätter passet`); await sv('[data-loppdag]'); await bild('lopp-dag');
+    await p.click('[data-lopplogg]'); await p.fill('#qlMin', '49'); await p.click('[data-qlsave]'); ok(await p.evaluate(() => S.log.some(l => l.date === today() && l.type === 'löpning' && l.km === 10)) && !await p.$('[data-loppdag]'), `${n}: loppet loggas`);
+    await p.evaluate(() => { closeSheet(); S.settings.runLopp = { datum: dkey(addDays(new Date(), -2)), km: 10 }; passTab = 'plan'; go('vecka') }); await p.waitForTimeout(100); ok(await p.isVisible('[data-loppbort]'), `${n}: efteråt kan man välja ett nytt eller ta bort`); await sv('[data-lopp]'); await p.click('[data-loppbort]'); ok(await p.evaluate(() => S.settings.runLopp === null && !!runGoal()), `${n}: löpmålet ligger kvar`);
+    ok(await p.evaluate(() => { const st = S.settings; st.runLevel = 'nyb'; st.runLopp = { datum: dkey(addDays(new Date(), 30)), km: 5 }; const r = !loppNu() && loppHTML() === ''; st.runLevel = '10k'; st.runLopp = null; return r }), `${n}: nybörjarspåret har inget lopp`);
+    await p.setViewportSize({ width: 320, height: 700 }); for (const f of ["go('kost')", "S.settings.dagsform=true;S.log=S.log.filter(l=>l.date!==today());day().form=null;setPlan(today(),'s');go('idag')", "showMobVal()", "showLopp(true)"]) { await p.evaluate(f); await p.waitForTimeout(60); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('#sheetBody').scrollWidth <= innerWidth), `${n}: ryms på 320 px: ${f.slice(-20)}`) }
+    ok(!errs.length, `${n}: inga JS-fel ${errs.join('|')}`); await ctx.close();
+  }));
+  await browser.close(); srv.close();
+  const fel = out.filter(r => !r[0]); fel.forEach(r => console.log('FEL ' + r[1])); console.log(`${out.length - fel.length} av ${out.length} godkända`); process.exit(fel.length ? 1 : 0);
+})().catch(e => { out.filter(r => !r[0]).forEach(r => console.log('FEL ' + r[1])); console.error(String(e).slice(0, 700)); process.exit(1) });

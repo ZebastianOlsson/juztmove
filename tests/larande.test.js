@@ -95,7 +95,7 @@ const bytt = d => pass(d, [A, 'Marklyft', { n: C, swapOf: B }]);
       ok(!errs.length, 'program: inga JS-fel ' + errs.join('|'));
     })(),
     (async () => { // PT säger till: prick, rad på Idag, frågan på PT-sidan
-      const ci = { checkin: { every: 3, start: dk(dag(30)), last: dk(dag(5)) } }, PT = { pt: { on: true, consentAt: 1 } }, L = [bytt(20), bytt(13), bytt(3)];
+      const ci = { dagsform: false, checkin: { every: 3, start: dk(dag(30)), last: dk(dag(5)) } }, PT = { pt: { on: true, consentAt: 1 } }, L = [bytt(20), bytt(13), bytt(3)];
       const prick = p => p.$('.tab[data-tab="pt"] .tabdot'), kort = p => p.$('[data-larkort]');
       const { page, errs, net } = await start(L, { ...ci, ...PT });
       ok(await page.evaluate(() => { dirty.clear(); S.settings.lar = { plan: { n: '9|9', sedan: '' } }; render(); const r = !dirty.has('settings'); S.settings.lar = {}; render(); return r && !dirty.has('settings') }), 'notis: att bara öppna appen sparar inget');

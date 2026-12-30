@@ -42,6 +42,7 @@ Hela appen finns på svenska och engelska. Svenska är förval, och språket vä
 - Sidan Min krets börjar med vad den är till för. Pricken förklaras alltid i ord (har rört på sig i dag, inte än, vilar eller delar inte), och det står vad de andra ser och aldrig ser. Är man ensam är Bjud in den enda synliga knappen.
 
 5. Rörlighet för stela kroppar
+- Välj rutin själv: område och 3, 5 eller 10 minuter (`MOB_VAL`). Rörelser som inte passar besvären man angett hoppas över.
 - Byggd för stela kontorskroppar, inte atleter.
 - Standardlängd 3–6 minuter.
 - Utgå från "var känns det stelt?" (nacke, rygg, höfter, axlar).
@@ -103,6 +104,19 @@ Gäller allt som byggs med AI framöver.
 - Ändra-rutan visar först Byt pass, Flytta passet till i morgon och Vila idag. Allt annat ligger under Fler val.
 - Avstämningen kommer en gång i veckan om inget annat är valt. Framsteg jämför med samma veckodag förra veckan, aldrig en halv vecka med en hel.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
+
+### Lopp med datum
+- Användaren väljer sträcka och datum (`settings.runLopp`). Planen är samma som för löpmålet, men passen blir kortare före loppet: två veckor för halvmaraton och längre, en vecka för kortare lopp. Veckan efter är lugn. Taket på 10 % gäller som vanligt. Finns inte i nybörjarspåret.
+- Appen säger ärligt hur långt det längsta passet hinner bli före loppet, uträknat med samma plan som sedan används (`loppNar`). Lopp på 15 km och längre sätter löpmålet Orka längre, och det står innan man sparar.
+- Loppdagen ersätter dagens pass på Idag. Tas loppet bort ligger löpmålet kvar.
+
+### Dagsform
+- Två frågor på Idag före passet: sömn och hur kroppen känns. Svaren vägs ihop med de senaste passen till ett kort råd med fasta regler. Appen ändrar aldrig passet själv, användaren trycker på Gör passet lättare.
+- Går att stänga av direkt på kortet och slå på igen under Inställningar, Träning och schema (`settings.dagsform`). Hoppa över gäller bara i dag. Avstämningen väntar tills frågan är besvarad eller överhoppad, så att Idag bara frågar en sak i taget.
+- Visas inte för den som inte har loggat något, på vilodagar, under pauser eller efter passet. Svaren skickas aldrig till AI-tjänsten. Inga poäng och inga procent.
+
+### Rekord i passet
+- När ett set bockas av med den tyngsta vikten hittills visas Nytt rekord under övningen. Första gången en övning görs räknas inte. Försvinner om bocken tas bort.
 
 ### Menyn längst ner
 - Sex knappar: Idag, Kost, Plan, PT, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
@@ -178,6 +192,7 @@ Gäller allt som byggs med AI framöver.
 - PT:n ändrar aldrig något själv. Allt visas som förslag och gäller först när användaren trycker på Ja, ändra (eller sparar passet eller målet). Svaret får aldrig låta som att något redan är ändrat: `ptUtanGjort` tar bort sådana meningar, och finns det ett förslag står det "Inget är ändrat än".
 - Raden vid dagens pass visas bara på styrkedagar och inför löppass på minst en timme.
 - Under dagens kostvanor på sidan Kost står kostråden: korta punkter under en rubrik som säger vad de bygger på. ”Kostråd baserade på ditt senaste hälsobesök” (kräver Min hälsa) kommer ur värden utanför referensen och matråden därifrån. ”Kostråd baserade på ditt mål” finns för alla. En punkt är en uppmaning med en mängd när det finns en, och öppnas för exempel och varför. Samma råd står aldrig i båda listorna. Specialkost och kostvanor ligger hopfällda längst ner på sidan. Överst går dagens kostvanor att bocka av, samma som på Idag.
+- Veckans mat på sidan Kost: tryck på grönt, fisk, baljväxter eller fullkorn som man ätit i dag. Räknar dagar i veckan, aldrig mängder eller kalorier, och delar data med kostvanorna. Den som inte äter fisk får andra rader. Inget sägs om det som saknas, bara en rätt som passar härnäst.
 - Protein i gram räknas på målet (1,6 gram per kilo för muskler och styrka, 1,4 för kondition, 1,2 för form) och på vikten man skrivit in, annars vikten från hälsobesöket. Högst 100 kilo räknas, och ligger ett njurvärde utanför referensen visas inga gram. Vikten från hälsobesöket sparas inte någon annanstans.
 - Allt räknas fram i appen med fasta regler. Inget skickas till AI-tjänsten och inget sparas förrän ett råd görs till kostvana. På Idag visas ett råd om dagen när hälsobesöket har gett råd.
 - Ett råd om att undvika något får aldrig ge ett val att äta mer av det. Nya matval läggs bara till när de har stöd i kostråd eller sammanställd forskning.

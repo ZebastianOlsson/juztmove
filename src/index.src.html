@@ -267,6 +267,8 @@ input[type=email],input[type=password]{background:var(--bg);border:1px solid var
 .restore{align-self:flex-start;border-color:var(--accent);color:var(--accent);font-weight:600}
 .sugg{margin-top:6px;font-size:14px;font-weight:500;padding:6px 10px;border-radius:8px;background:var(--bg)}
 .sugg.up{background:var(--accent-soft)}
+.rek{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--spot);color:var(--on-spot);font-size:14px}.rek .dl{color:inherit}
+.mvrad{display:flex;align-items:center;gap:12px;padding:6px 0}.mvrad .grow{min-width:0}.mvp{display:flex;gap:4px;margin-top:5px}.mvp i{width:14px;height:6px;border-radius:3px;background:var(--line)}.mvp i.on{background:var(--spot)}
 .sugg.down{background:var(--run-soft)}
 .setspeed{font-size:22px}.setspeed strong{font-family:var(--display);font-size:32px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums}
 .day.chg{border-style:dashed}
@@ -1625,13 +1627,14 @@ const runTestF=V=>3*10*Math.pow(20*V/600,1/1.06)/V;
 const runTestV=km=>30/Math.pow(10/km,1.06);
 /* Längsta löppasset de senaste 30 dagarna, i km. */
 function runLongest(){const a=dkey(addDays(new Date(),-30)),V=Math.round(v10()*7.5)/10;let km=0;S.log.forEach(l=>{if(l.type==='löpning'&&l.date>=a)km=Math.max(km,+l.km||(+l.min||0)/60*V)});return {km,min:km/V*60}}
-function setRunGoal(g){const st=S.settings;g=RUN_GOALS[g]?g:'';if(g===(st.runGoal||''))return;const five=st.runLevel==='5k',L=runLongest().min;
-  st.runGoal=g;runIdx=0;runDagRensa();if(g)st.runPlan={start:dkey(monday(new Date())),l0:Math.round(L?Math.max(20,Math.min(90,L)):five?30:45),...(L?{}:{uppg:1})}}
+function setRunGoal(g){const st=S.settings;g=RUN_GOALS[g]?g:'';if(g===(st.runGoal||''))return;
+  st.runGoal=g;runIdx=0;runDagRensa();if(g)st.runPlan=runPlanNy()}
+function runPlanNy(){const five=S.settings.runLevel==='5k',L=runLongest().min;return {start:dkey(monday(new Date())),l0:Math.round(L?Math.max(20,Math.min(90,L)):five?30:45),...(L?{}:{uppg:1})}}
 /* Antal avslutade veckor med löpning sedan planens start. next = räkna den här veckan som avslutad. */
 function runPlanWeek(next){const p=S.settings.runPlan||{},mon=dkey(monday(new Date())),W=new Set();
   S.log.forEach(l=>{if(l.type!=='löpning'||l.date<(p.start||mon))return;const m=dkey(monday(new Date(l.date+'T12:00:00')));if(m<mon||(next&&m===mon))W.add(m)});return W.size}
 /* w = vecka från 0, ahead = hur många veckor fram i tiden (för översikten: taket på 10 % räknas då vidare). */
-function runLongId(w,ahead){const st=S.settings,g=runGoal(),five=st.runLevel==='5k',l0=+(st.runPlan||{}).l0||(five?25:30),b=Math.floor(w/4),p=w%4,step=g==='langre'?5:3,max=g==='langre'?(five?90:120):(five?60:75);
+function runLongId(w,ahead){const st=S.settings,g=runGoal(),five=st.runLevel==='5k',l0=+(st.runPlan||{}).l0||(five?25:30),b=Math.floor(w/4),p=w%4,step=g==='langre'?5:3,max=g==='langre'?(+(loppNu()||{}).km>=40?150:five?90:120):(five?60:75);
   let t=Math.min(max,l0+step*(3*b+Math.min(p,2)));if(p===3)t*=0.7;
   const L=runLongest().min,P=st.runPlan||{},
     /* Ny i appen utan loggade pass (uppg): startlängden bygger på nivån man angett och gäller de första 30 dagarna, tills loggen kan svara. */
@@ -1647,8 +1650,24 @@ function runHardId(kind,w){const st=S.settings,g=runGoal(),five=st.runLevel==='5
   const id=()=>`m-${kind==='tempo'?'t':'i'}-${n}x${d}`,cap=Math.max(40,+st.minutes||45);while(n>(kind==='tempo'?1:3)&&runMake(id()).min>cap)n--;return id()}
 const runSlotKind=r=>!r?'easy':r.tempo||r.id==='r-tempo'||RUN_PROG.includes(r.id)?'tempo':r.cat===1||r.id==='r-backe'?'int':r.long||['r-lugn','r-lang','r-5f'].includes(r.id)?'long':'easy';
 function runSlots(){return ({behall:['int','easy'],fart:['int','long'],langre:['long','tempo']})[runGoal()].concat(['easy','easy','easy'])}
-const runSlotId=(k,w,ahead)=>k==='long'?runLongId(w,ahead):k==='easy'?(S.settings.runLevel==='5k'?'m-e-25':'m-e-30'):runHardId(k,w);
-const runTestDue=w=>runGoal()!=='behall'&&w>0&&w%8===0&&!S.log.some(l=>l.rid==='m-test'&&daysBetween(l.date,today())<28);
+/* ---------- Lopp ----------
+   settings.runLopp = {datum, km}. Planen är densamma som för löpmålet, men veckorna före loppet blir kortare och veckan efter är lugn.
+   lv = veckor från den här veckan. Halvmaraton och längre trappas ner i två veckor före loppveckan, kortare lopp i en.
+   Taket på 10 % gäller som vanligt. Lopp går inte att välja i nybörjarspåret. */
+const LOPP_KM=[[5,'5 km'],[10,'10 km'],[21.1,'Halvmaraton'],[42.2,'Maraton']];
+const loppNamn=km=>{const x=LOPP_KM.find(x=>x[0]===+km);return x?tx(x[1]):fmtNum(+km,1)+' km'};
+function loppNu(){const l=S.settings.runLopp;return l&&/^\d{4}-\d\d-\d\d$/.test(l.datum||'')&&+l.km>0&&S.settings.runLevel!=='nyb'&&daysBetween(l.datum,today())<=14?l:null}
+const loppOm=()=>{const l=loppNu();return l?daysBetween(today(),l.datum):null};
+const loppVecka=lv=>{const l=loppNu();return l?Math.round(daysBetween(dkey(monday(new Date())),dkey(monday(new Date(l.datum+'T12:00:00'))))/7)-(lv||0):null};
+function loppFas(lv){const l=loppNu();if(!l)return '';const v=loppVecka(lv);if(v===-1||(v===0&&!lv&&today()>l.datum))return 'efter';return v===0?'lopp':v===1?'ner1':v===2&&+l.km>=20?'ner2':''}
+function loppPass(k,id){const f=loppFas(loppPass.lv),five=S.settings.runLevel==='5k';if(!f)return id;
+  if(f==='efter')return 'm-e-20';
+  if(k==='long'){const m=+id.split('-')[2],d=+(loppNu()||{}).km>=20;return 'm-l-'+Math.max(20,Math.floor(Math.min(m,(runLongest().min||m)*(f==='ner2'?0.8:f==='ner1'?(d?0.6:0.75):0.4))))}
+  if(k==='easy')return f==='lopp'?'m-e-20':id;
+  return f==='ner2'?id:k==='tempo'?(f==='lopp'?'m-t-1x8':'m-t-2x6'):f==='lopp'?'m-i-5x1':five?'m-i-4x2':'m-i-4x3'}
+const runSlotId=(k,w,ahead,lv)=>{loppPass.lv=lv??ahead??0;return loppPass(k,runSlotId0(k,w,ahead))};
+const runSlotId0=(k,w,ahead)=>k==='long'?runLongId(w,ahead):k==='easy'?(S.settings.runLevel==='5k'?'m-e-25':'m-e-30'):runHardId(k,w);
+const runTestDue=w=>!(loppNu()&&loppVecka()<=3)&&runGoal()!=='behall'&&w>0&&w%8===0&&!S.log.some(l=>l.rid==='m-test'&&daysBetween(l.date,today())<28);
 /* Vilka av veckans planerade pass som är kvar efter de löppass som loggats (wk). */
 function runSlotsLeft(wk,slots){const left=slots.slice(),D=wk.map(l=>runSlotKind(runById(l.rid)));D.slice().forEach(k=>{const i=left.indexOf(k);if(i>=0){left.splice(i,1);D.splice(D.indexOf(k),1)}});
   /* Ett annat pass än det planerade fyller ett pass av samma sort: hårt för hårt, annars ett lugnt. */
@@ -1665,18 +1684,58 @@ function runComing(offs){const out={};if(!offs.length)return out;const first=ahe
 function runPlanRank(afterToday){const st=S.settings,mon=dkey(monday(new Date())),tk=today(),n=Math.max(1,+st.cardio||2),easy=runSlotId('easy',0);
   const all=S.log.filter(l=>l.type==='löpning'&&l.date>=mon&&l.date<=tk),ran=all.some(l=>l.date===tk),wk=all.filter(l=>afterToday||l.date!==tk);
   const next=!!afterToday&&wk.length>=n,w=runPlanWeek(next),slots=runSlots().slice(0,n),left=next?slots.slice():runSlotsLeft(wk,slots);
-  const ids=left.map(k=>runSlotId(k,w)),hi=left.findIndex(k=>k==='int'||k==='tempo');if(hi>=0&&runTestDue(w))ids.splice(hi,0,'m-test');
-  const ne=needEasy();if(st.runEase||ne.twoHard||(ran&&!afterToday)||!ids.length)ids.unshift(easy);
-  slots.forEach(k=>ids.push(runSlotId(k,w)));ids.push(easy);
+  const lv=next?1:0,ids=left.map(k=>runSlotId(k,w,0,lv)),hi=left.findIndex(k=>k==='int'||k==='tempo');if(hi>=0&&runTestDue(w))ids.splice(hi,0,'m-test');
+  const ne=needEasy();if(st.runEase||ne.twoHard||(ran&&!afterToday)||!ids.length)ids.unshift(easy);if(loppOm()===1&&!afterToday)ids.unshift('m-e-20');
+  slots.forEach(k=>ids.push(runSlotId(k,w,0,lv)));ids.push(easy);
   const five=st.runLevel==='5k',ute=runWhere()==='ute',rest=RUNS.filter(r=>five?r.track==='5k':r.where===(ute?'ute':'band'));
   return [...new Set(ids)].map(runMake).filter(Boolean).concat(rest)}
 function runGoalName(){const g=runGoal();return g==='fart'?`Bli snabbare på ${S.settings.runLevel==='5k'?'5':'10'} km`:g?RUN_GOALS[g][0]:''}
 /* Målrad och översikt över de fyra veckorna, eller frågan om mål för den som inte valt. */
-function runGoalHTML(){const st=S.settings;if((st.runLevel||'10k')==='nyb')return '';const g=runGoal();
+/* Uppskattad tid med dagens fart (Riegel), bara när farten bygger på en tid eller loggade pass. För maraton blir den för osäker. */
+function loppTid(km){if(runBase().from==='start'||km>22)return '';const m=Math.round(600/v10()*Math.pow(km/10,1.06)),h=Math.floor(m/60);return h?`${h} tim ${m%60} min`:`${m} min`}
+/* Så långt långpasset hinner växa före nedtrappningen, i km, med planens egna regler. */
+/* Löpmålet som loppet kräver: långa lopp behöver långpass som växer, annars gäller det mål man redan har. */
+const loppMal=km=>km>=15?'langre':['fart','langre'].includes(runGoal())?runGoal():'fart';
+/* Räknar på en kopia av inställningarna, så att svaret blir detsamma som när loppet är sparat. */
+function loppNar(km,datum){const spar=S.settings,g=loppMal(km);S.settings={...spar,runLopp:{datum,km}};if(g!==runGoal()){S.settings.runGoal=g;S.settings.runPlan=runPlanNy()}try{const v=loppVecka(),n=Math.max(0,v-(km>=20?2:1)),w=runPlanWeek(),V=v10()*0.75;let b=runLongest().min;
+    if(runGoal()&&runSlots().slice(0,Math.max(1,+S.settings.cardio||2)).includes('long'))for(let i=0;i<=n;i++)b=Math.max(b,+runLongId(w+i,i).split('-')[2]);return {v,km:b/60*V}}finally{S.settings=spar}}
+function loppDagTxt(n){return n===1?'1 dag kvar':n<14?`${n} dagar kvar`:`${Math.floor(n/7)} veckor kvar`}
+const loppDat=k=>new Date(k+'T12:00:00').toLocaleDateString('sv-SE',{day:'numeric',month:'long'});
+function loppHTML(){const l=loppNu();if(!l)return '';const n=loppOm(),f=loppFas(),t=loppTid(+l.km);
+  if(n<0)return `<div class="note stack" style="gap:8px" data-lopp><div><strong>Loppet är gjort.</strong> Löppassen är lugna den första veckan efteråt.</div><div class="row"><button class="btn ghost sm" type="button" data-loppopen>Välj ett nytt lopp</button><button class="linkbtn small tall" type="button" data-loppbort>Klart för nu</button></div></div>`;
+  return `<div class="note" data-lopp><div class="row between"><strong>${esc(loppNamn(l.km))} · ${loppDat(l.datum)}</strong><button class="linkbtn small tall" type="button" data-loppopen>Ändra</button></div>${n?loppDagTxt(n)+'.':'I dag.'} ${f==='lopp'||f==='ner1'||f==='ner2'?'Passen är kortare nu, så att du är utvilad till loppet.':t?`Med din fart i dag: runt ${t}.`:''}</div>`}
+/* Loppdagen ersätter dagens pass på Idag. */
+function loppIdag(){const l=loppNu(),t=loppTid(+l.km);return `<section class="card hero run pass t-r stack" aria-labelledby="h-lopp" data-loppdag>${art('r')}<div class="row between"><span class="kind r">Loppdag</span></div>
+   <h2 id="h-lopp">${esc(loppNamn(l.km))}</h2><p style="margin:0">Börja lugnare än du tror att du behöver och öka mot slutet om det känns bra.${t?` Med din fart i dag är runt ${t} rimligt.`:''}</p>
+   <div class="row"><button class="btn run big" type="button" data-lopplogg>Logga loppet</button><button class="btn ghost" type="button" data-loppopen>Ändra</button></div></section>`}
+let loppS=null;
+function showLopp(ny){const l=loppNu();if(ny||!loppS)loppS=l&&loppOm()>=0?{km:+l.km,datum:l.datum}:{km:10,datum:''};const x=loppS,std=LOPP_KM.some(k=>k[0]===x.km)&&!x.annan,i1=dkey(addDays(new Date(),1)),c=+S.settings.cardio||0;
+  let inf='';if(x.datum&&x.km>0){const p=loppNar(x.km,x.datum),beh=x.km<=5?4:x.km<=10?7:x.km<=22?15:28,nar=Math.floor(p.km);
+    inf=p.v<2?'Loppet är nära, så passen hålls korta. Då hinner formen inte ändras så mycket, men du blir utvilad.':nar>=beh?`${p.v} veckor till loppet. Det räcker för att bygga upp lugnt.`:`${p.v} veckor till loppet. Längsta passet före loppet blir ungefär ${nar} km. Det är kort för sträckan, så räkna med att gå delar av loppet eller välj ett senare datum.`}
+  openSheet(`<header class="top"><div><div class="date">Löpning</div><h1>Träna mot ett lopp</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack"><section class="card stack big44"><div class="setfield"><div class="lab">Hur långt är loppet?</div><div class="chips wrap">${LOPP_KM.map(([k,t])=>`<button class="chip" type="button" data-loppkm="${k}" aria-pressed="${std&&x.km===k}">${tesc(t)}</button>`).join('')}<button class="chip" type="button" data-loppkm="annan" aria-pressed="${!std}">Annan sträcka</button></div></div>
+    ${std?'':`<label class="f">Sträcka i km<input type="text" inputmode="decimal" autocomplete="off" data-loppegen value="${x.km?esc(kgTxt(x.km)):''}" placeholder="t.ex. 7,5"></label>`}
+    <label class="f">Vilken dag är loppet?<input type="date" data-loppdatum min="${i1}" max="${dkey(addDays(new Date(),365))}" value="${esc(x.datum)}"></label>
+    ${inf?`<p class="note" style="margin:0" data-loppinfo role="status">${esc(inf)}</p>`:''}${c<2?`<p class="small muted" style="margin:0">${c?'Du har ett löppass i veckan. Två eller tre passar bättre inför ett lopp.':'Du har inga löppass i schemat. Lägg till två eller tre inför ett lopp.'} Det ändrar du under Inställningar, Träning och schema, Löpning.</p>`:''}
+    <p class="small muted" style="margin:0">Passen växer lugnt vecka för vecka, blir kortare före loppet och är lugna veckan efter.</p>${x.km>0&&loppMal(x.km)!==runGoal()?`<p class="small muted" style="margin:0">Ditt löpmål blir ”${esc(tx(RUN_GOALS[loppMal(x.km)][0]))}”.</p>`:''}</section>
+    ${l?'<button class="linkbtn small tall" type="button" data-loppbort>Ta bort loppet</button>':''}</div>`);
+  stickyBar('<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn run" type="button" data-loppspara>Spara loppet</button>')}
+function loppSpara(){const x=loppS,st=S.settings;if(!(x.km>=1&&x.km<=100)){toast('Skriv sträckan i km, mellan 1 och 100');return}
+  if(!x.datum||x.datum<=today()||daysBetween(today(),x.datum)>366){toast('Välj en dag för loppet, tidigast i morgon');return}
+  st.runLopp={datum:x.datum,km:x.km};setRunGoal(loppMal(x.km));runIdx=0;runDagRensa();markDirty('settings');sugCache=null;loppS=null;closeSheet();toast('Planen går nu mot loppet')}
+function bindLopp(root){const on=(q,f,ev)=>root.querySelectorAll(q).forEach(b=>b[ev||'onclick']=()=>f(b));
+  on('[data-loppopen]',()=>showLopp(true));on('[data-loppspara]',loppSpara);
+  on('[data-loppkm]',b=>{const v=b.dataset.loppkm;loppS=v==='annan'?{...loppS,km:0,annan:1}:{datum:loppS.datum,km:+v};showLopp()});
+  on('[data-loppegen]',b=>{loppS.km=parseDecimal(b.value)||0;showLopp()},'onchange');on('[data-loppdatum]',b=>{loppS.datum=b.value;showLopp()},'onchange');
+  on('[data-loppbort]',()=>{S.settings.runLopp=null;loppS=null;runIdx=0;markDirty('settings');sugCache=null;if(document.querySelector('#sheet.open'))closeSheet();else render();toast('Loppet är borttaget. Löpmålet ligger kvar')});
+  on('[data-lopplogg]',()=>{const l=loppNu();showQuickLog(/*nyckel*/'löpning',today());$('#qlT').value=loppNamn(l.km);$('#qlKm').value=kgTxt(l.km)})}
+function runGoalHTML(){return loppHTML()+runGoalHTML0()}
+function runGoalHTML0(){const st=S.settings;if((st.runLevel||'10k')==='nyb')return '';const g=runGoal();
   if(!g)return st.runGoalNej?'':`<div class="note stack" style="gap:8px"><div><strong>Vad vill du med löpningen?</strong><br><span class="small">Välj ett mål så bygger appen en plan som växer vecka för vecka.</span></div><div class="chips wrap">${Object.keys(RUN_GOALS).map(k=>`<button class="chip" type="button" data-rungoal="${k}">${RUN_GOALS[k][0]}</button>`).join('')}</div><button class="linkbtn small tall" type="button" data-rungoal="" style="align-self:flex-start">Inte nu</button></div>`;
-  const w=runPlanWeek(),p=w%4;if(g==='behall')return `<div class="small muted">Mål: ${esc(runGoalName().toLowerCase())}. Passen varierar men blir inte tyngre.</div>`;
-  const rows=[0,1,2,3].map(i=>{const x=w-p+i,sl=runSlots().slice(0,Math.min(2,Math.max(1,+st.cardio||2)));return `<div class="row between small" style="padding:6px 0;border-top:1px solid var(--line)${i<p?';color:var(--muted)':''}"><span>${i===p?`<strong>Vecka ${i+1}</strong>`:`Vecka ${i+1}`}${i===3?' · lättare':''}</span><span class="num" style="text-align:right">${i<p?'Klar':sl.map(k=>esc(runMake(runSlotId(k,x,i-p)).t)).join(' + ')}</span></div>`}).join('');
-  return `<details><summary>${esc(runGoalName())} · vecka ${p+1} av 4${p===3?' (lättare)':''}</summary><div style="margin-top:8px">${rows}</div><p class="small muted" style="margin:8px 0 0">Sedan börjar fyra nya veckor på en lite högre nivå. Långpasset blir högst 10 % längre än ditt längsta pass de senaste 30 dagarna. Vartannat block börjar med ett frivilligt testpass.</p></details>`}
+  const w=runPlanWeek(),p=w%4,ls=loppNu()?'':'<button class="linkbtn small tall" type="button" data-loppopen>Träna mot ett lopp</button>';if(g==='behall')return `<div class="small muted">Mål: ${esc(runGoalName().toLowerCase())}. Passen varierar men blir inte tyngre.</div>`;
+  const fas=i=>i<p?'':({ner2:' · kortare inför loppet',ner1:' · kortare inför loppet',lopp:' · loppveckan',efter:' · lugn efter loppet'})[loppFas(i-p)]||'';
+  const rows=[0,1,2,3].map(i=>{const x=w-p+i,sl=runSlots().slice(0,Math.min(2,Math.max(1,+st.cardio||2)));return `<div class="row between small" style="padding:6px 0;border-top:1px solid var(--line)${i<p?';color:var(--muted)':''}"><span>${i===p?`<strong>Vecka ${i+1}</strong>`:`Vecka ${i+1}`}${fas(i)||(i===3?' · lättare':'')}</span><span class="num" style="text-align:right">${i<p?'Klar':sl.map(k=>esc(runMake(runSlotId(k,x,i-p)).t)).join(' + ')}</span></div>`}).join('');
+  return `<details><summary>${esc(runGoalName())} · vecka ${p+1} av 4${p===3?' (lättare)':''}</summary><div style="margin-top:8px">${rows}</div><p class="small muted" style="margin:8px 0 0">Sedan börjar fyra nya veckor på en lite högre nivå. Långpasset blir högst 10 % längre än ditt längsta pass de senaste 30 dagarna. Vartannat block börjar med ett frivilligt testpass.</p>${ls}</details>`}
 /* ---------- Löpfarter: plan per del + anpassning efter känsla ---------- */
 const FEEL={latt:{t:'Lätt',rpe:4,d:'Kunde ha gått fortare'},lagom:{t:'Lagom',rpe:6,d:'Jobbigt men under kontroll'},tungt:{t:'Tungt',rpe:8,d:'Klarade det, men det tog emot'},avbrot:{t:'För tungt',rpe:10,d:'Fick sänka farten eller bryta'}};
 /* ---------- Löpmodell: allt utgår från 10 km-fart (V10) ----------
@@ -4307,7 +4366,7 @@ function floorCard(k,d,goal,m){const f=dayFloor(k),st=+d.steps||0,pct=Math.min(1
      <div class="chips wrap" style="margin-top:6px"><button class="chip" type="button" data-stepq="vanligt">Ungefär som vanligt</button><button class="chip" type="button" data-stepq="mindre">Mindre</button><button class="chip" type="button" data-stepq="mer">Mer</button></div></div></div>
    <div class="fl ${f.pauses>=f.half?'done':''}">${box(f.pauses>=f.half,'disabled',f.half+' rörelsepauser')}<div class="grow"><strong class="num">${f.half} rörelsepauser</strong><div class="small muted num">${Math.min(f.pauses,f.half)} av ${f.half} gjorda</div></div></div>
    <div class="flpart"><strong>Rörlighet</strong><span class="small muted num">${f.mob?'Klart ✓':'en rutin eller två lugna pauser'}</span></div>
-   <div class="fl ${d.mob?'done':''}">${box(!!d.mob,'data-toggle="mob"','Rörlighet klar')}<div class="grow"><strong>Rörlighetsrutin</strong><div class="small muted">${esc(m.t)}, ${m.min} min${f.routine?'':` · eller två lugna pauser (${Math.min(f.calm,2)} av 2)`}</div>${(()=>{if(f.routine)return '';const mf=mobFeel();return mf.why?`<div class="why1">${esc(mf.why)}${mf.long&&mf.long.id!==m.id?` <button class="linkbtn small" type="button" data-mob="${mf.long.id}">Starta rörlighet: ${esc(mf.long.t)} (${mf.long.min} min)</button>`:''}</div>`:''})()}</div>${d.mob?'':`<button class="btn sm" type="button" data-mob="${m.id}">Starta</button>`}</div>
+   <div class="fl ${d.mob?'done':''}">${box(!!d.mob,'data-toggle="mob"','Rörlighet klar')}<div class="grow"><strong>Rörlighetsrutin</strong><div class="small muted">${esc(m.t)}, ${m.min} min${f.routine?'':` · eller två lugna pauser (${Math.min(f.calm,2)} av 2)`}</div>${mobValBtn()}${(()=>{if(f.routine)return '';const mf=mobFeel();return mf.why?`<div class="why1">${esc(mf.why)}${mf.long&&mf.long.id!==m.id?` <button class="linkbtn small" type="button" data-mob="${mf.long.id}">Starta rörlighet: ${esc(mf.long.t)} (${mf.long.min} min)</button>`:''}</div>`:''})()}</div>${d.mob?'':`<button class="btn sm" type="button" data-mob="${m.id}">Starta</button>`}</div>
 `;
   if(whole){const mv=f.walk?'promenad':f.steps?'stegmålet':f.half+' rörelsepauser',mb=f.routine?'rörlighetsrutin':'två lugna pauser',what=mv+' och '+mb;
     return doneCard('floor:'+k,{id:'h-golv',label:'Dagens golv',title:'Dagen är hel',result:what[0].toUpperCase()+what.slice(1),more:'Visa dagen',body:inner})}
@@ -4632,7 +4691,7 @@ function viewToday(){
       ${lowToggle()}<span class="kind v">Vilodag</span><h2 id="h-rest">${d.did==='skip'?'Du hoppade över idag':'Vila idag – helt okej'}</h2>
       <p style="margin:0">${d.did==='skip'?`Helt okej. Imorgon: ${esc(passLabel(1))}.`:`Passet (${tx(TYP_LAB[seqType(0)]||'')}) väntar till imorgon – ingenting hoppas över.`}</p>
       <p class="small muted" style="margin:0">${vardagFull()?'Rörelsepauser och steg räknas fortfarande – lite':'Lite'} rörelse hjälper återhämtningen.</p>
-      <div class="row"><button class="btn mob" type="button" data-mob="${m.id}">Starta rörlighet: ${esc(m.t)} (${m.min} min)</button>${d.did==='skip'?(canUndoSkip()?'<button class="btn ghost sm" type="button" data-skipundo>Ångra</button>':''):'<button class="btn ghost sm" type="button" data-undoplan>Ångra</button><button class="btn ghost sm" type="button" data-skipday>Hoppa över passet helt</button>'}</div>
+      <div class="row"><button class="btn mob" type="button" data-mob="${m.id}">Starta rörlighet: ${esc(m.t)} (${m.min} min)</button>${mobValBtn()}${d.did==='skip'?(canUndoSkip()?'<button class="btn ghost sm" type="button" data-skipundo>Ångra</button>':''):'<button class="btn ghost sm" type="button" data-undoplan>Ångra</button><button class="btn ghost sm" type="button" data-skipday>Hoppa över passet helt</button>'}</div>
     </section>`;
   } else {
     const m=mobFor(new Date());
@@ -4642,7 +4701,7 @@ function viewToday(){
       <p style="margin:0" class="muted">${viloText()}</p>
       ${forstaTyp()?`<button class="btn big" type="button" data-forsta="${forstaTyp()}">Starta första passet nu</button>`:''}
       <div class="row"><button class="btn ${forstaTyp()?'ghost':'mob'}" type="button" data-mob="${m.id}">Starta rörlighet: ${esc(m.t)} (${m.min} min)</button>
-      ${seqInit().res===k?'<span class="pill mob">Dagen avbockad ✓</span>':'<button class="btn ghost sm" type="button" data-resolve>Klar med dagen ✓</button>'}</div>
+      ${mobValBtn()}${seqInit().res===k?'<span class="pill mob">Dagen avbockad ✓</span>':'<button class="btn ghost sm" type="button" data-resolve>Klar med dagen ✓</button>'}</div>
       <div class="row"><button class="btn ghost sm" type="button" data-dayedit>Träna extra</button></div>
       ${d.plan&&seqInit().res===k?'<button class="btn ghost sm" type="button" data-undoplan>Återställ dagens plan</button>':''}`})
     :`<section class="card hero pass t-m stack" aria-labelledby="h-mob">${art('m')}
@@ -4651,15 +4710,17 @@ function viewToday(){
       <p style="margin:0" class="muted">${viloText()}</p>
       ${forstaTyp()?`<button class="btn big" type="button" data-forsta="${forstaTyp()}">Starta första passet nu</button>`:''}
       <div class="row"><button class="btn ${forstaTyp()?'ghost':'mob'}" type="button" data-mob="${m.id}">Starta rörlighet: ${esc(m.t)} (${m.min} min)</button>
-      ${seqInit().res===k?'<span class="pill mob">Dagen avbockad ✓</span>':'<button class="btn ghost sm" type="button" data-resolve>Klar med dagen ✓</button>'}</div>
+      ${mobValBtn()}${seqInit().res===k?'<span class="pill mob">Dagen avbockad ✓</span>':'<button class="btn ghost sm" type="button" data-resolve>Klar med dagen ✓</button>'}</div>
       ${d.plan&&seqInit().res===k?'<button class="btn ghost sm" type="button" data-undoplan>Återställ dagens plan</button>':''}
       <div class="row"><button class="btn ghost" type="button" data-dayedit>${seqInit().res===k?'Träna extra':'Ändra'}</button></div>
     </section>`;
   }
-  const mobToday=mobFor(new Date());
+  if(loppOm()===0&&!did('löpning'))hero=loppIdag();
+  const mobToday=mobFor(new Date()),fLage=formLage(plan,done,wait);
   return `<header class="top"><div><div class="date cap">${esc(fmtDate(new Date()))}</div><h1>Idag</h1></div>
      ${weekPill()}</header>
    <p class="dayline" role="status">${esc(dayLine(k))}</p>
+   ${loppOm()===1?`<p class="note" role="status"><strong>Loppet är i morgon.</strong> Vila i dag, eller ta en kort och lugn jogg.</p>`:''}
    ${pauseRow()}
    ${kRow()}
    <div class="stack">
@@ -4670,7 +4731,8 @@ function viewToday(){
    ${vardagAsk()}${fastFraga()}
    ${vardagFull()?movesCard()+floorCard(k,d,goal,mobToday)+kostKort(plan,runMin):''}
    ${larIdag()}
-   ${!done.some(isPass)?ciCard():''}
+   ${formKort(fLage)}
+   ${!done.some(isPass)&&fLage!=='fraga'?ciCard():''}
    ${active&&!(plan==='s'&&!did('styrka'))?`<section class="card stack"><span class="eyebrow">Pågående pass</span><strong>${esc(wTitle(active.w||WBYID[active.wid]))}</strong><div class="row">${resumeBtn()}</div></section>`:''}
    ${pauseNow()&&(plan==='s'||plan==='r')&&!done.some(isPass)?`<details class="pausepass"><summary>Dagens ${plan==='s'?'styrkepass':'löppass'} finns kvar om du vill – det väntar inte</summary>${hero}</details>`:hero}
    ${vardagFull()?'':mobExtraHTML(d,plan,mobToday)+vardagLite(k,d,goal,mobToday)+kostKort(plan,runMin)}
@@ -4680,6 +4742,29 @@ function viewToday(){
    <p class="small muted" id="syncStatus" role="status">${syncHTML()}</p>
    </div>`;
 }
+/* ---------- Dagsform ----------
+   Två frågor före dagens pass: sömn och hur kroppen känns. days[dag].form = {s:0-2, k:0-2} eller {nej:1} (hoppade över i dag).
+   Appen räknar själv, inget skickas till AI-tjänsten. Passet ändras bara om man trycker på knappen (samma som Lättare idag, days.low).
+   settings.dagsform===false = avstängd. Frågan visas bara när ett pass väntar, och inte för den som aldrig loggat ett pass. */
+const formPa=()=>S.settings.dagsform!==false;
+const FORM_S=['Dåligt','Okej','Bra'],FORM_K=['Trött','Okej','Pigg'];
+function formLage(plan,done,wait){const f=day().form||{};
+  if(!formPa()||f.nej||(plan!=='s'&&plan!=='r')||active||done.some(isPass)||pauseNow()||pauseBackOn()||!S.log.some(isPass)||(wait&&wait.days>=7)||loppOm()===0)return '';
+  return f.s!=null&&f.k!=null?'svar':'fraga'}
+function formRad(f){const g=dkey(addDays(new Date(),-1)),P=S.log.filter(isPass),har=n=>P.some(l=>l.date===dkey(addDays(new Date(),-n))),tuff=P.some(l=>l.date===g&&(l.kand==='tungt'||+l.rpe>=8)),rad=har(1)&&har(2)&&har(3);
+  const V=[f.s===0?'du har sovit dåligt':'',f.k===0?'kroppen känns trött':'',tuff?'gårdagens pass var tufft':'',!tuff&&rad?'du har tränat tre dagar i rad':''].filter(Boolean),lag=f.s===0||f.k===0;
+  const vf=V.length?(V.length>1?V.slice(0,-1).join(', ')+' och '+V[V.length-1]:V[0]):'',Vf=vf?vf[0].toUpperCase()+vf.slice(1)+'.':'';
+  if(lag&&V.length>1)return {l:2,t:'Ta det lättare i dag',d:Vf};
+  if(lag)return {l:1,t:'Kör, men börja lugnt',d:`${Vf} Känns det tungt efter uppvärmningen är ett lättare pass ett bra val.`};
+  if(V.length)return {l:0,t:'Kör som planerat',d:`${Vf} Känn efter under uppvärmningen.`};
+  return f.s===2&&f.k===2?{l:0,t:'Bra dag för ett pass',d:'Du har sovit bra och känner dig pigg. Kör som planerat.'}:{l:0,t:'Kör som planerat',d:'Inget talar för att ändra något i dag.'}}
+function formKort(lage){if(!lage)return '';const f=day().form||{},rad=(k,t,L)=>`<div class="setfield"><div class="lab">${t}</div><div class="chips big44" role="group" aria-label="${t}">${L.map((x,i)=>`<button class="chip" type="button" data-form="${k}:${i}" aria-pressed="${f[k]===i}">${tesc(x)}</button>`).join('')}</div></div>`;
+  if(lage==='fraga')return `<section class="card stack" data-dagsform aria-labelledby="h-form"><h3 id="h-form">Dagsform</h3>${rad('s','Hur har du sovit?',FORM_S)}${rad('k','Hur känns kroppen?',FORM_K)}
+   <div class="row between"><button class="linkbtn small tall" type="button" data-formbort>Hoppa över i dag</button><button class="linkbtn small tall muted" type="button" data-formav>Stäng av Dagsform</button></div></section>`;
+  const r=formRad(f),low=!!day().low;
+  return `<section class="card stack" data-dagsform role="status"><div><span class="small muted">Dagsform</span><h3>${low?'Passet är lättare i dag':r.t}</h3></div><p style="margin:0">${low?'Ett set mindre och lite lägre vikt, eller ett lugnare löppass.':r.d}</p>
+   ${low?'<div><button class="btn ghost sm" type="button" data-low>Vanligt pass igen</button></div>':r.l?`<div><button class="btn ${r.l>1?'':'ghost '}sm" type="button" data-low>Gör passet lättare</button></div>`:''}
+   <div class="row between"><button class="linkbtn small tall" type="button" data-formom>Ändra svaren</button><button class="linkbtn small tall muted" type="button" data-formav>Stäng av Dagsform</button></div></section>`}
 /* Dagsläget i en mening: uttrycker dagens golv (dayFloor) – reglerna ändras inte här. Aldrig något om vad som missats. */
 const NUM_SV=['Noll','En','Två','Tre','Fyra','Fem','Sex','Sju','Åtta'];
 /* Efter minst en vecka utan pass: välkomst i stället för raden om att passet väntar. Inget om vad som missats.
@@ -4726,7 +4811,7 @@ function vardagAsk(){const st=S.settings;if(!st.onb||st.vardag||st.vardagVald)re
 let vlOpen=false;
 /* Bli rörligare: rutinen visas även på träningsdagar, utom när vardagsrörelsen redan ligger överst. */
 const mobExtra=(d,plan)=>mobMalOn()&&!vardagFull()&&(plan==='s'||plan==='r')&&!d.mob;
-const mobExtraHTML=(d,plan,m)=>mobExtra(d,plan)?`<section class="card t-m stack" data-mobextra><div><h3>Rörlighet idag</h3><div class="small muted">${esc(m.t)}, ${m.min} min. Valfritt, för ditt mål att bli rörligare.</div></div><div><button class="btn ghost sm" type="button" data-mob="${m.id}">Starta</button></div></section>`:'';
+const mobExtraHTML=(d,plan,m)=>mobExtra(d,plan)?`<section class="card t-m stack" data-mobextra><div><h3>Rörlighet idag</h3><div class="small muted">${esc(m.t)}, ${m.min} min. Valfritt, för ditt mål att bli rörligare.</div></div><div class="row"><button class="btn ghost sm" type="button" data-mob="${m.id}">Starta</button>${mobValBtn()}</div></section>`:'';
 function vardagLite(k,d,goal,m){if(vardag()!=='lite')return '';const nm=nextMove(),n=movesToday().length,st=+d.steps||0;
   const row=(on,f,t,sub,btn)=>`<div class="fl ${on?'done':''}"><button class="box" type="button" role="checkbox" aria-checked="${on}" data-toggle="${f}" aria-label="${t}">${on?'✓':''}</button><div class="grow"><strong>${t}</strong><div class="small muted">${sub}</div></div>${btn||''}</div>`;
   return `<section class="card t-d stack" aria-labelledby="h-vlite" data-vlite>
@@ -4736,7 +4821,7 @@ function vardagLite(k,d,goal,m){if(vardag()!=='lite')return '';const nm=nextMove
     <div class="row"><button class="btn ghost sm" type="button" data-movedo="${nm.id}">Rör dig nu</button><button class="linkbtn small tall" type="button" data-move="${nm.id}">Redan gjort</button><button class="linkbtn small tall" type="button" data-movenext>Visa ett annat</button></div>
     <details ${vlOpen?'open':''} data-vldet><summary>Promenad, steg och rörlighet</summary>
      ${row(!!d.walk,'walk','Promenad','Ut och gå, gärna i dagsljus.')}
-     ${mobExtra(d,plannedFor(new Date()))?'':row(!!d.mob,'mob','Rörlighet',`${esc(m.t)}, ${m.min} min`,d.mob?'':`<button class="btn ghost sm" type="button" data-mob="${m.id}">Starta</button>`)}
+     ${mobExtra(d,plannedFor(new Date()))?'':row(!!d.mob,'mob','Rörlighet',`${esc(m.t)}, ${m.min} min<br>${mobValBtn()}`,d.mob?'':`<button class="btn ghost sm" type="button" data-mob="${m.id}">Starta</button>`)}
      <div class="stepq" style="margin-top:8px"><input id="stepsIn" type="number" inputmode="numeric" min="0" max="100000" step="100" placeholder="${st?st.toLocaleString('sv-SE')+' steg sparat':'Antal steg'}" aria-label="Antal steg idag"><button class="btn ghost sm" type="button" data-setsteps>Spara</button></div></details>
   </section>`}
 function movesCard(){
@@ -6604,7 +6689,7 @@ function exerciseHTML(e,i,mode,noTempo){
      if(isAdded(e)&&mode==='run')return `<div class="exacts addacts"><button class="btn ghost sm" type="button" data-addset="${i}">+ Set</button><button class="btn ghost sm" type="button" data-addrm="${i}">Ta bort</button><span class="pill">Tillagd</span></div>`;
      const once=(e[10]&&e[10].once)||[];
      return `<div class="exacts">${orig.filter(o=>!once.includes(o)).map(o=>`<button class="linkbtn small muted" type="button" data-unavoid="${esc(o)}">Ångra byte (${tesc(o)})</button>`).join(' ')}${(x=>x?`<details class="exmer"><summary>Ändra övningen</summary>${x}</details>`:'')(parts.filter(p=>!orig.includes(p)).map(p=>`<button class="linkbtn small muted" type="button" data-once="${esc(p)}">${parts.length>1?'Byt '+esc(p)+' bara idag':'Byt bara idag'}</button> <button class="linkbtn small muted" type="button" data-avoid="${esc(p)}">${parts.length>1?'Undvik '+esc(p)+' framöver':'Undvik framöver'}</button>${arKand(p)?'':` <button class="linkbtn small muted" type="button" data-figval="${esc(p)}">${parts.length>1?'Välj figur till '+esc(p):'Fel figur?'}</button>`}${mode==='run'&&active&&activeW().p==='GEN'&&!activeW().fast?` <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|1" aria-pressed="${exPrefOf(p)>0}">${exPrefOf(p)>0?'✓ Mer av den här':'Mer av den här'}</button> <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|-1" aria-pressed="${exPrefOf(p)<0}">${exPrefOf(p)<0?'✓ Mindre av den här':'Mindre av den här'}</button>`:''}`).join(' '))}</div>`})()}
-   </div></div>${rows}${mode==='run'?exNoteHTML(name):''}</div>`;
+   </div></div>${rows}${mode==='run'?(L=>`<div data-rek="${i}" data-topp="${Math.max(0,...L.map(x=>x.kg))}" role="status">${rekInre(L)}</div>`)(rekNu(i))+exNoteHTML(name):''}</div>`;
 }
 /* ---------- 3.1 Anteckningar: per övning (ex[].note) och per pass (log.note), högst 200 tecken. Nya fält. ---------- */
 const NOTE_MAX=200;
@@ -6666,6 +6751,15 @@ function followKg(i,j,old){ensurePre();const row=active.sets[i],nw=kgNum(row[j][
     const inp=document.querySelector(`[data-kg="${i}:${k}"]`);if(inp){inp.value=String(v).replace('.',',');if(!inp.parentElement.querySelector('.pdot'))inp.insertAdjacentHTML('afterend','<span class="pdot" aria-hidden="true"></span>')}}
   updPrefillBar()}
 /* ✓ på ett set. Anropas från pekaren (pointerup på samma knapp) eller från klick via tangentbord. */
+/* Rekord direkt i passet: tyngsta avbockade vikten jämförs med det tyngsta i tidigare pass, samma räkning som i sammanfattningen.
+   Första gången en övning loggas finns inget att slå, och då visas inget. */
+function exBast(n){let b=0;S.log.forEach(o=>{if(isStrLog(o))flatEx(o).forEach(x=>{if(x.n===n)b=Math.max(b,exTop(x))})});return b}
+function rekNu(i){const e=activeRow(i);if(!e||!active.sets[i])return [];const P=supParts(e),D=active.sets[i].filter(x=>x[2]);
+  return P.map((n,k)=>{const kg=Math.max(0,...D.map(x=>kgNum(P.length>1?((x[4]||[])[k]||[])[0]:x[0]))),b=kg?exBast(n):0;return b&&kg>b?{n,kg,d:kg-b}:null}).filter(Boolean)}
+const rekInre=L=>L.map(x=>`<div class="rek"><strong>Nytt rekord${L.length>1?' · '+esc(x.n):''}</strong><span class="num">${fmtNum(x.kg,1)} kg <span class="dl up">+${fmtNum(x.d,1)}</span></span></div>`).join('');
+function rekUpd(i,saga){const el=document.querySelector(`#sheetBody [data-rek="${i}"]`);if(!el||!active)return;const f=+el.dataset.topp||0,L=rekNu(i),t=Math.max(0,...L.map(x=>x.kg));
+  el.dataset.topp=t;el.innerHTML=rekInre(L);if(saga&&t>f){const x=L.find(x=>x.kg===t);toast(`Nytt rekord: ${exNamn(x.n)} ${fmtNum(x.kg,1)} kg`)}}
+document.addEventListener('change',e=>{const t=e.target;if(active&&t&&t.matches&&t.matches('.sets [data-kg],.sets [data-skg]'))rekUpd(+(t.dataset.kg||t.dataset.skg).split(':')[0])});
 function toggleSet(b){const [i,j]=b.dataset.ok.split(':').map(Number);const s=active.sets[i]&&active.sets[i][j];if(!s)return;s[2]=!s[2];
     if(s[2]&&Array.isArray(s[3])){const e=activeRow(i),ph=dropPH(e,i,j),pt=String(e[9]?.[j]||'').split('+');syncDrop(s);
       const pD=j>0&&active.sets[i][j-1]&&Array.isArray(active.sets[i][j-1][3])?active.sets[i][j-1][3]:null;
@@ -6685,7 +6779,7 @@ function toggleSet(b){const [i,j]=b.dataset.ok.split(':').map(Number);const s=ac
     b.setAttribute('aria-pressed',s[2]);b.textContent=s[2]?'✓':'';
     const row=b.parentElement;const kgI=row.querySelector(`[data-kg="${i}:${j}"]`);if(kgI)kgI.value=String(s[0]).replace('.',',');const rpI=row.querySelector(`[data-rp="${i}:${j}"]`);if(rpI)rpI.value=s[1];
     const all=active.sets.flat();$('#sheetBody .date').textContent=`${all.filter(x=>x[2]).length}/${all.length} set klara`;
-    if(s[2]){audioInit();startRest(restFor(activeRow(i)))}}
+    if(s[2]){audioInit();startRest(restFor(activeRow(i)))}rekUpd(i,s[2])}
 /* Tryck på ✓ på iPhone: om ett fält har fokus stängs tangentbordet vid trycket, sidan flyttar sig och klicket hamnar på
    knappen under. Därför: pointerdown (utan att flytta fokus) + pekarfångst, och setet växlas på pointerup för just den knappen.
    Scrollpositionen låses medan tangentbordet stängs (visualViewport, max 400 ms). */
@@ -7206,8 +7300,34 @@ function runFinish(now){const s=runState,r=runR();clearInterval(runT);runT=null;
 let mobState=null;
 /* Den som har ett gummiband (settings.band) får axellyft i stället för armhävningar mot vägg. */
 const mobMedBand=m=>S.settings.band==='ja'&&m?{...m,items:m.items.map(it=>it[0]==='Armhävningar mot vägg'?['Axellyft med gummiband',...it.slice(1)]:it)}:m;
+/* ---------- Välj rörlighet själv ----------
+   Man väljer var det känns stelt och hur länge, och appen sätter ihop en rutin av rörelserna i MOB_VAL. Rutinens id är v-område-minuter.
+   Rörelse = [namn, text, sidor]. sidor = tiden delas på två sidor. utan = visas inte när man angett besväret under Om dig och kroppen.
+   Första rörelsen ligger fast, resten börjar på en ny plats efter varje loggad rutin. settings.mobVal = {o,m} = senaste valet. */
+const MOB_VAL={hela:[/*nyckel*/'Hela kroppen',['Katt–ko',"World's greatest stretch",'Bröstryggsrotation på knä','Höftrotation 90/90','Djup knäböj, håll','Axelcirklar med pinne','Höftböjarstretch i utfall','Barnets position','Vadstretch, rakt knä','Framåtfällning, mjuka knän']],
+ axlar:[/*nyckel*/'Nacke och axlar',['Nackrullning','Bröstöppnare i dörrkarm','Axelcirklar med pinne','Bröstryggsrotation på knä','Armhävningar mot vägg','Barnets position','Katt–ko','Triangeln','Krigaren II',"World's greatest stretch"]],
+ rygg:[/*nyckel*/'Rygg',['Katt–ko','Bröstryggsrotation på knä','Barnets position','Höftböjarstretch i utfall','Liggande vridning','Hamstring på rygg med band','Bron','Framåtfällning, mjuka knän',"World's greatest stretch",'Triangeln']],
+ hoft:[/*nyckel*/'Höfter',['Höftböjarstretch i utfall','Höftrotation 90/90','Duvan','Grodan','Kosackböj','Djup knäböj, håll',"World's greatest stretch",'Couch stretch','Bron','Liggande vridning']],
+ vrist:[/*nyckel*/'Vader och vrister',['Vadstretch, rakt knä','Vadstretch, böjt knä','Fotledscirklar','Hamstring på trappsteg','Djup knäböj, håll','Framsida lår stående','Framåtfällning, mjuka knän','Kosackböj','Hamstring på rygg med band','Grodan']]};
+const MOB_VTXT={'Katt–ko':'Långsamt, följ andningen.','Djup knäböj, håll':'Armbågar mot knäna.','Framåtfällning, mjuka knän':'Låt huvudet hänga.','Axelcirklar med pinne':'Bred fattning.','Armhävningar mot vägg':'Lugn takt, vila när du behöver.','Nackrullning':'Långsamt åt båda håll.','Barnets position':'Armarna långt fram.','Kosackböj':'Växla sida lugnt.','Höftrotation 90/90':'Byt sida var 15:e sekund.','Bron':'Håll 30 s, vila kort och upprepa.','Fotledscirklar':'Byt fot efter halva tiden.','Grodan':'','Bröstöppnare i dörrkarm':''};
+const MOB_VUTAN={knä:['Djup knäböj, håll','Kosackböj','Couch stretch','Grodan','Duvan','Framsida lår stående'],rygg:['Framåtfällning, mjuka knän','Liggande vridning'],axel:['Axelcirklar med pinne','Armhävningar mot vägg'],gravid:['Liggande vridning','Hamstring på rygg med band','Bron','Grodan']};
+const MOB_VMIN=[3,5,10];
+function mobBygg(o,min){if(!MOB_VAL[o])o='hela';min=MOB_VMIN.includes(+min)?+min:5;const iss=S.settings.issues||[],bort=iss.flatMap(k=>MOB_VUTAN[k]||[]);
+  const L=MOB_VAL[o][1].filter(n=>!bort.includes(n)),rot=L.slice(1),f=rot.length?S.log.filter(l=>l.type==='rörlighet').length*2%rot.length:0,V=[L[0],...rot.slice(f),...rot.slice(0,f)],mal=min*60,n=Math.min(min,V.length);
+  /* Räcker rörelserna inte till tiden får de första 30 sekunder till, varv för varv. */
+  const extra=Math.max(0,mal-n*60)/30,items=V.slice(0,n).map((x,j)=>{const sek=60+30*Math.ceil(Math.max(0,extra-j)/n);return [x,sek,x in MOB_VTXT?MOB_VTXT[x]:`${sek/2} s per sida.`]});
+  return {id:`v-${o}-${min}`,t:MOB_VAL[o][0],min:Math.round(items.reduce((a,x)=>a+x[1],0)/60),items,val:1}}
+const mobHitta=id=>{const m=/^v-([a-z]+)-(\d+)$/.exec(String(id||''));return m?mobBygg(m[1],m[2]):MOBILITY.find(x=>x.id===id)||MOBILITY[0]};
+const mobValBtn=()=>'<button class="linkbtn small tall" type="button" data-mobval>Välj rutin själv</button>';
+function mobValNu(){const v=S.settings.mobVal||{};return {o:MOB_VAL[v.o]?v.o:mobMalOn()&&MOB_VAL[S.settings.mobOmr]?S.settings.mobOmr:'hela',m:MOB_VMIN.includes(+v.m)?+v.m:5}}
+function showMobVal(){const v=mobValNu(),m=mobMedBand(mobBygg(v.o,v.m)),chip=(k,x,t,on)=>`<button class="chip" type="button" data-mv="${k}:${x}" aria-pressed="${on}">${t}</button>`;
+  openSheet(`<header class="top"><div><div class="date">Rörlighet</div><h1>Var känns det stelt?</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
+   <div class="stack"><section class="card stack big44"><div class="chips wrap">${Object.entries(MOB_VAL).map(([k,o])=>chip('o',k,esc(tx(o[0])),v.o===k)).join('')}</div>
+    <div class="setfield"><div class="lab">Hur länge?</div><div class="chips wrap">${MOB_VMIN.map(n=>chip('m',n,n+' min',v.m===n)).join('')}</div></div></section>
+   <section class="card"><h3>Din rutin</h3><div class="list">${m.items.map(it=>`<div class="li" style="cursor:default"><div class="grow">${esc(exNamn(it[0]))}${it[2]?`<div class="small muted">${esc(it[2])}</div>`:''}</div><span class="num muted">${mmss(it[1])}</span></div>`).join('')}</div></section></div>`);
+  stickyBar(`<button class="btn mob" type="button" data-mob="${m.id}">Starta rutinen</button>`)}
 function showMobility(id){
-  const m=mobMedBand(MOBILITY.find(x=>x.id===id)||MOBILITY[0]);
+  const m=mobMedBand(mobHitta(id));
   mobState={m,i:0,left:m.items[0][1],run:false,t:null,done:new Set(),tr:false,half:false};
   renderMob();
 }
@@ -7218,7 +7338,7 @@ function renderMob(){
   openSheet(`<header class="top"><div><div class="date num">Övning ${i+1} av ${m.items.length}</div><h1 class="h1sm">${esc(m.t)}</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack"><div class="card stack" style="text-align:center;align-items:center">${animSVG(exAnimKey(it[0]),150)}${tr?`<div class="eyebrow">Nästa</div>`:''}<h2>${esc(it[0])}</h2>${it[2]?`<div class="muted">${esc(it[2])}</div>`:''}<div class="mobtimer" id="mobT">${tr?'0:0'+Math.max(0,left):mmss(left)}</div>${tr?'<div class="small muted">Gör dig redo</div>':mobSides(it)?`<div class="pill line" id="mobSide">${mobState.half?'Andra sidan':'Första sidan'}</div>`:''}</div>
    ${howTo(it[0])?`<div class="card stack"><div><strong>Så gör du:</strong> ${ordTxt(howTo(it[0]))}</div></div>`:''}
-   ${i===0&&!run&&!tr?`<div class="card stack"><div class="small"><strong>Varför:</strong> ${esc(MOB_WHY[m.id]||'')}</div>${m.note?`<div class="note">${esc(m.note)}</div>`:''}${m.credit?`<div class="small muted">${esc(m.credit)}</div>`:''}</div>`:''}
+   ${i===0&&!run&&!tr?`<div class="card stack">${MOB_WHY[m.id]?`<div class="small"><strong>Varför:</strong> ${esc(MOB_WHY[m.id])}</div>`:'<div class="small muted">Rör dig lugnt och håll dig till det som känns skönt.</div>'}${m.note?`<div class="note">${esc(m.note)}</div>`:''}${m.credit?`<div class="small muted">${esc(m.credit)}</div>`:''}</div>`:''}
    <div class="card"><div class="small muted" style="margin-bottom:4px">Tryck på en rörelse för att se hur den görs.</div><div class="list">${m.items.map((x,j)=>`<button class="li" type="button" data-mobgo="${j}" aria-current="${j===i}" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;${j===i?'font-weight:600':''}"><span class="num muted" style="width:20px">${j<i&&mobState.done&&mobState.done.has(j)?'✓':j+1}</span><div class="grow">${esc(x[0])}</div><span class="small muted num">${mmss(x[1])}</span></button>`).join('')}</div></div></div>`);
   stickyBar(`<button class="btn ghost" type="button" data-mobskip>${tr?'Börja nu':'Hoppa över'}</button><button class="btn mob" type="button" data-mobplay>${run?'Pausa':'Starta'}</button>`);
 }
@@ -7292,7 +7412,7 @@ const sStep=(key,label,val,min,max,fmt,sub)=>`<div class="setrow"><span>${label}
 const sTog=(key,label,on,desc)=>`<label class="setrow tog"><span>${label}${desc?`<span class="small muted d">${desc}</span>`:''}</span><input type="checkbox" class="sw" data-settog="${key}" ${on?'checked':''}></label>`;
 /* Inställningarna är en startsida med rader som öppnar varsin sida (jagSida). Varje del har en nyckel (data-sec) och ligger på en sida.
    Ovanliga val ligger under Fler val på sidan. */
-const JAG_DEL={g:['g'],tr:['av','om'],s:['s','smer'],r:['r','rmer'],m:['m'],v:['v','vmer'],k:['k'],h:['h'],ai:['ai','l'],c:['c','ckod','cmer','cny'],app:['sp','u','lj'],a:['a','kopia'],hj:['fb','nytt','hem','dbg']};
+const JAG_DEL={g:['g'],tr:['av','df','om'],s:['s','smer'],r:['r','rmer'],m:['m'],v:['v','vmer'],k:['k'],h:['h'],ai:['ai','l'],c:['c','ckod','cmer','cny'],app:['sp','u','lj'],a:['a','kopia'],hj:['fb','nytt','hem','dbg']};
 const JAG_UPP={s:/*nyckel*/'tr',r:/*nyckel*/'tr',m:/*nyckel*/'tr',v:/*nyckel*/'tr'};
 let jagSida='';
 const jagSidaFor=k=>Object.keys(JAG_DEL).find(x=>JAG_DEL[x].includes(k))||(k in JAG_DEL?k:'');
@@ -7319,6 +7439,11 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
  ['2026-12-30',[
+  'Dagsform: svara på två frågor före passet och få ett råd för dagen. Går att stänga av.',
+  'Träna mot ett lopp: välj datum och sträcka så anpassas löpplanen.',
+  'Välj rörlighet själv: var det känns stelt och hur länge.',
+  'Nytt rekord visas direkt i styrkepasset.',
+  'Veckans mat på Kost visar vad du har ätit och vad som passar härnäst.',
   'Du kan byta lösenord under Konto och säkerhetskopia.',
   'Du kan skriva till den som sköter appen, även innan du har loggat in.',
   'Inställningar har färre knappar, och ovanliga val ligger under Fler val.',
@@ -7417,7 +7542,7 @@ function viewJag(){
   const G=goalsOf(),hall=styrkaHall(),del=(t,h)=>`<div class="stack" data-malfor><h3>${t}</h3>${h}</div>`;
   const malS=`<div class="setfield"><div class="lab">Vad vill du främst? Välj upp till tre, i prioritetsordning</div><div class="chips wrap">${GOAL_VIS.filter(g=>g!=='vikt'||!viktEj()).map(g=>{const i=G.indexOf(g);return `<button class="chip goalchip" type="button" data-set="goalt" data-val="${g}" aria-pressed="${i>=0}">${i>=0?`<span class="gnum">${i+1}</span>`:''}${esc(GOAL_SV[g])}</button>`}).join('')}</div><p class="small muted" style="margin:0">”Allt i balans” väljs ensamt.</p></div>${malHjalpHTML()}
    ${del('Styrka',sCards('strMal','Vad vill du med styrkan?',STR_MAL,st.strMal||'')+(uid?`<p class="small muted" style="margin:0">Upplägget ${UPPL[uid].n} bestämmer övningarna.</p>`:sCards('upplagg',hall?'Hur ofta ska övningarna bytas?':'Hur vill du öka?',[['varierat',variTxt(),'Övningar, vikter, set och tempo växlar'],['fast','Samma övningar varje vecka',hall?'Samma pass, vecka efter vecka':'Lättast att se att vikterna ökar']],fastOn()?'fast':'varierat')))}
-   ${lvl==='nyb'?'':del('Löpning',sOpt('runGoal','Löpmål',[...Object.keys(RUN_GOALS).map(k=>[k,RUN_GOALS[k][0]]),['','Inget mål']],st.runGoal||''))}
+   ${lvl==='nyb'?'':del('Löpning',sOpt('runGoal','Löpmål',[...Object.keys(RUN_GOALS).map(k=>[k,RUN_GOALS[k][0]]),['','Inget mål']],st.runGoal||'')+`<div class="setfield"><div class="lab">Lopp</div>${loppNu()?loppHTML():'<div><button class="btn ghost sm" type="button" data-loppopen>Träna mot ett lopp</button></div>'}</div>`)}
    ${del('Rörlighet',sCards('mobMal','Vad vill du med rörligheten?',[['','Hålla igång','Rutinerna växlar som vanligt'],['rorligare','Bli rörligare','Rörlighet även på träningsdagar']],st.mobMal||'')+(mobMalOn()?sOpt('mobOmr','Var vill du bli rörligare?',[['','Hela kroppen'],...Object.entries(MOB_OMR).map(([k,o])=>[k,o[0]])],st.mobOmr||''):''))}`;
   /* Vardagsrörelse */
   const vd=vardag();
@@ -7453,6 +7578,7 @@ function viewJag(){
    g:()=>setSec('g','',malS),
    tr:()=>`<div class="card jaggrupp">${jagRad('s',RUB.s,sSum,'c-s')}${jagRad('r',RUB.r,rSum,'c-r')}${jagRad('m',RUB.m,mSum,'c-m')}${jagRad('v',RUB.v,vSum,'spot')}</div>
     ${setSec('av','Avstämning',`${sOpt('ciEvery','Hur ofta?',[[3,'Var 3:e dag'],[7,'En gång i veckan'],[0,'Av']],ci)}<p class="small muted" style="margin:0">Några korta frågor om hur träningen känns. Svaren kan ge förslag på ändringar.</p>`)}
+    ${setSec('df','Dagsform',sTog('dagsform','Fråga om dagsformen',formPa(),'Två snabba frågor på Idag innan passet: hur du har sovit och hur kroppen känns. Du får ett kort råd. Svaren skickas aldrig till AI-tjänsten.'))}
     ${setSec('om','Börja om',`<p class="small muted" style="margin:0">Svara på frågorna igen och få ett nytt veckoschema. Dina loggar sparas.</p><div><button class="btn ghost sm" type="button" data-onb>Gör om frågorna</button></div>`)}`,
    s:()=>setSec('s','',strength+setMer('smer','Vilotid, vikter och det du undviker',strMer+prog)),
    r:()=>setSec('r','',run+setMer('rmer','Nedvarvning och comeback',runMer)),
@@ -7505,6 +7631,7 @@ function applySetting(k,v,silent){
     case 'restMode':st.restMode=['pass','kort','lang','fast'].includes(v)?v:'pass';if(v==='fast'&&!(+st.restFixed>0))st.restFixed=90;break;
     case 'restFixed':st.restFixed=Math.max(30,Math.min(240,Math.round(+v/15)*15))||90;break;
     case 'autoPrefill':st.autoPrefill=!!v;break;
+    case 'dagsform':st.dagsform=!!v;break;
     case 'kneeFocus':st.kneeFocus=!!v;st.genCur=null;break;
     case 'runGoal':setRunGoal(v);break;
     case 'runPref':case 'runLevel':case 'runStyle':if(st[k]!==v)runDagRensa();st[k]=v;break;
@@ -8135,11 +8262,13 @@ const ptSida=t=>()=>{closeSheet();go(t)};
 const PT_GUIDE={
  idag:['Idag','Sidan Idag visar dagens pass. ”Starta passet” startar det och ”Visa övningar” visar det utan att starta. Med ”Ändra” byter man pass, flyttar passet till i morgon eller vilar, och under ”Fler val” kan man bland annat välja ett lättare pass eller träna extra. ”Logga annan träning” är för sådant utanför schemat, till exempel promenad, cykel, simning eller padel, och ändrar inte schemat. Här fyller man också i dagens steg om vardagsrörelsen är på.',ptSida('idag')],
  glomt:['Idag','Glömt att logga: tryck på dagen i raden med veckodagar överst på Idag. Där fyller man i steg, vardagsrörelse och pass i efterhand med ”Lägg till ett pass”. Man kan också skriva till PT:n vad man gjorde och vilken dag, så fyller den i ett förslag att granska.',ptSida('idag')],
- styrkepass:['Idag','Under ett styrkepass skriver man vikt och reps för varje set och trycker på ✓. Då startar vilotimern. Tryck på vilotiden vid övningen för att ändra den. Under ”Ändra övningen” finns ”Byt bara idag”, ”Undvik framöver”, ”Mer av den här” och ”Mindre av den här”. ”+ Lägg till övning” lägger till en övning och ”+ Anteckning” sparar en anteckning som visas nästa gång. Med hantlar skrivs vikten per hantel. ”Pausa” stänger passet, och det ligger kvar på Idag. ”Avsluta och spara” sparar det, ”Avbryt pass” kastar det.',ptSida('idag')],
+ styrkepass:['Idag','Under ett styrkepass skriver man vikt och reps för varje set och trycker på ✓. Då startar vilotimern. Tryck på vilotiden vid övningen för att ändra den. Under ”Ändra övningen” finns ”Byt bara idag”, ”Undvik framöver”, ”Mer av den här” och ”Mindre av den här”. ”+ Lägg till övning” lägger till en övning och ”+ Anteckning” sparar en anteckning som visas nästa gång. Är vikten den tyngsta hittills visas ”Nytt rekord” direkt när man trycker på ✓. Med hantlar skrivs vikten per hantel. ”Pausa” stänger passet, och det ligger kvar på Idag. ”Avsluta och spara” sparar det, ”Avbryt pass” kastar det.',ptSida('idag')],
  loppass:['Idag','Ett löppass körs med timer. Den visar farten för varje del och säger till när det är dags att byta. Farten höjs och sänks med plus och minus, och ”Hoppa till nästa” går vidare till nästa del. Efteråt anger man hur jobbigt det var, och då anpassas kommande farter. Har man sprungit utan timern väljer man ”Ändra”, ”Fler val” och ”Logga utan timer”. Under ”Ändra” kan man också göra dagens löppass kortare, lugnare eller längre. Band eller ute väljs på löppasset på Idag och gäller bara den dagen.',ptSida('idag')],
  lugn:['Idag','Inte på topp: tryck ”Ändra” på dagens pass, sedan ”Fler val” och valet om att inte vara på topp. Där kan man köra ett lättare pass idag eller välja en lugn period på 3, 7 eller 14 dagar vid sjukdom, resa eller en tung period. Passen ligger kvar till efteråt. Det går också att be PT:n om det.',ptSida('idag')],
+ dagsform:['Dagsform','Dagsform på Idag är två snabba frågor före passet, ”Hur har du sovit?” och ”Hur känns kroppen?”. Appen väger ihop svaren med de senaste passen och ger ett kort råd. Med ”Gör passet lättare” blir dagens pass lättare, annars ändras inget. ”Hoppa över i dag” gömmer frågan den dagen och ”Stäng av Dagsform” tar bort den helt. Den slås på igen under Inställningar, ”Träning och schema”, ”Fråga om dagsformen”. Svaren skickas aldrig till AI-tjänsten.',()=>ptDel('df')],
+ lopp:['Mål','Träna mot ett lopp: under Inställningar, ”Mål”, ”Löpning”, trycker man på ”Träna mot ett lopp” och väljer sträcka och datum. Planen växer lugnt, passen blir kortare före loppet och är lugna veckan efter. Loppet syns vid löppasset på Idag och på Plan, och där trycker man på ”Ändra” för att byta eller ta bort det. På loppdagen finns ”Logga loppet” på Idag. Det går inte att välja förrän man klarar runt 5 km.',()=>ptDel('g')],
  golv:['Idag','En hel dag: om vardagsrörelsen har stor del av appen krävs lite rörelse (promenad, stegmålet eller hälften av pauserna) och lite rörlighet (en rutin eller två lugna pauser). Annars räcker ett styrkepass eller löppass, och andra dagar en promenad, stegmålet, lite rörlighet eller två rörelsepauser. En vecka är godkänd när tillräckligt många dagar är hela. Antalet ställs in under Inställningar, ”Träning och schema”, ”Vardagsrörelse”, ”Fler val”. Missade dagar tar aldrig bort något.',ptSida('idag')],
- kost:['Kost','Sidan Kost har ”Dagens kostvanor”, en eller två små vanor att bocka av, och kostråd utifrån målen. Med ”Gör till kostvana” blir ett råd en vana. Längre ner finns måltidsidéer och en ruta för vikten, som räknar ut protein i gram. Under ”Det jag äter och undviker” väljer man till exempel vegetariskt, gluten eller laktos, och då anpassas råden och idéerna. Appen har ingen matdagbok och räknar inte kalorier.',ptSida('kost')],
+ kost:['Kost','Sidan Kost har ”Dagens kostvanor”, en eller två små vanor att bocka av, och kostråd utifrån målen. Med ”Gör till kostvana” blir ett råd en vana. ”Veckans mat” visar hur många dagar man ätit grönt, fisk, baljväxter och fullkorn. Man trycker på det man ätit i dag och får en idé på en rätt som passar härnäst. Längre ner finns måltidsidéer och en ruta för vikten, som räknar ut protein i gram. Under ”Det jag äter och undviker” väljer man till exempel vegetariskt, gluten eller laktos, och då anpassas råden och idéerna. Appen har ingen matdagbok och räknar inte kalorier.',ptSida('kost')],
  plan:['Schema','Sidan Plan, ”Schema”, visar veckan dag för dag. Tryck på en kommande dag för att byta till styrka, löpning eller rörlighet just den dagen. Pilarna bläddrar mellan veckor. Under veckan står nästa pass och planen för styrka, löpning och rörlighet. Missar man ett pass väntar det kvar och resten flyttas fram. Hur många pass det är i veckan ändras under Inställningar, ”Träning och schema”, ”Styrka” och ”Löpning”, eller genom att skriva till PT:n vilka dagar man vill träna.',ptPlan('plan')],
  hitta:['Hitta pass','Plan, ”Hitta pass”: under ”Bygg ett eget pass” väljer man vad man vill träna, till exempel ben eller överkropp, och får ett pass som passar utrustningen och nivån. Schemat påverkas inte. PT:n kan också bygga ett pass av en egen beskrivning.',ptPlan('find')],
  ovningar:['Övningar','Plan, ”Övningar”, är listan med alla övningar. Tryck på en övning för att se hur den görs, med figur, muskelgrupp och utrustning. Där finns också ”Undvik den här övningen”. Övningar man undviker tas med igen under Inställningar, ”Träning och schema”, ”Styrka”, ”Fler val”, ”Övningar du undviker”. Prickade ord i passen, som superset, går att trycka på för en förklaring.',ptPlan('ex')],
@@ -8148,7 +8277,7 @@ const PT_GUIDE={
  mal:['Mål','Inställningar, ”Mål”: upp till tre huvudmål i prioritetsordning, och ett mål för varje del. Styrkan kan ökas eller behållas, löpningen kan få ett löpmål med en plan på fyra veckor i taget, och rörligheten kan ha som mål att bli bättre i ett visst område. Målen styr passen och kostråden. Man kan också skriva sitt mål till PT:n med egna ord.',()=>ptDel('g')],
  styrka:['Styrka','Inställningar, ”Träning och schema”, ”Styrka”: ”Styrkepass per vecka”, ”Passlängd”, ”Erfarenhet”, ”Var tränar du?” (gym, hantlar hemma eller kroppsvikt). Under ”Fler val” finns ”Vilotid mellan set”, ”Knästarka benpass”, ”Muskelgrupper du hoppar över”, ”Övningar du undviker” och ”Läs in programfil” för ett eget träningsprogram. Med ”Förifyll vikter automatiskt” fylls vikterna i utifrån de senaste passen. Klarar man alla reps föreslår appen lite mer vikt nästa gång, om målet är att öka.',()=>ptDel('s')],
  lopning:['Löpning','Inställningar, ”Träning och schema”, ”Löpning”: ”Löppass per vecka”, ”Var springer du?” (band eller ute), ”Nivå” och tiden på 5 eller 10 km. Appen räknar ut farterna ur tiden. Under ”Fler val” finns nedvarvningen på bandet och ”Comeback efter uppehåll eller skada”, som sänker alla farter i 3 veckor. Den som inte klarar 5 km än får pass med gång och jogg som ökar steg för steg. Högst ett hårt pass i veckan, och ett pass blir högst 10 % längre än det längsta de senaste 30 dagarna.',()=>ptDel('r')],
- rorlighet:['Rörlighet','Inställningar, ”Träning och schema”, ”Rörlighet”: ”Längd på rörlighetspassen” och ”Bål & bäckenbotten”. Vill man bli rörligare i till exempel höfterna väljer man det under Inställningar, ”Mål”. Rörlighetspassen visar en rörelse i taget med tid och figur.',()=>ptDel('m')],
+ rorlighet:['Rörlighet','Inställningar, ”Träning och schema”, ”Rörlighet”: ”Längd på rörlighetspassen” och ”Bål & bäckenbotten”. Vill man bli rörligare i till exempel höfterna väljer man det under Inställningar, ”Mål”. Rörlighetspassen visar en rörelse i taget med tid och figur. Med ”Välj rutin själv” på Idag väljer man var det känns stelt och 3, 5 eller 10 minuter.',()=>ptDel('m')],
  vardag:['Vardagsrörelse','Inställningar, ”Träning och schema”, ”Vardagsrörelse”: hur stor plats vardagsrörelsen tar i appen (”Stor del”, ”Liten påminnelse” eller ”Av”), och ”Stegmål per dag”. Under ”Fler val” finns ”Rörelsepauser per dag”, ”Hela dagar för en godkänd vecka” och ”Mina stunder”, som knyter pauserna till något man redan gör. Med ”Anpassa stegmålet efter mig” följer stegmålet ens vanliga nivå. Stegen skrivs in för hand på Idag.',()=>ptDel('v')],
  kroppen:['Om dig och kroppen','Inställningar, ”Om dig och kroppen”: kön, längd och ”Något som krånglar?”. Väljer man till exempel knän eller ländrygg tas övningar som belastar området bort. Där väljer man också gravid eller nyförlöst.',()=>ptDel('k')],
  monster:['Det här har appen märkt','Inställningar, ”PT och AI”, ”Det här har appen märkt”: mönster som appen räknar fram ur loggen, till exempel övningar man brukar byta eller dagar man brukar träna. Appen kan föreslå en ändring, men inget ändras utan ett ja. När appen märker något får PT-knappen en prick, det står en rad på Idag och frågan ligger överst på PT-sidan. Det stängs av med ”PT säger till när den märker något”.',()=>ptDel('l')],
@@ -8693,6 +8822,17 @@ function showKostForDig(){const D=kostForDig(),B=kostStopp();if(!D)return;const 
 /* Ett råd om dagen på Idag, i tur och ordning ur listorna. Det som redan är en kostvana hoppas över. Visas bara när hälsobesöket har gett råd. */
 function kostDagens(){const R=kostRek();if(!R.halsa.length)return null;const nu=vanorNu().map(x=>x.id),L=[...R.halsa,...R.mal].filter(x=>!nu.includes(x.v));return L.length?L[Math.floor(Date.parse(today()+'T12:00:00Z')/864e5)%L.length]:null}
 
+/* ---------- Veckans mat ----------
+   Fyra sorters mat att fylla veckan med. Ett tryck gäller i dag och är samma avbockning som kostvanorna (days.vanor), med samma mål per vecka.
+   Kosten och det man undviker styr vilka rader som visas. Raderna säger vad som är kvar, aldrig vad som missats. */
+const VM_NAMN={gront:'Grönt',fisk:'Fisk',omega:'Växtbaserat omega-3',baljvaxter:'Baljväxter',fullkorn:'Fullkorn'};
+const vmRader=()=>Object.keys(VM_NAMN).filter(id=>kostVana(VANA(id)).ok);
+/* Rätten som täcker mest av det som är kvar i veckan. */
+function vmIde(kvar){const B=kostStopp();let b=null,p=0;K_IDEER.forEach(i=>{if(i[3]!=='l'||!kostPassar(i[2],B))return;const n=kvar.filter(x=>i[4].split(' ').includes(x)).length;if(n>p){p=n;b=i}});return b?{t:kostOrd(b[0],B),d:b[1]}:null}
+function veckansMatHTML(){const R=vmRader();if(!R.length)return '';const kvar=R.filter(id=>vanaVecka(id)<VANA(id).mal),ej=kvar.filter(id=>!vanaGjord(id,today())),ide=ej.length?vmIde(ej):null;
+  return `<section class="card stack" data-veckansmat><div><h3>Veckans mat</h3><p class="small muted" style="margin:0">Tryck på det du har ätit i dag.</p></div>
+   <div>${R.map(id=>{const v=VANA(id),n=vanaVecka(id),on=vanaGjord(id,today());return `<div class="mvrad"><button class="vanabtn" type="button" data-vana="${id}" aria-pressed="${on}" aria-label="${tesc(VM_NAMN[id])}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><div class="grow"><strong>${tesc(VM_NAMN[id])}</strong><div class="mvp" aria-hidden="true">${[...Array(v.mal)].map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div><span class="small muted num">${n>=v.mal?'Klart':`${n} av ${v.mal} dagar`}</span></div>`}).join('')}</div>
+   ${kvar.length?ide?`<div class="kostrad"><span class="small muted">Passar bra härnäst</span><br><strong>${esc(ide.t)}</strong><div class="small muted">${esc(ide.d)}</div></div>`:'':'<p class="small" style="margin:0">Veckan är fylld. Resten är bonus.</p>'}</section>`}
 /* ---------- Måltidsidéer ---------- */
 /* Idéer som passar kosten. De som stämmer med någon av de valda vanorna kommer först. */
 function kostIdeer(mal){const B=kostStopp(),V=vanorNu().map(x=>x.id),D=kostForDig(),G=D&&D.omr.length?D.val.slice(0,4).map(x=>x.v):[],p=i=>i[4].split(' ').reduce((a,x)=>a+(V.includes(x)?2:0)+(G.includes(x)?1:0),0);
@@ -8727,6 +8867,7 @@ function viewKost(){const k=kostNu(),val=vanorVal(),nu=vanorNu(),chip=(d,v,t,on)
   return `<header class="top"><div><h1>Kost</h1></div></header><p class="dayline">Bocka av dina kostvanor och få råd om mat.</p>
   <div class="stack" data-kostsida>${tips?`<div class="note"><strong>FODMAP nämns i råden från din undersökning.</strong> Vill du att kostförslagen tar hänsyn till det?<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-kund="fodmap">Ja, lägg till</button><button class="btn ghost sm" type="button" data-ktipsnej>Nej tack</button></div></div>`:''}
    <section class="card stack" data-kostvanor><h3>${nu.length===1?'Dagens kostvana':'Dagens kostvanor'}</h3>${nu.length?vanaRader(nu):'<p class="small muted" style="margin:0">Välj en eller två små vanor att bocka av varje dag.</p>'}<div><button class="btn ghost sm" type="button" data-kostoppna="vanor">${nu.length?'Byt kostvanor':'Välj kostvanor'}</button></div></section>
+   ${veckansMatHTML()}
    ${kostRekHTML()}
    <section class="card stack" data-kostforslag><h3>${({f:'Idéer till frukosten',l:'Idéer till lunch och middag',m:'Idéer till mellanmålet'})[mal]}</h3>
     <div>${kostIdeer(mal).slice(0,3).map(i=>`<div class="hand"><strong>${esc(i.t)}</strong><div class="small muted">${esc(i.d)}</div></div>`).join('')}</div>
@@ -9377,6 +9518,13 @@ function bind(root){
   root.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{const s=runState;if(!s)return;const i=runPos(s.durs,runElapsed(s,Date.now())).i;s.adj[i]=Math.round(((+s.adj[i]||0)+ +b.dataset.adj)*10)/10;if(!s.adj[i])delete s.adj[i];runSave();renderRun()});
   root.querySelectorAll('[data-runclose]').forEach(b=>b.onclick=()=>{const s=runState;if(!s)return;if(s.startedAt==null){clearInterval(runT);runState=null;runSave();wakeSync();closeSheet();return}runFinish(Date.now())});
   root.querySelectorAll('[data-mob]').forEach(b=>b.onclick=()=>showMobility(b.dataset.mob));
+  root.querySelectorAll('[data-mobval]').forEach(b=>b.onclick=showMobVal);
+  root.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const [k,x]=b.dataset.mv.split(':');S.settings.mobVal={...mobValNu(),[k]:k==='m'?+x:x};markDirty('settings');showMobVal()});
+  root.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{const [k,x]=b.dataset.form.split(':');setDay(today(),{form:{...(day().form||{}),[k]:+x}})});
+  root.querySelectorAll('[data-formbort]').forEach(b=>b.onclick=()=>setDay(today(),{form:{nej:1}}));
+  root.querySelectorAll('[data-formom]').forEach(b=>b.onclick=()=>setDay(today(),{form:null}));
+  root.querySelectorAll('[data-formav]').forEach(b=>b.onclick=()=>{S.settings.dagsform=false;markDirty('settings');render();toast('Dagsform är avstängd. Den finns under Inställningar → Träning och schema')});
+  bindLopp(root);
   root.querySelectorAll('[data-mobplay]').forEach(b=>b.onclick=()=>{const s=mobState;audioInit();if(s.run&&s.end)s.left=Math.max(0,Math.ceil((s.end-Date.now())/1000));s.run=!s.run;clearInterval(s.t);if(s.run)mobGo();b.textContent=s.run?'Pausa':'Starta'});
   root.querySelectorAll('[data-mobgo]').forEach(b=>b.onclick=()=>{const s=mobState;if(!s)return;const j=+b.dataset.mobgo;clearInterval(s.t);s.run=false;s.tr=false;s.half=false;s.i=j;s.left=s.m.items[j][1];renderMob();try{document.querySelector('.sheet')&&(document.querySelector('.sheet').scrollTop=0)}catch(e){}});
   root.querySelectorAll('[data-mobskip]').forEach(b=>b.onclick=()=>{const run=mobState.run;clearInterval(mobState.t);mobNext(!run);if(mobState&&run){mobState.run=true;mobGo();const pb=document.querySelector('[data-mobplay]');if(pb)pb.textContent='Pausa'}});
