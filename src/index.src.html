@@ -273,7 +273,8 @@ input[type=email],input[type=password]{background:var(--bg);border:1px solid var
 .sugg.up{background:var(--accent-soft)}
 .rek{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--spot);color:var(--on-spot);font-size:14px}.rek .dl{color:inherit}
 .manbild img{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:24px}.manbild{min-height:200px}
-.skivor{margin-top:8px}.skivor>summary{font-size:14px;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.skivor{margin-top:12px}.skivor>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}.skivor>summary::-webkit-details-marker{display:none}.skivor>summary::after{content:"▾";color:var(--muted);font-size:14px}.skivor[open]>summary::after{content:"▴"}
+.skivor>summary .grow{min-width:0;flex:1}.sknu{display:block;font-size:17px;color:var(--ink)}.sknu strong{margin-right:4px}.sknara{display:block}.skivor>summary .skbar{margin-right:8px}.skivor>.stack{margin-top:8px}
 .skrad{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;min-height:48px}
 .skbar{display:inline-flex;align-items:center;gap:2px;padding-left:12px;position:relative;min-height:44px}.skbar::before{content:"";position:absolute;left:0;right:-8px;height:6px;border-radius:3px;background:var(--muted);opacity:.5}
 .skbar i{position:relative;width:9px;border-radius:3px;height:44px;background:var(--k-r)}.skbar .sk20{background:var(--k-m);height:42px}.skbar .sk15{background:var(--k-d);height:36px}.skbar .sk10{background:var(--k-s);height:30px}.skbar .sk5{background:var(--c-o);height:24px}.skbar .sk2_5{background:var(--c-o);height:18px;width:7px}.skbar .sk1_25{background:var(--c-o);height:14px;width:6px}
@@ -384,7 +385,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],input[ty
 .tab[aria-current="page"]::before{background:var(--spot)}
 .sheet{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;max-width:100vw;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10;display:none}
 .sheet.open{display:block}
-.sheet .app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.sheet .app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}.sheet .app:has([data-rek]){padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:11;display:flex;justify-content:center}
 .sticky .in{display:flex;gap:8px;width:100%;max-width:608px}
 .sticky .in .btn{flex:1}.sticky .btn:disabled{opacity:.4}
@@ -6856,7 +6857,7 @@ function exerciseHTML(e,i,mode,noTempo){
      if(isAdded(e)&&mode==='run')return `<div class="exacts addacts"><button class="btn ghost sm" type="button" data-addset="${i}">+ Set</button><button class="btn ghost sm" type="button" data-addrm="${i}">Ta bort</button><span class="pill">Tillagd</span></div>`;
      const once=(e[10]&&e[10].once)||[];
      return `<div class="exacts">${orig.filter(o=>!once.includes(o)).map(o=>`<button class="linkbtn small muted" type="button" data-unavoid="${esc(o)}">Ångra byte (${tesc(o)})</button>`).join(' ')}${(x=>x?`<details class="exmer"><summary>Ändra övningen</summary>${x}</details>`:'')(parts.filter(p=>!orig.includes(p)).map(p=>`<button class="linkbtn small muted" type="button" data-once="${esc(p)}">${parts.length>1?'Byt '+esc(p)+' bara idag':'Byt bara idag'}</button> <button class="linkbtn small muted" type="button" data-avoid="${esc(p)}">${parts.length>1?'Undvik '+esc(p)+' framöver':'Undvik framöver'}</button>${arKand(p)?'':` <button class="linkbtn small muted" type="button" data-figval="${esc(p)}">${parts.length>1?'Välj figur till '+esc(p):'Fel figur?'}</button>`}${mode==='run'&&active&&activeW().p==='GEN'&&!activeW().fast?` <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|1" aria-pressed="${exPrefOf(p)>0}">${exPrefOf(p)>0?'✓ Mer av den här':'Mer av den här'}</button> <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|-1" aria-pressed="${exPrefOf(p)<0}">${exPrefOf(p)<0?'✓ Mindre av den här':'Mindre av den här'}</button>`:''}`).join(' '))}</div>`})()}
-   </div></div>${rows}${mode==='run'?(L=>`<div data-rek="${i}" data-topp="${Math.max(0,...L.map(x=>x.kg))}" role="status">${rekInre(L)}</div>`)(rekNu(i))+(noKg?'':skivHTML(i,PN))+exNoteHTML(name):''}</div>`;
+   </div></div>${mode==='run'&&!noKg?skivHTML(i,PN):''}${rows}${mode==='run'?(L=>`<div data-rek="${i}" data-topp="${Math.max(0,...L.map(x=>x.kg))}" role="status">${rekInre(L)}</div>`)(rekNu(i))+exNoteHTML(name):''}</div>`;
 }
 /* ---------- 3.1 Anteckningar: per övning (ex[].note) och per pass (log.note), högst 200 tecken. Nya fält. ---------- */
 const NOTE_MAX=200;
@@ -6937,21 +6938,24 @@ function skivRakna(kg,stang,finns){if(!(kg>=stang))return null;const M=Math.min(
   for(let m=1;m<=M;m++){n[m]=Infinity;U.forEach((u,j)=>{if(u<=m&&n[m-u]+1<n[m]){n[m]=n[m-u]+1;v[m]=j}})}
   let m=M;while(m>0&&n[m]===Infinity)m--;const L=[];for(let k=m;k>0;k-=U[v[k]])L.push(finns[v[k]]);L.sort((a,b)=>b-a);return {L,kg:r2(stang+m/2)}}
 const skivOpp=new Set();let skivVal=false;
-const skivHTML=(i,P)=>P.map((n,k)=>medStang(n)?`<details class="skivor" data-skiv="${i}:${k}" ${skivOpp.has(n)?'open':''}><summary><span>Skivor på stången</span>${P.length>1?' · '+esc(exNamn(n)):''}</summary><div class="stack" style="gap:8px"></div></details>`:'').join('');
+const skivHTML=(i,P)=>P.map((n,k)=>medStang(n)?`<details class="skivor" data-skiv="${i}:${k}" ${skivOpp.has(n)?'open':''}><summary><span class="grow"><span class="small muted"><span>Skivor på stången</span>${P.length>1?' · '+esc(exNamn(n)):''} · <span data-skstang></span></span><span class="sknu" data-sknu></span></span><span data-skfig></span></summary><div class="stack" style="gap:8px"></div></details>`:'').join('');
 const skivBild=L=>`<span class="skbar" aria-hidden="true">${L.map(x=>`<i class="sk${String(x).replace('.','_')}"></i>`).join('')}</span>`;
-function skivUpd(el){if(!el||!el.open||!active)return;const [i,k]=el.dataset.skiv.split(':').map(Number),e=activeRow(i);if(!e)return;const P=supParts(e),n=P[k],st=stangKg(n),F=skivFinns();
+/* Raden ovanför seten visar skivorna för nästa set utan tryck. Öppnad visar den alla vikter i övningen och valen för stång och skivor. */
+function skivUpd(el){if(!el||!active)return;const [i,k]=el.dataset.skiv.split(':').map(Number),e=activeRow(i);if(!e)return;const P=supParts(e),n=P[k],st=stangKg(n),F=skivFinns();
   const inp=[...document.querySelectorAll('#sheetBody '+(P.length>1?`[data-skg^="${i}:"]`:`:is([data-kg^="${i}:"],[data-dkg^="${i}:"])`))].filter(x=>P.length<2||+x.dataset.skg.split(':')[2]===k);
-  const V=[...new Set(inp.map(x=>kgNum(x.value||x.placeholder)).filter(x=>x>0))].slice(0,6),sig=[V,st,F].join('|');
+  const vikt=x=>kgNum(x.value||x.placeholder),klar=x=>{const j=+(x.dataset.kg||x.dataset.dkg||x.dataset.skg).split(':')[1];return !!(active.sets[i][j]||[])[2]};
+  const M=inp.filter(x=>vikt(x)>0),nu=M.length?vikt(M.find(x=>!klar(x))||M[M.length-1]):0,V=[...new Set(M.map(vikt))].slice(0,6),sig=[nu,V,st,F].join('|');
   /* Ritas bara om när något har ändrats, annars försvinner ett tryck på en knapp när fältet lämnas. */
-  if(el.dataset.sig===sig)return;el.dataset.sig=sig;
-  el.querySelector('.stack').innerHTML=(V.length?V.map(kg=>{const x=skivRakna(kg,st,F),d=v=>decStr(r2(v));
-     return `<div class="skrad"><strong class="num">${d(kg)} kg</strong>${!x?`<span class="small">Lättare än stången</span>`:`<div>${x.L.length?`<span class="num">${x.L.map(d).join(' + ')}</span> <span class="small muted">per sida</span>`:'<span class="small">Bara stången</span>'}${x.kg!==r2(kg)?`<div class="small muted">Närmast går ${d(x.kg)} kg</div>`:''}</div>${skivBild(x.L)}`}</div>`}).join(''):'<div class="small muted">Skriv en vikt så visas skivorna här.</div>')
+  if(el.dataset.sig===sig)return;el.dataset.sig=sig;const d=v=>decStr(r2(v)),x0=nu?skivRakna(nu,st,F):null;
+  const text=(kg,x)=>!x?'Lättare än stången':(x.L.length?`${x.L.map(d).join(' + ')} <span class="small">per sida</span>`:'Bara stången')+(x.kg!==r2(kg)?`<span class="small muted sknara">Närmast går ${d(x.kg)} kg</span>`:'');
+  el.querySelector('[data-skstang]').textContent=`${st} kg stång`;el.querySelector('[data-sknu]').innerHTML=nu?`<strong class="num">${d(nu)} kg</strong> <span class="num">${text(nu,x0)}</span>`:'Skriv en vikt så visas de här';el.querySelector('[data-skfig]').innerHTML=x0&&x0.L.length?skivBild(x0.L):'';
+  el.querySelector('.stack').innerHTML=(V.length>1?V.map(kg=>{const x=skivRakna(kg,st,F);return `<div class="skrad"><strong class="num">${d(kg)} kg</strong><div class="num">${text(kg,x)}</div>${x&&x.L.length?skivBild(x.L):''}</div>`}).join(''):'')
    +`<details class="flerval" ${skivVal?'open':''}><summary>Ändra stång och skivor</summary><div class="stack" style="gap:8px"><div class="setfield"><div class="lab small">Stången väger</div><div class="chips wrap" role="group">${STANGER.map(x=>`<button class="chip" type="button" data-stang="${x}" aria-pressed="${x===st}">${x} kg</button>`).join('')}</div></div>
    <div class="setfield"><div class="lab small">Skivor som finns</div><div class="chips wrap" role="group">${SKIVOR.map(x=>`<button class="chip" type="button" data-skivval="${x}" aria-pressed="${F.includes(x)}">${decStr(x)}</button>`).join('')}</div></div><div class="small muted">Vikten du skriver räknas med stången.</div></div></details>`;
   el.querySelector('details').addEventListener('toggle',e=>{skivVal=e.target.open});
   el.querySelectorAll('[data-stang]').forEach(b=>b.onclick=()=>{S.settings.stang={...(S.settings.stang||{}),[n]:+b.dataset.stang};markDirty('settings');skivUpd(el)});
   el.querySelectorAll('[data-skivval]').forEach(b=>b.onclick=()=>{const x=+b.dataset.skivval,N=F.includes(x)?F.filter(y=>y!==x):SKIVOR.filter(y=>y===x||F.includes(y));if(!N.length)return;S.settings.skivor=N;markDirty('settings');document.querySelectorAll('[data-skiv]').forEach(skivUpd)})}
-document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches||!el.matches('[data-skiv]')||!active)return;const [i,k]=el.dataset.skiv.split(':').map(Number),e2=activeRow(i),n=e2&&supParts(e2)[k];if(!n)return;el.open?skivOpp.add(n):skivOpp.delete(n);skivUpd(el)},true);
+document.addEventListener('toggle',e=>{const el=e.target;if(!el||!el.matches||!el.matches('[data-skiv]')||!active)return;const [i,k]=el.dataset.skiv.split(':').map(Number),e2=activeRow(i),n=e2&&supParts(e2)[k];if(!n)return;el.open?skivOpp.add(n):skivOpp.delete(n)},true);
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(active&&t&&t.matches&&t.matches('.sets [data-kg],.sets [data-dkg],.sets [data-skg]')){const i=(t.dataset.kg||t.dataset.dkg||t.dataset.skg).split(':')[0];document.querySelectorAll(`[data-skiv^="${i}:"]`).forEach(skivUpd)}}));
 function rekUpd(i,saga){const el=document.querySelector(`#sheetBody [data-rek="${i}"]`);if(!el||!active)return;const f=+el.dataset.topp||0,L=rekNu(i),t=Math.max(0,...L.map(x=>x.kg));
   el.dataset.topp=t;el.innerHTML=rekInre(L);if(saga&&t>f){const x=L.find(x=>x.kg===t);toast(`Nytt rekord: ${exNamn(x.n)} ${fmtNum(x.kg,1)} kg`)}}
@@ -6975,7 +6979,7 @@ function toggleSet(b){const [i,j]=b.dataset.ok.split(':').map(Number);const s=ac
     b.setAttribute('aria-pressed',s[2]);b.textContent=s[2]?'✓':'';
     const row=b.parentElement;const kgI=row.querySelector(`[data-kg="${i}:${j}"]`);if(kgI)kgI.value=String(s[0]).replace('.',',');const rpI=row.querySelector(`[data-rp="${i}:${j}"]`);if(rpI)rpI.value=s[1];
     const all=active.sets.flat();$('#sheetBody .date').textContent=`${all.filter(x=>x[2]).length}/${all.length} set klara`;
-    if(s[2]){audioInit();startRest(restFor(activeRow(i)))}rekUpd(i,s[2]);document.querySelectorAll(`[data-skiv^="${i}:"]`).forEach(skivUpd)}
+    if(s[2]){audioInit();startRest(restFor(activeRow(i)));vilaFri(i)}rekUpd(i,s[2]);document.querySelectorAll(`[data-skiv^="${i}:"]`).forEach(skivUpd)}
 /* Tryck på ✓ på iPhone: om ett fält har fokus stängs tangentbordet vid trycket, sidan flyttar sig och klicket hamnar på
    knappen under. Därför: pointerdown (utan att flytta fokus) + pekarfångst, och setet växlas på pointerup för just den knappen.
    Scrollpositionen låses medan tangentbordet stängs (visualViewport, max 400 ms). */
@@ -7205,6 +7209,9 @@ let restT=null,restLeft=0,restEnd=0;
 function startRest(sec){restEnd=Date.now()+sec*1000;$('#restTimer').classList.add('on');toastPos();clearInterval(restT);restT=setInterval(tickRest,250);tickRest()}
 function tickRest(){if(!restEnd)return;restLeft=Math.max(0,Math.ceil((restEnd-Date.now())/1000));$('#restLeft').textContent=mmss(restLeft);
   if(restLeft<=0){stopRest();signal('rest');toast('Vilan är slut')}}
+/* Vilotimern får inte ligga över nästa set i övningen: vyn rullas då upp precis så mycket som behövs. */
+function vilaFri(i){try{const j=(active.sets[i]||[]).findIndex(x=>!x[2]),el=j>=0&&document.querySelector(`#sheetBody [data-ok="${i}:${j}"]`),t=$('#restTimer');if(!el||!t.classList.contains('on'))return;
+  const d=el.getBoundingClientRect().bottom-t.getBoundingClientRect().top+12;if(d>0)$('#sheet').scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}}
 function stopRest(){clearInterval(restT);restEnd=0;$('#restTimer').classList.remove('on')}
 function nudgeRest(d){if(!restEnd)return;restEnd=Math.max(Date.now(),restEnd+d*1000);tickRest()}
 $('#restAdd').addEventListener('click',()=>nudgeRest(15));
@@ -7662,6 +7669,7 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
  ['2026-12-31',[
+  'Skivorna på stången syns direkt ovanför seten, och vilotimern täcker inte nästa set.',
   'Bytt dagens pass? Byt tillbaka direkt på Idag, så blir veckan som den var.',
   'Lägg in veckans pass i din egen kalender: Apple, Google eller Outlook. Finns på Plan.',
   'Dagsform är en liten rad i dagens pass, så att Starta passet syns direkt.',
@@ -8590,7 +8598,7 @@ const PT_GUIDE={
  dagsform:['Dagsform','”Dagsform” är en liten rad i dagens pass på Idag, under ”Starta passet”. Tryck på den för två snabba frågor, ”Hur har du sovit?” och ”Hur känns kroppen?”. Appen väger ihop svaren med de senaste passen och ger ett kort råd. Med ”Gör passet lättare” blir dagens pass lättare, annars ändras inget. ”Hoppa över i dag” gömmer frågan den dagen och ”Stäng av Dagsform” tar bort den helt. Den slås på igen under Inställningar, ”Träning och schema”, ”Fråga om dagsformen”. Svaren skickas aldrig till AI-tjänsten.',()=>ptDel('df')],
  lopp:['Mål','Träna mot ett lopp: under Inställningar, ”Mål”, ”Löpning”, trycker man på ”Träna mot ett lopp” och väljer sträcka och datum. Planen växer lugnt, passen blir kortare före loppet och är lugna veckan efter. Styrkan har färre set för benen veckan före och de två dagarna efter loppet är vila. Vill man ändå träna trycker man på ”Kör som vanligt”. Loppet syns vid löppasset på Idag och på Plan, och där trycker man på ”Ändra” för att byta eller ta bort det. På loppdagen finns ”Logga loppet” på Idag. Det går inte att välja förrän man klarar runt 5 km.',()=>ptDel('g')],
  rost:['Språk, utseende och ljud','Röst under löppasset: i löptimern trycker man på ”Röst av” så ändras den till ”Röst på”. Rösten säger vad varje del är, vad som kommer tio sekunder före bytet, när halva passet är klart och hur många minuter som är kvar. Den slås också på under Inställningar, ”Språk, utseende och ljud”, ”Röst under löppasset”. Appen måste vara öppen med skärmen tänd.',()=>ptDel('lj')],
- skivor:['Idag','Skivor på stången: i ett styrkepass, under seten i övningar med skivstång, öppnar man ”Skivor på stången”. Där står vilka skivor som ska på varje sida för varje vikt. Under ”Ändra stång och skivor” väljer man vad stången väger (20, 15 eller 10 kg) och vilka skivor som finns. Vikten räknas med stången.',ptSida('idag')],
+ skivor:['Idag','Skivor på stången: i ett styrkepass, ovanför seten i övningar med skivstång, står ”Skivor på stången” med vilka skivor som ska på varje sida i nästa set. Tryck på raden för att se alla vikter. Under ”Ändra stång och skivor” väljer man vad stången väger (20, 15 eller 10 kg) och vilka skivor som finns. Vikten räknas med stången.',ptSida('idag')],
  golv:['Idag','En hel dag: om vardagsrörelsen har stor del av appen krävs lite rörelse (promenad, stegmålet eller hälften av pauserna) och lite rörlighet (en rutin eller två lugna pauser). Annars räcker ett styrkepass eller löppass, och andra dagar en promenad, stegmålet, lite rörlighet eller två rörelsepauser. En vecka är godkänd när tillräckligt många dagar är hela. Antalet ställs in under Inställningar, ”Träning och schema”, ”Vardagsrörelse”, ”Fler val”. Missade dagar tar aldrig bort något.',ptSida('idag')],
  kost:['Kost','Sidan Kost har ”Dagens kostvanor”, en eller två små vanor att bocka av, och kostråd utifrån målen. Med ”Gör till kostvana” blir ett råd en vana. ”Veckans mat” visar hur många dagar man ätit grönt, fisk, baljväxter och fullkorn. Man trycker på det man ätit i dag och får en idé på en rätt som passar härnäst. Längre ner finns måltidsidéer och en ruta för vikten, som räknar ut protein i gram. Under ”Det jag äter och undviker” väljer man till exempel vegetariskt, gluten eller laktos, och då anpassas råden och idéerna. Appen har ingen matdagbok och räknar inte kalorier.',ptSida('kost')],
  plan:['Schema','Sidan Plan, ”Schema”, visar veckan dag för dag. Tryck på en kommande dag för att byta till styrka, löpning eller rörlighet just den dagen. Pilarna bläddrar mellan veckor. Under veckan står nästa pass och planen för styrka, löpning och rörlighet. Missar man ett pass väntar det kvar och resten flyttas fram. Hur många pass det är i veckan ändras under Inställningar, ”Träning och schema”, ”Styrka” och ”Löpning”, eller genom att skriva till PT:n vilka dagar man vill träna.',ptPlan('plan')],
@@ -9614,7 +9622,7 @@ function bindHalsa(root){const on=(sel,fn,ev='onclick')=>root.querySelectorAll(s
     try{await halsaSpara(h=>{h.us=h.us.filter(u=>u.id!==b.dataset.hbort);if(!h.us.length)h.plan=null})}catch(e){toast('Kunde inte ta bort – försök igen');return}closeSheet();toast('Undersökningen är borttagen')})}
 
 function bind(root){
-  rpFitAll(root);bindRunProfile(root);bindWake(root);
+  rpFitAll(root);bindRunProfile(root);bindWake(root);root.querySelectorAll('[data-skiv]').forEach(skivUpd);
   root.querySelectorAll('[data-govecka]').forEach(b=>b.onclick=()=>{weekOff=0;passTab='plan';go('vecka')});
   root.querySelectorAll('[data-uppllista]').forEach(b=>b.onclick=showUppl);
   root.querySelectorAll('[data-upplvalj]').forEach(b=>b.onclick=()=>{const id=b.dataset.upplvalj;upplByt(()=>upplValj(id),`${UPPL[id].n} är ditt upplägg nu`)});

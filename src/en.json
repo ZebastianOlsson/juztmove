@@ -4082,7 +4082,6 @@
 "per sida": "per side",
 "Bara stången": "Just the bar",
 "Närmast går {0} kg": "Closest possible is {0} kg",
-"Skriv en vikt så visas skivorna här.": "Enter a weight and the plates show here.",
 "Stången väger": "The bar weighs",
 "Skivor som finns": "Available plates",
 "Vikten du skriver räknas med stången.": "The weight you enter includes the bar.",
@@ -4107,12 +4106,15 @@
 "Månaden i korthet: en bild på Framsteg med månadens träning, att spara eller dela.": "Your month in short: an image under Progress with the month’s training, to save or share.",
 "Röst under löppasset: i löptimern trycker man på ”Röst av” så ändras den till ”Röst på”. Rösten säger vad varje del är, vad som kommer tio sekunder före bytet, när halva passet är klart och hur många minuter som är kvar. Den slås också på under Inställningar, ”Språk, utseende och ljud”, ”Röst under löppasset”. Appen måste vara öppen med skärmen tänd.": "Voice during runs: in the run timer, tap “Voice off” and it changes to “Voice on”. The voice says what each part is, what is coming ten seconds before the change, when half the session is done and how many minutes are left. You can also turn it on under Settings, “Language, appearance and sound”, “Voice during runs”. The app must be open with the screen on.",
 "Månaden i korthet: på sidan Framsteg trycker man på ”Visa bilden” och får en bild med månadens pass, tid, kilometer, lyft vikt och rekord. ”Spara eller dela” sparar den eller skickar den till någon. Kroppsvikt, mat och hälsovärden är aldrig med.": "Your month in short: on the Progress page, tap “Show the image” to get an image with the month’s sessions, time, kilometres, weight lifted and records. “Save or share” saves it or sends it to someone. Body weight, food and health values are never included.",
-"Skivor på stången: i ett styrkepass, under seten i övningar med skivstång, öppnar man ”Skivor på stången”. Där står vilka skivor som ska på varje sida för varje vikt. Under ”Ändra stång och skivor” väljer man vad stången väger (20, 15 eller 10 kg) och vilka skivor som finns. Vikten räknas med stången.": "Plates on the bar: in a strength session, below the sets of barbell exercises, open “Plates on the bar”. It shows which plates go on each side for each weight. Under “Change bar and plates” you choose what the bar weighs (20, 15 or 10 kg) and which plates are available. The weight includes the bar.",
 "Ändra stång och skivor": "Change bar and plates",
 "löpning@@MAN_KM": "running",
 "löppass@@MAN_ETT": "run",
 "löppass@@MAN_FLER": "runs",
-"Skivor på stången": "Plates on the bar"
+"Skivor på stången": "Plates on the bar",
+"Skivor på stången: i ett styrkepass, ovanför seten i övningar med skivstång, står ”Skivor på stången” med vilka skivor som ska på varje sida i nästa set. Tryck på raden för att se alla vikter. Under ”Ändra stång och skivor” väljer man vad stången väger (20, 15 eller 10 kg) och vilka skivor som finns. Vikten räknas med stången.": "Plates on the bar: in a strength session, above the sets of barbell exercises, “Plates on the bar” shows which plates go on each side for your next set. Tap the row to see all weights. Under “Change bar and plates” you choose what the bar weighs (20, 15 or 10 kg) and which plates are available. The weight includes the bar.",
+"Skriv en vikt så visas de här": "Enter a weight to see them here",
+"Skivorna på stången syns direkt ovanför seten, och vilotimern täcker inte nästa set.": "The plates on the bar show right above your sets, and the rest timer no longer covers your next set.",
+"{0} kg stång": "{0} kg bar"
 },
 "data": {
 "Många reps": "High reps",

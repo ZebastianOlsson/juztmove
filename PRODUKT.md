@@ -133,7 +133,7 @@ Gäller allt som byggs med AI framöver.
 - Telefonens egen uppläsning, avstängd tills man slår på den i timern eller i Inställningar (`settings.runRost`). Inget skickas någonstans. Säger varje del när den börjar, nästa del tio sekunder före bytet, när halva passet är klart och minuterna som är kvar var femte minut. Aldrig prat däremellan. Ute sägs tempot bara i de hårda delarna.
 
 ### Skivor på stången
-- Visas hopfällt under seten i övningar med skivstång. Vikten räknas med stången, 20 kg om inget annat är valt. Stångens vikt sparas per övning (`settings.stang`), skivorna som finns gäller alla (`settings.skivor`). Går vikten inte att få ihop visas närmaste vikt under.
+- Visas ovanför seten i övningar med skivstång, med skivorna för nästa set utan tryck och vikten på stången som räknas (förval 20 kg). Raden öppnas för alla vikter och för att välja stång och skivor. Vilotimern får aldrig ligga över nästa set, vyn rullas då upp. Vikten räknas med stången, 20 kg om inget annat är valt. Stångens vikt sparas per övning (`settings.stang`), skivorna som finns gäller alla (`settings.skivor`). Går vikten inte att få ihop visas närmaste vikt under.
 
 ### Månaden i korthet
 - En bild som ritas på telefonen och bara sparas eller delas av användaren själv. Innehåller pass, tid, kilometer, lyft vikt och rekord. Aldrig namn, kroppsvikt, mat, besvär, hälsovärden eller anteckningar, och inget om dagar utan träning.
