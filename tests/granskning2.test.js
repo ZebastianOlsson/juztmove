@@ -58,6 +58,13 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
       ok(R.n > 0 && E === R.n && /DTSTART:\d{8}T063000\r\n/.test(R.t) && /TRIGGER:-PT30M/.test(R.t) && R.t.startsWith('BEGIN:VCALENDAR\r\n') && R.t.endsWith('END:VCALENDAR\r\n'), `${l}: kalenderfilen har ${E} pass med tid och påminnelse`); ok(R.t.split('\r\n').every(r => Buffer.byteLength(r) <= 75), `${l}: raderna är högst 75 byte`); ok(!en || !/[åäö]/.test(R.t), `${l}: rätt språk i filen`);
       await p.evaluate(() => showKal()); ok(await p.isVisible('[data-kaltid]'), `${l}: sidan öppnas`); await bild(p, `kalender-${l}`); await p.click('[data-kalpam=""]'); ok(!/VALARM/.test(await p.evaluate(() => kalFil())), `${l}: utan påminnelse`);
       const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-kalklar]')]); ok(dl.suggestedFilename() === 'juztmove.ics', `${l}: filen laddas ner på dator`);
+      await p.evaluate(() => { window.__o = []; showKal(); document.addEventListener('click', e => { const a = e.target.closest('[data-kallagg]'); if (a) { e.preventDefault(); __o.push(a.href) } }) });
+      ok(await p.getAttribute('[data-kalapp=""]', 'aria-pressed') === 'true', `${l}: Apple eller filen är förvald`);
+      for (const [app, re, tid] of [['google', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=[^&]+&dates=\d{8}T071500\/\d{8}T\d{6}&ctz=/, '07:15'], ['outlook', /^https:\/\/outlook\.live\.com\/calendar\/0\/deeplink\/compose\?.*startdt=\d{4}-\d\d-\d\dT08%3A20%3A00&enddt=[^&]+&subject=[^&]+$/, '08:20']]) {
+        await p.click(`[data-kalapp="${app}"]`); await bild(p, `kalender-${app}-${l}`); ok(await p.locator('[data-kallagg]').count() === R.n && !await p.$('[data-kalpam]') && !await p.$('[data-kalklar]'), `${l}: ${app} har en knapp per pass och ingen egen påminnelse`);
+        await p.fill('[data-kaltid]', tid); await p.locator('[data-kaltid]').dispatchEvent('change'); await p.locator('[data-kallagg]').first().click();
+        const u = await p.evaluate(() => __o.pop()); ok(re.test(u), `${l}: ${app} får rätt pass och den nya tiden ${u}`); ok(await p.locator('[data-kallagg]').first().textContent() === (en ? 'Opened' : 'Öppnad'), `${l}: ${app} visar vilka som är öppnade`) }
+      ok(await p.evaluate(() => { S.settings.kal.app = 'okänd'; return kalNu().app === '' }), `${l}: okänt val blir förval`); await p.evaluate(() => closeSheet());
     }))
   ]);
   await browser.close(); srv.close(); const fel = out.filter(x => !x[0]); fel.forEach(x => console.log('FEL', x[1])); console.log(`${out.length - fel.length}/${out.length} OK`); process.exit(fel.length ? 1 : 0);

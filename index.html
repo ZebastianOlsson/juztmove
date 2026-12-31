@@ -636,7 +636,7 @@ h1{font-size:calc(42px*var(--ts));letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='039dcbbae3';
+const BUILD='public', VERSION='ad31f6509c';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -5299,28 +5299,35 @@ function showDayPlan(k){const dt=new Date(k+'T12:00:00'),cur=plannedFor(dt),base
     <button class="opt" type="button" data-dayset="${k}|reset" ${chg?'':'disabled'}><strong>${EN?`Restore`:`Återställ`}</strong><span class="small muted">${chg?(EN?"Back to the schedule":'Tillbaka till schemat')+(({s:(EN?" (strength)":' (styrka)'),r:(EN?" (running)":' (löpning)'),m:(EN?" (mobility)":' (rörlighet)')})[base]||''):(EN?"The day already follows the schedule":'Dagen följer redan schemat')}</span></button></div>
     <p class="small muted" style="margin:0">${EN?`The change only applies to this day.`:`Ändringen gäller bara den här dagen.`}</p>${off>=0&&off<=13?`<div><button class="btn ghost" type="button" data-peek="${off}">${EN?`Show what’s planned`:`Visa dagens innehåll`}</button></div>`:''}</div>`)}
 /* ---------- Passen i telefonens kalender ----------
-   En kalenderfil (ics) med de kommande sju dagarnas styrke- och löppass, med påminnelse. settings.kal = {tid:'HH:MM', pam: minuter före eller ''}.
+   En kalenderfil (ics) med de kommande sju dagarnas styrke- och löppass, med påminnelse. settings.kal = {tid:'HH:MM', pam: minuter före eller '', app: '' (Apple, alla på en gång), 'google' eller 'outlook' (en färdigifylld länk per pass, deras egen påminnelse gäller)}.
    iPhone öppnar bara kalenderfiler från en riktig adress: sidan lägger filen i cachen och sw.js svarar med den på kalender.ics. Annars laddas den ner.
    Visas bara för utvecklarkontot tills den är provad på en riktig iPhone (KAL_ALLA). */
 const KAL_ALLA=false,kalPa=()=>KAL_ALLA||utvJa();
 const KAL_PAM=[['',(EN?"None":'Ingen')],[30,(EN?"30 min before":'30 min före')],[60,(EN?"1 hour before":'1 timme före')],[720,(EN?"12 hours before":'12 timmar före')]];
 function kalPass(){const CP=comingPass(),U=[];for(let o=0;o<7;o++){const dt=addDays(new Date(),o),k=dkey(dt);if(o===0&&logsOn(k).some(isPass))continue;const a=aheadInfo(o);if(a.typ!=='s'&&a.typ!=='r')continue;
     const c=CP.find(y=>y.o===o&&y.t===a.typ),namn=a.typ==='s'?(a.w?wTitle(a.w):tx(a.focus||(EN?"Strength session":'Styrkepass'))):(c&&c.namn)||(a.r?a.r.t:tx((EN?"Run":'Löppass')));U.push({k,typ:a.typ,namn,min:a.typ==='s'?(a.w?estMinutes(a.w):+S.settings.minutes||45):a.r?a.r.min:30})}return U}
-const kalNu=()=>({tid:/^\d\d:\d\d$/.test((S.settings.kal||{}).tid||'')?S.settings.kal.tid:'17:00',pam:(S.settings.kal||{}).pam??60});
+const kalNu=()=>({tid:/^\d\d:\d\d$/.test((S.settings.kal||{}).tid||'')?S.settings.kal.tid:'17:00',pam:(S.settings.kal||{}).pam??60,app:KAL_APP.some(a=>a[0]===(S.settings.kal||{}).app)?S.settings.kal.app:''});
+const KAL_APP=[['',(EN?"Apple Calendar":'Apple Kalender')],['google',(EN?"Google Calendar":'Google Kalender')],['outlook',(EN?"Outlook":'Outlook')]],kalOppnad=new Set();
+const kalTitel=x=>({s:tx((EN?"Strength":'Styrka')),r:tx((EN?"Running":'Löpning'))})[x.typ]+': '+x.namn;
+/* Tiderna är lokala, utan Z, så att kalendern läser dem i användarens egen tidszon. */
+function kalLank(x){const {tid,app}=kalNu(),z=n=>String(n).padStart(2,'0'),s=new Date(`${x.k}T${tid}:00`),D=d=>`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:00`,a=D(s),b=D(new Date(s.getTime()+x.min*6e4));
+  if(app==='outlook')return 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&startdt='+encodeURIComponent(a)+'&enddt='+encodeURIComponent(b)+'&subject='+encodeURIComponent(kalTitel(x));
+  const k=t=>t.replace(/[-:]/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(kalTitel(x))+'&dates='+k(a)+'/'+k(b)+'&ctz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Stockholm')}
 const kalKort=()=>kalPa()&&!pauseNow()&&kalPass().length?`<section class="card row between" data-kalkort><div class="grow"><h3>${EN?`Sessions in your calendar`:`Passen i din kalender`}</h3><div class="small muted">${EN?`Get a reminder when it is time.`:`Få en påminnelse när det är dags.`}</div></div><button class="btn sm" type="button" data-kal>${EN?`Add sessions`:`Lägg in passen`}</button></section>`:'';
-function showKal(){const L=kalPass(),n=kalNu();
+function showKal(){const L=kalPass(),n=kalNu(),app=(KAL_APP.find(a=>a[0]===n.app)||KAL_APP[0])[1];
   openSheet(`<header class="top"><div><div class="date">${EN?`Plan`:`Plan`}</div><h1>${EN?`Sessions in your calendar`:`Passen i din kalender`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
-   <div class="stack"><section class="card stack big44"><label class="f">${EN?`When do you want to train?`:`När vill du träna?`}<input type="time" data-kaltid value="${n.tid}"></label>
-    <div class="setfield"><div class="lab">${EN?`Reminder`:`Påminnelse`}</div><div class="chips wrap">${KAL_PAM.map(([v,t])=>`<button class="chip" type="button" data-kalpam="${v}" aria-pressed="${String(n.pam)===String(v)}">${tesc(t)}</button>`).join('')}</div></div></section>
-    <section class="card stack"><h3>${EN?`This will be added`:`Det här läggs in`}</h3><div class="list">${L.map(x=>`<div class="li" style="cursor:default"><span class="dot ${x.typ}" style="margin-top:6px"></span><div class="grow"><strong class="cap">${tesc(new Date(x.k+'T12:00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'short'}))}</strong><div class="small muted num">${EN?`${tesc(x.namn)} · about ${x.min} min`:`${tesc(x.namn)} · ca ${x.min} min`}</div></div></div>`).join('')}</div>
+   <div class="stack"><section class="card stack big44"><div class="setfield"><div class="lab">${EN?`Which calendar do you use?`:`Vilken kalender använder du?`}</div><div class="chips wrap">${KAL_APP.map(([v,t])=>`<button class="chip" type="button" data-kalapp="${v}" aria-pressed="${n.app===v}">${tesc(v||arIphone()?t:(EN?"Calendar file":'Kalenderfil'))}</button>`).join('')}</div></div>
+    <label class="f">${EN?`When do you want to train?`:`När vill du träna?`}<input type="time" data-kaltid value="${n.tid}"></label>
+    ${n.app?`<p class="small muted" style="margin:0">${EN?`The reminder will be your default one in ${tesc(tx(app))}.`:`Påminnelsen blir den du har som standard i ${tesc(tx(app))}.`}</p>`:`<div class="setfield"><div class="lab">${EN?`Reminder`:`Påminnelse`}</div><div class="chips wrap">${KAL_PAM.map(([v,t])=>`<button class="chip" type="button" data-kalpam="${v}" aria-pressed="${String(n.pam)===String(v)}">${tesc(t)}</button>`).join('')}</div></div>`}</section>
+    <section class="card stack"><h3>${n.app?(EN?"Add one session at a time":'Lägg in ett pass i taget'):(EN?"This will be added":'Det här läggs in')}</h3>${n.app?`<p class="small muted" style="margin:0">${EN?`${tesc(tx(app))} opens with the session filled in. Tap Save there and then come back here.`:`${tesc(tx(app))} öppnas med passet ifyllt. Tryck på Spara där och gå sedan tillbaka hit.`}</p>`:''}<div class="list">${L.map((x,i)=>`<div class="li" style="cursor:default"><span class="dot ${x.typ}" style="margin-top:6px"></span><div class="grow"><strong class="cap">${tesc(new Date(x.k+'T12:00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'short'}))}</strong><div class="small muted num">${EN?`${tesc(x.namn)} · about ${x.min} min`:`${tesc(x.namn)} · ca ${x.min} min`}</div></div>${n.app?`<a class="btn ghost sm" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="${esc(kalLank(x))}" data-kallagg="${i}">${kalOppnad.has(kalLank(x))?(EN?"Opened":'Öppnad'):(EN?"Add":'Lägg till')}</a>`:''}</div>`).join('')}</div>
     <p class="small muted" style="margin:0">${EN?`Covers the next seven days. If you move a session in the app, the calendar does not change by itself.`:`Gäller de kommande sju dagarna. Flyttar du ett pass i appen ändras inte kalendern av sig själv.`}</p></section></div>`);
-  stickyBar((EN?"<button class=\"btn ghost\" type=\"button\" data-close>Cancel</button><button class=\"btn\" type=\"button\" data-kalklar>Add to calendar</button>":'<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-kalklar>Lägg till i kalendern</button>'))}
+  if(n.app)stickyBar((EN?"<button class=\"btn\" type=\"button\" data-close>Done</button>":'<button class="btn" type="button" data-close>Klar</button>'));else stickyBar((EN?"<button class=\"btn ghost\" type=\"button\" data-close>Cancel</button><button class=\"btn\" type=\"button\" data-kalklar>Add to calendar</button>":'<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-kalklar>Lägg till i kalendern</button>'))}
 const kalSatt=x=>{S.settings.kal={...kalNu(),...x};markDirty('settings')};
 function kalFil(){const {tid,pam}=kalNu(),e=t=>String(t).replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n'),z=n=>String(n).padStart(2,'0'),D=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`,nu=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
   /* Raderna får vara högst 75 byte långa (RFC 5545). */
   const vik=r=>{const ut=[];let a='',b=0;for(const c of r){const l=new TextEncoder().encode(c).length;if(b+l>73){ut.push(a);a=' ';b=1}a+=c;b+=l}return [...ut,a].join('\r\n')};
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JuztMove//SV','CALSCALE:GREGORIAN','METHOD:PUBLISH',...kalPass().flatMap(x=>{const s=new Date(`${x.k}T${tid}:00`);
-    return ['BEGIN:VEVENT',`UID:${x.k}@juztmove`,`DTSTAMP:${nu}`,`DTSTART:${D(s)}`,`DTEND:${D(new Date(s.getTime()+x.min*6e4))}`,`SUMMARY:${e(({s:tx((EN?"Strength":'Styrka')),r:tx((EN?"Running":'Löpning'))})[x.typ]+': '+x.namn)}`,...(pam!==''?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(x.namn)}`,`TRIGGER:-PT${pam}M`,'END:VALARM']:[]),'END:VEVENT']}),'END:VCALENDAR',''].map(vik).join('\r\n')}
+    return ['BEGIN:VEVENT',`UID:${x.k}@juztmove`,`DTSTAMP:${nu}`,`DTSTART:${D(s)}`,`DTEND:${D(new Date(s.getTime()+x.min*6e4))}`,`SUMMARY:${e(kalTitel(x))}`,...(pam!==''?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(x.namn)}`,`TRIGGER:-PT${pam}M`,'END:VALARM']:[]),'END:VEVENT']}),'END:VCALENDAR',''].map(vik).join('\r\n')}
 const arIphone=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 async function kalSkicka(){const t=kalFil(),typ='text/calendar; charset=utf-8';
   if(arIphone()&&navigator.serviceWorker&&navigator.serviceWorker.controller&&window.caches){try{const c=await caches.open('juztmove-kalender');await c.put('./kalender.ics',new Response(t,{headers:{'Content-Type':typ}}));location.href='./kalender.ics';return}catch(e){}}
@@ -8082,7 +8089,7 @@ const ANV={
  ovningar:[(EN?"The exercise list":'Övningslistan'),'oppnat',[['oppnat',(EN?"Opened an exercise":'Öppnade en övning'),'[data-ex]']]],
  bytovning:[(EN?"Swap exercise":'Byta övning'),'gjort',[['gjort',(EN?"Swapped":'Bytte'),'[data-swpick]']]],
  lopp:[(EN?"Train for a race":'Träna mot ett lopp'),'sparat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-loppopen]'],['sparat',(EN?"Saved a race":'Sparade ett lopp'),'[data-loppspara]']]],
- kalender:[(EN?"Sessions in the calendar":'Passen i kalendern'),'gjort',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-kal]'],['gjort',(EN?"Added the sessions":'Lade in passen'),'[data-kalklar]']]],
+ kalender:[(EN?"Sessions in the calendar":'Passen i kalendern'),'gjort',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-kal]'],['gjort',(EN?"Added the sessions":'Lade in passen'),'[data-kalklar],[data-kallagg]']]],
  nybprova:[(EN?"Try the next step":'Prova nästa steg'),'ja',[['ja',(EN?"Said yes":'Sade ja'),'[data-nybprova="1"]'],['nej',(EN?"Said no":'Sade nej'),'[data-nybprova=""]']]],
  rost:[(EN?"Voice during runs":'Röst under löppasset'),'tryck',[['tryck',(EN?"Tapped the button":'Tryckte på knappen'),'[data-rost]']]],
  skivor:[(EN?"Plates on the bar":'Skivor på stången'),'oppnat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-skiv]>summary']]],
@@ -9836,7 +9843,9 @@ function bind(root){
   root.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const [k,x]=b.dataset.mv.split(':');S.settings.mobVal={...mobValNu(),[k]:k==='m'?+x:x};markDirty('settings');showMobVal()});
   root.querySelectorAll('[data-nybprova]').forEach(b=>b.onclick=()=>nybProvaSvar(!!b.dataset.nybprova));
   root.querySelectorAll('[data-kal]').forEach(b=>b.onclick=showKal);root.querySelectorAll('[data-kaltid]').forEach(b=>b.onchange=()=>{if(b.value)kalSatt({tid:b.value})});
-  root.querySelectorAll('[data-kalpam]').forEach(b=>b.onclick=()=>{kalSatt({pam:b.dataset.kalpam===''?'':+b.dataset.kalpam});showKal()});root.querySelectorAll('[data-kalklar]').forEach(b=>b.onclick=kalSkicka);
+  root.querySelectorAll('[data-kalpam]').forEach(b=>b.onclick=()=>{kalSatt({pam:b.dataset.kalpam===''?'':+b.dataset.kalpam});showKal()});root.querySelectorAll('[data-kalklar]').forEach(b=>b.onclick=kalSkicka);root.querySelectorAll('[data-kalapp]').forEach(b=>b.onclick=()=>{kalSatt({app:b.dataset.kalapp});showKal()});
+  /* Länken räknas om vid trycket, eftersom tiden kan ha ändrats utan att sidan ritats om. */
+  root.querySelectorAll('[data-kallagg]').forEach(b=>b.onclick=()=>{const x=kalPass()[+b.dataset.kallagg];if(!x)return;b.href=kalLank(x);kalOppnad.add(b.href);b.textContent=(EN?"Opened":'Öppnad')});
   root.querySelectorAll('.formrad').forEach(e=>e.ontoggle=()=>{formOpen=e.open?today():''});
   root.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{const [k,x]=b.dataset.form.split(':');setDay(today(),{form:{...(day().form||{}),[k]:+x}})});
   root.querySelectorAll('[data-formbort]').forEach(b=>b.onclick=()=>setDay(today(),{form:{nej:1}}));
