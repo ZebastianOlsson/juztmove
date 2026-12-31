@@ -102,6 +102,7 @@ Gäller allt som byggs med AI framöver.
 - Efter minst sju dagar utan pass välkomnar Idag användaren, med val om ett lättare pass, att börja om veckan eller att köra som vanligt (stänger rutan). Aldrig något om vad som missats.
 - Morgonrörlighet och Efter skrivbordet slutar med en till två minuters styrka för nacke och axlar, med gummiband om man har ett, annars mot vägg.
 - Ändra-rutan visar först Byt pass, Flytta passet till i morgon och Vila idag. Allt annat ligger under Fler val.
+- Byta tillbaka: dagens pass och de dagar som påverkas får exakt det de hade före dagens första byte (`settings.dagFore`), aldrig bara grundschemat. Appen kan själv ha flyttat dagens pass när ett annat pass loggades tidigare i veckan. Kortet på Idag visar ”Bytt från …” och Byt tillbaka, och samma val ligger överst under Ändra. Varje nytt sätt att byta dagens pass ska anropa `dagMinns()` och läggas till i `tests/bytpass.test.js`.
 - Avstämningen kommer en gång i veckan om inget annat är valt. Framsteg jämför med samma veckodag förra veckan, aldrig en halv vecka med en hel.
 - Passen byggs av sitt id (`m-i-6x3`, `m-t-2x10`, `m-l-45`, `m-e-30`, `m-test`). Ändra aldrig vad ett id betyder, eftersom loggar och pågående pass läses med det.
 

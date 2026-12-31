@@ -3847,8 +3847,21 @@ function seqHistHTML(){const L=(S.settings.seqLog||[]).slice().reverse();if(!L.l
 /* Välj dagens pass själv: dagens plan sätts och dagen byter plats med närmaste dag av den typen (inom 13 dagar), så att veckan
    har lika många pass av varje typ. Finns ingen sådan dag räknas passet som extra. Ångra samma dag: settings.chooseUndo (nytt fält). */
 const TYP_LAB={s:'styrka',r:'löpning',m:'rörlighet',v:'rörlighet'};
+/* Vad dagarna hade före dagens första byte: settings.dagFore={date,plan:{dag:plan eller null}}. Alla sätt att byta dagens pass sparar här först (dagMinns).
+   Byta tillbaka lägger tillbaka precis det, aldrig bara grundschemat: appen kan själv ha flyttat dagens pass när ett annat pass loggades tidigare i veckan. */
+function dagMinns(...K){const t=today(),o=S.settings.dagFore,f=o&&o.date===t?{date:t,plan:{...o.plan}}:{date:t,plan:{}};
+  K.forEach(k=>{if(!(k in f.plan))f.plan[k]=(S.days[k]||{}).plan||null});S.settings.dagFore=f;markDirty('settings')}
+function dagBytt(){const t=today(),o=S.settings.dagFore,u=S.settings.chooseUndo;if(seqInit().res===t)return null;
+  const f=o&&o.date===t?o:u&&u.date===t?{date:t,plan:{[t]:u.plan||null,...(u.other?{[u.other]:u.otherPlan||null}:{})}}:null;
+  return f&&Object.keys(f.plan).some(k=>((S.days[k]||{}).plan||null)!==f.plan[k])?f:null}
+/* Typen dagen hade före bytet, eller '' när den är densamma. */
+function dagFran(){const f=dagBytt(),t=today();if(!f)return '';const v=(t in f.plan?f.plan[t]:(S.days[t]||{}).plan)||plannedFor(new Date(),true);return v===plannedFor(new Date())?'':v}
+function dagTillbaka(){const f=dagBytt();if(!f)return false;Object.keys(f.plan).forEach(k=>setPlan(k,f.plan[k]));
+  S.settings.dagFore=null;S.settings.chooseUndo=null;swap=null;sugCache=null;sugIdx=0;sugFocus='';runIdx=0;markDirty('settings');return true}
+const dagLab=v=>v==='v'?tx('vila'):tx(TYP_LAB[v]||'');
+function bytRad(){const v=dagFran();return dagBytt()?`<div class="small muted">${v?`Bytt från ${esc(dagLab(v))}.`:'Dagar i veckan har bytt plats.'} <button class="linkbtn small tall" type="button" data-editback>Byt tillbaka</button></div>`:''}
 function chooseOther(T){for(let i=1;i<=13;i++){const dt=addDays(new Date(),i);if(plannedFor(dt)===T)return dkey(dt)}return null}
-function applyChoose(T){const t=today(),X=plannedFor(new Date()),other=chooseOther(T),d0=S.days[t];
+function applyChoose(T){const t=today(),X=plannedFor(new Date()),other=chooseOther(T),d0=S.days[t];dagMinns(...[t,other].filter(Boolean));
   S.settings.chooseUndo={date:t,plan:d0&&d0.plan||null,other,otherPlan:other&&S.days[other]&&S.days[other].plan||null};
   if(other)setPlan(other,X==='v'?'m':X);setPlan(t,T);swap=null;sugCache=null;sugIdx=0;sugFocus='';runIdx=0;return {X,other}}
 function chooseToday(T){const t=today(),X=plannedFor(new Date());if(seqInit().res===t){toast('Dagens pass är redan klart');return}
@@ -4705,6 +4718,7 @@ function viewToday(){
        <div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">Öppna passet</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">Fortsätt passet</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">Visa passmallen</button></div>`})
     :`<section class="card hero pass t-s stack" aria-labelledby="h-pass">${art('s')}${lowNote()}
       <div class="row between"><span class="kind s">Dagens pass · styrka</span></div>
+      ${doneW?'':bytRad()}
       ${!w&&swapped(gen)?swapBackHTML(gen):''}
       ${w?`<div><h2 id="h-pass">${esc(w.t?wTitle(w):'Styrkepass')}</h2>${egetPass(w)?upplAv():''}</div>${gk?gentleRowS(gOn):''}${arLoppLatt(w)?loppLattRad(w.i):!doneW&&loppNara(k)&&loppVanlig(k)?'<div><button class="btn ghost sm" type="button" data-loppater>Färre set för benen inför loppet</button></div>':''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${esc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
       ${arLoppLatt(w)?'':`<div class="small muted">${aw.x.slice(0,5).map(e=>esc(e[0])).join(' · ')}${aw.x.length>5?' …':''}</div>`}
@@ -4735,6 +4749,7 @@ function viewToday(){
        result:[doneRun.min?decStr(doneRun.min)+' min':'',doneRun.km?decStr(doneRun.km)+' km':'',doneRun.avg?fmtK(+doneRun.avg)+' km/h snitt':'',doneRun.rpe?doneRun.rpe+'/10':''].filter(Boolean).join(' · '),body:runBody})
     :`<section class="card hero run pass t-r stack" aria-labelledby="h-run">${art('r')}${lowNote()}
       <div class="row between"><span class="kind r">Dagens pass · löpning</span></div>
+      ${bytRad()}
       <div><h2 id="h-run">${esc(r.t)}</h2>${upplAv()}</div>
       ${rGk?gentleRowR(rOn):''}
       ${runSkipToday()&&!runSkipToday().rest?`<div class="small muted">Du hoppade över ${esc((runById(runSkipToday().id)||{}).t||'löppasset')} idag. <button class="linkbtn small tall" type="button" data-runskipundo>Ångra</button></div>`:''}
@@ -4761,6 +4776,7 @@ function viewToday(){
       ${d.plan&&seqInit().res===k?'<button class="btn ghost sm" type="button" data-undoplan>Återställ dagens plan</button>':''}`})
     :`<section class="card hero pass t-m stack" aria-labelledby="h-mob">${art('m')}
       ${lowNote()}<span class="kind m">Återhämtning</span>
+      ${bytRad()}
       <div><h2 id="h-mob">${vardagFull()?'Rörlighet och en lång promenad':'Lugn dag'}</h2>${upplAv()}</div>
       <p style="margin:0" class="muted">${viloText()}</p>
       ${forstaTyp()?`<button class="btn big" type="button" data-forsta="${forstaTyp()}">Starta första passet nu</button>`:''}
@@ -4832,7 +4848,7 @@ const veckoStart=()=>Math.max(0,weekTemplate().findIndex(x=>x==='s'||x==='r'));
 function valkommen(d){const bytt=((seqInit().pos%7)+7)%7!==veckoStart();
   return `<section class="card stack" id="valkommen" role="status"><h3>Välkommen tillbaka!</h3><p style="margin:0">${d.low?'Passet är lättare idag. Ta det i din egen takt.':'Det du har tränat finns kvar. Börja gärna med ett lättare pass, så tar vi det därifrån.'}</p>
    <div class="row">${d.low?'':'<button class="btn" type="button" data-low>Gör passet lättare</button>'}${bytt?'<button class="btn ghost" type="button" data-omvecka>Börja om veckan</button>':''}<button class="btn ghost" type="button" data-valknej>${d.low?'Stäng':'Kör som vanligt'}</button></div></section>`}
-function borjaOm(){const y=dkey(addDays(new Date(),-1));swap=null;if(day().plan)setPlan(today(),null);
+function borjaOm(){const y=dkey(addDays(new Date(),-1));swap=null;S.settings.dagFore=null;S.settings.chooseUndo=null;if(day().plan)setPlan(today(),null);
   if(seqChange('Började om veckan efter ett uppehåll',q=>{q.pos=veckoStart();q.res=y;q.doneType='m'})){render();toast(`Veckan börjar om – idag: ${passLabel(0)}`)}}
 function dayLine(k){const f=dayFloor(k),pz=pauseNow();
   if(pz){const w=wdName(pz.until),till=w==='idag'?'Sista lugna dagen idag.':`Lugn period till på ${w}.`;
@@ -5027,8 +5043,8 @@ function nextRunInstead(){const r=applyRunNext(false);markDirty('settings');clos
 const nextDayOf=T=>{for(let i=1;i<=14;i++){if(aheadInfo(i).typ===T)return i}return null};
 const runLab=off=>{const a=aheadInfo(off);return a.r?tx(a.r.t):'Löppass'};
 /* Vad har ändrats idag (för "Tillbaka till schemat"). */
-function dayChanges(){const d=day(),out=[];const lab={s:'styrka',r:'löpning',m:'rörlighet',v:'vila'};
-  if(d.plan)out.push('Dagen ändrad till '+(lab[d.plan]||d.plan));if(aheadToday()){const a=aheadToday();out.push(genMode()?`${a.a} i förväg`:`${shortVD(WBYID[progBase(a.wid)])} i förväg`)}if(progSkipToday())out.push('Hoppade över '+(progSkipToday().mode==='g'?tx(progSkipToday().label):shortProg(WBYID[progSkipToday().wid])));
+function dayChanges(){const out=[];const lab={s:'styrka',r:'löpning',m:'rörlighet',v:'vila'};
+  if(dagBytt()){const nu=plannedFor(new Date());out.push('Dagen ändrad till '+(lab[nu]||nu))}if(aheadToday()){const a=aheadToday();out.push(genMode()?`${a.a} i förväg`:`${shortVD(WBYID[progBase(a.wid)])} i förväg`)}if(progSkipToday())out.push('Hoppade över '+(progSkipToday().mode==='g'?tx(progSkipToday().label):shortProg(WBYID[progSkipToday().wid])));
   if(plannedFor(new Date())==='s'&&swapped(genMode()))out.push('Annat pass valt i Byt');
   if(runSkipToday()&&!runSkipToday().rest){const r=runById(runSkipToday().id);out.push('Hoppade över '+(r?r.t:'löppasset'))}
   if(plannedFor(new Date())==='r'&&runDag().w){const o=runDag();if(o.w!==runPref0())out.push(o.w==='ute'?'Löpning ute':'Löpning på band');if(o.v)out.push('Löppasset anpassat')}return out}
@@ -5056,7 +5072,7 @@ function showDayEdit(){const t=today(),T=plannedFor(new Date()),done=seqInit().r
   /* Först det man oftast vill: byta, flytta eller vila. Allt annat ligger under Fler val. */
   const pass=strength||run,lagre=S.settings.cycle?'Lättare idag / Mens eller inte på topp':'Lättare idag / Inte på topp';
   const rs=run&&!!painNow()&&gentleSel('r'),rl=run?(rs?gentleRun(runToday()):runToday()):null;
-  const forst=[run&&!rs?runAnpHTML():'',ch.length?opt('data-editback','Tillbaka till schemat',ch.join(' · ')):'',
+  const forst=[ch.length?opt('data-editback',dagFran()?`Byt tillbaka till ${esc(dagLab(dagFran()))}`:'Tillbaka till schemat',ch.join(' · ')):'',run&&!rs?runAnpHTML():'',
     strength?opt('data-editswap','Byt pass',genMode()?`Annat fokus idag · schemat står kvar på ${cur}`:`Valfritt pass från biblioteket · programmet står kvar på ${cur}`):canRunNext?opt('data-runnext','Byt pass',nextTxt):'',
     pass?opt('data-editrest','Flytta passet till i morgon',restTxt):'',pass?opt('data-editskip','Vila idag',waitTxt):'',
     pass?'':CH.filter(C=>C!=='m').map(C=>opt(`data-choose="${C}"`,chooseLab[C],chooseTxt(C))).join(''),
@@ -5075,7 +5091,7 @@ function showDayEdit(){const t=today(),T=plannedFor(new Date()),done=seqInit().r
     ${fler?(done?fler:`<details class="flerval"><summary>Fler val</summary><div class="opts">${fler}</div></details>`):''}
    </div>`);
 }
-function undoDayEdits(){const d=day();if(chooseToday_())undoChoose();if(runSkipToday())undoRunNext();runDagRensa();runIdx=0;if(aheadToday())undoAhead();if(progSkipToday())undoNextInstead(true);if(d.plan)setPlan(today(),null);if(plannedFor(new Date())==='s'&&swapped(genMode()))swapBack();sugCache=null;render();toast('Tillbaka till schemat')}
+function undoDayEdits(){const fran=dagFran();dagTillbaka();if(runSkipToday())undoRunNext();runDagRensa();runIdx=0;if(aheadToday())undoAhead();if(progSkipToday())undoNextInstead(true);if(plannedFor(new Date())==='s'&&swapped(genMode()))swapBack();sugCache=null;render();toast(fran?`Tillbaka till ${dagLab(fran)}`:'Tillbaka till schemat')}
 function lowNote(){const d=day();return d.low?'<div class="small muted">Lättare variant idag – lyssna på kroppen.</div>':pauseBackOn()?'<div class="small muted">Första veckan tillbaka: lite lättare.</div>':''}
 function skipBox(){
   return `<div class="skiprow stack" style="gap:6px;border-top:1px solid var(--line);padding-top:12px">
@@ -5282,11 +5298,11 @@ function viewWeek(){
      ${full0||(vardag()==='lite'&&avg)?`<div><div class="k num">${avg.toLocaleString('sv-SE')}</div><div class="small muted">steg/dag</div></div>`:`<div><div class="k num">${cnt('rörlighet')}</div><div class="small" style="margin-top:4px"><span class="kind ks m">${sym('m')}Rörlighet</span></div></div>`}</div></section>`;
 }
 /* Vecka: välj vad en kommande dag ska innehålla (i stället för att trycka sig runt bland alternativen). */
-function showDayPlan(k){const dt=new Date(k+'T12:00:00'),cur=plannedFor(dt),base=plannedFor(dt,true),d=S.days[k],chg=!!(d&&d.plan),off=daysBetween(today(),k);
+function showDayPlan(k){const dt=new Date(k+'T12:00:00'),cur=plannedFor(dt),base=plannedFor(dt,true),d=S.days[k],chg=!!(d&&d.plan),off=daysBetween(today(),k),fran=off===0?dagFran():'';
   const O=[['s','Styrka','Nästa styrkepass i din ordning'],['r','Löpning','Nästa löppass'],['m','Rörlighet','Rörlighet och promenad']];
   openSheet(`<header class="top"><div><div class="date cap">${esc(fmtDate(dt))}</div><h1 class="h1sm">Vad vill du göra den här dagen?</h1></div><button class="btn ghost sm" type="button" data-close>Stäng</button></header>
    <div class="stack"><div class="opts">${O.map(([v,t,sub])=>`<button class="opt" type="button" data-dayset="${k}|${v}" aria-pressed="${cur===v}"><strong>${t}</strong><span class="small muted">${sub}${base===v?' · enligt schemat':''}</span></button>`).join('')}
-    <button class="opt" type="button" data-dayset="${k}|reset" ${chg?'':'disabled'}><strong>Återställ</strong><span class="small muted">${chg?'Tillbaka till schemat'+(({s:' (styrka)',r:' (löpning)',m:' (rörlighet)'})[base]||''):'Dagen följer redan schemat'}</span></button></div>
+    <button class="opt" type="button" data-dayset="${k}|reset" ${chg||fran?'':'disabled'}><strong>Återställ</strong><span class="small muted">${fran?`Byt tillbaka till ${esc(dagLab(fran))}`:chg?'Tillbaka till schemat'+(({s:' (styrka)',r:' (löpning)',m:' (rörlighet)'})[base]||''):'Dagen följer redan schemat'}</span></button></div>
     <p class="small muted" style="margin:0">Ändringen gäller bara den här dagen.</p>${off>=0&&off<=13?`<div><button class="btn ghost" type="button" data-peek="${off}">Visa dagens innehåll</button></div>`:''}</div>`)}
 /* ---------- Passen i telefonens kalender ----------
    En kalenderfil (ics) med de kommande sju dagarnas styrke- och löppass, med påminnelse. settings.kal = {tid:'HH:MM', pam: minuter före eller '', app: '' (Apple, alla på en gång), 'google' eller 'outlook' (en färdigifylld länk per pass, deras egen påminnelse gäller)}.
@@ -6623,7 +6639,7 @@ function emptyFinishBar(){const old=document.querySelector('.sticky'),prev=old?o
   const s=document.querySelector('.sticky'),back=()=>{if(prev!=null)stickyBar(prev);else s.remove()};
   s.querySelector('[data-efgo]').onclick=back;
   s.querySelector('[data-efdrop]').onclick=()=>{back();dropActive()};
-  const r=s.querySelector('[data-efrest]');if(r)r.onclick=()=>{back();active=null;clearActive();closeSheet();swap=null;track('pass','flyttat',evTyp(T_SV[plannedFor(new Date())]));setDay(today(),{plan:'v'});toast('Passet väntar till imorgon')}}
+  const r=s.querySelector('[data-efrest]');if(r)r.onclick=()=>{back();active=null;clearActive();closeSheet();swap=null;track('pass','flyttat',evTyp(T_SV[plannedFor(new Date())]));dagMinns(today());setDay(today(),{plan:'v'});toast('Passet väntar till imorgon')}}
 /* Viktförslag: klarade du alla reps förra gången → öka. Missade du mycket → sänk. Annars samma vikt. */
 function lastExLog(name){for(let i=S.log.length-1;i>=0;i--){const e=flatEx(S.log[i]).find(x=>x.n===name);if(e&&e.sets&&e.sets.some(s=>+s[0]))return e}return null}
 const firstNum=v=>{const m=String(v??'').match(/\d+/);return m?+m[0]:NaN};
@@ -7646,6 +7662,7 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
  ['2026-12-31',[
+  'Bytt dagens pass? Byt tillbaka direkt på Idag, så blir veckan som den var.',
   'Lägg in veckans pass i din egen kalender: Apple, Google eller Outlook. Finns på Plan.',
   'Dagsform är en liten rad i dagens pass, så att Starta passet syns direkt.',
   'Styrkan anpassas runt ett lopp: färre set för benen veckan före och vila två dagar efter. Du kan alltid köra som vanligt.',
@@ -8565,7 +8582,7 @@ const ptPlan=t=>()=>{closeSheet();tab='idag';weekOff=0;passTab=t;go('vecka')};
 const ptDel=k=>jagTill(k);
 const ptSida=t=>()=>{closeSheet();go(t)};
 const PT_GUIDE={
- idag:['Idag','Sidan Idag visar dagens pass. ”Starta passet” startar det och ”Visa övningar” visar det utan att starta. Med ”Ändra” byter man pass, flyttar passet till i morgon eller vilar, och under ”Fler val” kan man bland annat välja ett lättare pass eller träna extra. ”Logga annan träning” är för sådant utanför schemat, till exempel promenad, cykel, simning eller padel, och ändrar inte schemat. Här fyller man också i dagens steg om vardagsrörelsen är på.',ptSida('idag')],
+ idag:['Idag','Sidan Idag visar dagens pass. ”Starta passet” startar det och ”Visa övningar” visar det utan att starta. Med ”Ändra” byter man pass, flyttar passet till i morgon eller vilar, och under ”Fler val” kan man bland annat välja ett lättare pass eller träna extra. Har man bytt dagens pass står det på kortet vad det byttes från, och ”Byt tillbaka” ger samma vecka som före bytet. ”Logga annan träning” är för sådant utanför schemat, till exempel promenad, cykel, simning eller padel, och ändrar inte schemat. Här fyller man också i dagens steg om vardagsrörelsen är på.',ptSida('idag')],
  glomt:['Idag','Glömt att logga: tryck på dagen i raden med veckodagar överst på Idag. Där fyller man i steg, vardagsrörelse och pass i efterhand med ”Lägg till ett pass”. Man kan också skriva till PT:n vad man gjorde och vilken dag, så fyller den i ett förslag att granska.',ptSida('idag')],
  styrkepass:['Idag','Under ett styrkepass skriver man vikt och reps för varje set och trycker på ✓. Då startar vilotimern. Tryck på vilotiden vid övningen för att ändra den. Under ”Ändra övningen” finns ”Byt bara idag”, ”Undvik framöver”, ”Mer av den här” och ”Mindre av den här”. ”+ Lägg till övning” lägger till en övning och ”+ Anteckning” sparar en anteckning som visas nästa gång. Är vikten den tyngsta hittills visas ”Nytt rekord” direkt när man trycker på ✓. Med hantlar skrivs vikten per hantel. ”Pausa” stänger passet, och det ligger kvar på Idag. ”Avsluta och spara” sparar det, ”Avbryt pass” kastar det.',ptSida('idag')],
  loppass:['Idag','Ett löppass körs med timer. Den visar farten för varje del och säger till när det är dags att byta. Farten höjs och sänks med plus och minus, och ”Hoppa till nästa” går vidare till nästa del. Efteråt anger man hur jobbigt det var, och då anpassas kommande farter. Har man sprungit utan timern väljer man ”Ändra”, ”Fler val” och ”Logga utan timer”. Under ”Ändra” kan man också göra dagens löppass kortare, lugnare eller längre. Band eller ute väljs på löppasset på Idag och gäller bara den dagen.',ptSida('idag')],
@@ -8688,7 +8705,7 @@ async function ptVidare(k,direkt){if(!ptV||aiBusy)return;const v=ptV.extra[k];if
   const still=tab==='pt'&&!$('#sheet').classList.contains('open')&&!active&&!runState&&!mobState;ptRita();if(still)oppna()}
 /* Anropas när något av det är sparat. När inget är kvar töms texten. */
 function ptKlar(k){if(!ptV||ptV.extra[k]==null)return;delete ptV.extra[k];if(ptTom()){ptV=null;aiTxtSet('pt','')}}
-const PT_FLYKTIG=['genCur','genOrig','genPeek','genAhead','genSeen','genAiTry','genRej','seq','seqLog','seqUndo','chooseUndo','aiRad','aiOffer','ptHist'];
+const PT_FLYKTIG=['genCur','genOrig','genPeek','genAhead','genSeen','genAiTry','genRej','seq','seqLog','seqUndo','chooseUndo','dagFore','aiRad','aiOffer','ptHist'];
 const ptKopia=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
 function ptGor(){if(!ptV)return;const V=ptV.rader.filter(x=>x.pa);if(!V.length)return;const at=Date.now(),fore=ptKopia(S.settings),kf=ptKopia(kostNu()),pos=seqInit().pos,L=[],M=[];let miss=0;
   V.forEach(x=>{const y=ptRad(x.id,x.v);if(!y||y.s||y.nej)return;if(y.gor()===false){miss=1;return}(y.mat?M:L).push([x.id,x.v])});
@@ -9666,7 +9683,7 @@ function bind(root){
   root.querySelectorAll('[data-dayjump]').forEach(b=>b.onclick=()=>{dayOff=Math.max(-14,Math.min(13,+b.dataset.dayjump));render();try{rulla(0)}catch(e){}});
   root.querySelectorAll('[data-dayoff]').forEach(b=>b.onclick=()=>{const v=+b.dataset.dayoff;dayOff=v===0?0:Math.max(-14,Math.min(13,dayOff+v));render();try{rulla(0)}catch(e){}});
   root.querySelectorAll('[data-takeahead]').forEach(b=>b.onclick=()=>{const off=+b.dataset.takeahead,dt=addDays(new Date(),off),k=dkey(dt);const t0=plannedFor(new Date()),t1=plannedFor(dt);
-    swap=null;S.days[k]=S.days[k]||{steps:0,walk:false,mob:false};setDay(k,{plan:t0});setDay(today(),{plan:t1});dayOff=0;render();try{rulla(0)}catch(e){}toast('Klart – dagarna har bytt plats')});
+    swap=null;dagMinns(today(),k);S.days[k]=S.days[k]||{steps:0,walk:false,mob:false};setDay(k,{plan:t0});setDay(today(),{plan:t1});dayOff=0;render();try{rulla(0)}catch(e){}toast('Klart – dagarna har bytt plats')});
   root.querySelectorAll('[data-kand]').forEach(b=>b.onclick=()=>{const [ts,v]=b.dataset.kand.split(':');setKand(ts,v)});
   root.querySelectorAll('[data-expref]').forEach(b=>b.onclick=()=>{const [n,v]=b.dataset.expref.split('|'),st=S.settings,P={...(st.exPref||{})};if(exPrefOf(n)===+v)delete P[n];else P[n]=+v;st.exPref=P;markDirty('settings');
     toast(P[n]>0?exNamn(n)+' väljs oftare framöver':P[n]<0?exNamn(n)+' väljs mer sällan framöver':'Som vanligt igen');b.closest('.exacts').querySelectorAll('[data-expref]').forEach(x=>{const on=exPrefOf(n)===+x.dataset.expref.split('|')[1];x.setAttribute('aria-pressed',String(on));x.textContent=(on?'✓ ':'')+(x.dataset.expref.endsWith('|-1')?'Mindre av den här':'Mer av den här')})});
@@ -9693,7 +9710,7 @@ function bind(root){
   root.querySelectorAll('[data-progskipundo]').forEach(b=>b.onclick=()=>undoNextInstead());
   root.querySelectorAll('[data-editswap]').forEach(b=>b.onclick=showSwap);
   root.querySelectorAll('[data-editswaprun]').forEach(b=>b.onclick=()=>{runIdx++;closeSheet();render()});
-  root.querySelectorAll('[data-editrest]').forEach(b=>b.onclick=()=>{swap=null;closeSheet();setDay(today(),{plan:'v'});toastUndo('Vila idag – passet väntar till imorgon',()=>{setPlan(today(),null);render()})});
+  root.querySelectorAll('[data-editrest]').forEach(b=>b.onclick=()=>{swap=null;closeSheet();const p0=day().plan||null;dagMinns(today());setDay(today(),{plan:'v'});toastUndo('Vila idag – passet väntar till imorgon',()=>{setPlan(today(),p0);render()})});
   root.querySelectorAll('[data-editskip]').forEach(b=>b.onclick=()=>{closeSheet();const d=day(),q=seqInit(),t=today();if(q.res===t)return;
     S.settings.seqUndo={date:t,pos:q.pos,res:q.res??null,doneType:q.doneType??null,plan:d.plan||null};if(d.plan)setPlan(t,null);
     if(!resolveDay('skip')){S.settings.seqUndo=null;return render()}markDirty('settings');render();toastUndo(b.dataset.editskip==='m'?`Rörligheten hoppas över – imorgon: ${dayLab(1)}`:`Vilodag – passet väntar till nästa gång. Imorgon: ${dayLab(1)}`,()=>{if(undoSkip()){render();toast('Ångrat – dagens pass är tillbaka')}})});
@@ -9711,11 +9728,11 @@ function bind(root){
   root.querySelectorAll('[data-runplats]').forEach(b=>b.onclick=()=>{const w=b.dataset.runplats,ny=w!==runWhere();runPlOpen=false;if(ny)runDagSet(w,runIdx===0&&runPick()?runDag().v||'':'');runFokus('[data-runplopen]');if(ny)toast(w==='ute'?'Ute idag. Anpassa passet under Ändra.':'Löpband idag. Anpassa passet under Ändra.')});
   root.querySelectorAll('[data-runplopen]').forEach(b=>b.onclick=()=>{runPlOpen=!runPlOpen;runFokus('[data-runplopen]')});
   root.querySelectorAll('[data-runanp]').forEach(b=>b.onclick=()=>{runDagSet(runWhere(),b.dataset.runanp);closeSheet()});
-  root.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{swap=null;setDay(today(),{plan:b.dataset.swap})});
-  root.querySelectorAll('[data-dayplan]').forEach(b=>b.onclick=()=>{swap=null;const v=b.dataset.dayplan;if(v==='v')track('pass','flyttat',evTyp(T_SV[plannedFor(new Date())]));setDay(today(),{plan:v});toast(v==='v'?'Passet väntar till imorgon':'Dagens plan ändrad')});
+  root.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{swap=null;dagMinns(today());setDay(today(),{plan:b.dataset.swap})});
+  root.querySelectorAll('[data-dayplan]').forEach(b=>b.onclick=()=>{swap=null;const v=b.dataset.dayplan;if(v==='v')track('pass','flyttat',evTyp(T_SV[plannedFor(new Date())]));dagMinns(today());setDay(today(),{plan:v});toast(v==='v'?'Passet väntar till imorgon':'Dagens plan ändrad')});
   root.querySelectorAll('[data-choose]').forEach(b=>b.onclick=()=>chooseToday(b.dataset.choose));
   root.querySelectorAll('[data-extra]').forEach(b=>b.onclick=()=>startExtra(b.dataset.extra));
-  root.querySelectorAll('[data-undoplan]').forEach(b=>b.onclick=()=>{swap=null;setPlan(today(),null);render()});
+  root.querySelectorAll('[data-undoplan]').forEach(b=>b.onclick=()=>{swap=null;if(!dagTillbaka())setPlan(today(),null);render()});
   root.querySelectorAll('[data-skipday]').forEach(b=>b.onclick=()=>{swap=null;const d=day(),q=seqInit(),t=today();if(q.res===t)return;
     S.settings.seqUndo={date:t,pos:q.pos,res:q.res??null,doneType:q.doneType??null,plan:d.plan||null};if(d.plan)setPlan(t,null);
     if(!resolveDay('skip')){S.settings.seqUndo=null;return render()}markDirty('settings');render();toast(`Hoppade över – imorgon: ${passLabel(1)}`)});
@@ -9726,9 +9743,11 @@ function bind(root){
     if(resolveDay('skip',y)){render();toast(`Hoppade över det väntande passet – idag: ${passLabel(0)}`)}});
   root.querySelectorAll('[data-resolve]').forEach(b=>b.onclick=()=>{resolveDay('m');render();toast('Dagen är avbockad')});
   root.querySelectorAll('[data-movetomorrow]').forEach(b=>b.onclick=()=>{swap=null;const t0=plannedFor(new Date()),tm=addDays(new Date(),1),t1=plannedFor(tm);
-    setDay(dkey(tm),{plan:t0});setDay(today(),{plan:(t1==='m'||t1==='v')?'v':t1});toast('Dagens pass är flyttat till imorgon')});
+    dagMinns(today(),dkey(tm));setDay(dkey(tm),{plan:t0});setDay(today(),{plan:(t1==='m'||t1==='v')?'v':t1});toast('Dagens pass är flyttat till imorgon')});
   root.querySelectorAll('[data-weekday]').forEach(b=>b.onclick=()=>showDayPlan(b.dataset.weekday));
   root.querySelectorAll('[data-dayset]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.dayset.split('|'),dt=new Date(k+'T12:00:00'),base=plannedFor(dt,true),d=day(k);swap=null;{const cur=plannedFor(dt);if(v!=='reset'&&v!==cur)track('pass','flyttat',evTyp(T_SV[cur]))}
+    if(k===today()){if(v==='reset'&&dagBytt()){closeSheet();undoDayEdits();return}dagMinns(k)}
+    else if(S.settings.dagFore&&k in S.settings.dagFore.plan){const f=JSON.parse(JSON.stringify(S.settings.dagFore));delete f.plan[k];S.settings.dagFore=f;markDirty('settings')}
     setPlan(k,v==='reset'||v===base?null:v);closeSheet();toast(v==='reset'||v===base?'Dagen följer schemat igen':'Dagen är ändrad')});
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showWorkout(b.dataset.open));
   root.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{passTab=b.dataset.ptab;libShow=20;render();try{rulla(0)}catch(e){}});
