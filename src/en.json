@@ -27,6 +27,8 @@
 "När vill du träna?": "When do you want to train?",
 "Påminnelse": "Reminder",
 "Det här läggs in": "This will be added",
+"Lägg in veckans pass i din egen kalender: Apple, Google eller Outlook. Finns på Plan.": "Add this week’s sessions to your own calendar: Apple, Google or Outlook. Find it on Plan.",
+"Passen i kalendern: på Plan, under veckans dagar, trycker man på ”Lägg in passen” och väljer ”Vilken kalender använder du?”. Med Apple Kalender läggs de kommande sju dagarnas pass in på en gång, med tid och ”Påminnelse”. Med Google Kalender och Outlook trycker man på ”Lägg till” vid varje pass och sedan på Spara i kalendern, och då gäller kalenderns egen påminnelse. Flyttar man ett pass i appen ändras inte kalendern.": "Sessions in the calendar: on Plan, below the days of the week, you tap “Add sessions” and pick “Which calendar do you use?”. With Apple Calendar the sessions for the next seven days are added all at once, with a time and a “Reminder”. With Google Calendar and Outlook you tap “Add” next to each session and then Save in the calendar, and the calendar’s own reminder applies. If you move a session in the app, the calendar does not change.",
 "Apple Kalender": "Apple Calendar",
 "Google Kalender": "Google Calendar",
 "Outlook": "Outlook",

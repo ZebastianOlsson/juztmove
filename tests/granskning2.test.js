@@ -53,7 +53,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
       await p.evaluate(() => { for (const n of [80, 120]) S.log.push({ type: 'styrka', date: dkey(addDays(new Date(), -n)), ts: 5000 + n, title: 'Helkropp A', min: 30, ex: [] }); go('framsteg') }); R = await p.evaluate(() => traningsVeckor()); ok(R.av === 12, `${l}: högst tolv veckor`); ok(/12/.test(await p.innerText('[data-tveckor]')), `${l}: kortet visas`); await p.locator('[data-tveckor]').scrollIntoViewIfNeeded(); await bild(p, `veckor-${l}`);
     })),
     ...['sv', 'en'].map(l => kor(l, async (p, en) => { // Kalender
-      await p.evaluate(() => go('vecka')); ok(!await p.$('[data-kalkort]'), `${l}: kalendern syns bara för utvecklarkontot`);
+      await p.evaluate(() => go('vecka')); ok(await p.isVisible('[data-kalkort] [data-kal]'), `${l}: kalendern finns på Plan för alla`);
       const R = await p.evaluate(() => { kalSatt({ tid: '06:30', pam: 30 }); return { t: kalFil(), n: kalPass().length } }); const E = R.t.split('BEGIN:VEVENT').length - 1;
       ok(R.n > 0 && E === R.n && /DTSTART:\d{8}T063000\r\n/.test(R.t) && /TRIGGER:-PT30M/.test(R.t) && R.t.startsWith('BEGIN:VCALENDAR\r\n') && R.t.endsWith('END:VCALENDAR\r\n'), `${l}: kalenderfilen har ${E} pass med tid och påminnelse`); ok(R.t.split('\r\n').every(r => Buffer.byteLength(r) <= 75), `${l}: raderna är högst 75 byte`); ok(!en || !/[åäö]/.test(R.t), `${l}: rätt språk i filen`);
       await p.evaluate(() => showKal()); ok(await p.isVisible('[data-kaltid]'), `${l}: sidan öppnas`); await bild(p, `kalender-${l}`); await p.click('[data-kalpam=""]'); ok(!/VALARM/.test(await p.evaluate(() => kalFil())), `${l}: utan påminnelse`);

@@ -123,7 +123,7 @@ Gäller allt som byggs med AI framöver.
 - `settings.stortext` gör texten 20 % större i hela appen. Bygget gör om varje `font-size` i px till `calc(px * var(--ts))`. Menyn längst ner behåller sin storlek. Nya sidor ska rymmas även med större text (`tests/granskning2.test.js`).
 
 ### Passen i kalendern
-- En kalenderfil med de kommande sju dagarnas pass, med tid och påminnelse (`settings.kal`). Ändras inte av sig själv när ett pass flyttas. Användaren väljer kalender: Apple Kalender är förvald och tar alla pass på en gång. Google Kalender och Outlook kan inte ta emot filen i telefonen, så där öppnar varje pass en färdigifylld sida där användaren själv trycker Spara, och kalenderns egen påminnelse gäller. Inget skickas till Google eller Microsoft förrän användaren trycker på ett pass. Syns bara för utvecklarkontot (`KAL_ALLA`) tills den är provad på en riktig iPhone.
+- En kalenderfil med de kommande sju dagarnas pass, med tid och påminnelse (`settings.kal`). Ändras inte av sig själv när ett pass flyttas. Användaren väljer kalender: Apple Kalender är förvald och tar alla pass på en gång. Google Kalender och Outlook kan inte ta emot filen i telefonen, så där öppnar varje pass en färdigifylld sida där användaren själv trycker Spara, och kalenderns egen påminnelse gäller. Inget skickas till Google eller Microsoft förrän användaren trycker på ett pass.
 
 ### Rekord i passet
 - När ett set bockas av med den tyngsta vikten hittills visas Nytt rekord under övningen. Första gången en övning görs räknas inte. Försvinner om bocken tas bort.
