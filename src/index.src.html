@@ -192,6 +192,7 @@ h3{font-size:18px}
 .peek .li{padding:8px 0}.noanim.sm{width:44px;height:41px}
 .flerval>summary,.exmer>summary{min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;color:var(--ink);font-weight:600}.flerval>summary::-webkit-details-marker,.exmer>summary::-webkit-details-marker{display:none}.flerval>summary::after,.exmer>summary::after{content:'▾';color:var(--muted)}.flerval[open]>summary::after,.exmer[open]>summary::after{content:'▴'}
 .exmer>summary{font-size:13px;font-weight:500;color:var(--muted)}.exmer .linkbtn{display:flex;width:100%}
+.setacts{display:flex;flex-wrap:wrap;gap:4px 20px}.setacts .linkbtn{min-height:44px;display:inline-flex;align-items:center}
 .exacts{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);border-radius:14px;padding:4px}
 .seg-b{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;padding:9px 4px;min-height:40px;background:none;color:var(--muted);cursor:pointer}
@@ -2394,6 +2395,7 @@ Object.assign(ANIMS3,{
  cablekick:SF({props:mLn(126,-6,126,118,5),fr:[{a1:[88,112],t1:[97,114]},{a1:[41.5,98],t1:[41,108]}].map(f=>Object.assign({hip:[80,61],sh:[90,31],a2:[81,114],t2:[90,117],w1:[123,43]},f)),dyn:(p,m,eq)=>mCable(126,112,p.a1,eq)+mLn(p.a1[0]-3,p.a1[1]-3,p.a1[0]+3,p.a1[1]-3,4,eq)}),
  copenhagen:SF({bones:[['hip','k2',6,'f'],['k2','a2',6,'f'],['a2','t2',4,'f'],...SIDEB],props:mBench(4,94,34),fr:[0,1].map(()=>({sh:[104,97],hd:[114,95],hip:[72,95],k1:[45,92],a1:[18,89],t1:[16,81],k2:[46,102],a2:[20,108],t2:[17,100],e1:[104,115],w1:[120,117],e2:[105,78],w2:[105,61]}))}),
  wristcurl:SF({props:mBench(38,94,34),fr:[[91,87],[91,72]].map(h=>({hip:[57,87],sh:[66,57],a1:[84,114],e1:[67,76],w1:[83,80],h})),dyn:(p,m,eq)=>mLn(p.w1[0],p.w1[1],p.h[0],p.h[1],4,'var(--ink)')+dbAt(p.h,eq)}),
+ standcrunch:SF({props:mLn(142,-6,142,118,4),fr:[{hip:[70,62],sh:[75,31],e1:[90,42],w1:[88,22]},{hip:[62,64],mid:[74,48],sh:[89,46],hd:[98,53],e1:[99,65],w1:[107,50]}].map(f=>Object.assign({a1:[72,114],t1:[80,117],a2:[66,114],t2:[74,117]},f)),dyn:(p,m,eq)=>mCable(142,-2,p.w1,eq)+dbAt(p.w1,eq)}),
  cablecrunch:SF({props:mLn(142,-6,142,118,4),fr:[{hip:[62,88],sh:[70,57],e1:[86,66],w1:[82,49]},{hip:[58,90],mid:[72,78],sh:[84,82],hd:[91,90],e1:[90,100],w1:[99,86]}].map(f=>Object.assign({k1:[66,115],k2:[66,115],a1:[40,116],t1:[32,117]},f)),dyn:(p,m,eq)=>mCable(142,-2,p.w1,eq)+dbAt(p.w1,eq)}),
  pallof:FF({props:mLn(10,-6,10,118,4),fr:[{wl:[78,62],wr:[82,62],el:[57,70],er:[103,70],g:[4,0]},{wl:[78,60],wr:[82,60],el:[71,57],er:[89,57],g:[9,0]}],dyn:(p,m,eq)=>mCable(10,60,[80,p.wl[1]],eq)+`<circle cx="80" cy="${p.wl[1].toFixed(1)}" r="${p.g[0].toFixed(1)}" fill="${eq}"/>`}),
  rollout:SF({fr:[{hip:[46,89],sh:[72,74],w1:[78,109]},{hip:[61,98],sh:[92,92],w1:[123,109]}].map(f=>Object.assign({k1:[40,115],k2:[40,115],a1:[14,116],t1:[6,117]},f)),dyn:(p,m,eq)=>barAt(p.w1,eq)}),
@@ -2563,6 +2565,8 @@ const LIK_TXT={
  staupp:'Ligg på rygg med böjda knän. Rulla upp hela överkroppen till sittande med magen och sänk långsamt.',
  omvcrunch:'Ligg på rygg med böjda knän. Dra knäna mot bröstet och lyft rumpan från golvet med magen, och sänk långsamt.',
  cykel:'Ligg på rygg med händerna vid huvudet. För armbågen mot motsatt knä medan det andra benet sträcks ut, och växla sida lugnt.',
+ kabelcrunch:'Håll repet eller handtaget vid huvudet. Rulla ihop överkroppen med magen och släpp tillbaka långsamt.',
+ standcrunch:'Stå med repet eller handtaget vid huvudet. Håll höften still och rulla ihop överkroppen nedåt med magen. Res dig långsamt.',
  maskincrunch:'Sitt i maskinen och greppa handtagen. Rulla ihop överkroppen med magen och släpp tillbaka långsamt.',
  sidbend:'Stå rak med en hantel i ena handen. Luta dig åt den sidan med rak kropp och res dig igen med sidan av magen. Byt sida.',
  woodchop:'Stå med sidan mot kabeln och greppa handtaget med båda händerna. Dra snett över kroppen med nästan raka armar och för tillbaka kontrollerat.',
@@ -2606,7 +2610,7 @@ function ovTolka(t){
   if(ord(/pallof/))return 'Pallof press';if(ord(/renegade/))return ['Planka','','renegade'];if(ord(/copenhagen/))return 'Copenhagen-planka';if(ord(/side plank|sidoplanka/))return knae?'Sidoplanka på knä':'Sidoplanka';if(ord(/plank/))return 'Planka';
   if(ord(/dead ?bug/))return 'Dead bug';if(ord(/bird ?dog/))return 'Bird dog';if(ord(/hollow/))return 'Hollow hold';if(ord(/mountain climber|bergsklattr/))return 'Mountain climbers';if(ord(/russian twist|rysk/))return 'Russian twist';if(ord(/roll ?out|ab wheel|utrull|maghjul/))return 'Utrullning med ab wheel';
   if(ord(/wood ?chop|vedhugg/))return ['Russian twist','woodchop','woodchop'];if(ord(/side bend|sidoboj/))return ['Suitcase carry','sidebend','sidbend'];if(ord(/ v up/))return ['Crunch','','vup'];if(ord(/flutter|scissor kick/))return ['Crunch','','flutter'];
-  if(ord(/crunch/)){if(kabel)return 'Kabelcrunch på knä';if(maskin)return ['Crunch','','maskincrunch'];if(omv)return ['Crunch','revcrunch','omvcrunch'];if(ord(/bicycle|cykel|cross/))return ['Crunch','','cykel'];return 'Crunch'}
+  if(ord(/crunch/)){if(kabel)return ord(/standing|staende/)?['Kabelcrunch på knä','standcrunch','standcrunch']:sitt||ligg?['Kabelcrunch på knä','','kabelcrunch']:'Kabelcrunch på knä';if(maskin)return ['Crunch','','maskincrunch'];if(omv)return ['Crunch','revcrunch','omvcrunch'];if(ord(/bicycle|cykel|cross/))return ['Crunch','','cykel'];return 'Crunch'}
   if(ord(/mage i kabel/))return 'Kabelcrunch på knä';if(ord(/situp/))return ['Crunch','situp','staupp'];
   if(ord(/side lying|sidliggande|lying.*(hip )?abduct/))return 'Sidliggande benlyft';
   if(ord(/(leg|knee) (raise|lift)|benlyft|knalyft/))return ligg?['Hängande benlyft','lyingleg','liggben']:ord(/hang|captain|chair/)||!ord(/^ (leg raises?|benlyft) $/)?'Hängande benlyft':null;
@@ -3126,6 +3130,8 @@ const LIK_TXT_EN={
  staupp:'Lie on your back with your knees bent. Curl your whole upper body up to sitting with your abs and lower slowly.',
  omvcrunch:'Lie on your back with your knees bent. Pull your knees to your chest and lift your hips off the floor with your abs, then lower slowly.',
  cykel:'Lie on your back with your hands by your head. Bring your elbow to the opposite knee while the other leg extends, and switch sides calmly.',
+ kabelcrunch:'Hold the rope or handle at your head. Curl your upper body with your abs and return slowly.',
+ standcrunch:'Stand with the rope or handle at your head. Keep your hips still and curl your upper body down with your abs. Rise slowly.',
  maskincrunch:'Sit in the machine and grab the handles. Curl your upper body with your abs and return slowly.',
  sidbend:'Stand tall with a dumbbell in one hand. Lean to that side with a straight body and rise again using the side of your abs. Switch sides.',
  woodchop:'Stand side-on to the cable and grab the handle with both hands. Pull diagonally across your body with almost straight arms and return with control.',
@@ -5464,12 +5470,148 @@ const strHash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;re
 /* Ersättare: samma finmuskel (triceps mot triceps), utrustning du har, inte bortvalda och inte redan i passet.
    Rörelsemönstret (animKey) sorterar fram de mest lika. Utan finmuskel: samma grupp som förut. */
 function subList(name,used,ctx){ctx=ctx||{};const fine=exMuscle(name,ctx.variation,ctx.pm),key=animKeyRaw(name),grp=muscleOf(name,ctx.variation,ctx.pm);
-  const base=EXDB.filter(e=>e.n!==name&&!isAvoided(e.n)&&!groupAvoided(e.n)&&!used.has(e.n)&&equipOk(e));
+  const lika=swapLika(name,used),bk=ovBank(name),src=bk&&EXDB.find(e=>e.n===bk.n),U=ovUsed(used),tojP=p=>p==='stretch'||p==='backwalk';if(bk&&!bk.v)U.add(bk.n);
+  /* Stretch och bakåtgång ersätter inte styrka. */
+  const base=EXDB.filter(e=>e.n!==name&&!lika.includes(e.n)&&!isAvoided(e.n)&&!groupAvoided(e.n)&&!U.has(e.n)&&equipOk(e)&&(!tojP(e.p)||src&&tojP(src.p)));
   let c=fine?base.filter(e=>FINE_OF_M[e.m]===fine):[];
-  if(!c.length&&grp)c=base.filter(e=>MUSCLE_GROUP[e.m]===grp);
+  if(!c.length&&!lika.length&&grp)c=base.filter(e=>MUSCLE_GROUP[e.m]===grp);
   c=gymFirst(c);
   const same=key?c.filter(e=>animKeyRaw(e.n)===key):[],near=key?c.filter(e=>!same.includes(e)&&ANIM_GROUP[animKeyRaw(e.n)]===ANIM_GROUP[key]):[];
-  return [...same,...near,...c.filter(e=>!same.includes(e)&&!near.includes(e))].map(e=>e.n)}
+  const L=[...same,...near,...c.filter(e=>!same.includes(e)&&!near.includes(e))],sp=src?L.filter(e=>e.p===src.p):[];
+  return [...lika,...[...sp,...L.filter(e=>!sp.includes(e))].map(e=>e.n)]}
+/* Genomgångna byten för varje övning i banken: närmaste ersättaren först (samma rörelse, sedan samma muskel).
+   Det som kräver annan utrustning, är bortvalt eller redan finns i passet hoppas över. */
+const SWAP_LIKA={
+ 'Knäböj med skivstång':'Knäböj i smithmaskin|Hack squat|Frontböj|Benpress|Gobletknäböj',
+ 'Frontböj':'Knäböj med skivstång|Gobletknäböj|Hack squat|Knäböj i smithmaskin',
+ 'Gobletknäböj':'Frontböj|Knäböj i smithmaskin|Knäböj, kroppsvikt|Bulgarisk utfallsböj|Benpress',
+ 'Knäböj, kroppsvikt':'Gobletknäböj|Bakåtutfall|Step-up på bänk|Pistol squat mot bänk|Benpress',
+ 'Benpress':'Hack squat|Knäböj i smithmaskin|Knäböj med skivstång|Bulgarisk utfallsböj|Gobletknäböj',
+ 'Hack squat':'Benpress|Knäböj i smithmaskin|Knäböj med skivstång|Frontböj|Gobletknäböj',
+ 'Knäböj i smithmaskin':'Knäböj med skivstång|Hack squat|Benpress|Gobletknäböj',
+ 'Pistol squat mot bänk':'Sissy squat med stöd|Bulgarisk utfallsböj|Step-up på bänk|Knäböj, kroppsvikt',
+ 'Upphopp':'Kettlebellsving med hantel|Knäböj, kroppsvikt|Step-up på bänk|Gobletknäböj',
+ 'Benspark':'Sissy squat med stöd|Reverse Nordic|Step-down med upphöjd häl|Benpress',
+ 'Väggsittning':'Sissy squat med stöd|Knäböj, kroppsvikt|Gobletknäböj|Benpress',
+ 'Bulgarisk utfallsböj':'Bakåtutfall|Gående utfall|Split squat med knät över tårna|Step-up på bänk',
+ 'Gående utfall':'Bakåtutfall|Bulgarisk utfallsböj|Step-up på bänk',
+ 'Bakåtutfall':'Gående utfall|Bulgarisk utfallsböj|Step-up på bänk',
+ 'Step-up på bänk':'Gående utfall|Bakåtutfall|Bulgarisk utfallsböj|Step-down med upphöjd häl',
+ 'Marklyft':'Rumänska marklyft|Rumänska marklyft med hantlar|Good morning|Kettlebellsving med hantel|Hip thrust med skivstång',
+ 'Rumänska marklyft':'Rumänska marklyft med hantlar|Enbens rumänska marklyft|Good morning|Marklyft',
+ 'Rumänska marklyft med hantlar':'Rumänska marklyft|Enbens rumänska marklyft|Kettlebellsving med hantel|Good morning',
+ 'Enbens rumänska marklyft':'Rumänska marklyft med hantlar|Rumänska marklyft|Lårcurl med handduk på golvet|Enbens höftlyft',
+ 'Good morning':'Rumänska marklyft|Rumänska marklyft med hantlar|Ryggresningar|Marklyft',
+ 'Kettlebellsving med hantel':'Rumänska marklyft med hantlar|Hip thrust med hantel|Rumänska marklyft|Marklyft',
+ 'Liggande lårcurl':'Sittande lårcurl|Lårcurl med handduk på golvet|Nordic hamstring curl|Rumänska marklyft med hantlar',
+ 'Sittande lårcurl':'Liggande lårcurl|Lårcurl med handduk på golvet|Nordic hamstring curl|Rumänska marklyft med hantlar',
+ 'Nordic hamstring curl':'Lårcurl med handduk på golvet|Liggande lårcurl|Sittande lårcurl|Enbens rumänska marklyft',
+ 'Lårcurl med handduk på golvet':'Liggande lårcurl|Sittande lårcurl|Nordic hamstring curl|Enbens rumänska marklyft',
+ 'Hip thrust med skivstång':'Hip thrust med hantel|Enbens höftlyft|Höftlyft på golvet|Kickback i kabel',
+ 'Hip thrust med hantel':'Hip thrust med skivstång|Enbens höftlyft|Höftlyft på golvet|Kickback i kabel',
+ 'Höftlyft på golvet':'Hip thrust med skivstång|Hip thrust med hantel|Enbens höftlyft',
+ 'Enbens höftlyft':'Höftlyft på golvet|Hip thrust med hantel|Hip thrust med skivstång',
+ 'Abduktormaskin':'Sidliggande benlyft|Kickback i kabel',
+ 'Sidliggande benlyft':'Abduktormaskin|Kickback i kabel|Enbens höftlyft',
+ 'Kickback i kabel':'Enbens höftlyft|Hip thrust med hantel|Hip thrust med skivstång|Abduktormaskin',
+ 'Adduktormaskin':'Copenhagen-planka|Cossack squat',
+ 'Copenhagen-planka':'Adduktormaskin|Cossack squat|Sidoplanka',
+ 'Stående tåhävningar':'Tåpress i benpress|Tåhävning med raka ben på trappsteg|Enbens tåhävning med hantel|Sittande tåhävningar',
+ 'Sittande tåhävningar':'Stående tåhävningar|Tåpress i benpress|Enbens tåhävning med hantel',
+ 'Enbens tåhävning med hantel':'Stående tåhävningar|Tåhävning med raka ben på trappsteg|Tåpress i benpress|Sittande tåhävningar',
+ 'Tåpress i benpress':'Stående tåhävningar|Tåhävning med raka ben på trappsteg|Sittande tåhävningar|Enbens tåhävning med hantel',
+ 'Bänkpress':'Hantelpress på bänk|Bröstpress i maskin|Lutande bänkpress|Dips|Armhävningar',
+ 'Lutande bänkpress':'Lutande hantelpress|Lutande bröstpress i maskin|Bänkpress|Armhävningar med fötterna upphöjda',
+ 'Hantelpress på bänk':'Bröstpress i maskin|Bänkpress|Golvpress med hantlar|Lutande hantelpress|Armhävningar',
+ 'Lutande hantelpress':'Lutande bröstpress i maskin|Lutande bänkpress|Hantelpress på bänk|Armhävningar med fötterna upphöjda',
+ 'Golvpress med hantlar':'Hantelpress på bänk|Armhävningar|Bröstpress i maskin|Bänkpress',
+ 'Armhävningar':'Hantelpress på bänk|Bröstpress i maskin|Golvpress med hantlar|Armhävningar mot bänk|Armhävningar med fötterna upphöjda|Dips',
+ 'Armhävningar med fötterna upphöjda':'Armhävningar|Lutande hantelpress|Lutande bröstpress i maskin|Lutande bänkpress',
+ 'Armhävningar mot bänk':'Armhävningar|Bröstpress i maskin|Golvpress med hantlar|Hantelpress på bänk',
+ 'Dips':'Bröstpress i maskin|Bänkpress med smalt grepp|Hantelpress på bänk|Armhävningar|Dips mot bänk',
+ 'Bröstpress i maskin':'Hantelpress på bänk|Bänkpress|Lutande bröstpress i maskin|Armhävningar',
+ 'Lutande bröstpress i maskin':'Lutande hantelpress|Lutande bänkpress|Bröstpress i maskin',
+ 'Flyes med hantlar':'Kabelflyes|Pec deck|Pullover med hantel|Hantelpress på bänk',
+ 'Kabelflyes':'Pec deck|Flyes med hantlar|Bröstpress i maskin',
+ 'Pec deck':'Kabelflyes|Flyes med hantlar|Bröstpress i maskin',
+ 'Pullover med hantel':'Pulldown med raka armar|Flyes med hantlar|Latsdrag',
+ 'Chins':'Pull-ups|Latsdrag med smalt grepp|Latsdrag|Inverterad rodd under bord eller stång',
+ 'Pull-ups':'Chins|Latsdrag|Latsdrag med smalt grepp|Inverterad rodd under bord eller stång',
+ 'Latsdrag':'Latsdrag med smalt grepp|Pull-ups|Chins|Pulldown med raka armar',
+ 'Latsdrag med smalt grepp':'Latsdrag|Chins|Pull-ups|Pulldown med raka armar',
+ 'Skivstångsrodd':'T-bar-rodd|Bröststödd hantelrodd|Enarms hantelrodd|Sittande kabelrodd|Rodd i maskin med bröststöd',
+ 'Enarms hantelrodd':'Sittande kabelrodd|Bröststödd hantelrodd|Rodd i maskin med bröststöd|T-bar-rodd|Inverterad rodd under bord eller stång',
+ 'Sittande kabelrodd':'Rodd i maskin med bröststöd|Enarms hantelrodd|Bröststödd hantelrodd|T-bar-rodd',
+ 'T-bar-rodd':'Enarms hantelrodd|Skivstångsrodd|Rodd i maskin med bröststöd|Sittande kabelrodd|Bröststödd hantelrodd',
+ 'Rodd i maskin med bröststöd':'Bröststödd hantelrodd|Sittande kabelrodd|T-bar-rodd|Enarms hantelrodd',
+ 'Inverterad rodd under bord eller stång':'Sittande kabelrodd|Bröststödd hantelrodd|Enarms hantelrodd|Rodd i maskin med bröststöd|Chins',
+ 'Bröststödd hantelrodd':'Rodd i maskin med bröststöd|Enarms hantelrodd|Sittande kabelrodd|Inverterad rodd under bord eller stång',
+ 'Pulldown med raka armar':'Pullover med hantel|Latsdrag|Latsdrag med smalt grepp',
+ 'Ryggresningar':'Marklyft|Good morning|Superman|Rumänska marklyft med hantlar',
+ 'Superman':'Ryggresningar|Bird dog|Good morning',
+ "Shrugs med hantlar":"Shrugs med skivstång|Farmer's walk",
+ "Shrugs med skivstång":"Shrugs med hantlar|Farmer's walk",
+ "Farmer's walk":"Suitcase carry|Shrugs med hantlar|Shrugs med skivstång",
+ 'Militärpress':'Axelpress med hantlar|Axelpress i maskin|Arnoldpress|Pike push-ups',
+ 'Axelpress med hantlar':'Arnoldpress|Axelpress i maskin|Militärpress|Pike push-ups',
+ 'Arnoldpress':'Axelpress med hantlar|Axelpress i maskin|Militärpress|Pike push-ups',
+ 'Axelpress i maskin':'Axelpress med hantlar|Militärpress|Arnoldpress',
+ 'Pike push-ups':'Axelpress med hantlar|Axelpress i maskin|Militärpress|Armhävningar med fötterna upphöjda',
+ 'Sidolyft med hantlar':'Sidolyft i kabel|Arnoldpress|Axelpress med hantlar',
+ 'Sidolyft i kabel':'Sidolyft med hantlar|Axelpress i maskin|Axelpress med hantlar',
+ 'Framlyft':'Arnoldpress|Axelpress med hantlar|Militärpress',
+ 'Face pull':'Omvänd pec deck|Omvända flyes med hantlar|Bröststödd hantelrodd',
+ 'Omvända flyes med hantlar':'Omvänd pec deck|Face pull|Bröststödd hantelrodd',
+ 'Omvänd pec deck':'Face pull|Omvända flyes med hantlar|Bröststödd hantelrodd',
+ 'Skivstångscurl':'Hantelcurl|Kabelcurl|Scottcurl i maskin|Hammercurl',
+ 'Hantelcurl':'Skivstångscurl|Kabelcurl|Hammercurl|Lutande hantelcurl|Koncentrationscurl',
+ 'Hammercurl':'Hantelcurl|Kabelcurl|Omvänd curl|Skivstångscurl',
+ 'Lutande hantelcurl':'Kabelcurl|Hantelcurl|Skivstångscurl|Koncentrationscurl',
+ 'Kabelcurl':'Skivstångscurl|Hantelcurl|Lutande hantelcurl|Scottcurl i maskin',
+ 'Scottcurl i maskin':'Koncentrationscurl|Kabelcurl|Skivstångscurl|Hantelcurl',
+ 'Koncentrationscurl':'Scottcurl i maskin|Hantelcurl|Kabelcurl|Hammercurl',
+ 'Triceps pressdown med rep':'Triceps pressdown med stång|Tricepspress över huvudet i kabel|Liggande tricepspress|Tricep kickback',
+ 'Triceps pressdown med stång':'Triceps pressdown med rep|Liggande tricepspress|Tricepspress över huvudet i kabel|Dips mot bänk',
+ 'Liggande tricepspress':'Tricepspress över huvudet med hantel|Tricepspress över huvudet i kabel|Triceps pressdown med stång|Bänkpress med smalt grepp',
+ 'Tricepspress över huvudet med hantel':'Tricepspress över huvudet i kabel|Liggande tricepspress|Triceps pressdown med rep',
+ 'Tricep kickback':'Triceps pressdown med rep|Tricepspress över huvudet med hantel|Triceps pressdown med stång|Liggande tricepspress',
+ 'Tricepspress över huvudet i kabel':'Tricepspress över huvudet med hantel|Liggande tricepspress|Triceps pressdown med rep',
+ 'Bänkpress med smalt grepp':'Liggande tricepspress|Dips|Diamantarmhävningar|Triceps pressdown med stång',
+ 'Diamantarmhävningar':'Bänkpress med smalt grepp|Dips mot bänk|Dips|Triceps pressdown med stång',
+ 'Dips mot bänk':'Dips|Diamantarmhävningar|Triceps pressdown med stång|Tricepspress över huvudet med hantel',
+ "Handledscurl":"Omvänd curl|Farmer's walk",
+ 'Omvänd curl':'Hammercurl|Handledscurl',
+ 'Planka':'Hollow hold|Dead bug|Sidoplanka|Utrullning med ab wheel',
+ 'Sidoplanka':'Suitcase carry|Copenhagen-planka|Pallof press|Planka',
+ 'Dead bug':'Bird dog|Hollow hold|Planka|Pallof press',
+ 'Hängande benlyft':'Kabelcrunch på knä|Hollow hold|Crunch|Dead bug',
+ 'Kabelcrunch på knä':'Crunch|Hängande benlyft|Utrullning med ab wheel',
+ 'Pallof press':'Sidoplanka|Suitcase carry|Dead bug|Bird dog',
+ 'Utrullning med ab wheel':'Planka|Hollow hold|Kabelcrunch på knä|Dead bug',
+ 'Russian twist':'Pallof press|Sidoplanka|Mountain climbers|Crunch',
+ 'Crunch':'Kabelcrunch på knä|Hängande benlyft|Hollow hold|Dead bug',
+ 'Mountain climbers':'Planka|Hängande benlyft|Dead bug|Burpees',
+ 'Hollow hold':'Dead bug|Planka|Hängande benlyft|Utrullning med ab wheel',
+ 'Bird dog':'Dead bug|Superman|Planka|Pallof press',
+ "Suitcase carry":"Sidoplanka|Farmer's walk|Pallof press",
+ 'Bakåtgång':'Step-down med upphöjd häl|Patrick step|Väggsittning',
+ 'Tibialislyft mot vägg':'Bakåtgång|Stående tåhävningar',
+ 'Step-down med upphöjd häl':'Patrick step|Step-up på bänk|Split squat med knät över tårna',
+ 'Patrick step':'Step-down med upphöjd häl|Step-up på bänk|Bakåtgång',
+ 'Split squat med knät över tårna':'Bulgarisk utfallsböj|Bakåtutfall|Gående utfall',
+ 'Reverse Nordic':'Sissy squat med stöd|Benspark|Couch stretch',
+ 'Sissy squat med stöd':'Reverse Nordic|Benspark|Step-down med upphöjd häl|Väggsittning',
+ 'Tåhävning med raka ben på trappsteg':'Stående tåhävningar|Tåpress i benpress|Enbens tåhävning med hantel',
+ 'Cossack squat':'Adduktormaskin|Copenhagen-planka|Gobletknäböj|Bakåtutfall',
+ 'Couch stretch':'Reverse Nordic|Split squat med knät över tårna',
+ 'Elephant walk':'Good morning|Enbens rumänska marklyft|Rumänska marklyft med hantlar',
+ 'Burpees':'Thrusters med hantlar|Mountain climbers|Upphopp|Kettlebellsving med hantel',
+ 'Thrusters med hantlar':'Burpees|Gobletknäböj|Axelpress med hantlar|Kettlebellsving med hantel'};
+/* Bankens namn på en övning, även när den heter något annat i ett eget program. v = en variant, inte exakt samma övning. */
+function ovBank(name){if(EXDB.some(e=>e.n===name))return {n:name};const l=ovLik(name);return l&&EXDB.some(e=>e.n===l.n)?{n:l.n,v:!!(l.t||typeof l.f==='string')}:null}
+function ovUsed(used){const U=new Set(used);used.forEach(n=>{const b=ovBank(n);if(b&&!b.v)U.add(b.n)});return U}
+function swapLika(name,used){const b=ovBank(name);if(!b)return [];const U=ovUsed(used);U.add(name);if(!b.v)U.add(b.n);
+  return [...new Set([...(b.v?[b.n]:[]),...(SWAP_FIRST[b.n]?[SWAP_FIRST[b.n]]:[]),...String(SWAP_LIKA[b.n]||'').split('|')])].filter(n=>{const e=EXDB.find(x=>x.n===n);return e&&!U.has(n)&&!isAvoided(n)&&!groupAvoided(n)&&equipOk(e)})}
 /* Valt förstaval när man byter övning i ett pass: {övning: liknande övning ur övningsbanken}.
    Visas överst i förslagen om den inte redan är i passet, är bortvald eller kräver utrustning man saknar. */
 const SWAP_FIRST={
@@ -5481,10 +5623,9 @@ const SWAP_FIRST={
  'T-bar-rodd':'Enarms hantelrodd','Enarms hantelrodd':'Sittande kabelrodd','Omvända flyes med hantlar':'Omvänd pec deck',
  'Omvänd pec deck':'Face pull','Lutande hantelcurl':'Kabelcurl','Liggande tricepspress':'Tricepspress över huvudet med hantel',
  'Dips mot bänk':'Dips','Suitcase carry':'Sidoplanka'};
-function swapFirst(name,used){const n=Object.prototype.hasOwnProperty.call(SWAP_FIRST,name)?SWAP_FIRST[name]:null,e=n&&EXDB.find(x=>x.n===n);
-  return e&&!used.has(n)&&!isAvoided(n)&&!groupAvoided(n)&&equipOk(e)?n:null}
 function subFor(name,used,skip,ctx){
   if(borttagen(name)){const n=BORTTAGNA[String(name).toLowerCase()].find(n=>{const e=EXDB.find(x=>x.n===n);return e&&equipOk(e)&&!used.has(n)&&!isAvoided(n)&&!groupAvoided(n)});if(n)return n}
+const nara=swapLika(name,used);if(nara.length)return nara[(skip||0)%nara.length];
 const L=subList(name,used,ctx);if(!L.length)return null;
   const key=animKeyRaw(name),top=key?L.filter(n=>animKeyRaw(n)===key):[],pool=top.length?top:L;return pool[(strHash(name)+(skip||0))%pool.length]}
 /* Byt bara idag: i ett pågående pass skrivs bytet in i passet (active.w); annars hålls det i minnet tills passet startas. */
@@ -5555,8 +5696,9 @@ function swHit(n,pm){const fm=exMuscle(n,'',pm),g=fm?FINE_SV[fm]:muscleOf(n,'',p
   return `<button class="addhit" type="button" data-swpick="${esc(n)}"><span class="grow">${esc(n)}${l?`<span class="small muted num">${esc(l)}</span>`:''}</span>${g?`<span class="pill">${esc(g)}</span>`:''}</button>`}
 function swapData(){return withBase(()=>{const I=swapInfo(swapS.shown);if(!I)return null;const used=exUsed(I.w);used.add(swapS.shown);used.add(I.orig);
   const St=swapSteps(I,used),cnt=exNamePool().cnt,lg=a=>a.map((n,k)=>[n,k]).sort((x,y)=>(cnt[y[0]]||0)-(cnt[x[0]]||0)||x[1]-y[1]).map(x=>x[0]);
-  const f=swapFirst(I.orig,used),utan=L=>f?L.filter(n=>n!==f):L;
-  return {I,used,pm:passMuscles(curW()),L1:[...(f?[f]:[]),...utan(lg(St.L.slice(0,St.n1)))],L2:utan(St.L.slice(St.n1,St.n2))}})}
+  /* De närmaste ersättarna står först i sin egen ordning, resten sorteras efter vad man brukar köra. */
+  const nara=swapLika(I.orig,used),utan=L=>L.filter(n=>!nara.includes(n));
+  return {I,used,pm:passMuscles(curW()),L1:[...nara,...lg(utan(St.L.slice(0,St.n1)))],L2:utan(St.L.slice(St.n1,St.n2))}})}
 const swSkip=D=>(n,k)=>D.used.has(n)||[...D.used].some(u=>fold(u)===k)||isAvoided(n)||groupAvoided(n,'',D.pm);
 function swapListHTML(){const D=swapData();if(!D)return '';const {I,pm}=D,q=swapS.q.trim();
   if(q){const R=rankEx(q,{pm,fine:I.fine,grp:I.grp,skip:swSkip(D)}),list=R.slice(0,swapS.show),own=!R.some(x=>fold(x.n)===fold(q));
@@ -5603,7 +5745,23 @@ function swapChoose(sub){if(!swapS)return;const S0=swapS;sub=resolveExName(sub);
   const el=[...document.querySelectorAll('#sheetBody .ex')].find(x=>(x.dataset.exn||'').split(' / ').includes(r.sub));
   if(el){sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-72;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1000)}
   const ctx=S0.back;toastUndo(`Bytte till ${exNamn(r.sub)} – bara idag`,()=>unswapOnce(r.orig,null,ctx))}
-function AW(w,opt){
+/* Statiska övningar mäts i tid. Byts en övning på reps mot en på tid (eller tvärtom) följer målet med.
+   Bara visningen räknas om: passets egna reps ligger kvar, så att Ångra ger tillbaka dem. */
+const REP_TAL=/^\d+([-–+→]\d+)*$/,REP_TID=/\d\s*(s|sek|min)\b/i;
+function ovTid(n){const b=ovBank(n);return b&&!b.v&&EXDB.find(e=>e.n===b.n)||null}
+function tidMal(ed){return ed.p==='stretch'||ed.p==='backwalk'?basePrescription(ed).reps[0]:'30 s'}
+function tidRad(e){if(!e||!Array.isArray(e[9]))return e;const P=String(e[0]).split(' / '),sw=(e[10]&&e[10].sw)||[];
+  const F=P.map(p=>{const ed=ovTid(p),b=sw.find(q=>q[1]===p),fr=b&&ovTid(b[0]);
+    if(b)return ed&&ed.t?r=>REP_TAL.test(r.replace(/\s/g,''))?tidMal(ed):r:ed&&(fr&&fr.t||ed.p!=='core')?r=>REP_TID.test(r)?String(basePrescription(ed).reps[0]):r:null;
+    /* Står det bara ett tal på en statisk övning i ett eget program är det sekunder. */
+    return ed&&ed.t&&ed.p!=='carry'&&ed.p!=='backwalk'&&ed.n!=='Mountain climbers'?r=>/^\d+$/.test(r)&&+r>=15?r+' s':r:null});
+  if(!F.some(Boolean))return e;
+  const R=e[9].map(r=>{const a=P.length>1?String(r).split('/'):[String(r)];if(a.length!==P.length)return r;return a.map((x,k)=>F[k]?F[k](x.trim()):x).join('/')});
+  if(R.every((r,j)=>r===String(e[9][j])))return e;return radReps(e,R)}
+/* Raden med nya reps. Det som står efter ';' i programmets text följer med. */
+function radReps(e,R){const n=[...e],t=String(e[2]||''),i=t.indexOf(';');n[9]=R;n[2]=(R.every(r=>r===R[0])?`${e[8]||R.length} × ${R[0]}`:R.join(', '))+(i<0?'':t.slice(i));return n}
+function AW(w,opt){const v=AWbas(w,opt);if(!v||!Array.isArray(v.x))return v;const x=v.x.map(tidRad);return x.some((e,i)=>e!==v.x[i])?{...v,x}:v}
+function AWbas(w,opt){
   const drop=!opt||opt.drop!==false, om=w&&onceMap[w.i]&&Object.keys(onceMap[w.i].map).length?onceMap[w.i].map:null;
   const fb=drop?fastaByten():{},sj=drop&&!w?.sj&&!/-latt$/.test(String(w&&w.i))?setJust():null,bh=drop&&styrkaHall()&&!!w&&!w.bh&&!/-latt$/.test(String(w.i));
   if(!w||(!avoidList().length&&!(w.x||[]).some(e=>String(e[0]).split(' / ').some(borttagen))&&!(drop&&avoidGroups().length)&&!om&&!Object.keys(fb).length&&!sj&&!bh))return w;
@@ -6518,7 +6676,7 @@ function lastSnap(ts){try{const v=JSON.parse(localStorage.getItem(LASTK)||'null'
 function activeFromLog(l){
   const raw=l.wobj?JSON.parse(JSON.stringify(l.wobj)):wById(l.wid)?JSON.parse(JSON.stringify(wById(l.wid))):{i:l.wid||'res-'+l.ts,t:l.title,g:l.g||[],x:[]};
   /* Samma version som passet visades i: bortvalda muskelgrupper borta och undvikna övningar utbytta. */
-  const t=JSON.parse(JSON.stringify(AW(raw)||raw));
+  const t=JSON.parse(JSON.stringify(AWbas(raw)||raw));
   const ex=(l.ex||[]).map(e=>({...e,used:false})),x=[],sets=[];
   /* Loggen sparar bara ifyllda set: lägg loggade dropset på passets dropset-platser och övriga set på de andra platserna, i ordning. */
   const fill=(e,n,r)=>{const L=(e&&e.sets)||[],R9=(r&&r[9])||[],isD=j=>String(R9[j]??'').includes('+');
@@ -6803,6 +6961,7 @@ function tempoTop(t){const tt=tempoText(t);return t?`<div class="card"><div clas
 function kroppVal(ed){return !!ed&&ed.eq.includes('k')&&(ed.p==='push-h'||S.settings.equip==='kropp')}
 function isBodyEx(e){const n=String(e[0]),ed=EXDB.find(x=>x.n===n),timed=/\d\s*(s|sek|min)\b/i.test(String((e[9]||[])[0]??''));
   if(ed)return ed.eq==='k'||ed.t||timed||kroppVal(ed)||(ed.eq.includes('k')&&(ed.p==='core'||!ed.eq.includes('h')));
+  if(/cable|kabel|machine|maskin/i.test(n))return timed;
   return timed||/plank|mountain climber|burpee|armhävning|push-?up|pull-?up|chins|sit-?up|crunch|hängande|leg raise|hollow|dead bug|bird dog|superman/i.test(n)}
 function exerciseHTML(e,i,mode,noTempo){
   const [name,variation,repsText,scheme,,rest,notes,,sets,reps]=e;
@@ -6817,7 +6976,7 @@ function exerciseHTML(e,i,mode,noTempo){
   const noKg=mode==='run'&&!isSup&&isBodyEx(e)&&!prev&&!(active.kgOn&&active.kgOn[i])&&!active.sets[i].some(s=>s[0]!=='')&&!(reps||[]).some(r=>String(r).includes('+'));
   if(mode==='run'){
     const hN=hantlar(name);
-    rows=(noKg?'':hantValHTML(PN))+`<div class="sets"><span class="h">Set</span>${noKg?`<span class="h wide">${/\d\s*(s|sek|min)\b/i.test(String(reps?.[0]??''))?'Tid':'Reps'}</span>`:'<span class="h">'+kgRub(isSup?(PN.every(n=>hantlar(n)===2)?2:0):hN)+'</span><span class="h">Reps</span>'}<span></span>`+
+    rows=(noKg?'':hantValHTML(PN))+`<div class="sets"><span class="h">Set</span>${noKg?`<span class="h wide">${/\d\s*(s|sek|min)\b/i.test(String(reps?.[0]??''))?'Tid':'Reps'}</span>`:'<span class="h">'+kgRub(isSup?(PN.every(n=>hantlar(n)===2)?2:0):hN)+`</span><span class="h">${!isSup&&REP_TID.test(String(reps?.[0]??''))?'Tid':'Reps'}</span>`}<span></span>`+
     [...Array(sets||3)].map((_,j)=>{const v=active.sets[i][j]||['','',false];
       const tg=String(reps?.[j]??'');
       if(isSup&&active.sets[i][j]){const S4=ensureParts(i,j,PN),pt=tg.split('/');
@@ -6836,7 +6995,7 @@ function exerciseHTML(e,i,mode,noTempo){
       return `<span class="num muted">${j+1}</span>
       <span class="kgw${hN===2?' tva':''}"><input type="text" inputmode="decimal" autocomplete="off" value="${esc(String(v[0]).replace('.',','))}" placeholder="${sug&&sug.kgs[j]!==''?esc(String(sug.kgs[j]).replace('.',',')):prev&&prev[j]?esc(prev[j][0]):'kg'}" data-kg="${i}:${j}" enterkeyhint="next" aria-label="Vikt${perH(hN)} set ${j+1}${active.pre&&active.pre[i]&&active.pre[i][j]?', förifylld':''}">${active.pre&&active.pre[i]&&active.pre[i][j]?'<span class="pdot" aria-hidden="true"></span>':''}</span>
       <input type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${esc(reps?.[j]||'')}" data-rp="${i}:${j}" enterkeyhint="done" aria-label="Reps set ${j+1}">
-      <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`}).join('')+`</div>`+(noKg?`<button class="linkbtn small muted tall" type="button" data-kgon="${i}">+ Lägg till vikt</button>`:'');
+      <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="Set ${j+1} klart">${v[2]?'✓':''}</button>`}).join('')+`</div><div class="setacts">${(sets||3)<SET_MAX?`<button class="linkbtn small tall" type="button" data-addset="${i}">+ Lägg till set</button>`:''}${noKg?`<button class="linkbtn small muted tall" type="button" data-kgon="${i}">+ Lägg till vikt</button>`:''}</div>`;
   }
   const ak=String(name).split(' / ').map(exAnimKey).filter(Boolean).slice(0,2);
   return `<div class="ex" data-exn="${esc(name)}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px">${ak.length?`<div class="animcol">${ak.map(k=>animSVG(k,mode==='run'?76:92)).join('')}</div>`:''}<div class="grow"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="name">${i+1}. ${esc(name)}</div>${onceL.map(o=>`<div class="small muted swfrom">Bytt från ${esc(o)} · <button class="linkbtn" type="button" data-unonce="${esc(o)}">Ångra</button>${fastBas(e)&&fastKvar(mode==='run'?active&&active.w:WBYID[sheetCtx&&sheetCtx.id],o)?` · <button class="linkbtn" type="button" data-fastalltid="${esc(o)}|${esc(name)}">Byt varje vecka</button>`:''}</div>`).join('')}${varShown?`<div class="small muted">${esc(varShown)}</div>`:''}</div>
@@ -6854,7 +7013,7 @@ function exerciseHTML(e,i,mode,noTempo){
    ${fastBas(e)&&(mode==='run'||mode==='view')?fastStoppHTML(String(name)):''}
    ${supSug.map(({pn,w})=>`<div class="sugg ${w.inc>0?'up':w.inc<0?'down':''}">${w.inc>0?'▲':w.inc<0?'▼':'='} ${esc(pn)}: ${esc(w.note)}</div>`).join('')}
    ${(()=>{const parts=String(name).split(' / '),orig=(e[10]&&e[10].orig)||[];
-     if(isAdded(e)&&mode==='run')return `<div class="exacts addacts"><button class="btn ghost sm" type="button" data-addset="${i}">+ Set</button><button class="btn ghost sm" type="button" data-addrm="${i}">Ta bort</button><span class="pill">Tillagd</span></div>`;
+     if(isAdded(e)&&mode==='run')return `<div class="exacts addacts"><button class="btn ghost sm" type="button" data-addrm="${i}">Ta bort</button><span class="pill">Tillagd</span></div>`;
      const once=(e[10]&&e[10].once)||[];
      return `<div class="exacts">${orig.filter(o=>!once.includes(o)).map(o=>`<button class="linkbtn small muted" type="button" data-unavoid="${esc(o)}">Ångra byte (${tesc(o)})</button>`).join(' ')}${(x=>x?`<details class="exmer"><summary>Ändra övningen</summary>${x}</details>`:'')(parts.filter(p=>!orig.includes(p)).map(p=>`<button class="linkbtn small muted" type="button" data-once="${esc(p)}">${parts.length>1?'Byt '+esc(p)+' bara idag':'Byt bara idag'}</button> <button class="linkbtn small muted" type="button" data-avoid="${esc(p)}">${parts.length>1?'Undvik '+esc(p)+' framöver':'Undvik framöver'}</button>${arKand(p)?'':` <button class="linkbtn small muted" type="button" data-figval="${esc(p)}">${parts.length>1?'Välj figur till '+esc(p):'Fel figur?'}</button>`}${mode==='run'&&active&&activeW().p==='GEN'&&!activeW().fast?` <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|1" aria-pressed="${exPrefOf(p)>0}">${exPrefOf(p)>0?'✓ Mer av den här':'Mer av den här'}</button> <button class="linkbtn small muted" type="button" data-expref="${esc(p)}|-1" aria-pressed="${exPrefOf(p)<0}">${exPrefOf(p)<0?'✓ Mindre av den här':'Mindre av den här'}</button>`:''}`).join(' '))}</div>`})()}
    </div></div>${mode==='run'&&!noKg?skivHTML(i,PN):''}${rows}${mode==='run'?(L=>`<div data-rek="${i}" data-topp="${Math.max(0,...L.map(x=>x.kg))}" role="status">${rekInre(L)}</div>`)(rekNu(i))+exNoteHTML(name):''}</div>`;
@@ -6889,7 +7048,7 @@ function stickyBar(inner){document.querySelector('.sticky')?.remove();const d=do
 function startWorkout(id,date,pre){
   const w=WBYID[id];if(!w)return;
   if(active&&active.wid!==id&&filledSets()){toast('Du har ett pågående pass – avsluta eller avbryt det först');return renderActive()}
-  if(!active||active.wid!==id){restOpen=-1;addPanel=null;const aw=AW(w);active={wid:id,start:Date.now(),w:aw,date:date&&date<today()?date:null,sets:aw.x.map(e=>[...Array(e[8]||3)].map(()=>['','',false]))};
+  if(!active||active.wid!==id){restOpen=-1;addPanel=null;const aw=AWbas(w);active={wid:id,start:Date.now(),w:aw,date:date&&date<today()?date:null,sets:aw.x.map(e=>[...Array(e[8]||3)].map(()=>['','',false]))};
     delete onceMap[id];ensurePre();if(pre||(S.settings.autoPrefill&&prefillPlan(activeW(),active.sets).ok))doPrefill()}
   else if(pre)doPrefill();
   saveActive();renderActive();
@@ -7140,7 +7299,7 @@ function addExercise(name){
   name=String(name||'').trim();if(!name)return;
   const last=lastExLog(name),ed=EXDB.find(x=>x.n===name);let reps;
   if(last&&last.sets&&last.sets.length)reps=last.sets.map((s,j)=>String(s[1]||(last.t&&last.t[j])||'').trim()||(ed&&ed.c?'8':'10'));
-  else reps=[...Array(3)].map(()=>ed&&ed.c?'8':'10');
+  else reps=ed&&ed.t?basePrescription(ed).reps.map(String):[...Array(3)].map(()=>ed&&ed.c?'8':'10');
   const n=reps.length,row=[name,'',reps.every(r=>r===reps[0])?`${n} × ${reps[0]}`:reps.join(', '),'straight','',null,'',0,n,reps,null,{add:true}];
   active.w={...(active.w||WBYID[active.wid]),x:[...(active.w||WBYID[active.wid]).x,row]};
   ensurePre();active.sets.push(reps.map(()=>['','',false]));active.pre.push(reps.map(()=>false));active.preKg.push(reps.map(()=>null));
@@ -7149,9 +7308,13 @@ function addExercise(name){
   addPanel=null;rerenderActiveKeep();
   const el=document.querySelectorAll('#sheetBody .card .ex')[i];if(el){try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){el.scrollIntoView()}el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}
   toast(exNamn(name)+' tillagd')}
-function addSetTo(i){const e=active.w.x[i];if(!isAdded(e))return;const reps=[...(e[9]||[])],r=reps[reps.length-1]||'10';reps.push(r);
-  const row=[...e];row[9]=reps;row[8]=reps.length;row[2]=reps.every(x=>x===reps[0])?`${reps.length} × ${reps[0]}`:reps.join(', ');
-  const x=[...active.w.x];x[i]=row;active.w={...active.w,x};ensurePre();active.sets[i].push(['','',false]);active.pre[i].push(false);active.preKg[i].push(null);rerenderActiveKeep()}
+/* Ett set till på valfri övning, bara i det här passet. Målet är samma som i sista setet. */
+const SET_MAX=12;
+function addSetTo(i){if(!active)return;if(!active.w)active.w=WBYID[active.wid];const e=active.w&&active.w.x[i];if(!e||!active.sets[i])return;
+  const n0=active.sets[i].length;if(n0>=SET_MAX)return;const fore=e,reps=[...Array(n0)].map((_,j)=>String((e[9]||[])[j]??(e[9]||[])[(e[9]||[]).length-1]??'10'));reps.push(reps[n0-1]||'10');
+  const satt=rad=>{const x=[...active.w.x];x[i]=rad;active.w={...active.w,x}},row=radReps([...e.slice(0,8),reps.length,...e.slice(9)],reps);
+  satt(row);ensurePre();active.sets[i].push(['','',false]);if(!active.pre[i])active.pre[i]=[];if(!active.preKg[i])active.preKg[i]=[];active.pre[i][n0]=false;active.preKg[i][n0]=null;saveActive();rerenderActiveKeep();
+  const a=active,nytt=active.sets[i][n0];toastUndo(`Set ${n0+1} tillagt`,()=>{if(active!==a||a.w.x[i]!==row||a.sets[i][n0]!==nytt)return;satt(fore);a.sets[i].length=n0;a.pre[i].length=n0;a.preKg[i].length=n0;saveActive();if(sheetCtx&&sheetCtx.t==='active')rerenderActiveKeep()})}
 function removeAdded(i){const e=active.w.x[i];if(!isAdded(e))return;ensurePre();
   active.w={...active.w,x:active.w.x.filter((_,k)=>k!==i)};active.sets.splice(i,1);active.pre.splice(i,1);active.preKg.splice(i,1);
   ['spreOn','spreKg'].forEach(o=>{const m={};Object.entries(active[o]||{}).forEach(([key,v])=>{const [a,b,c]=key.split(':').map(Number);if(a===i)return;m[(a>i?a-1:a)+':'+b+':'+c]=v});active[o]=m});
@@ -7669,6 +7832,9 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
  ['2026-12-31',[
+  'Lägg till ett set på vilken övning som helst under passet.',
+  'Byter du till en övning som hålls stilla, till exempel Hollow hold, står målet i sekunder.',
+  'Bättre förslag när du byter övning: den mest lika kommer först.',
   'Skivorna på stången syns direkt ovanför seten, och vilotimern täcker inte nästa set.',
   'Bytt dagens pass? Byt tillbaka direkt på Idag, så blir veckan som den var.',
   'Lägg in veckans pass i din egen kalender: Apple, Google eller Outlook. Finns på Plan.',
@@ -8592,7 +8758,7 @@ const ptSida=t=>()=>{closeSheet();go(t)};
 const PT_GUIDE={
  idag:['Idag','Sidan Idag visar dagens pass. ”Starta passet” startar det och ”Visa övningar” visar det utan att starta. Med ”Ändra” byter man pass, flyttar passet till i morgon eller vilar, och under ”Fler val” kan man bland annat välja ett lättare pass eller träna extra. Har man bytt dagens pass står det på kortet vad det byttes från, och ”Byt tillbaka” ger samma vecka som före bytet. ”Logga annan träning” är för sådant utanför schemat, till exempel promenad, cykel, simning eller padel, och ändrar inte schemat. Här fyller man också i dagens steg om vardagsrörelsen är på.',ptSida('idag')],
  glomt:['Idag','Glömt att logga: tryck på dagen i raden med veckodagar överst på Idag. Där fyller man i steg, vardagsrörelse och pass i efterhand med ”Lägg till ett pass”. Man kan också skriva till PT:n vad man gjorde och vilken dag, så fyller den i ett förslag att granska.',ptSida('idag')],
- styrkepass:['Idag','Under ett styrkepass skriver man vikt och reps för varje set och trycker på ✓. Då startar vilotimern. Tryck på vilotiden vid övningen för att ändra den. Under ”Ändra övningen” finns ”Byt bara idag”, ”Undvik framöver”, ”Mer av den här” och ”Mindre av den här”. ”+ Lägg till övning” lägger till en övning och ”+ Anteckning” sparar en anteckning som visas nästa gång. Är vikten den tyngsta hittills visas ”Nytt rekord” direkt när man trycker på ✓. Med hantlar skrivs vikten per hantel. ”Pausa” stänger passet, och det ligger kvar på Idag. ”Avsluta och spara” sparar det, ”Avbryt pass” kastar det.',ptSida('idag')],
+ styrkepass:['Idag','Under ett styrkepass skriver man vikt och reps för varje set och trycker på ✓. Då startar vilotimern. Tryck på vilotiden vid övningen för att ändra den. Under ”Ändra övningen” finns ”Byt bara idag”, ”Undvik framöver”, ”Mer av den här” och ”Mindre av den här”. Under seten finns ”+ Lägg till set”, som ger övningen ett set till i det passet. Övningar som hålls stilla, som Planka och Hollow hold, mäts i sekunder. ”+ Lägg till övning” lägger till en övning och ”+ Anteckning” sparar en anteckning som visas nästa gång. Är vikten den tyngsta hittills visas ”Nytt rekord” direkt när man trycker på ✓. Med hantlar skrivs vikten per hantel. ”Pausa” stänger passet, och det ligger kvar på Idag. ”Avsluta och spara” sparar det, ”Avbryt pass” kastar det.',ptSida('idag')],
  loppass:['Idag','Ett löppass körs med timer. Den visar farten för varje del och säger till när det är dags att byta. Farten höjs och sänks med plus och minus, och ”Hoppa till nästa” går vidare till nästa del. Efteråt anger man hur jobbigt det var, och då anpassas kommande farter. Har man sprungit utan timern väljer man ”Ändra”, ”Fler val” och ”Logga utan timer”. Under ”Ändra” kan man också göra dagens löppass kortare, lugnare eller längre. Band eller ute väljs på löppasset på Idag och gäller bara den dagen.',ptSida('idag')],
  lugn:['Idag','Inte på topp: tryck ”Ändra” på dagens pass, sedan ”Fler val” och valet om att inte vara på topp. Där kan man köra ett lättare pass idag eller välja en lugn period på 3, 7 eller 14 dagar vid sjukdom, resa eller en tung period. Passen ligger kvar till efteråt. Det går också att be PT:n om det.',ptSida('idag')],
  dagsform:['Dagsform','”Dagsform” är en liten rad i dagens pass på Idag, under ”Starta passet”. Tryck på den för två snabba frågor, ”Hur har du sovit?” och ”Hur känns kroppen?”. Appen väger ihop svaren med de senaste passen och ger ett kort råd. Med ”Gör passet lättare” blir dagens pass lättare, annars ändras inget. ”Hoppa över i dag” gömmer frågan den dagen och ”Stäng av Dagsform” tar bort den helt. Den slås på igen under Inställningar, ”Träning och schema”, ”Fråga om dagsformen”. Svaren skickas aldrig till AI-tjänsten.',()=>ptDel('df')],
