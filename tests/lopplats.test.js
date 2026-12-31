@@ -34,7 +34,7 @@ const LOG = [9, 12, 16].map(n => ({ type: 'löpning', date: dag(n), ts: Date.now
   { const { p, e } = await start({});
     await anp(p, '[data-runanp="lang"]');
     const l = await p.evaluate(() => ({ km: runKm(runToday()), L: runLongest().km, id: runToday().id })); ok(/^m-l-/.test(l.id) && l.km <= l.L * 1.1 + 0.06, 'längre håller taket på 10 % ' + JSON.stringify(l));
-    await p.click('[data-dayedit]'); await p.click('.flerval summary'); await p.click('[data-nextrun]'); ok(!new RegExp(l.id).test(await p.getAttribute('[data-runstart]', 'data-runstart')), 'annat förslag går vidare'); await p.click('[data-restore]');
+    await p.click('[data-dayedit]'); await p.click('#sheet .flerval summary'); await p.click('[data-nextrun]'); ok(!new RegExp(l.id).test(await p.getAttribute('[data-runstart]', 'data-runstart')), 'annat förslag går vidare'); await p.click('[data-restore]');
     ok(await p.getAttribute('[data-runstart]', 'data-runstart') === l.id, 'tillbaka till dagens pass');
     await p.click('[data-dayedit]'); ok(/anpassat/.test(await p.textContent('[data-editback]')), 'Ändra visar anpassningen'); await p.click('[data-editback]'); ok(await dagv(p) === null, 'tillbaka till schemat rensar');
     // hoppa över och ångra

@@ -40,7 +40,7 @@ const ANV = { enheter: 12, rader: [['styrka', 'start', 12, 9], ['styrka', 'gjort
       const rows = net.ev.flatMap(e => e.body), t = JSON.stringify(rows), id = await p.evaluate(() => localStorage.getItem('rs-ev-id'));
       ok(rows.length && rows.every(r => r.pid === id) && id !== gammalt && await p.evaluate(() => S.settings.statsId === ''), 'nytt id bara på enheten, det gamla i kontot är tömt');
       await p.waitForTimeout(1500); ok(!net.writes.some(w => w.includes(id)), 'id:t skrivs aldrig till kontot');
-      ok(!/HEMLIG|sjuk|87|Kn|gront|fisk/i.test(t) && !t.includes(USER.id) && !t.includes(USER.email), 'ingen text, orsak, vikt, mat eller användare skickas');
+      ok(!/HEMLIG|sjuk|87|Kn|gront|fisk/i.test(t.split(id).join("")) && !t.includes(USER.id) && !t.includes(USER.email), 'ingen text, orsak, vikt, mat eller användare skickas');
       ok(rows.every(r => [r.f1, r.f2, r.f3].every(f => f === null || /^[a-z0-9_]{1,20}$/.test(f))), 'bara koder som databasen tar emot');
       await p.evaluate(() => { go('kost'); go('idag') }); ok(!(await KO(p)).length, 'samma dag räknas inte igen efter sändning');
       await p.evaluate(() => { anvMinne = null; localStorage.setItem('rs-ev-anv', JSON.stringify({ d: '2020-01-01', k: ['sida:kost'] })); go('kost') }); ok((await KO(p)).includes('sida:kost'), 'en ny dag räknas på nytt');

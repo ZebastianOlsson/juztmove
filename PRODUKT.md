@@ -91,7 +91,7 @@ Gäller allt som byggs med AI framöver.
 - På dagens löppass väljer man Löpband eller Ute. Bytet gäller bara idag (`days.runDay`) och ändrar aldrig `settings.runPref`. Passet är detsamma tills man själv anpassar det: Kortare, Lugnt pass, Intervaller eller Längre. Kortet har bara knapparna Starta passet och Ändra. Platsen är en liten text som man trycker på för att fälla upp valet, allt annat ligger under Ändra (anpassa överst, logga utan timer under Fler val). Anpassningen är frivillig, Längre följer taket på 10 % och nybörjarspåret kan bara kortas (räknas då inte mot nästa steg).
 - Farten ändras bara av hårda pass och av testpasset (20 minuter, frivilligt, vartannat block). Lugna pass ändrar aldrig farten, varken upp eller ner. Känns de för tunga föreslås lägre fart i timern.
 - Nybörjarspåret (gång/jogg): ett steg i taget. Känns det för tungt sänks joggfarten (`settings.nybJog`, lägst 5,5 km/h), aldrig 10 km-farten. 10 km-fart och beräknade tider visas inte för nybörjare.
-- Nybörjarspåret har tio steg och varje steg ska klaras två gånger med ansträngning högst 6/10. Två pass i rad på minst 8/10 ger ett steg tillbaka. `settings.runStep` är numret i passets id, inte platsen i listan, så att sparade värden alltid betyder samma pass. Nya steg får nya nummer.
+- Nybörjarspåret har tio steg och varje steg ska klaras två gånger med ansträngning högst 6/10. Två pass i rad på minst 8/10 ger ett steg tillbaka. Efter fyra pass på samma steg får man frågan om man vill prova nästa. Tackar man nej (`settings.nybFraga`) kommer den igen efter fyra pass till. `settings.runStep` är numret i passets id, inte platsen i listan, så att sparade värden alltid betyder samma pass. Nya steg får nya nummer.
 - Kom igång: målen följer de delar man valt. Utan styrka visas inget målsteg, utan löpning visas inte "Bättre kondition". Schemat börjar på dagens veckodag när frågorna är klara. Mindre viktiga frågor ligger under Fler val.
 - Nya besökare möts av en välkomstsida med Skapa konto. Enheter där någon varit inloggad (`rs-konto`) får inloggningen.
 - Den som testar utan konto (`utanKonto()`) ser det överst på Idag och under Inställningar: att allt bara sparas på telefonen, att det kan försvinna och att man skapar ett konto för att använda appen på riktigt. Det man redan gjort följer med till det nya kontot. Rutan visas inte för den som har loggat ut eller vars inloggning gått ut. Den ersätter kortet Spara en kopia av dina loggar på Idag, kopian finns kvar under Inställningar.
@@ -108,12 +108,22 @@ Gäller allt som byggs med AI framöver.
 ### Lopp med datum
 - Användaren väljer sträcka och datum (`settings.runLopp`). Planen är samma som för löpmålet, men passen blir kortare före loppet: två veckor för halvmaraton och längre, en vecka för kortare lopp. Veckan efter är lugn. Taket på 10 % gäller som vanligt. Finns inte i nybörjarspåret.
 - Appen säger ärligt hur långt det längsta passet hinner bli före loppet, uträknat med samma plan som sedan används (`loppNar`). Lopp på 15 km och längre sätter löpmålet Orka längre, och det står innan man sparar.
+- Styrkan följer loppet: de sju dagarna före får benövningarna färre set (högst två de tre sista dagarna), och de två dagarna efter blir vila. Passet väntar i kön, inget hoppas över. Skälet står alltid på Idag och på passets sida, med knappen Kör som vanligt (`days.loppVanlig`, gäller en dag).
 - Loppdagen ersätter dagens pass på Idag. Tas loppet bort ligger löpmålet kvar.
 
 ### Dagsform
-- Två frågor på Idag före passet: sömn och hur kroppen känns. Svaren vägs ihop med de senaste passen till ett kort råd med fasta regler. Appen ändrar aldrig passet själv, användaren trycker på Gör passet lättare.
+- En hopfälld rad inne i dagens pass, under Starta passet. Passet och knappen ska alltid synas utan att man rullar. Två frågor: sömn och hur kroppen känns. Svaren vägs ihop med de senaste passen till ett kort råd med fasta regler. Appen ändrar aldrig passet själv, användaren trycker på Gör passet lättare.
 - Går att stänga av direkt på kortet och slå på igen under Inställningar, Träning och schema (`settings.dagsform`). Hoppa över gäller bara i dag. Avstämningen väntar tills frågan är besvarad eller överhoppad, så att Idag bara frågar en sak i taget.
 - Visas inte för den som inte har loggat något, på vilodagar, under pauser eller efter passet. Svaren skickas aldrig till AI-tjänsten. Inga poäng och inga procent.
+
+### Träningsveckor
+- Framsteg visar hur många av de senaste tolv veckorna som har minst ett pass. Talet nollställs aldrig, och den pågående veckan räknas först när man har tränat. Inga sviter som går att förlora.
+
+### Större text
+- `settings.stortext` gör texten 20 % större i hela appen. Bygget gör om varje `font-size` i px till `calc(px * var(--ts))`. Menyn längst ner behåller sin storlek. Nya sidor ska rymmas även med större text (`tests/granskning2.test.js`).
+
+### Passen i kalendern
+- En kalenderfil med de kommande sju dagarnas pass, med tid och påminnelse (`settings.kal`). Ändras inte av sig själv när ett pass flyttas. Syns bara för utvecklarkontot (`KAL_ALLA`) tills den är provad på en riktig iPhone.
 
 ### Rekord i passet
 - När ett set bockas av med den tyngsta vikten hittills visas Nytt rekord under övningen. Första gången en övning görs räknas inte. Försvinner om bocken tas bort.

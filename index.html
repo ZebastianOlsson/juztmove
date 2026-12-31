@@ -66,17 +66,19 @@ if(EN){document.documentElement.lang='en';document.querySelector('link[rel="mani
   --good:#93DDB9; --warn:#F59E0B; --on-run:#1D1B16; --on-mob:#1D1B16; --on-spot:#1D1B16; --knob:#F5F2E9;
     color-scheme:dark;
 }
+/* Större text (settings.stortext): bygget gör om varje font-size i px till calc(px * var(--ts)). */
+:root{--ts:1}:root[data-text="stor"]{--ts:1.2}.tab{--ts:1}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:calc(15px*var(--ts));line-height:1.45;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;text-wrap:balance;margin:0}
-h1{font-size:34px;line-height:1.05;letter-spacing:-.03em}
-h2{font-size:20px}
-h3{font-size:18px}
+h1{font-size:calc(34px*var(--ts));line-height:1.05;letter-spacing:-.03em}
+h2{font-size:calc(20px*var(--ts))}
+h3{font-size:calc(18px*var(--ts))}
 .app{width:100%;max-width:640px;margin:0 auto;overflow-x:hidden;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px;padding-top:8px}
-.top .date{color:var(--muted);font-size:14px}
+.top .date{color:var(--muted);font-size:calc(14px*var(--ts))}
 .top>div{min-width:0}.top>.btn{flex:none}
 .top h1{overflow-wrap:anywhere}
 .cap::first-letter{text-transform:uppercase}
@@ -84,11 +86,11 @@ h3{font-size:18px}
 .card{background:var(--surface);border:1px solid transparent;border-radius:var(--r);padding:20px}
 /* Kort på Idag: se Klossar längre ner (t-s styrka, t-r löpning, t-m rörlighet, t-d vardagsrörelse, t-v vila). */
 .card.hero .btn.run,.card.hero .btn.mob{background:var(--accent);color:var(--accent-ink)}
-.card.pass .btn.big{min-height:52px;font-size:16px;flex:1}
+.card.pass .btn.big{min-height:52px;font-size:calc(16px*var(--ts));flex:1}
 .card.pass .pill{background:var(--surface);color:var(--ink)}
 .card.pass .note,.card.pass .donebox{background:var(--surface)}
 .tlab::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc,var(--spot));margin-right:8px;vertical-align:middle;position:relative;top:-2px}
-.kind{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.kind::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c-o)}
+.kind{display:inline-flex;align-items:center;gap:8px;font-size:calc(13px*var(--ts));color:var(--muted)}.kind::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c-o)}
 .kind.s::before{background:var(--c-s)}.kind.r::before{background:var(--run)}.kind.m::before,.kind.v::before{background:var(--mob)}
 .mdots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
 .mdot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
@@ -98,42 +100,44 @@ h3{font-size:18px}
 .nudge{background:var(--accent-soft);border-radius:10px;padding:8px 10px;font-weight:500}
 .flpart{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 2px;padding-top:10px;border-top:1px solid var(--line)}.flpart .small{text-align:right}
 .hmpz{display:inline-flex;align-items:center;gap:4px}.hmpz i{width:10px;height:10px;border:1.2px dashed var(--muted);border-radius:3px;display:inline-block}
-.pauserow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:-8px 0 14px;font-size:14px;color:var(--muted)}
-.pausepass>summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 2px;list-style-position:inside}.pausepass[open]>summary{margin-bottom:10px}
-.mvanchor{font-size:14px;padding:6px 10px;border-left:3px solid var(--spot);background:var(--bg);border-radius:0 8px 8px 0}
+.pauserow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:-8px 0 14px;font-size:calc(14px*var(--ts));color:var(--muted)}
+.tveckor{display:flex;gap:6px}.tveckor i{flex:1;max-width:28px;height:12px;border-radius:6px;background:var(--line)}.tveckor i.ja{background:var(--spot)}
+.formrad{border-top:1px solid var(--line)}.formrad>summary{font-size:calc(15px*var(--ts))}.formrad[open]{padding-bottom:4px}
+.pausepass>summary{cursor:pointer;color:var(--muted);font-size:calc(14px*var(--ts));padding:6px 2px;list-style-position:inside}.pausepass[open]>summary{margin-bottom:10px}
+.mvanchor{font-size:calc(14px*var(--ts));padding:6px 10px;border-left:3px solid var(--spot);background:var(--bg);border-radius:0 8px 8px 0}
 .mvoffer{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.mvplace{display:flex;gap:6px}.mvplace .chip{min-height:32px;padding:4px 12px;font-size:13px}
+.mvplace{display:flex;gap:6px}.mvplace .chip{min-height:32px;padding:4px 12px;font-size:calc(13px*var(--ts))}
 .ancrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.ancset{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;width:100%;padding:2px 0 8px 4px}
-.ancset label{display:flex;align-items:center;gap:6px}.ancset input,.ancset select,.ancadd input{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.ancset label{display:flex;align-items:center;gap:6px}.ancset input,.ancset select,.ancadd input{font-size:calc(16px*var(--ts));padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .ancadd{display:flex;flex-wrap:wrap;gap:6px}.ancadd #ancOwn{flex:1 1 180px;min-width:0}
-.stepq{display:flex;gap:6px;flex-wrap:nowrap;margin-top:8px}.stepq input{flex:1;min-width:0;font-size:16px}
+.stepq{display:flex;gap:6px;flex-wrap:nowrap;margin-top:8px}.stepq input{flex:1;min-width:0;font-size:calc(16px*var(--ts))}
 .kand{display:flex;gap:6px;flex-wrap:wrap}
-.why1{font-size:13px;color:var(--muted)}
+.why1{font-size:calc(13px*var(--ts));color:var(--muted)}
 .why1.aiwhy{color:var(--ink)}
 /* Anteckningen ligger vänsterställd under Kg-kolumnen – aldrig under ✓ – och minst 16 px under sista set-raden. */
-.exnote{margin-top:16px}.exnote summary{display:inline-flex;align-items:center;min-height:44px;margin-left:34px;padding:0 4px;list-style:none;font-size:14px;color:var(--accent);text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent}.exnote summary::-webkit-details-marker{display:none}.exnote summary::marker{content:''}.exnote textarea{width:100%;margin-top:6px}
+.exnote{margin-top:16px}.exnote summary{display:inline-flex;align-items:center;min-height:44px;margin-left:34px;padding:0 4px;list-style:none;font-size:calc(14px*var(--ts));color:var(--accent);text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent}.exnote summary::-webkit-details-marker{display:none}.exnote summary::marker{content:''}.exnote textarea{width:100%;margin-top:6px}
 .slnote{margin-top:4px}.senote{margin-top:8px}
 .aiimg{display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
 .imgrow{padding:10px 0;border-top:1px solid var(--line)}.imgrow .grow{flex:1;min-width:0}.imgrow .grow input{width:100%}.imgrow:first-of-type{border-top:0}
 .imggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.imggrid input{width:100%;min-width:0}
-.filebtn{position:relative;overflow:hidden;align-self:flex-start}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+.filebtn{position:relative;overflow:hidden;align-self:flex-start}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:calc(16px*var(--ts))}
 /* Min hälsa */
 .vana{display:flex;gap:12px;align-items:flex-start}.vana .grow{flex:1;min-width:0}
 .vanabtn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer}
 .vanabtn[aria-pressed="true"]{background:var(--spot);border-color:var(--spot);color:var(--on-spot)}
 .hrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.hrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}.hrow input[type]{width:84px;min-width:0;text-align:right}.hrow input[type].ord{width:120px;text-align:left}.hrow .enh{width:56px;overflow-wrap:anywhere}.hrow .hval{text-align:right;max-width:45%;overflow-wrap:anywhere}.hrow input.ord+.enh:empty{display:none}
-.hrow .rm{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.hrow .rm{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:calc(20px*var(--ts));cursor:pointer}
 .kpunkter{list-style:none;margin:6px 0 0;padding:0}.kpunkter li{border-top:1px solid var(--line)}.kpunkter li:first-child{border-top:0}
-.kpunkter summary{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:11px 0;min-height:44px;font-size:16px;line-height:1.35;color:var(--ink)}.kpunkter summary::-webkit-details-marker,.kval>summary::-webkit-details-marker{display:none}
+.kpunkter summary{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:11px 0;min-height:44px;font-size:calc(16px*var(--ts));line-height:1.35;color:var(--ink)}.kpunkter summary::-webkit-details-marker,.kval>summary::-webkit-details-marker{display:none}
 .kpunkter summary::before{content:'';flex:none;width:9px;height:9px;margin-top:7px;border-radius:50%;background:var(--spot)}.kpunkter summary::after{content:'▾';margin-left:auto;color:var(--muted)}.kpunkter details[open]>summary::after{content:'▴'}.kpunkter details>.stack{padding:0 0 14px 21px;gap:6px}
-.ptexk h3{margin:0 0 6px}.ptexk h4{margin:18px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
-.ptex{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;line-height:1.35;text-align:left;cursor:pointer}.ptex>span:last-child{color:var(--muted);flex:none}
+.ptexk h3{margin:0 0 6px}.ptexk h4{margin:18px 0 0;font-size:calc(14px*var(--ts));font-weight:600;color:var(--muted)}
+.ptex{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:calc(16px*var(--ts));line-height:1.35;text-align:left;cursor:pointer}.ptex>span:last-child{color:var(--muted);flex:none}
 .ptexk details>.ptex:last-child{border-bottom:0}.ptexk summary{list-style:none;display:inline-flex;width:auto;min-height:44px;margin-top:14px}.ptexk summary::-webkit-details-marker{display:none}.ptexk details:not([open]) .farre,.ptexk details[open] .mer{display:none}
 .kbas>h3{line-height:1.2;margin-bottom:3px}.kvalkort{padding-top:4px;padding-bottom:4px}.kvalkort .kval:first-child{border-top:0}
-.kval{border-top:1px solid var(--line)}.kval>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;color:var(--ink);font-size:15px}.kval>summary .grow{flex:1}.kval>summary .d{display:block}.kval>summary::after{content:'▾';color:var(--muted)}.kval[open]>summary::after{content:'▴'}.kval>.stack{padding-bottom:14px}
+.kval{border-top:1px solid var(--line)}.kval>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;color:var(--ink);font-size:calc(15px*var(--ts))}.kval>summary .grow{flex:1}.kval>summary .d{display:block}.kval>summary::after{content:'▾';color:var(--muted)}.kval[open]>summary::after{content:'▴'}.kval>.stack{padding-bottom:14px}
 .kostrad{padding-top:12px;border-top:1px solid var(--line)}
 .hand{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.homr:first-child{border-top:0}.homr>summary{padding:12px 0}.homr .hgor{display:flex;gap:8px;margin-top:4px;font-size:16px;line-height:1.35}.homr .hgor::before{content:'✓';color:var(--spot);font-weight:700}
+.homr:first-child{border-top:0}.homr>summary{padding:12px 0}.homr .hgor{display:flex;gap:8px;margin-top:4px;font-size:calc(16px*var(--ts));line-height:1.35}.homr .hgor::before{content:'✓';color:var(--spot);font-weight:700}
 .hnytt{background:var(--h0);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .hbar{height:8px;border-radius:999px;background:var(--h0);overflow:hidden}.hbar i{display:block;height:100%;background:var(--spot)}
 .hfiler{display:flex;flex-direction:column;gap:10px;margin-top:8px;overflow-wrap:anywhere}
@@ -141,24 +145,24 @@ h3{font-size:18px}
 .krow{display:flex;gap:6px 14px;flex-wrap:wrap;margin:-6px 0 14px}
 .kp{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;min-height:36px;cursor:pointer;color:var(--ink);font:inherit}
 .kp[aria-pressed="true"] .kn{text-decoration:underline}
-.kd{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:12px;border:2px solid var(--line);color:var(--muted)}
+.kd{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:calc(12px*var(--ts));border:2px solid var(--line);color:var(--muted)}
 .kd.hel{background:var(--spot);border-color:var(--spot);color:var(--on-spot)}.kd.neutral{border-style:dashed;border-color:var(--muted);background:transparent}
-.kn{font-size:14px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.krub{margin:0 0 8px}.ksel{margin:-8px 0 14px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.kpepp{margin:-8px 0 14px;font-size:14px;color:var(--muted)}
+.kn{font-size:calc(14px*var(--ts));max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.krub{margin:0 0 8px}.ksel{margin:-8px 0 14px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.kpepp{margin:-8px 0 14px;font-size:calc(14px*var(--ts));color:var(--muted)}
 .klist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.klist li{display:flex;align-items:center;gap:12px}.klist .kvem{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.klist .btn,.klist .small{flex-shrink:0}.klist .kd{flex:none;width:36px;height:36px;font-size:15px}
+.klist li{display:flex;align-items:center;gap:12px}.klist .kvem{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.klist .btn,.klist .small{flex-shrink:0}.klist .kd{flex:none;width:36px;height:36px;font-size:calc(15px*var(--ts))}
 .kex{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:18px;padding:14px 16px}.kex .krad{display:flex;align-items:center;gap:10px}.kex .kd{flex:none}
 .kmer>summary{cursor:pointer;min-height:36px;display:list-item;align-content:center}
 .gentlenote{background:var(--surface);color:var(--ink)}
 /* Avklarat läge på Idag: vanligt kort, bara bocken bär färg. Resten ligger hopfällt bakom ett tryck. */
 .card.isdone{padding:14px 16px}
-.donemore>summary{list-style:none;display:flex;align-items:center;gap:14px;cursor:pointer;color:var(--ink);min-height:48px;font-size:15px}
+.donemore>summary{list-style:none;display:flex;align-items:center;gap:14px;cursor:pointer;color:var(--ink);min-height:48px;font-size:calc(15px*var(--ts))}
 .donemore>summary::-webkit-details-marker{display:none}
 .donemore>summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:12px}
 .donemore>summary .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.donemore>summary h2{font-size:20px;line-height:1.15}
-.donemore .dlab{font-size:13px;color:var(--muted)}
-.dmore{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}.dmore::after{content:'▾'}.donemore[open] .dmore::after{content:'▴'}
+.donemore>summary h2{font-size:calc(20px*var(--ts));line-height:1.15}
+.donemore .dlab{font-size:calc(13px*var(--ts));color:var(--muted)}
+.dmore{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:calc(13px*var(--ts));color:var(--muted)}.dmore::after{content:'▾'}.donemore[open] .dmore::after{content:'▴'}
 .dmore .o,.donemore[open] .dmore .c{display:none}.donemore[open] .dmore .o{display:inline}
 .donebody{margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
 .bigcheck{flex:none;width:44px;height:44px;border-radius:50%;background:var(--spot);display:grid;place-items:center}
@@ -169,50 +173,50 @@ h3{font-size:18px}
 }
 @keyframes ckpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes ckdraw{to{stroke-dashoffset:0}}
-.dayline{margin:-8px 0 14px;font-size:16px;font-weight:500}
+.dayline{margin:-8px 0 14px;font-size:calc(16px*var(--ts));font-weight:500}
 .setstat{margin:-10px 0 14px}
-.movebox .btn.big{min-height:54px;font-size:17px}
+.movebox .btn.big{min-height:54px;font-size:calc(17px*var(--ts))}
 .mvk{color:var(--ink);font-weight:600}
 /* Stillsamt firande: kort skutt med den solgula punkten (under 1,5 s). Utan rörelse om man valt minskad rörelse. */
 .cele{position:fixed;left:50%;top:40%;z-index:90;transform:translate(-50%,-50%) scale(.96);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px 26px 20px;
   box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;min-width:200px;max-width:calc(100vw - 48px)}
 .cele.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .cele svg{display:block;margin:0 auto 8px;overflow:visible}
-.cele strong{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;display:block}
-.cele.sm{padding:12px 20px 14px;min-width:0}.cele.sm strong{font-size:17px}.cele.sm svg{width:72px;height:auto}
+.cele strong{font-family:var(--display);font-weight:800;font-size:calc(22px*var(--ts));letter-spacing:-.02em;display:block}
+.cele.sm{padding:12px 20px 14px;min-width:0}.cele.sm strong{font-size:calc(17px*var(--ts))}.cele.sm svg{width:72px;height:auto}
 .cele.on .hop{animation:hop 1.2s cubic-bezier(.3,.6,.4,1) both}
 @keyframes hop{0%{transform:translate(0,0)}25%{transform:translate(19px,-24px)}50%{transform:translate(38px,0)}75%{transform:translate(61px,-30px)}100%{transform:translate(84px,0)}}
 @media (prefers-reduced-motion: reduce){.cele svg{display:none}}
 .chips.wrap{flex-wrap:wrap}
-.anvbar{display:block;height:8px;margin-top:6px;border-radius:0 4px 4px 0;background:var(--line)}.jagrad .anvbar i{display:block;width:auto;height:8px;min-width:4px;border-radius:0 4px 4px 0;background:var(--spot)}#anvLista .setrow{padding:8px 0}.jaggrupp{padding-top:4px;padding-bottom:4px}.jagrub{font-size:13px;font-weight:400;color:var(--muted);margin:4px 0 -6px 6px;font-family:var(--body);letter-spacing:0}.jagrad{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 0;background:none;border:0;border-top:1px solid var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer}.jagrad:first-child{border-top:0}.jagrad .grow{flex:1;min-width:0;overflow-wrap:anywhere}.jagrad strong{display:block;font-family:var(--display);font-size:17px;font-weight:700}.jagrad i{flex:none;width:10px;height:10px;border-radius:50%}.setmer{padding-top:8px}
+.anvbar{display:block;height:8px;margin-top:6px;border-radius:0 4px 4px 0;background:var(--line)}.jagrad .anvbar i{display:block;width:auto;height:8px;min-width:4px;border-radius:0 4px 4px 0;background:var(--spot)}#anvLista .setrow{padding:8px 0}.jaggrupp{padding-top:4px;padding-bottom:4px}.jagrub{font-size:calc(13px*var(--ts));font-weight:400;color:var(--muted);margin:4px 0 -6px 6px;font-family:var(--body);letter-spacing:0}.jagrad{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 0;background:none;border:0;border-top:1px solid var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer}.jagrad:first-child{border-top:0}.jagrad .grow{flex:1;min-width:0;overflow-wrap:anywhere}.jagrad strong{display:block;font-family:var(--display);font-size:calc(17px*var(--ts));font-weight:700}.jagrad i{flex:none;width:10px;height:10px;border-radius:50%}.setmer{padding-top:8px}
 .nytt{margin:6px 0 0;padding-left:20px}.nytt li{margin:0 0 6px;line-height:1.45}
-.sectitle{font-family:var(--display);font-size:18px;letter-spacing:.02em}
-.setfield{display:flex;flex-direction:column;gap:6px}.setfield .lab,.setfield>.lab{font-size:14px;font-weight:600}
+.sectitle{font-family:var(--display);font-size:calc(18px*var(--ts));letter-spacing:.02em}
+.setfield{display:flex;flex-direction:column;gap:6px}.setfield .lab,.setfield>.lab{font-size:calc(14px*var(--ts));font-weight:600}
 .pten{display:grid;gap:4px}.ptrad{padding:12px 0;border-top:1px solid var(--line)}.ptrad b{color:var(--ink)}.fbbild{display:flex;flex-direction:column;align-items:center}.fbbild img{width:72px;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.setrow>span{display:flex;flex-direction:column;gap:2px}.setrow .d{font-weight:400}
 .stepper{display:flex;align-items:center;gap:8px;flex:none}.stepper strong{min-width:52px;text-align:center}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
 .sw:checked{background:var(--accent)}.sw:checked::after{left:21px}.sw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.week.mini{gap:4px}.week.mini .day{min-height:0;padding:6px 2px;cursor:default}.week.mini .dn{font-size:12px}.week.mini .tag{font-size:10px}
+.week.mini{gap:4px}.week.mini .day{min-height:0;padding:6px 2px;cursor:default}.week.mini .dn{font-size:calc(12px*var(--ts))}.week.mini .tag{font-size:calc(10px*var(--ts))}
 .peek .li{padding:8px 0}.noanim.sm{width:44px;height:41px}
 .flerval>summary,.exmer>summary{min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;color:var(--ink);font-weight:600}.flerval>summary::-webkit-details-marker,.exmer>summary::-webkit-details-marker{display:none}.flerval>summary::after,.exmer>summary::after{content:'▾';color:var(--muted)}.flerval[open]>summary::after,.exmer[open]>summary::after{content:'▴'}
-.exmer>summary{font-size:13px;font-weight:500;color:var(--muted)}.exmer .linkbtn{display:flex;width:100%}
+.exmer>summary{font-size:calc(13px*var(--ts));font-weight:500;color:var(--muted)}.exmer .linkbtn{display:flex;width:100%}
 .exacts{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);border-radius:14px;padding:4px}
-.seg-b{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;padding:9px 4px;min-height:40px;background:none;color:var(--muted);cursor:pointer}
+.seg-b{font:inherit;font-size:calc(14px*var(--ts));font-weight:600;border:0;border-radius:10px;padding:9px 4px;min-height:40px;background:none;color:var(--muted);cursor:pointer}
 .seg-b[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(29,27,22,.08)}
 details.wk{border-top:1px solid var(--line);padding-top:6px}details.wk>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;padding:6px 0}
 details.wk>summary::-webkit-details-marker{display:none}details.wk>summary::after{content:'▾';color:var(--muted);margin-left:8px}details.wk[open]>summary::after{content:'▴'}
 details.wk>summary strong{flex:1}details.wk .list .li:first-child{border-top:0}
 .prow{align-items:center}.prow.done strong{color:var(--muted);font-weight:600}.prow.next{background:var(--accent-soft);border-radius:10px;padding-left:8px;padding-right:8px;border-top-color:transparent}
-.pdot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--accent)}
+.pdot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:calc(12px*var(--ts));color:var(--accent)}
 .pdot.done{border-color:var(--accent);background:var(--accent-soft)}.pdot.next{border-color:var(--accent);background:var(--accent)}
-.chev{color:var(--muted);font-size:20px;line-height:1}
+.chev{color:var(--muted);font-size:calc(20px*var(--ts));line-height:1}
 .rot{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.rot li{padding:2px 0}.rot li span:first-child{margin-right:8px}.rot li.on{font-weight:700}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.facts dt{color:var(--muted);font-size:14px}.facts dd{margin:0;font-size:14px}
-.flab{margin-bottom:4px}.selsm{width:auto;max-width:60%;font-size:16px;padding:6px 8px}
-h1.h1sm{font-size:24px;line-height:1.1}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.facts dt{color:var(--muted);font-size:calc(14px*var(--ts))}.facts dd{margin:0;font-size:calc(14px*var(--ts))}
+.flab{margin-bottom:4px}.selsm{width:auto;max-width:60%;font-size:calc(16px*var(--ts));padding:6px 8px}
+h1.h1sm{font-size:calc(24px*var(--ts));line-height:1.1}
 .exrow{align-items:center}.noanim{flex:none;width:56px;height:52px;border-radius:10px;background:var(--line);opacity:.4}
 .checkin{}.linkbtn{background:none;border:0;padding:0;text-align:left;text-decoration:underline;cursor:pointer;font:inherit}
 .ci-opt{justify-content:flex-start;text-align:left;width:100%}.ci-opt[aria-pressed="true"]{border-color:var(--ink);background:var(--accent-soft)}
@@ -220,19 +224,19 @@ h1.h1sm{font-size:24px;line-height:1.1}
 :root{--c-s:#3B6E5A;--c-r:#C2552D;--c-m:#5E62B0;--c-o:#8C887D;--h0:#EEECE4;--h1:#F7E3A6;--h2:#EFC75E;--h3:#D9A21E;--h4:#9A6C08}
 :root[data-theme="dark"]{--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}}
-h4{margin:6px 0 0;font-size:14px;font-weight:700}
+h4{margin:6px 0 0;font-size:calc(14px*var(--ts));font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px}
-.tiles .k{font-family:var(--display);font-size:24px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+.tiles .k{font-family:var(--display);font-size:calc(24px*var(--ts));letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
 .prog-hero{}
 .ins{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stepsest .k2{font-family:var(--display);font-size:24px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums}.stepsest .linkbtn{padding:0}.cmp .k2{font-family:var(--display);font-size:20px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums}
-.dl{font-size:12px;color:var(--muted);font-weight:600}.dl.up{color:var(--accent)}.dl.down{color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stepsest .k2{font-family:var(--display);font-size:calc(24px*var(--ts));letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums}.stepsest .linkbtn{padding:0}.cmp .k2{font-family:var(--display);font-size:calc(20px*var(--ts));letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums}
+.dl{font-size:calc(12px*var(--ts));color:var(--muted);font-weight:600}.dl.up{color:var(--accent)}.dl.down{color:var(--muted)}
 .legend{display:flex;gap:12px;flex-wrap:wrap}.legend i,.hmleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hmleg{white-space:nowrap}.hmleg i{margin:0 1px}
-.hbars{display:flex;flex-direction:column;gap:6px}.hb{display:grid;grid-template-columns:56px 1fr 52px;align-items:center;gap:8px;font-size:13px}
+.hbars{display:flex;flex-direction:column;gap:6px}.hb{display:grid;grid-template-columns:56px 1fr 52px;align-items:center;gap:8px;font-size:calc(13px*var(--ts))}
 .hbt{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.hbt span{display:block;height:100%;background:var(--c-s);border-radius:5px}.hbv{text-align:right}
 .pbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0}.pbar span{display:block;height:100%;background:var(--spot);border-radius:4px}
-.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:var(--accent-soft);min-width:84px}.badge span{font-size:11px;color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:var(--accent-soft);min-width:84px}.badge span{font-size:calc(11px*var(--ts));color:var(--muted)}
 .tipon{color:var(--ink)!important;font-weight:600}
 rect.tipsel{stroke:var(--ink);stroke-width:1.5}.bars div.tipsel{outline:2px solid var(--ink)}
 details.card>summary{cursor:pointer;list-style:none}
@@ -247,7 +251,7 @@ details.card>summary{cursor:pointer;list-style:none}
 .addhit{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .addhit .grow{min-width:0}.addhit .small{display:block}
 .chips.oneline{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;margin:0 -2px;padding:2px}.chips.oneline::-webkit-scrollbar{display:none}.chips.oneline .chip{flex:none;min-height:44px;padding:0 14px}.chips[hidden]{display:none}
-.swsec{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:-.01em;margin-top:6px}.swapsheet .addhits{display:flex;flex-direction:column;gap:8px}
+.swsec{font-family:var(--display);font-weight:700;font-size:calc(15px*var(--ts));letter-spacing:-.01em;margin-top:6px}.swapsheet .addhits{display:flex;flex-direction:column;gap:8px}
 .swfrom .linkbtn{min-height:44px;margin:-12px 0;display:inline-flex;align-items:center;padding:0 4px;color:var(--ink)}
 .addacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.addacts .btn{min-height:44px}
 .ex.flash{background:var(--accent-soft);border-radius:10px;transition:background .8s}
@@ -255,7 +259,7 @@ details.card>summary{cursor:pointer;list-style:none}
 .slex{padding:10px 0;border-top:1px solid var(--line)}.slex:first-child{border-top:0;padding-top:0}
 .slex .nm{font-weight:600}.slsets{font-variant-numeric:tabular-nums;margin-top:2px}
 .sledit .ex{padding:12px 0;border-top:1px solid var(--line)}.sledit .ex:first-child{border-top:0}
-.sets .rm{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.sets .rm{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:calc(20px*var(--ts));cursor:pointer}
 .sledit .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sledit .acts .btn{min-height:44px}
 .pickl{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pickl .btn{justify-content:flex-start;text-align:left;min-height:44px}
 .linkbtn.tall{min-height:44px;display:inline-flex;align-items:center}
@@ -263,9 +267,9 @@ details.card>summary{cursor:pointer;list-style:none}
 .rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .rpeb{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
 .rpeb[aria-pressed="true"]{background:var(--run);border-color:var(--run);color:var(--on-run)}
-.prealert{background:var(--run);color:var(--on-run);border-radius:10px;padding:10px;font-weight:600;font-size:18px}
-.nextbox{font-size:15px;color:var(--muted)}.nextbox strong{color:var(--ink)}
-input[type=email],input[type=password]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;font-size:16px}
+.prealert{background:var(--run);color:var(--on-run);border-radius:10px;padding:10px;font-weight:600;font-size:calc(18px*var(--ts))}
+.nextbox{font-size:calc(15px*var(--ts));color:var(--muted)}.nextbox strong{color:var(--ink)}
+input[type=email],input[type=password]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;font-size:calc(16px*var(--ts))}
 /* Lösenordsfält med öga som visar eller döljer det man skrivit */
 .pwf{position:relative;display:block;margin-top:4px}.pwf input{min-height:44px;padding-right:50px}
 .pwf input::-ms-reveal{display:none}
@@ -275,17 +279,17 @@ input[type=email],input[type=password]{background:var(--bg);border:1px solid var
 .sticky .confirm{flex:1;display:flex;flex-direction:column;gap:8px}.sticky .confirm .cmsg{font-weight:600}.sticky .confirm .row{flex-wrap:nowrap}.sticky .confirm .btn{flex:1}
 #syncStatus{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .restore{align-self:flex-start;border-color:var(--accent);color:var(--accent);font-weight:600}
-.sugg{margin-top:6px;font-size:14px;font-weight:500;padding:6px 10px;border-radius:8px;background:var(--bg)}
+.sugg{margin-top:6px;font-size:calc(14px*var(--ts));font-weight:500;padding:6px 10px;border-radius:8px;background:var(--bg)}
 .sugg.up{background:var(--accent-soft)}
-.rek{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--spot);color:var(--on-spot);font-size:14px}.rek .dl{color:inherit}
+.rek{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--spot);color:var(--on-spot);font-size:calc(14px*var(--ts))}.rek .dl{color:inherit}
 .manbild img{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:24px}.manbild{min-height:200px}
-.skivor{margin-top:8px}.skivor>summary{font-size:14px;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.skivor{margin-top:8px}.skivor>summary{font-size:calc(14px*var(--ts));min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .skrad{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;min-height:48px}
 .skbar{display:inline-flex;align-items:center;gap:2px;padding-left:12px;position:relative;min-height:44px}.skbar::before{content:"";position:absolute;left:0;right:-8px;height:6px;border-radius:3px;background:var(--muted);opacity:.5}
 .skbar i{position:relative;width:9px;border-radius:3px;height:44px;background:var(--k-r)}.skbar .sk20{background:var(--k-m);height:42px}.skbar .sk15{background:var(--k-d);height:36px}.skbar .sk10{background:var(--k-s);height:30px}.skbar .sk5{background:var(--c-o);height:24px}.skbar .sk2_5{background:var(--c-o);height:18px;width:7px}.skbar .sk1_25{background:var(--c-o);height:14px;width:6px}
 .mvrad{display:flex;align-items:center;gap:12px;padding:6px 0}.mvrad .grow{min-width:0}.mvp{display:flex;gap:4px;margin-top:5px}.mvp i{width:14px;height:6px;border-radius:3px;background:var(--line)}.mvp i.on{background:var(--spot)}
 .sugg.down{background:var(--run-soft)}
-.setspeed{font-size:22px}.setspeed strong{font-family:var(--display);font-size:32px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums}
+.setspeed{font-size:calc(22px*var(--ts))}.setspeed strong{font-family:var(--display);font-size:calc(32px*var(--ts));letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums}
 .day.chg{border-style:dashed}
 .day:disabled{opacity:.75;cursor:default}
 .waitnote{background:var(--run-soft);color:var(--ink)}
@@ -294,55 +298,55 @@ details.plan summary{font-weight:600;color:var(--ink)}
 .movebox .anim{background:var(--surface)}
 .animcol{display:flex;flex-direction:column;gap:4px}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit}
-details.why{margin-top:8px}details.why p{margin:6px 0;font-size:14px}
+details.why{margin-top:8px}details.why p{margin:6px 0;font-size:calc(14px*var(--ts))}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px}
 .opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
-.ob h1{font-size:28px}
+.ob h1{font-size:calc(28px*var(--ts))}
 .goalopt{display:flex;align-items:flex-start;gap:12px;text-align:left}.goalopt .gtx{display:flex;flex-direction:column}
-.gnum{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:13px}
+.gnum{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:calc(13px*var(--ts))}
 .goalopt[aria-pressed="true"] .gnum{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .goalopt{flex-direction:row}
-.goalchip{display:inline-flex;align-items:center;gap:6px}.goalchip .gnum{width:20px;height:20px;font-size:11px;border-width:1.5px}
+.goalchip{display:inline-flex;align-items:center;gap:6px}.goalchip .gnum{width:20px;height:20px;font-size:calc(11px*var(--ts));border-width:1.5px}
 .goalchip[aria-pressed="true"] .gnum{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg.langval{grid-template-columns:1fr 1fr}
 .seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
 .seg button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
-.hello{display:flex;flex-direction:column;gap:16px;padding-top:8px}.hello h1{font-size:32px}
+.hello{display:flex;flex-direction:column;gap:16px;padding-top:8px}.hello h1{font-size:calc(32px*var(--ts))}
 .hellolist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.hellolist li{padding-left:18px;position:relative;font-size:16px}.hellolist li::before{content:'';position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--spot)}
+.hellolist li{padding-left:18px;position:relative;font-size:calc(16px*var(--ts))}.hellolist li::before{content:'';position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--spot)}
 .whylist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.whylist li{line-height:1.4}
 .firstmove{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding-top:12px}
 button.day{font:inherit;color:inherit;cursor:pointer}
-.day{min-width:0;padding-left:2px;padding-right:2px}.day .tag{overflow-wrap:anywhere;font-size:10.5px}
+.day{min-width:0;padding-left:2px;padding-right:2px}.day .tag{overflow-wrap:anywhere;font-size:calc(10.5px*var(--ts))}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .between{justify-content:space-between}
 .muted{color:var(--muted)}
-.small{font-size:13px}
+.small{font-size:calc(13px*var(--ts))}
 .num{font-variant-numeric:tabular-nums}
-.eyebrow{font-size:13px;color:var(--muted);font-weight:500}
-.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink);white-space:nowrap}
+.eyebrow{font-size:calc(13px*var(--ts));color:var(--muted);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:calc(12px*var(--ts));padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink);white-space:nowrap}
 .ord{appearance:none;background:none;border:0;margin:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:inherit;cursor:pointer;position:relative;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .ord::after{content:'';position:absolute;inset:-3px -4px}.pill.ord::after{inset:-10px -4px}
-.pill.ord{padding:2px 8px;font-size:12px}.pill.ord.line{border:1px solid var(--line)}
-.ordruta{position:fixed;z-index:30;width:max-content;max-width:min(320px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 16px;font-size:15px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.22)}
-.ordruta[hidden]{display:none}.ordruta strong{display:block;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:-.01em;margin-bottom:2px}
+.pill.ord{padding:2px 8px;font-size:calc(12px*var(--ts))}.pill.ord.line{border:1px solid var(--line)}
+.ordruta{position:fixed;z-index:30;width:max-content;max-width:min(320px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 16px;font-size:calc(15px*var(--ts));line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.ordruta[hidden]{display:none}.ordruta strong{display:block;font-family:var(--display);font-weight:800;font-size:calc(16px*var(--ts));letter-spacing:-.01em;margin-bottom:2px}
 .ordruta::after{content:'';position:absolute;top:100%;left:var(--ax,50%);margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink)}
 .ordruta.under::after{top:auto;bottom:100%;border-color:transparent transparent var(--ink)}
 .pill.run{background:var(--run-soft)} .pill.mob{background:var(--mob-soft)} .pill.line{background:transparent;border:1px solid var(--line)}
 .btn{border:0;border-radius:14px;padding:11px 18px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer;min-height:44px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.run{background:var(--run);color:var(--on-run)} .btn.mob{background:var(--mob);color:var(--on-mob)}
-.btn.sm{padding:6px 14px;min-height:36px;font-size:14px;border-radius:12px}
+.btn.sm{padding:6px 14px;min-height:36px;font-size:calc(14px*var(--ts));border-radius:12px}
 .btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:calc(14px*var(--ts));white-space:nowrap;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type].fill,textarea.fill{border-style:dashed;border-color:var(--muted)}
-.aitag{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px}
+.aitag{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:calc(14px*var(--ts))}
 .aibox textarea,textarea.hegen{min-height:76px;resize:vertical}.f textarea.hegen{min-height:112px}[data-hgodk][hidden]{display:none}
-input[type=number],input[type=text],input[type=search],input[type=date],select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+input[type=number],input[type=text],input[type=search],input[type=date],input[type=time],select,textarea{font-size:calc(16px*var(--ts));background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
 .steps{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
 .ring{width:120px;height:120px}
 .check{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -353,11 +357,11 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .day{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;background:var(--surface);min-height:84px;display:flex;flex-direction:column;gap:4px;align-items:center}
 .day.today{outline:2px solid var(--ink)}
-.day .dn{font-family:var(--display);font-size:13px;font-weight:700}
+.day .dn{font-family:var(--display);font-size:calc(13px*var(--ts));font-weight:700}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dot.s{background:var(--c-s)} .dot.r{background:var(--run)} .dot.m{background:var(--mob)} .dot.o{background:var(--c-o)}
-.day .tag{font-size:11px;line-height:1.1}
-.day .done{font-size:16px;color:var(--good)}
+.day .tag{font-size:calc(11px*var(--ts));line-height:1.1}
+.day .done{font-size:calc(16px*var(--ts));color:var(--good)}
 .list{display:flex;flex-direction:column}
 .li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
 .li:first-child{border-top:0}
@@ -367,23 +371,23 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .ex .name{font-weight:600}
 .sets{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 54px;column-gap:6px;row-gap:0;align-items:center;margin-top:8px;padding-bottom:8px;touch-action:manipulation}
 .sets>input,.sets>.kgw{margin:3px 0}.sets .h{padding:3px 0}
-.sets .h{font-size:12px;color:var(--muted)}
+.sets .h{font-size:calc(12px*var(--ts));color:var(--muted)}
 .sets .kgw{position:relative;display:block;min-width:0}
-.sets .kgw.tva::before{content:'2 ×';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}.sets .kgw.tva input{padding-left:38px;padding-right:4px}@media (max-width:359px){.sets .kgw.tva::before{left:7px;font-size:13px}.sets .kgw.tva input{padding-left:28px}}
-.hantval{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hantval label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}.hantval select{width:auto;min-height:44px;border-radius:999px;background:transparent;padding:6px 12px;font-weight:600;color:var(--ink)}
+.sets .kgw.tva::before{content:'2 ×';position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:calc(15px*var(--ts));pointer-events:none}.sets .kgw.tva input{padding-left:38px;padding-right:4px}@media (max-width:359px){.sets .kgw.tva::before{left:7px;font-size:calc(13px*var(--ts))}.sets .kgw.tva input{padding-left:28px}}
+.hantval{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hantval label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:calc(14px*var(--ts))}.hantval select{width:auto;min-height:44px;border-radius:999px;background:transparent;padding:6px 12px;font-weight:600;color:var(--ink)}
 .sets .kgw .pdot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--spot);pointer-events:none}
 .prefill{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;min-height:48px;margin-bottom:12px}.prefill>.btn{flex:1}
 .prefill .linkbtn{min-height:44px;align-self:flex-start}
 .sets input{min-height:48px}
-.sets .dar{text-align:center;color:var(--muted);font-size:16px}
+.sets .dar{text-align:center;color:var(--muted);font-size:calc(16px*var(--ts))}
 /* ✓-knappen: hela cellen (54 px hög, inga glipor mellan raderna) är träffyta, rutan ritas med ::before (48 × 48). */
-.sets .ok{position:relative;isolation:isolate;width:54px;height:54px;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;font-size:18px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;justify-self:center}
+.sets .ok{position:relative;isolation:isolate;width:54px;height:54px;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit;font-size:calc(18px*var(--ts));touch-action:manipulation;-webkit-tap-highlight-color:transparent;justify-self:center}
 .sets .ok::before{content:'';position:absolute;inset:3px;border:2px solid var(--line);border-radius:10px;z-index:-1}
 .sets .ok[aria-pressed="true"]{color:var(--accent-ink)}.sets .ok[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
 .sets .ok:focus-visible{outline:none}.sets .ok:focus-visible::before{outline:2px solid var(--ink);outline-offset:2px}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs .in{display:grid;grid-template-columns:repeat(4,minmax(0,.8fr)) minmax(0,1.15fr) minmax(0,1.4fr);width:100%;max-width:640px;padding:0 6px}
-.tab{background:none;border:0;padding:6px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;min-height:56px}
+.tab{background:none;border:0;padding:6px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:calc(11px*var(--ts));font-weight:500;color:var(--muted);cursor:pointer;min-height:56px}
 .tab::before{content:'';width:5px;height:5px;border-radius:50%;background:transparent}
 .tab svg{width:24px;height:24px}
 .tab[aria-current="page"]{color:var(--ink);font-weight:600}
@@ -397,7 +401,7 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;z-index:12;display:none;gap:12px;align-items:center;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .timer.on{display:flex}
 .timer button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;white-space:nowrap;min-height:44px;min-width:44px;padding:0 4px;font:inherit}
-.restbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;margin-top:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.restbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;margin-top:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:inherit;font-size:calc(14px*var(--ts));font-weight:600;cursor:pointer}
 .restbtn .small{font-weight:400}
 .restedit{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
 .restedit .chips{gap:8px}.big44 .chip,.restedit .chip{min-height:44px;min-width:44px;padding:0 14px}
@@ -405,77 +409,77 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 .bars{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:110px}
 .bars div{background:var(--accent-soft);border-radius:4px 4px 0 0;position:relative;min-height:2px}
 .bars div.hit{background:var(--spot)}
-.bars-x{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;font-size:10px;color:var(--muted);text-align:center}
+.bars-x{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;font-size:calc(10px*var(--ts));color:var(--muted);text-align:center}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat .k{font-family:var(--display);font-size:26px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.stat .k{font-family:var(--display);font-size:calc(26px*var(--ts));letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .tempobox{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--bg);border-left:3px solid var(--c-s)}
 .tempotag{font-family:var(--display);font-weight:800;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
-.tempobox .tempotag{font-size:15px}.tempotxt{font-size:14px;color:var(--ink);line-height:1.35}
-.note{font-size:13px;color:var(--muted);background:var(--bg);border-radius:10px;padding:8px 10px}
-.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:18px;font-size:14px;z-index:20;display:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tempobox .tempotag{font-size:calc(15px*var(--ts))}.tempotxt{font-size:calc(14px*var(--ts));color:var(--ink);line-height:1.35}
+.note{font-size:calc(13px*var(--ts));color:var(--muted);background:var(--bg);border-radius:10px;padding:8px 10px}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:18px;font-size:calc(14px*var(--ts));z-index:20;display:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .opt:disabled{opacity:.5;cursor:default}
 .draftnote .btn.sm,.draftask .btn{min-height:44px}.draftask{flex-wrap:nowrap}.draftask .btn{flex:1;padding:0 10px}
-.updnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;background:var(--accent-soft);color:var(--ink);font-size:14px;font-weight:500}
+.updnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;background:var(--accent-soft);color:var(--ink);font-size:calc(14px*var(--ts));font-weight:500}
 .exacts .linkbtn{min-height:44px;display:inline-flex;align-items:center}
 .sets .wide{grid-column:2 / span 2}
 .toast.on{display:block}.toast.act{display:flex;align-items:center;gap:12px;pointer-events:auto}
 .toastbtn{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
 .dayedit .opt .cons{display:block;margin-top:2px}
-.dayedit .grph{font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;letter-spacing:-.01em;margin:10px 0 0}
+.dayedit .grph{font-family:'Manrope',sans-serif;font-weight:700;font-size:calc(15px*var(--ts));letter-spacing:-.01em;margin:10px 0 0}
 .dayedit .grph:first-child{margin-top:0}
-.mobtimer{font-family:var(--display);font-size:56px;letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
+.mobtimer{font-family:var(--display);font-size:calc(56px*var(--ts));letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
 /* Fartprofil (översikt och tidslinje) */
 .rprof{position:relative;color:var(--muted)}
 .rp-bars{position:relative;height:var(--rph,80px)}.rp-bars svg{display:block;width:100%;height:100%}
 .rp-easy{fill:var(--run);fill-opacity:.38}.rp-hard{fill:var(--run)}.rp-cool{fill:var(--muted);fill-opacity:.4}
 .rprof.live .rp-base rect{fill-opacity:.16}.rprof.live .rp-base .rp-hard{fill-opacity:.28}
 .rp-mark{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--surface);pointer-events:none}
-.rp-lab{position:absolute;transform:translateX(-50%);margin-bottom:1px;font-size:11px;line-height:12px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}.rp-lab[hidden]{display:none}
+.rp-lab{position:absolute;transform:translateX(-50%);margin-bottom:1px;font-size:calc(11px*var(--ts));line-height:12px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none}.rp-lab[hidden]{display:none}
 .rprof.live .rp-bars{touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rp-bars rect.sel{stroke:var(--ink);stroke-width:2px;vector-effect:non-scaling-stroke;fill-opacity:1}.rprof.live .rp-base rect.sel{fill-opacity:.6}
 .rp-selm{position:absolute;top:-6px;bottom:-6px;width:0;margin-left:-1px;border-left:2px dashed var(--ink);pointer-events:none}
 .rv-line{position:relative}
 .wakevid{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1}
 .rv-wl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.rv-wake{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;text-align:left;min-height:32px}
+.rv-wake{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font:inherit;font-size:calc(14px*var(--ts));color:var(--muted);cursor:pointer;text-align:left;min-height:32px}
 .rv-wake .wk-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--line)}
 .rv-wake.w-lock .wk-dot,.rv-wake.w-video .wk-dot{background:var(--good)}.rv-wake.w-wait .wk-dot{background:var(--muted)}
 .rv-wake.w-fail{color:var(--ink);font-weight:600}.rv-wake.w-fail .wk-dot{background:var(--warn)}
 .wakelog{flex-basis:100%;line-height:1.5}
-.rp-tip{position:absolute;bottom:calc(100% + 10px);z-index:6;width:max-content;max-width:min(280px,calc(100% - 8px));background:var(--ink);color:var(--bg);border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;transition:opacity .4s}
+.rp-tip{position:absolute;bottom:calc(100% + 10px);z-index:6;width:max-content;max-width:min(280px,calc(100% - 8px));background:var(--ink);color:var(--bg);border-radius:14px;padding:9px 13px;font-size:calc(14px*var(--ts));line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;transition:opacity .4s}
 .rp-tip::after{content:'';position:absolute;top:100%;left:var(--ax,50%);margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink)}
-.rp-tip strong{display:block;font-size:15px}.rp-tip .tp-v{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}.rp-tip .tp-w{font-weight:600}.rp-tip.fade{opacity:0}
-.rp-incl,.rp-axis{position:relative;height:14px;font-size:11px;line-height:14px;white-space:nowrap}
+.rp-tip strong{display:block;font-size:calc(15px*var(--ts))}.rp-tip .tp-v{font-family:var(--display);font-weight:800;font-size:calc(20px*var(--ts));letter-spacing:-.01em}.rp-tip .tp-w{font-weight:600}.rp-tip.fade{opacity:0}
+.rp-incl,.rp-axis{position:relative;height:14px;font-size:calc(11px*var(--ts));line-height:14px;white-space:nowrap}
 .rp-incl span,.rp-axis span{position:absolute;top:0;transform:translateX(-50%)}.rp-incl span{transform:none}.rp-incl span.r,.rp-axis span.r{transform:translateX(-100%)}.rp-axis span.l{transform:none}
 .rp-incs{display:block;width:100%;height:12px;margin-bottom:2px}
 .rsum.tiles{grid-template-columns:repeat(4,1fr)}
 .rlist{display:flex;flex-direction:column}
 .rseg{display:grid;grid-template-columns:92px minmax(0,1fr) 50px 40px;gap:8px;align-items:baseline;padding:7px 0 7px 10px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
 .rseg.k-hard{border-left-color:var(--run)}.rseg.k-easy{border-left-color:color-mix(in srgb,var(--run) 38%,transparent)}.rseg.k-cool{border-left-color:color-mix(in srgb,var(--muted) 45%,transparent)}
-.rseg .rs-t{font-size:13px;color:var(--muted);white-space:nowrap}.rseg .rs-n{min-width:0}.rseg .rs-v{text-align:right;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.02em}.rseg .rs-i{text-align:right;font-size:13px;color:var(--muted)}
-.rseg.rs-h{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:0}.rseg.rs-h .rs-v{font-family:var(--body);font-size:11px;font-weight:400;letter-spacing:.04em}
+.rseg .rs-t{font-size:calc(13px*var(--ts));color:var(--muted);white-space:nowrap}.rseg .rs-n{min-width:0}.rseg .rs-v{text-align:right;font-family:var(--display);font-weight:800;font-size:calc(19px*var(--ts));letter-spacing:-.02em}.rseg .rs-i{text-align:right;font-size:calc(13px*var(--ts));color:var(--muted)}
+.rseg.rs-h{font-size:calc(11px*var(--ts));color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:0}.rseg.rs-h .rs-v{font-family:var(--body);font-size:calc(11px*var(--ts));font-weight:400;letter-spacing:.04em}
 .rgrp>summary{list-style:none;cursor:pointer}.rgrp>summary::-webkit-details-marker{display:none}.rgrp>summary .chev{transition:transform .15s}.rgrp[open]>summary .chev{transform:rotate(90deg)}
 .rgrp>summary .rs-n strong{color:var(--ink)}.rgrp>div.rseg{padding-left:22px;background:color-mix(in srgb,var(--line) 35%,transparent)}
 /* Passvyn: stora siffror, hög kontrast */
-.rtop{align-items:center;margin-bottom:8px}.rtop .date{font-size:14px;color:var(--ink);font-weight:600}
+.rtop{align-items:center;margin-bottom:8px}.rtop .date{font-size:calc(14px*var(--ts));color:var(--ink);font-weight:600}
 .runview{display:flex;flex-direction:column;gap:10px}
 .runmain{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border-top:8px solid var(--muted);padding:14px 16px 16px}
 .runmain.k-hard{border-top-color:var(--run)}.runmain.k-easy{border-top-color:color-mix(in srgb,var(--run) 45%,var(--surface))}
-.rv-name{display:flex;flex-direction:column;align-items:center;gap:0}.rv-typ{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.rv-name strong{font-size:18px}
+.rv-name{display:flex;flex-direction:column;align-items:center;gap:0}.rv-typ{font-size:calc(13px*var(--ts));color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.rv-name strong{font-size:calc(18px*var(--ts))}
 .rv-speed{display:flex;align-items:baseline;justify-content:center;gap:6px;color:var(--ink);margin-top:2px}
 .rv-big{font-family:var(--display);font-weight:800;font-size:clamp(84px,26vw,120px);line-height:.95;letter-spacing:-.04em}
-.rv-unit{font-size:20px;font-weight:600;color:var(--muted)}.rv-inc{font-size:17px;color:var(--muted)}.rv-inc strong{color:var(--ink);font-size:20px}
+.rv-unit{font-size:calc(20px*var(--ts));font-weight:600;color:var(--muted)}.rv-inc{font-size:calc(17px*var(--ts));color:var(--muted)}.rv-inc strong{color:var(--ink);font-size:calc(20px*var(--ts))}
 .rv-time{font-family:var(--display);font-weight:800;font-size:clamp(56px,17vw,80px);line-height:1;letter-spacing:-.02em;margin-top:6px;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.rv-dbg{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:6px 8px}.rv-dbg[hidden]{display:none}
-.rv-feel{font-size:14px;color:var(--muted)}
-.rv-adj{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.rv-adj .btn{min-height:52px;font-size:19px;font-weight:700;font-family:var(--display);background:var(--surface)}
+.rv-dbg{font-family:ui-monospace,Menlo,monospace;font-size:calc(12px*var(--ts));color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:6px 8px}.rv-dbg[hidden]{display:none}
+.rv-feel{font-size:calc(14px*var(--ts));color:var(--muted)}
+.rv-adj{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.rv-adj .btn{min-height:52px;font-size:calc(19px*var(--ts));font-weight:700;font-family:var(--display);background:var(--surface)}
 .rv-el strong{color:var(--ink);font-weight:600}
 .rv-next{border:2px solid var(--line);border-radius:var(--r);padding:12px 16px;background:var(--surface);display:flex;flex-direction:column;gap:2px;transition:background .2s,color .2s,border-color .2s}
 .rv-next .nx-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.rv-next .nx-lab{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.rv-next .nx-now{display:none}
-.rv-next .nx-in{font-family:var(--display);font-weight:800;font-size:22px}
-.rv-next .nx-v{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.02em}.rv-next .nx-v small{font-size:15px;font-weight:600}.rv-next .nx-i{font-size:18px}
-.rv-next .nx-n{font-size:14px;color:var(--muted);text-align:right;min-width:0}
+.rv-next .nx-lab{font-size:calc(13px*var(--ts));text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.rv-next .nx-now{display:none}
+.rv-next .nx-in{font-family:var(--display);font-weight:800;font-size:calc(22px*var(--ts))}
+.rv-next .nx-v{font-family:var(--display);font-weight:800;font-size:calc(30px*var(--ts));letter-spacing:-.02em}.rv-next .nx-v small{font-size:calc(15px*var(--ts));font-weight:600}.rv-next .nx-i{font-size:calc(18px*var(--ts))}
+.rv-next .nx-n{font-size:calc(14px*var(--ts));color:var(--muted);text-align:right;min-width:0}
 .rv-next.soon{background:var(--run);border-color:var(--run);color:var(--on-run)}.rv-next.soon .nx-lab,.rv-next.soon .nx-n{color:var(--on-run)}
 .rv-next.now .nx-pre{display:none}.rv-next.now .nx-now{display:inline;font-weight:800}
 .rv-next.now{animation:rvpulse 1s ease-in-out infinite}
@@ -489,17 +493,17 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
  .runmain{grid-area:main;display:grid;grid-template-columns:auto auto;justify-content:space-around;align-items:center;column-gap:20px;row-gap:0;padding:8px 14px;border-top-width:6px}
  .runmain .rv-name{grid-column:1 / -1;flex-direction:row;gap:8px;align-items:baseline}.runmain .rv-feel{display:none}
  .rv-speed{grid-column:1;grid-row:2}.rv-inc{grid-column:1;grid-row:3}.rv-time{grid-column:2;grid-row:2 / span 2;margin:0}
- .rv-big,.rv-time{font-size:clamp(56px,min(27vh,11.4vw),128px)}.rv-unit{font-size:17px}.rv-inc{font-size:15px}.rv-inc strong{font-size:17px}
- .rv-next{grid-area:next;justify-content:center;padding:8px 14px}.rv-next .nx-v{font-size:28px;white-space:nowrap}.rv-next .nx-n{display:none}
- .rv-adj{grid-area:adj}.rv-adj .btn{min-height:44px;font-size:20px}.rv-adj .adj-u{display:none}.rv-next .nx-v{font-size:26px}.rv-ask{grid-area:ask}.rv-wl{grid-area:wl}
+ .rv-big,.rv-time{font-size:clamp(56px,min(27vh,11.4vw),128px)}.rv-unit{font-size:calc(17px*var(--ts))}.rv-inc{font-size:calc(15px*var(--ts))}.rv-inc strong{font-size:calc(17px*var(--ts))}
+ .rv-next{grid-area:next;justify-content:center;padding:8px 14px}.rv-next .nx-v{font-size:calc(28px*var(--ts));white-space:nowrap}.rv-next .nx-n{display:none}
+ .rv-adj{grid-area:adj}.rv-adj .btn{min-height:44px;font-size:calc(20px*var(--ts))}.rv-adj .adj-u{display:none}.rv-next .nx-v{font-size:calc(26px*var(--ts))}.rv-ask{grid-area:ask}.rv-wl{grid-area:wl}
  .rv-line{grid-area:line;padding:4px 12px 2px}.rv-line .rprof{--rph:50px}.rv-line .rp-incl{display:none}.rv-line .rv-el{display:none}
  body:has(.runview) .sticky{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
-details summary{cursor:pointer;color:var(--muted);font-size:13px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);font-size:calc(13px*var(--ts))}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:calc(13px*var(--ts));color:var(--muted)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.grid2>*{min-width:0}.sets>*,.sets input{min-width:0}
 /* iOS Safari ger datumfält en egen minimibredd och höjd: håll alla fält inom sin kolumn och lika höga. */
 label.f input,label.f select,label.f textarea{min-width:0;max-width:100%;box-sizing:border-box}
-input[type=number],input[type=text],input[type=search],input[type=date],select{min-height:44px;box-sizing:border-box}
+input[type=number],input[type=text],input[type=search],input[type=date],input[type=time],select{min-height:44px;box-sizing:border-box}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:1.2;height:44px}
 input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type=date]::-webkit-datetime-edit{padding:0}
@@ -507,20 +511,20 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .sd{font:inherit;min-height:64px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 0;cursor:pointer}
-.sd .w{font-size:11px;font-weight:600;color:var(--muted)}
-.sd .n{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sd .w{font-size:calc(11px*var(--ts));font-weight:600;color:var(--muted)}
+.sd .n{font-family:var(--display);font-weight:800;font-size:calc(17px*var(--ts));letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .sd .p{width:6px;height:6px;border-radius:50%;margin-top:2px;background:transparent}
 .sd .p.ok{background:var(--spot)}.sd .p.s{background:var(--c-s)}.sd .p.r{background:var(--run)}.sd .p.m{background:var(--mob)}
 .sd.past .n{color:var(--muted)}
 .sd.today{border-color:var(--ink)}
 .sd[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.sd[aria-pressed="true"] .w,.sd[aria-pressed="true"] .n{color:var(--bg)}
 .sd:disabled{opacity:.35;cursor:default}
-.wkpill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;white-space:nowrap}
+.wkpill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:calc(13px*var(--ts));white-space:nowrap}
 .wkpill::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--spot)}
 .wkpill strong{font-family:var(--display);font-weight:800}
 .floorhead{display:flex;align-items:center;gap:16px;padding-bottom:12px}
 .floorhead .ring{width:84px;height:84px;flex:none}
-.floorhead h2{font-size:22px}
+.floorhead h2{font-size:calc(22px*var(--ts))}
 .fl{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .fl .grow{flex:1;min-width:0}
 .fl .box{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;flex:none;cursor:pointer;background:transparent;color:var(--accent-ink);font-weight:700;padding:0}
@@ -532,24 +536,24 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 .stepsmore{padding-top:4px}.stepsmore>summary{min-height:36px;display:flex;align-items:center}
 .addother{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1.5px dashed var(--line);border-radius:16px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;width:100%}
 .mvhead{display:flex;justify-content:space-between;align-items:center;gap:8px 10px;flex-wrap:wrap}.mvcount>span{white-space:nowrap}
-.mvhead h2{font-size:18px}
+.mvhead h2{font-size:calc(18px*var(--ts))}
 .mvcount{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;justify-content:flex-end;min-width:0}.mvcount .mdots{max-width:none;flex-wrap:nowrap;gap:4px}
-.circ{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;font:inherit;font-size:20px;line-height:1}
+.circ{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;font:inherit;font-size:calc(20px*var(--ts));line-height:1}
 .circ:disabled{opacity:.35;cursor:default}
-.goal{display:flex;align-items:baseline;gap:8px}.goal .big{font-family:var(--display);font-weight:800;font-size:48px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.goal{display:flex;align-items:baseline;gap:8px}.goal .big{font-family:var(--display);font-weight:800;font-size:calc(48px*var(--ts));letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.wbars>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.wbars>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:calc(12px*var(--ts));color:var(--muted)}
 .wbars .b{width:100%;max-width:30px;height:56px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}
 .wbars .b span{position:absolute;left:0;right:0;bottom:0;background:var(--h1)}.wbars .b.ok span{background:var(--spot)}
 .wbars .cur{color:var(--ink);font-weight:700}
 .wrow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .wrow.today{border:2px solid var(--ink)}
-.wrow .dd{width:44px;flex:none;text-align:center}.wrow .dd .w{font-size:12px;color:var(--muted)}.wrow .dd .n{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.1}
+.wrow .dd{width:44px;flex:none;text-align:center}.wrow .dd .w{font-size:calc(12px*var(--ts));color:var(--muted)}.wrow .dd .n{font-family:var(--display);font-weight:800;font-size:calc(20px*var(--ts));letter-spacing:-.02em;line-height:1.1}
 .wrow .grow{flex:1;min-width:0}
-.tagok{flex:none;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
-.tagnow{flex:none;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.tagok{flex:none;font-size:calc(12px*var(--ts));font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.tagnow{flex:none;font-size:calc(12px*var(--ts));font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--bg)}
 .kinds{display:flex;flex-wrap:wrap;gap:4px}
-.weekhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.weekhead h2{font-size:20px;margin:0}
+.weekhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.weekhead h2{font-size:calc(20px*var(--ts));margin:0}
 .wlist{display:flex;flex-direction:column;gap:6px}
 /* ---------- Klossar: klara färgfält per aktivitet, runda former och en svävande meny ----------
    Ljust läge: klara fält (--k) med mörk text och svarta knappar. Mörkt läge: djupa fält i samma färg (--dj) med ljus text,
@@ -568,7 +572,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
   --ink:#F5F2E9;--muted:color-mix(in srgb,var(--k) 38%,#E4E0D6);--bg:color-mix(in srgb,var(--dj) 62%,#000);--surface:color-mix(in srgb,var(--dj) 74%,#000);--line:rgba(255,255,255,.2);
   --accent:var(--k);--accent-ink:#1D1B16;--accent-soft:rgba(255,255,255,.15);--spot:var(--k);--spot-ink:#1D1B16;--on-spot:#1D1B16;--h0:rgba(255,255,255,.16);--h4:#F5F2E9;--good:var(--k);--warn:var(--k);--knob:#F5F2E9;
   --run:var(--k);--on-run:#1D1B16;--run-soft:rgba(255,255,255,.15);--mob:var(--k);--on-mob:#1D1B16;--mob-soft:rgba(255,255,255,.15);--c-s:var(--k);--c-r:var(--k);--c-m:var(--k)}}
-h1{font-size:42px;letter-spacing:-.045em}
+h1{font-size:calc(42px*var(--ts));letter-spacing:-.045em}
 .app{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 .card.isdone{padding:16px 18px}
 .btn{border-radius:26px}.btn.sm{border-radius:22px}
@@ -579,15 +583,15 @@ h1{font-size:42px;letter-spacing:-.045em}
 .opt{border-radius:20px}
 .addother{border:0;border-radius:28px;min-height:58px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .card.pass{border:0;background:var(--falt);position:relative;overflow:hidden;padding-top:0}
-.card.pass h2{font-size:34px;letter-spacing:-.04em;line-height:1.02}
-.card.pass .btn.big{min-height:58px;border-radius:29px;font-size:17px}
+.card.pass h2{font-size:calc(34px*var(--ts));letter-spacing:-.04em;line-height:1.02}
+.card.pass .btn.big{min-height:58px;border-radius:29px;font-size:calc(17px*var(--ts))}
 .card.pass .pill{background:var(--accent-soft)}.card.pass .pill.line{border:0;background:var(--surface)}
 .card.pass .kind{font-weight:600;color:var(--ink)}.card.pass .kind::before,.t-d .tlab::before{display:none}
 .art{display:block;width:calc(100% + 40px);height:auto;margin:0 -20px -4px}
 .sym{flex:none;width:20px;height:14px}
 .pgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.pgh{text-align:center;margin-bottom:-6px}
 .pg{background-origin:border-box!important;font:inherit;color:var(--ink);min-height:54px;border:2px solid transparent;border-radius:14px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0;cursor:pointer}
-.pg .n{font-family:var(--display);font-weight:800;font-size:15px;line-height:1}.pgs{display:flex;gap:2px;min-height:14px;line-height:14px;font-size:13px}.pgs .sym+.sym{margin-left:0}.pgs:has(.sym+.sym) .sym{width:15px}
+.pg .n{font-family:var(--display);font-weight:800;font-size:calc(15px*var(--ts));line-height:1}.pgs{display:flex;gap:2px;min-height:14px;line-height:14px;font-size:calc(13px*var(--ts))}.pgs .sym+.sym{margin-left:0}.pgs:has(.sym+.sym) .sym{width:15px}
 .pg.s{background:color-mix(in srgb,var(--k-s) 30%,transparent)}.pg.r{background:color-mix(in srgb,var(--k-r) 30%,transparent)}.pg.m{background:color-mix(in srgb,var(--k-m) 30%,transparent)}
 .pg.gjord{color:var(--k-ink)}.pg.idag{border-color:var(--ink)}
 .formn{display:inline-flex;align-items:center;gap:8px;font-weight:600}.formdel{border-top:1px solid var(--line);padding-top:14px;gap:10px}
@@ -607,7 +611,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 .tab{border-radius:999px;padding:7px 2px;min-height:54px;justify-content:center}.tab::before{display:none}.tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{background:var(--k-d);color:var(--k-ink)}
 .tab{position:relative}.tabdot{position:absolute;top:6px;left:calc(50% + 11px);width:10px;height:10px;border-radius:50%;background:var(--spot);box-shadow:0 0 0 2px var(--surface)}
-@media (max-width:374px){.tabs{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right))}.tab{font-size:10px;padding:7px 0}.tabs .in{padding:6px 4px;grid-template-columns:repeat(4,minmax(44px,.8fr)) minmax(0,1.15fr) minmax(0,1.4fr)}}
+@media (max-width:374px){.tabs{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right))}.tab{font-size:calc(10px*var(--ts));padding:7px 0}.tabs .in{padding:6px 4px;grid-template-columns:repeat(4,minmax(44px,.8fr)) minmax(0,1.15fr) minmax(0,1.4fr)}}
 .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -632,7 +636,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='e3a0456231';
+const BUILD='public', VERSION='039dcbbae3';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -1501,11 +1505,14 @@ const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:
 function plannedFor(date,ignoreOverride){
   const k=dkey(date), t=today(); if(swap&&k===t)return swap;
   const o=!ignoreOverride&&S.days[k]&&S.days[k].plan; if(o)return o;
-  const q=seqInit(), diff=daysBetween(t,k);
+  const q=seqInit(), diff=daysBetween(t,k), vil=(x,ty)=>(ty==='s'||ty==='r')&&loppVila(x);
   if(diff<0) return (S.days[k]&&S.days[k].did)||null;
-  if(diff===0) return q.res===t?(q.doneType||seqType(-1)):seqType(0);
+  if(diff===0) return q.res===t?(q.doneType||seqType(-1)):vil(t,seqType(0))?'v':seqType(0);
   const postponed=S.days[t]&&S.days[t].plan==='v'&&q.res!==t;
-  return seqType(q.res===t||postponed?diff-1:diff);
+  if(!loppNu())return seqType(q.res===t||postponed?diff-1:diff);
+  /* Vilan efter ett lopp skjuter kön framåt, precis som en uppskjuten dag. */
+  let n=q.res===t||postponed||vil(t,seqType(0))&&!(S.days[t]||{}).plan?0:1;
+  for(let i=1;;i++){const x=dkey(addDays(new Date(t+'T12:00:00'),i)),ty=seqType(n),v=vil(x,ty)&&!(S.days[x]||{}).plan;if(i===diff)return v&&!ignoreOverride?'v':ty;if(!v)n++}
 }
 /* how: loggtyp ('styrka'|'löpning'|'rörlighet'), 'm' (dagen avbockad) eller 'skip'.
    Ett pass av en annan typ än dagens markerar inte dagens plats: det tar närmaste plats i kön med samma typ
@@ -1535,9 +1542,12 @@ function autoAdvance(){
   const next=k=>dkey(addDays(new Date(k+'T12:00:00'),1)),from=q.res?next(q.res):q.at;if(!from)return;let ch=false;
   seqChange((EN?"Passed mobility and rest days":'Passerade rörlighets- och vilodagar'),q=>{
   for(let k=from,g=0;k<t&&g<60;k=next(k),g++){const d=S.days[k];if(d&&d.plan==='v')continue;
-    const typ=d&&d.plan?d.plan:seqType(0);if(typ!=='m')break;
+    const typ=d&&d.plan?d.plan:seqType(0);if(typ!=='m'&&!(d&&d.plan)&&loppVila(k))continue;if(typ!=='m')break;
     q.pos+=1;q.res=k;q.doneType='m';const dd=day(k);if(!dd.did)dd.did='m';markDirty('days',monthOf(k));ch=true}})}
-function waitingInfo(){const q=seqInit(), t=today();if(pauseNow()||!q.res||q.res===t)return null;const pz=S.settings.pause,res=pz&&pz.until>=pz.from&&pz.until<t&&pz.until>q.res?pz.until:q.res;const d=daysBetween(res,t);return d>=2?{since:addDays(new Date(res+"T12:00:00"),1),days:d-1}:null}
+function waitingInfo(){const q=seqInit(), t=today();if(pauseNow()||!q.res||q.res===t)return null;const pz=S.settings.pause,res=pz&&pz.until>=pz.from&&pz.until<t&&pz.until>q.res?pz.until:q.res;
+  /* Loppdagen och vilan efter räknas inte som väntan. */
+  const l=loppNu(),y=dkey(addDays(new Date(),-1));let fran=res;if(l&&l.datum<t){const v=[2,1,0].map(i=>dkey(addDays(new Date(l.datum+'T12:00:00'),i))).find(x=>x<=y);if(v>fran)fran=v}
+  const d=daysBetween(fran,t);return d>=2?{since:addDays(new Date(fran+"T12:00:00"),1),days:d-1}:null}
 function logsOn(k){return S.log.filter(l=>l.date===k)}
 /* Ångra "Hoppa över idag": settings.seqUndo={date,pos,res,doneType,plan} gäller bara samma dag. */
 function canUndoSkip(){const u=S.settings.seqUndo,d=S.days[today()];return !!(u&&u.date===today()&&typeof u.pos==='number'&&d&&d.did==='skip')}
@@ -1682,6 +1692,24 @@ const loppNamn=km=>{const x=LOPP_KM.find(x=>x[0]===+km);return x?tx(x[1]):fmtNum
 function loppNu(){const l=S.settings.runLopp;return l&&/^\d{4}-\d\d-\d\d$/.test(l.datum||'')&&+l.km>0&&S.settings.runLevel!=='nyb'&&daysBetween(l.datum,today())<=14?l:null}
 const loppOm=()=>{const l=loppNu();return l?daysBetween(today(),l.datum):null};
 const loppVecka=lv=>{const l=loppNu();return l?Math.round(daysBetween(dkey(monday(new Date())),dkey(monday(new Date(l.datum+'T12:00:00'))))/7)-(lv||0):null};
+/* Styrkan runt loppet. De två dagarna efter loppet blir styrke- och löppass vila (plannedFor), passet väntar kvar i kön.
+   Veckan före får benövningarna färre set. days[dag].loppVanlig = kör som vanligt den dagen. */
+const loppVanlig=k=>!!(S.days[k]||{}).loppVanlig;
+const loppVila=k=>{const l=loppNu();if(!l||loppVanlig(k))return false;const n=daysBetween(l.datum,k);return n===1||n===2};
+const loppNara=k=>{const l=loppNu();if(!l)return 0;const n=daysBetween(k,l.datum);return n>=1&&n<=7?n:0};
+function loppLatt(w,k=today()){const n=loppNara(k);if(!w||!n||loppVanlig(k))return w;const base=WBYID[progBase(w.i)]||w,id=progBase(base.i)+'-latt',m='lopp'+(n<=3?2:1);let andrad=false,g=WBYID[id];
+  if(!(g&&g.gentle===m)){const pm=passMuscles(base),x=base.x.map(e=>{const s0=e[8]||(e[9]||[]).length||3,sets=n<=3?Math.min(2,s0):Math.max(Math.min(2,s0),s0-1);
+      if(sets>=s0||!String(e[0]).split(' / ').some(q=>['Ben','Vader'].includes(muscleOf(q,'',pm))))return e;
+      andrad=true;const c=[...e],R=(e[9]||[]).map(String).slice(0,sets);c[8]=sets;c[9]=R.map(q=>q.split('+')[0]);if(e[3]==='drop')c[3]='straight';return c});
+    if(!andrad)return w;g={...base,i:id,x,gentle:m};WBYID[id]=g;delete onceMap[id]}
+  return g}
+const arLoppLatt=w=>!!w&&/^lopp/.test(String(w.gentle||''));
+const loppOmTxt=n=>n===1?(EN?"tomorrow":'i morgon'):`${EN?`in ${n} days`:`om ${n} dagar`}`;
+const loppLattRad=id=>`<div class="note gentlenote" data-lopplatt>${EN?`Fewer sets for your legs, the race is ${loppOmTxt(loppNara(today()))} · `:`Färre set för benen, loppet är ${loppOmTxt(loppNara(today()))} · `}<button class="linkbtn" type="button" data-loppvanlig="${esc(id||'')}">${EN?`Carry on as normal`:`Kör som vanligt`}</button></div>`;
+const loppLattNot=(id)=>`<div class="note gentlenote stack" style="gap:6px" data-lopplatt><div><strong>${EN?`Fewer sets for your legs.`:`Färre set för benen.`}</strong>${EN?` The race is ${loppOmTxt(loppNara(today()))}, and lighter leg work leaves you more rested for it.`:` Loppet är ${loppOmTxt(loppNara(today()))}, och med lättare ben är du mer utvilad då.`}</div><div><button class="btn ghost sm" type="button" data-loppvanlig="${esc(id||'')}">${EN?`Carry on as normal`:`Kör som vanligt`}</button></div></div>`;
+function loppVilaHTML(m){const l=loppNu();return `<section class="card hero pass t-v stack" aria-labelledby="h-rest" data-loppvila>${art('v')}<span class="kind v">${EN?`Rest after the race`:`Vila efter loppet`}</span><h2 id="h-rest">${EN?`Rest today`:`Vila idag`}</h2>
+   <p style="margin:0">${EN?`Your legs need about two easy days after a race (${tesc(loppNamn(l.km))}). Your session waits until then, nothing is skipped.`:`Benen behöver ungefär två lugna dagar efter ett lopp (${tesc(loppNamn(l.km))}). Ditt pass väntar så länge, inget hoppas över.`}</p>
+   <div class="row"><button class="btn mob" type="button" data-mob="${m.id}">${EN?`Start mobility: ${tesc(m.t)} (${m.min} min)`:`Starta rörlighet: ${tesc(m.t)} (${m.min} min)`}</button><button class="btn ghost" type="button" data-loppvanlig="">${EN?`Carry on as normal`:`Kör som vanligt`}</button></div></section>`}
 function loppFas(lv){const l=loppNu();if(!l)return '';const v=loppVecka(lv);if(v===-1||(v===0&&!lv&&today()>l.datum))return 'efter';return v===0?'lopp':v===1?'ner1':v===2&&+l.km>=20?'ner2':''}
 function loppPass(k,id){const f=loppFas(loppPass.lv),five=S.settings.runLevel==='5k';if(!f)return id;
   if(f==='efter')return 'm-e-20';
@@ -1740,7 +1768,7 @@ function showLopp(ny){const l=loppNu();if(ny||!loppS)loppS=l&&loppOm()>=0?{km:+l
     ${std?'':`<label class="f">${EN?`Distance in km`:`Sträcka i km`}<input type="text" inputmode="decimal" autocomplete="off" data-loppegen value="${x.km?esc(kgTxt(x.km)):''}" placeholder="${EN?`e.g. 7.5`:`t.ex. 7,5`}"></label>`}
     <label class="f">${EN?`What day is the race?`:`Vilken dag är loppet?`}<input type="date" data-loppdatum min="${i1}" max="${dkey(addDays(new Date(),365))}" value="${esc(x.datum)}"></label>
     ${inf?`<p class="note" style="margin:0" data-loppinfo role="status">${tesc(inf)}</p>`:''}${c<2?`<p class="small muted" style="margin:0">${EN?`${c?(EN?"You have one run a week. Two or three work better before a race.":'Du har ett löppass i veckan. Två eller tre passar bättre inför ett lopp.'):(EN?"You have no runs in your schedule. Add two or three before a race.":'Du har inga löppass i schemat. Lägg till två eller tre inför ett lopp.')} You can change this under Settings, Training and schedule, Running.`:`${c?(EN?"You have one run a week. Two or three work better before a race.":'Du har ett löppass i veckan. Två eller tre passar bättre inför ett lopp.'):(EN?"You have no runs in your schedule. Add two or three before a race.":'Du har inga löppass i schemat. Lägg till två eller tre inför ett lopp.')} Det ändrar du under Inställningar, Träning och schema, Löpning.`}</p>`:''}
-    <p class="small muted" style="margin:0">${EN?`Your runs grow gradually week by week, get shorter before the race and are easy the week after.`:`Passen växer lugnt vecka för vecka, blir kortare före loppet och är lugna veckan efter.`}</p>${x.km>0&&loppMal(x.km)!==runGoal()?`<p class="small muted" style="margin:0">${EN?`Your running goal becomes “${tesc(tx(RUN_GOALS[loppMal(x.km)][0]))}”.`:`Ditt löpmål blir ”${tesc(tx(RUN_GOALS[loppMal(x.km)][0]))}”.`}</p>`:''}</section>
+    <p class="small muted" style="margin:0">${EN?`Your runs grow gradually week by week, get shorter before the race and are easy the week after. Strength follows along: fewer sets for your legs the week before and two days of rest after.`:`Passen växer lugnt vecka för vecka, blir kortare före loppet och är lugna veckan efter. Styrkan följer med: färre set för benen veckan före och vila två dagar efter.`}</p>${x.km>0&&loppMal(x.km)!==runGoal()?`<p class="small muted" style="margin:0">${EN?`Your running goal becomes “${tesc(tx(RUN_GOALS[loppMal(x.km)][0]))}”.`:`Ditt löpmål blir ”${tesc(tx(RUN_GOALS[loppMal(x.km)][0]))}”.`}</p>`:''}</section>
     ${l?(EN?"<button class=\"linkbtn small tall\" type=\"button\" data-loppbort>Remove the race</button>":'<button class="linkbtn small tall" type="button" data-loppbort>Ta bort loppet</button>'):''}</div>`);
   stickyBar((EN?"<button class=\"btn ghost\" type=\"button\" data-close>Cancel</button><button class=\"btn run\" type=\"button\" data-loppspara>Save the race</button>":'<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn run" type="button" data-loppspara>Spara loppet</button>'))}
 function loppSpara(){const x=loppS,st=S.settings;if(!(x.km>=1&&x.km<=100)){toast((EN?"Enter the distance in km, between 1 and 100":'Skriv sträckan i km, mellan 1 och 100'));return}
@@ -1750,6 +1778,8 @@ function bindLopp(root){const on=(q,f,ev)=>root.querySelectorAll(q).forEach(b=>b
   on('[data-loppopen]',()=>showLopp(true));on('[data-loppspara]',loppSpara);
   on('[data-loppkm]',b=>{const v=b.dataset.loppkm;loppS=v==='annan'?{...loppS,km:0,annan:1}:{datum:loppS.datum,km:+v};showLopp()});
   on('[data-loppegen]',b=>{loppS.km=parseDecimal(b.value)||0;showLopp()},'onchange');on('[data-loppdatum]',b=>{loppS.datum=b.value;showLopp()},'onchange');
+  on('[data-loppvanlig]',b=>{const id=b.dataset.loppvanlig;setDay(today(),{loppVanlig:true});if(id&&document.querySelector('#sheet.open'))showWorkout(progBase(id));toast((EN?"Today’s session is back to normal":'Passet är som vanligt i dag'))});
+  on('[data-loppater]',()=>setDay(today(),{loppVanlig:false}));
   on('[data-loppbort]',()=>{S.settings.runLopp=null;loppS=null;runIdx=0;markDirty('settings');sugCache=null;if(document.querySelector('#sheet.open'))closeSheet();else render();toast((EN?"The race has been removed. Your running goal is still there":'Loppet är borttaget. Löpmålet ligger kvar'))});
   on('[data-lopplogg]',()=>{const l=loppNu();showQuickLog(/*nyckel*/'löpning',today());$('#qlT').value=loppNamn(l.km);$('#qlKm').value=kgTxt(l.km)})}
 function runGoalHTML(){return loppHTML()+runGoalHTML0()}
@@ -3884,6 +3914,12 @@ function nybEfter(r){const st=S.settings,i=RUNS_NYB.indexOf(r);if(i<0||i!==nybPo
     nybSatt(i+1);return (EN?"Next time we take the next step: ":'Nästa gång tar vi nästa steg: ')+RUNS_NYB[i+1].t+'. '}
   if(i>0&&L.length>1&&L.slice(-2).every(l=>+l.rpe>=8)){nybSatt(i-1);return (EN?"We take an easier step next time: ":'Vi tar ett lugnare steg nästa gång: ')+RUNS_NYB[i-1].t+'. '}
   return sist<=6?(EN?"Good! Once more at the same level, then comes the next step. ":'Bra! En gång till på samma nivå, sedan kommer nästa steg. '):(EN?"We stay on the same step until it feels easier. ":'Vi stannar på samma steg tills det känns lugnare. ')}
+/* Står man kvar på samma steg efter fyra pass (utan att det är för tungt) får man välja att prova nästa. settings.nybFraga = {s: steg, n: antal pass när man tackade nej}. */
+function nybProva(){const st=S.settings,i=nybPos(),r=RUNS_NYB[i];if(st.runLevel!=='nyb'||i>=RUNS_NYB.length-1)return null;const L=nybLogg(r),q=st.nybFraga,n=L.length-(q&&q.s===r.id?q.n:0);
+  return n>=4&&+(L[L.length-1]||{}).rpe<8?{i,n:L.length,r,nx:RUNS_NYB[i+1]}:null}
+const nybProvaHTML=()=>{const x=nybProva();return x?`<div class="note stack" style="gap:8px" data-nybfraga><div><strong>${EN?`Do you want to try the next step?`:`Vill du prova nästa steg?`}</strong>${EN?` You have done this step ${x.n} times. Next is ${tesc(x.nx.t)}. If it gets too hard, we go back.`:` Du har kört det här steget ${x.n} gånger. Nästa är ${tesc(x.nx.t)}. Blir det för tungt går vi tillbaka.`}</div><div class="row"><button class="btn run sm" type="button" data-nybprova="1">${EN?`Try the next step`:`Prova nästa steg`}</button><button class="btn ghost sm" type="button" data-nybprova="">${EN?`Stay here`:`Stanna här`}</button></div></div>`:''};
+function nybProvaSvar(ja){const x=nybProva(),st=S.settings;if(!x)return;if(ja){const f=[st.runStep,st.runStegAt];nybSatt(x.i+1);runIdx=0;markDirty('settings');render();toastUndo((EN?"Here we go: ":'Nu kör vi: ')+x.nx.t,()=>{[st.runStep,st.runStegAt]=f;runIdx=0;markDirty('settings');render()})}
+  else{st.nybFraga={s:x.r.id,n:x.n};markDirty('settings');render()}}
 const RUNS_5K=[
  {id:'r-5a',t:'6 × 2 min',cat:1,desc:(EN?"A little faster than comfortable, 1.5 min easy jog in between.":'Lite snabbare än bekvämt, 1,5 min lugn jogg emellan.'),seg:[[8,'w',(EN?"Warm-up":'Uppvärmning')],...[1,2,3,4,5,6].flatMap(i=>[[2,'h',`${EN?`Faster ${i}/6`:`Snabbare ${i}/6`}`],[1.5,'j',(EN?"Easy jog":'Lugn jogg')]]),[5,'c',(EN?"Cool-down":'Nedvarvning')]]},
  {id:'r-5b',t:'5 × 3 min',cat:1,desc:(EN?"At a speed you think you could hold for 5 km, 2 min jog in between.":'I fart du tror att du klarar 5 km i, 2 min jogg emellan.'),seg:[[8,'w',(EN?"Warm-up":'Uppvärmning')],...[1,2,3,4,5].flatMap(i=>[[3,'h',`${EN?`5 km pace ${i}/5`:`5 km-fart ${i}/5`}`],[2,'j',(EN?"Easy jog":'Lugn jogg')]]),[5,'c',(EN?"Cool-down":'Nedvarvning')]]},
@@ -4084,7 +4120,7 @@ let firstMv=false;
 function showFirstMove(){const m=MV('marsch'),inf=MOVE_INFO.marsch;
   if(tab!=='idag'){tab='idag';dayOff=0}
   openSheet(`<header class="top"><div><div class="date">${EN?`Your schedule is ready`:`Ditt schema är klart`}</div></div></header>
-   <div class="firstmove">${animSVG(mvAnim(m),150)}<h1 style="font-size:28px">${EN?`Your first movement break – 90 seconds`:`Din första rörelsepaus – 90 sekunder`}</h1>
+   <div class="firstmove">${animSVG(mvAnim(m),150)}<h1 style="font-size:calc(28px*var(--ts))">${EN?`Your first movement break – 90 seconds`:`Din första rörelsepaus – 90 sekunder`}</h1>
    <p style="margin:0">${tesc(inf.steg)}</p><p class="small muted" style="margin:0">${tesc(m.w)}</p></div>`);
   stickyBar((EN?"<button class=\"btn ghost\" type=\"button\" data-fmlater>Later</button><button class=\"btn big\" style=\"flex:1\" type=\"button\" data-fmnow>Do it now</button>":'<button class="btn ghost" type="button" data-fmlater>Senare</button><button class="btn big" style="flex:1" type="button" data-fmnow>Gör den nu</button>'))}
 function bindOB(root){
@@ -4294,7 +4330,8 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',e=>{e.pr
 /* Tema: settings.theme ('auto'|'light'|'dark') speglas i localStorage så att det kan sättas före första ritningen.
    ?theme= i adressen gäller sessionen och går före det sparade valet. */
 let themeShown=null;
-function themeSync(){const t=['light','dark'].includes(S.settings.theme)?S.settings.theme:'auto';try{if(localStorage.getItem('rs-theme')!==t)localStorage.setItem('rs-theme',t)}catch(e){}
+function themeSync(){const stor=S.settings.stortext===true;if(stor!==(document.documentElement.dataset.text==='stor')){if(stor)document.documentElement.dataset.text='stor';else delete document.documentElement.dataset.text}
+  const t=['light','dark'].includes(S.settings.theme)?S.settings.theme:'auto';try{if(localStorage.getItem('rs-theme')!==t)localStorage.setItem('rs-theme',t)}catch(e){}
   let f=null;try{f=sessionStorage.getItem('rs-theme-force')}catch(e){}const v=f||t;if(v!==themeShown){themeShown=v;if(window.applyTheme)applyTheme(v)}}
 function render(){ordClose();
   themeSync();
@@ -4434,7 +4471,7 @@ function viewPast(){
     <div class="setrow" style="padding-top:8px"><span>${EN?`Movement breaks`:`Rörelsepauser`}</span><div class="stepper"><button class="btn ghost sm" type="button" data-pastmove="-1:${k}" ${(d.moves||[]).length?'':'disabled'} aria-label="${EN?`Fewer`:`Färre`}">−</button><strong class="num">${(d.moves||[]).length}</strong><button class="btn ghost sm" type="button" data-pastmove="1:${k}" aria-label="${EN?`More`:`Fler`}">+</button></div></div></section>`}
    <section class="card stack"><h3>${EN?`Sessions this day`:`Pass den här dagen`}</h3>
     ${L.length?`<div class="list">${L.map(logRow).join('')}</div>`:(EN?"<p class=\"small muted\" style=\"margin:0\">Nothing logged.</p>":'<p class="small muted" style="margin:0">Inget loggat.</p>')}
-    <div class="lab" style="font-weight:600;font-size:14px;margin-top:4px">${EN?`Add a session`:`Lägg till ett pass`}</div>
+    <div class="lab" style="font-weight:600;font-size:calc(14px*var(--ts));margin-top:4px">${EN?`Add a session`:`Lägg till ett pass`}</div>
     <div class="row" style="gap:6px">${sw?`<button class="btn" type="button" data-pastworkout="${sw.i}|${k}">${EN?`Strength session with weights`:`Styrkepass med vikter`}</button>`:''}<button class="btn ghost" type="button" data-quicklog="styrka|${k}">${EN?`Strength`:`Styrka`}</button><button class="btn ghost" type="button" data-quicklog="löpning|${k}">${EN?`Running`:`Löpning`}</button><button class="btn ghost" type="button" data-quicklog="rörlighet|${k}">${EN?`Mobility`:`Rörlighet`}</button><button class="btn ghost" type="button" data-otherlog="${k}">${EN?`Other training`:`Annan träning`}</button></div>
     ${sw?`<p class="small muted" style="margin:0">${EN?`“With weights” opens ${tesc(wTitle(sw))}, your next strength session, so you can fill in sets and weights.`:`”Med vikter” öppnar ${tesc(wTitle(sw))}, ditt nästa styrkepass, så att du kan fylla i set och vikter.`}</p>`:''}</section>
    <button class="btn ghost" type="button" data-dayoff="0">${EN?`Back to today`:`Tillbaka till idag`}</button></div>`;
@@ -4627,7 +4664,7 @@ function viewAhead(){
   const lab={s:(EN?"Strength":'Styrka'),r:(EN?"Running":'Löpning'),m:vardagFull()?(EN?"Mobility and a walk":'Rörlighet och promenad'):(EN?"Mobility":'Rörlighet'),v:(EN?"Rest":'Vila')}[a.typ]||'';
   let body='';
   if(a.typ==='s'){
-    if(a.w){const pw=AW(a.w);body=`<h2>${tesc(a.w.t?wTitle(a.w):a.focus||(EN?"Strength session":'Styrkepass'))}</h2>${painLeg()&&legFocus(a.w)?`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(a.w.i)}:1">${EN?`Gentle on ${tesc(painAreaLabel())}`:`Skonsamt för ${tesc(painAreaLabel())}`}</button></div>`:''}${workoutSummary(a.w)}${peekList(pw.x.map(e=>[e[0],exSub(e)]))}<button class="btn ghost" type="button" data-open="${a.w.i}">${EN?`Show the session with instructions`:`Visa passet med instruktioner`}</button>`}
+    if(a.w){const lw=loppLatt(a.w,dkey(a.date)),pw=AW(lw),lopTxt=arLoppLatt(lw)?(EN?"<div class=\"small muted\">Fewer sets for your legs before the race.</div>":'<div class="small muted">Färre set för benen inför loppet.</div>'):'';body=`<h2>${tesc(a.w.t?wTitle(a.w):a.focus||(EN?"Strength session":'Styrkepass'))}</h2>${painLeg()&&legFocus(a.w)?`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(a.w.i)}:1">${EN?`Gentle on ${tesc(painAreaLabel())}`:`Skonsamt för ${tesc(painAreaLabel())}`}</button></div>`:''}${lopTxt}${workoutSummary(lw)}${peekList(pw.x.map(e=>[e[0],exSub(e)]))}<button class="btn ghost" type="button" data-open="${a.w.i}">${EN?`Show the session with instructions`:`Visa passet med instruktioner`}</button>`}
     else body=`<h2>${tesc(a.focus||(EN?"Strength session":'Styrkepass'))}</h2><p class="small muted" style="margin:0">${EN?`The exercises are chosen when the day comes, so they differ from the sessions before.`:`Övningarna väljs när dagen kommer, så att de skiljer sig från passen innan.`}</p>`;
   } else if(a.typ==='r'){
     const rOn=!!a.r&&!!painNow()&&gentleSel('r');if(rOn)a.r=gentleRun(a.r);
@@ -4671,7 +4708,7 @@ function viewToday(){
     const w0=doneW&&wById(doneW.wid)?wById(doneW.wid):gen?genCurrent():suggestion();
     if(gen&&!doneW&&w0)genSeenMark(w0);
     const gk=!doneW&&w0&&painLeg()&&legFocus(w0)?painLeg():null,gOn=!!gk&&gentleSel('s');
-    const w=gOn?gentleW(w0,gk):!doneW&&(d.low||pauseBackOn())?lighten(w0):w0, aw=w?AW(w):w;
+    const w=gOn?gentleW(w0,gk):!doneW&&(d.low||pauseBackOn())?lighten(w0):!doneW?loppLatt(w0):w0, aw=w?AW(w):w;
     hero=doneW&&w?doneCard('pass:'+doneW.ts,{id:'h-pass',label:(EN?"Today’s session · strength":'Dagens pass · styrka'),title:w.t?wTitle(w):(EN?"Strength session":'Styrkepass'),
        result:[doneW.min?decStr(doneW.min)+(EN?" min":' min'):'',logVol(doneW)?Math.round(logVol(doneW)).toLocaleString(LOC)+' kg':'',KAND[doneW.kand]?KAND[doneW.kand].toLowerCase():''].filter(Boolean).join(' · '),
        body:`${workoutSummary(w)}<div class="small muted">${aw.x.slice(0,5).map(e=>tesc(e[0])).join(' · ')}${aw.x.length>5?' …':''}</div>
@@ -4679,11 +4716,11 @@ function viewToday(){
     :`<section class="card hero pass t-s stack" aria-labelledby="h-pass">${art('s')}${lowNote()}
       <div class="row between"><span class="kind s">${EN?`Today’s session · strength`:`Dagens pass · styrka`}</span></div>
       ${!w&&swapped(gen)?swapBackHTML(gen):''}
-      ${w?`<div><h2 id="h-pass">${tesc(w.t?wTitle(w):(EN?"Strength session":'Styrkepass'))}</h2>${egetPass(w)?upplAv():''}</div>${gk?gentleRowS(gOn):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${tesc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
-      <div class="small muted">${aw.x.slice(0,5).map(e=>tesc(e[0])).join(' · ')}${aw.x.length>5?' …':''}</div>
+      ${w?`<div><h2 id="h-pass">${tesc(w.t?wTitle(w):(EN?"Strength session":'Styrkepass'))}</h2>${egetPass(w)?upplAv():''}</div>${gk?gentleRowS(gOn):''}${arLoppLatt(w)?loppLattRad(w.i):!doneW&&loppNara(k)&&loppVanlig(k)?(EN?"<div><button class=\"btn ghost sm\" type=\"button\" data-loppater>Fewer sets for your legs before the race</button></div>":'<div><button class="btn ghost sm" type="button" data-loppater>Färre set för benen inför loppet</button></div>'):''}${doneW?'':passLineHTML(w,gen)}${doneW?'':w.ai&&w.ai.darfor?aiWhyLine(w):[w.why,(kgEase()||{}).why,justTxt()].filter(Boolean).map(t=>`<div class="why1">${tesc(t)}</div>`).join('')}${doneW?'':aiProgRadHTML(w)}${workoutSummary(w)}
+      ${arLoppLatt(w)?'':`<div class="small muted">${aw.x.slice(0,5).map(e=>tesc(e[0])).join(' · ')}${aw.x.length>5?' …':''}</div>`}
       ${doneW?`<div class="donebox">${EN?`✓ Done for today${doneW.min?` · ${doneW.min} min`:''}${logVol(doneW)?`${EN?` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg total`:` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg totalt`}`:''}`:`✓ Klart för idag${doneW.min?` · ${doneW.min} min`:''}${logVol(doneW)?`${EN?` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg total`:` · ${Math.round(logVol(doneW)).toLocaleString(LOC)} kg totalt`}`:''}`}</div><div class="row"><button class="btn ghost sm" type="button" data-slog="${doneW.ts}">${EN?`Show the session`:`Visa passet`}</button>${canResume(doneW)&&!active?`<button class="btn ghost sm" type="button" data-resumelog="${doneW.ts}">${EN?`Continue the session`:`Fortsätt passet`}</button>`:''}<button class="linkbtn small tall" type="button" data-open="${w.i}">${EN?`Show the session plan`:`Visa passmallen`}</button></div>`
       :`${progSkipToday()?`<div class="small muted">${EN?`You skipped ${tesc(progSkipToday().mode==='g'?progSkipToday().label:shortProg(WBYID[progSkipToday().wid]))} today. `:`Du hoppade över ${tesc(progSkipToday().mode==='g'?progSkipToday().label:shortProg(WBYID[progSkipToday().wid]))} idag. `}<button class="linkbtn small tall" type="button" data-progskipundo>${EN?`Undo`:`Ångra`}</button></div>`:''}
-      <div class="row">${active?resumeBtn():`<button class="btn big" type="button" data-start="${w.i}">${EN?`Start the session`:`Starta passet`}</button>`}<button class="btn ghost" type="button" data-dayedit>${EN?`Edit`:`Ändra`}</button></div><div class="row between"><button class="linkbtn small tall" type="button" data-open="${w.i}">${EN?`Show exercises`:`Visa övningar`}</button></div>`}`
+      <div class="row">${active?resumeBtn():`<button class="btn big" type="button" data-start="${w.i}">${EN?`Start the session`:`Starta passet`}</button>`}<button class="btn ghost" type="button" data-dayedit>${EN?`Edit`:`Ändra`}</button></div><div class="row between"><button class="linkbtn small tall" type="button" data-open="${w.i}">${EN?`Show exercises`:`Visa övningar`}</button></div>${formKort(formLage(plan,done,wait))}`}`
       :`<p class="muted">${EN?`No sessions match your choice. Tap “Change session” and pick another focus, or more programmes in the settings.`:`Inga pass matchar valet. Tryck ”Byt pass” och välj ett annat fokus, eller fler program i inställningarna.`}</p><div class="row"><button class="btn ghost" type="button" data-swappass>${EN?`Change session`:`Byt pass`}</button><button class="btn ghost" type="button" data-dayedit>${EN?`Edit`:`Ändra`}</button></div>`}
     </section>`;
   } else if(plan==='r'){
@@ -4697,7 +4734,7 @@ function viewToday(){
       ${(()=>{const ne=needEasy();return (!doneRun&&!rOn&&runFor(r,runTakKm())?(EN?"<div class=\"note\">This session is more than 10% longer than your longest in the past 30 days. Feel free to shorten it.</div>":'<div class="note">Det här passet är mer än 10 % längre än ditt längsta de senaste 30 dagarna. Korta det gärna.</div>'):'')+(ne.twoHard?(EN?"<div class=\"note waitnote\">Two hard sessions in a row – time for an easy one.</div>":'<div class="note waitnote">Två tunga pass i rad – dags för ett lätt pass.</div>'):'')})()}
       ${r.track==='nyb'?`<div class="note num">${EN?`Jogging speed: `:`Joggfart: `}<strong>${fmtK(+S.settings.nybJog||7)} km/h</strong> · ${ordKnapp('anstrang',(EN?"target for the session":'mål för passet'))}: <strong>${rpeTarget(r)}/10</strong><br><span class="small muted">${EN?`Slow is enough. Walk straight away if it gets too hard.`:`Sakta räcker. Gå direkt om det blir för jobbigt.`}</span></div>`:''}
       ${doneRun?`<div class="row"><button class="btn ghost sm" type="button" data-editrun="${doneRun.ts}">${EN?`${CLAUDE_SAMPLE?'📷 ':''}Add details to the session`:`${CLAUDE_SAMPLE?'📷 ':''}Komplettera passet`}</button></div>`
-      :`<div class="row"><button class="btn run big" type="button" data-runstart="${r.id}">${EN?`Start the session`:`Starta passet`}</button><button class="btn ghost" type="button" data-dayedit>${EN?`Edit`:`Ändra`}</button></div>`}
+      :`<div class="row"><button class="btn run big" type="button" data-runstart="${r.id}">${EN?`Start the session`:`Starta passet`}</button><button class="btn ghost" type="button" data-dayedit>${EN?`Edit`:`Ändra`}</button></div>${r.track==='nyb'?nybProvaHTML():''}${formKort(formLage(plan,done,wait))}`}
       ${!doneRun&&(runIdx%list.length!==0||runPick()&&runDag().fran!==runDag().org)?RESTORE_BTN:''}
       ${doneRun?'':runGoalHTML()}
       <details class="rundel" ${doneRun?'open':''}><summary>${EN?`Show paces and parts`:`Visa farter och delar`}</summary><div class="stack" style="margin-top:10px">
@@ -4744,6 +4781,7 @@ function viewToday(){
     </section>`;
   }
   if(loppOm()===0&&!did('löpning'))hero=loppIdag();
+  if(plan==='v'&&!d.did&&d.plan!=='v'&&loppVila(k)&&!done.some(isPass))hero=loppVilaHTML(mobFor(new Date()));
   const mobToday=mobFor(new Date()),fLage=formLage(plan,done,wait),fr={v:vardagAsk(),f:fastFraga(),lar:larIdag(),ci:done.some(isPass)||fLage!=='fraga'?ciCard():''};
   return `<header class="top"><div><div class="date cap">${tesc(fmtDate(new Date()))}</div><h1>${EN?`Today`:`Idag`}</h1></div>
      ${weekPill()}</header>
@@ -4759,7 +4797,6 @@ function viewToday(){
    ${fr.v}${fr.f}
    ${vardagFull()?movesCard()+floorCard(k,d,goal,mobToday)+kostKort(plan,runMin):''}
    ${fr.lar}
-   ${formKort(fLage)}
    ${!done.some(isPass)?fr.ci:''}
    ${active&&!(plan==='s'&&!did('styrka'))?`<section class="card stack"><span class="eyebrow">${EN?`Session in progress`:`Pågående pass`}</span><strong>${tesc(wTitle(active.w||WBYID[active.wid]))}</strong><div class="row">${resumeBtn()}</div></section>`:''}
    ${pauseNow()&&(plan==='s'||plan==='r')&&!done.some(isPass)?`<details class="pausepass"><summary>${EN?`Today’s ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} is still there if you want it – it won’t wait`:`Dagens ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} finns kvar om du vill – det väntar inte`}</summary>${hero}</details>`:hero}
@@ -4772,7 +4809,7 @@ function viewToday(){
    </div>`;
 }
 /* ---------- Dagsform ----------
-   Två frågor före dagens pass: sömn och hur kroppen känns. days[dag].form = {s:0-2, k:0-2} eller {nej:1} (hoppade över i dag).
+   Två frågor i dagens pass: sömn och hur kroppen känns. days[dag].form = {s:0-2, k:0-2} eller {nej:1} (hoppade över i dag).
    Appen räknar själv, inget skickas till AI-tjänsten. Passet ändras bara om man trycker på knappen (samma som Lättare idag, days.low).
    settings.dagsform===false = avstängd. Frågan visas bara när ett pass väntar, och inte för den som aldrig loggat ett pass. */
 const formPa=()=>S.settings.dagsform!==false;
@@ -4787,13 +4824,15 @@ function formRad(f){const g=dkey(addDays(new Date(),-1)),P=S.log.filter(isPass),
   if(lag)return {l:1,t:(EN?"Go ahead, but start easy":'Kör, men börja lugnt'),d:`${EN?`${Vf} If it feels heavy after the warm-up, an easier session is a good choice.`:`${Vf} Känns det tungt efter uppvärmningen är ett lättare pass ett bra val.`}`};
   if(V.length)return {l:0,t:(EN?"Go as planned":'Kör som planerat'),d:`${EN?`${Vf} See how you feel during the warm-up.`:`${Vf} Känn efter under uppvärmningen.`}`};
   return f.s===2&&f.k===2?{l:0,t:(EN?"A good day for a session":'Bra dag för ett pass'),d:(EN?"You slept well and feel fresh. Go as planned.":'Du har sovit bra och känner dig pigg. Kör som planerat.')}:{l:0,t:(EN?"Go as planned":'Kör som planerat'),d:(EN?"There is no reason to change anything today.":'Inget talar för att ändra något i dag.')}}
-function formKort(lage){if(!lage)return '';const f=day().form||{},rad=(k,t,L)=>`<div class="setfield"><div class="lab">${t}</div><div class="chips big44" role="group" aria-label="${t}">${L.map((x,i)=>`<button class="chip" type="button" data-form="${k}:${i}" aria-pressed="${f[k]===i}">${tesc(x)}</button>`).join('')}</div></div>`;
-  if(lage==='fraga')return `<section class="card stack" data-dagsform aria-labelledby="h-form"><h3 id="h-form">${EN?`Today’s form`:`Dagsform`}</h3>${rad('s',(EN?"How did you sleep?":'Hur har du sovit?'),FORM_S)}${rad('k',(EN?"How does your body feel?":'Hur känns kroppen?'),FORM_K)}
-   <div class="row between"><button class="linkbtn small tall" type="button" data-formbort>${EN?`Skip today`:`Hoppa över i dag`}</button><button class="linkbtn small tall muted" type="button" data-formav>${EN?`Turn off Today’s form`:`Stäng av Dagsform`}</button></div></section>`;
-  const r=formRad(f),low=!!day().low;
-  return `<section class="card stack" data-dagsform role="status"><div><span class="small muted">${EN?`Today’s form`:`Dagsform`}</span><h3>${low?(EN?"Today’s session is easier":'Passet är lättare i dag'):r.t}</h3></div><p style="margin:0">${low?(EN?"One set less and slightly lower weights, or an easier run.":'Ett set mindre och lite lägre vikt, eller ett lugnare löppass.'):r.d}</p>
-   ${low?(EN?"<div><button class=\"btn ghost sm\" type=\"button\" data-low>Back to the normal session</button></div>":'<div><button class="btn ghost sm" type="button" data-low>Vanligt pass igen</button></div>'):r.l?`<div><button class="btn ${r.l>1?'':'ghost '}sm" type="button" data-low>${EN?`Make the session easier`:`Gör passet lättare`}</button></div>`:''}
-   <div class="row between"><button class="linkbtn small tall" type="button" data-formom>${EN?`Change answers`:`Ändra svaren`}</button><button class="linkbtn small tall muted" type="button" data-formav>${EN?`Turn off Today’s form`:`Stäng av Dagsform`}</button></div></section>`}
+/* En hopfälld rad inne i passets kort, under Starta passet, så att passet alltid syns först. */
+let formOpen='';
+function formKort(lage){if(!lage)return '';const f=day().form||{},r=lage==='svar'?formRad(f):null,low=!!day().low,rad=(k,t,L)=>`<div class="setfield"><div class="lab">${t}</div><div class="chips big44" role="group" aria-label="${t}">${L.map((x,i)=>`<button class="chip" type="button" data-form="${k}:${i}" aria-pressed="${f[k]===i}">${tesc(x)}</button>`).join('')}</div></div>`;
+  const bort=(EN?"<button class=\"linkbtn small tall\" type=\"button\" data-formav>Turn off Today’s form</button>":'<button class="linkbtn small tall" type="button" data-formav>Stäng av Dagsform</button>');
+  return `<details class="flerval formrad" data-dagsform ${formOpen===today()?'open':''}><summary>${EN?`Today’s form `:`Dagsform `}<span class="small muted" data-formtxt>${!r?(EN?"How do you feel today?":'Hur känns det i dag?'):low?(EN?"Today’s session is easier":'Passet är lättare i dag'):r.t}</span></summary><div class="stack" role="status">${!r?`${rad('s',(EN?"How did you sleep?":'Hur har du sovit?'),FORM_S)}${rad('k',(EN?"How does your body feel?":'Hur känns kroppen?'),FORM_K)}
+   <div class="row between"><button class="linkbtn small tall" type="button" data-formbort>${EN?`Skip today`:`Hoppa över i dag`}</button>${bort}</div>`
+  :`<p style="margin:0">${low?(EN?"One set less and slightly lower weights, or an easier run.":'Ett set mindre och lite lägre vikt, eller ett lugnare löppass.'):r.d}</p>
+   ${low?(EN?"<div><button class=\"btn ghost sm\" type=\"button\" data-low>Back to the normal session</button></div>":'<div><button class="btn ghost sm" type="button" data-low>Vanligt pass igen</button></div>'):r.l?`<div><button class="btn ghost sm" type="button" data-low>${EN?`Make the session easier`:`Gör passet lättare`}</button></div>`:''}
+   <div class="row between"><button class="linkbtn small tall" type="button" data-formom>${EN?`Change answers`:`Ändra svaren`}</button>${bort}</div>`}</div></details>`}
 /* Dagsläget i en mening: uttrycker dagens golv (dayFloor) – reglerna ändras inte här. Aldrig något om vad som missats. */
 const NUM_SV=[(EN?"Zero":'Noll'),(EN?"One":'En'),(EN?"Two":'Två'),(EN?"Three":'Tre'),(EN?"Four":'Fyra'),(EN?"Five":'Fem'),(EN?"Six":'Sex'),(EN?"Seven":'Sju'),(EN?"Eight":'Åtta')];
 /* Efter minst en vecka utan pass: välkomst i stället för raden om att passet väntar. Inget om vad som missats.
@@ -4844,7 +4883,7 @@ const mobExtraHTML=(d,plan,m)=>mobExtra(d,plan)?`<section class="card t-m stack"
 function vardagLite(k,d,goal,m){if(vardag()!=='lite')return '';const nm=nextMove(),n=movesToday().length,st=+d.steps||0;
   const row=(on,f,t,sub,btn)=>`<div class="fl ${on?'done':''}"><button class="box" type="button" role="checkbox" aria-checked="${on}" data-toggle="${f}" aria-label="${t}">${on?'✓':''}</button><div class="grow"><strong>${t}</strong><div class="small muted">${sub}</div></div>${btn||''}</div>`;
   return `<section class="card t-d stack" aria-labelledby="h-vlite" data-vlite>
-    <div class="row between"><h2 id="h-vlite" class="tlab" style="font-size:18px">${EN?`A little everyday movement`:`Lite vardagsrörelse`}</h2>${n?`<span class="small muted num">${EN?`${pl(n,(EN?"break":'paus'),(EN?"breaks":'pauser'))} today`:`${pl(n,(EN?"break":'paus'),(EN?"breaks":'pauser'))} idag`}</span>`:''}</div>
+    <div class="row between"><h2 id="h-vlite" class="tlab" style="font-size:calc(18px*var(--ts))">${EN?`A little everyday movement`:`Lite vardagsrörelse`}</h2>${n?`<span class="small muted num">${EN?`${pl(n,(EN?"break":'paus'),(EN?"breaks":'pauser'))} today`:`${pl(n,(EN?"break":'paus'),(EN?"breaks":'pauser'))} idag`}</span>`:''}</div>
     ${anchorLine()}
     <div><strong>${tesc(nm.t)}</strong><div class="small muted">${tesc(nm.h)}</div></div>
     <div class="row"><button class="btn ghost sm" type="button" data-movedo="${nm.id}">${EN?`Move now`:`Rör dig nu`}</button><button class="linkbtn small tall" type="button" data-move="${nm.id}">${EN?`Already done`:`Redan gjort`}</button><button class="linkbtn small tall" type="button" data-movenext>${EN?`Show another`:`Visa ett annat`}</button></div>
@@ -5241,9 +5280,10 @@ function viewWeek(){
    <section class="stack" style="gap:6px" aria-label="${EN?`Day by day`:`Dag för dag`}"><p class="small muted" style="margin:0">${EN?`Tap a day to view or change it.`:`Tryck på en dag för att se eller ändra den.`}</p>
     <div class="wlist">${rows}</div></section>
    <p class="small muted" style="margin:0">${EN?`If you miss a day, the same session waits until next time – nothing is skipped by itself. You change the basic schedule under Settings.`:`Missar du en dag väntar samma pass till nästa gång – inget hoppas över av sig självt. Grundschemat ändrar du under Inställningar.`}</p>
+   ${kalKort()}
    ${nextWeekCard()}
    <section class="card stack" aria-labelledby="h-wmal">
-    <div class="row between"><h2 id="h-wmal" style="font-size:18px">${EN?`Weekly goals`:`Veckomål`}</h2><span class="small muted">${passMal?(EN?"sessions":'pass'):(EN?"complete days":'godkända dagar')}</span></div>
+    <div class="row between"><h2 id="h-wmal" style="font-size:calc(18px*var(--ts))">${EN?`Weekly goals`:`Veckomål`}</h2><span class="small muted">${passMal?(EN?"sessions":'pass'):(EN?"complete days":'godkända dagar')}</span></div>
     ${passMal?`<div class="goal"><span class="big">${wp.n}</span><span class="muted">${EN?`of ${plP(wp.mal)} this week`:`av ${plP(wp.mal)} den här veckan`}</span></div>`:`<div class="goal"><span class="big">${okN}</span><span class="muted">${EN?`${okN===1?(EN?"day":'dag'):(EN?"days":'dagar')} so far this week`:`${okN===1?(EN?"day":'dag'):(EN?"days":'dagar')} hittills den här veckan`}</span></div>`}
     <div class="wbars" aria-hidden="true">${bars}</div>
     <div class="stat" style="padding-top:14px;border-top:1px solid var(--line)">
@@ -5258,6 +5298,34 @@ function showDayPlan(k){const dt=new Date(k+'T12:00:00'),cur=plannedFor(dt),base
    <div class="stack"><div class="opts">${O.map(([v,t,sub])=>`<button class="opt" type="button" data-dayset="${k}|${v}" aria-pressed="${cur===v}"><strong>${t}</strong><span class="small muted">${sub}${base===v?(EN?" · as scheduled":' · enligt schemat'):''}</span></button>`).join('')}
     <button class="opt" type="button" data-dayset="${k}|reset" ${chg?'':'disabled'}><strong>${EN?`Restore`:`Återställ`}</strong><span class="small muted">${chg?(EN?"Back to the schedule":'Tillbaka till schemat')+(({s:(EN?" (strength)":' (styrka)'),r:(EN?" (running)":' (löpning)'),m:(EN?" (mobility)":' (rörlighet)')})[base]||''):(EN?"The day already follows the schedule":'Dagen följer redan schemat')}</span></button></div>
     <p class="small muted" style="margin:0">${EN?`The change only applies to this day.`:`Ändringen gäller bara den här dagen.`}</p>${off>=0&&off<=13?`<div><button class="btn ghost" type="button" data-peek="${off}">${EN?`Show what’s planned`:`Visa dagens innehåll`}</button></div>`:''}</div>`)}
+/* ---------- Passen i telefonens kalender ----------
+   En kalenderfil (ics) med de kommande sju dagarnas styrke- och löppass, med påminnelse. settings.kal = {tid:'HH:MM', pam: minuter före eller ''}.
+   iPhone öppnar bara kalenderfiler från en riktig adress: sidan lägger filen i cachen och sw.js svarar med den på kalender.ics. Annars laddas den ner.
+   Visas bara för utvecklarkontot tills den är provad på en riktig iPhone (KAL_ALLA). */
+const KAL_ALLA=false,kalPa=()=>KAL_ALLA||utvJa();
+const KAL_PAM=[['',(EN?"None":'Ingen')],[30,(EN?"30 min before":'30 min före')],[60,(EN?"1 hour before":'1 timme före')],[720,(EN?"12 hours before":'12 timmar före')]];
+function kalPass(){const CP=comingPass(),U=[];for(let o=0;o<7;o++){const dt=addDays(new Date(),o),k=dkey(dt);if(o===0&&logsOn(k).some(isPass))continue;const a=aheadInfo(o);if(a.typ!=='s'&&a.typ!=='r')continue;
+    const c=CP.find(y=>y.o===o&&y.t===a.typ),namn=a.typ==='s'?(a.w?wTitle(a.w):tx(a.focus||(EN?"Strength session":'Styrkepass'))):(c&&c.namn)||(a.r?a.r.t:tx((EN?"Run":'Löppass')));U.push({k,typ:a.typ,namn,min:a.typ==='s'?(a.w?estMinutes(a.w):+S.settings.minutes||45):a.r?a.r.min:30})}return U}
+const kalNu=()=>({tid:/^\d\d:\d\d$/.test((S.settings.kal||{}).tid||'')?S.settings.kal.tid:'17:00',pam:(S.settings.kal||{}).pam??60});
+const kalKort=()=>kalPa()&&!pauseNow()&&kalPass().length?`<section class="card row between" data-kalkort><div class="grow"><h3>${EN?`Sessions in your calendar`:`Passen i din kalender`}</h3><div class="small muted">${EN?`Get a reminder when it is time.`:`Få en påminnelse när det är dags.`}</div></div><button class="btn sm" type="button" data-kal>${EN?`Add sessions`:`Lägg in passen`}</button></section>`:'';
+function showKal(){const L=kalPass(),n=kalNu();
+  openSheet(`<header class="top"><div><div class="date">${EN?`Plan`:`Plan`}</div><h1>${EN?`Sessions in your calendar`:`Passen i din kalender`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
+   <div class="stack"><section class="card stack big44"><label class="f">${EN?`When do you want to train?`:`När vill du träna?`}<input type="time" data-kaltid value="${n.tid}"></label>
+    <div class="setfield"><div class="lab">${EN?`Reminder`:`Påminnelse`}</div><div class="chips wrap">${KAL_PAM.map(([v,t])=>`<button class="chip" type="button" data-kalpam="${v}" aria-pressed="${String(n.pam)===String(v)}">${tesc(t)}</button>`).join('')}</div></div></section>
+    <section class="card stack"><h3>${EN?`This will be added`:`Det här läggs in`}</h3><div class="list">${L.map(x=>`<div class="li" style="cursor:default"><span class="dot ${x.typ}" style="margin-top:6px"></span><div class="grow"><strong class="cap">${tesc(new Date(x.k+'T12:00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'short'}))}</strong><div class="small muted num">${EN?`${tesc(x.namn)} · about ${x.min} min`:`${tesc(x.namn)} · ca ${x.min} min`}</div></div></div>`).join('')}</div>
+    <p class="small muted" style="margin:0">${EN?`Covers the next seven days. If you move a session in the app, the calendar does not change by itself.`:`Gäller de kommande sju dagarna. Flyttar du ett pass i appen ändras inte kalendern av sig själv.`}</p></section></div>`);
+  stickyBar((EN?"<button class=\"btn ghost\" type=\"button\" data-close>Cancel</button><button class=\"btn\" type=\"button\" data-kalklar>Add to calendar</button>":'<button class="btn ghost" type="button" data-close>Avbryt</button><button class="btn" type="button" data-kalklar>Lägg till i kalendern</button>'))}
+const kalSatt=x=>{S.settings.kal={...kalNu(),...x};markDirty('settings')};
+function kalFil(){const {tid,pam}=kalNu(),e=t=>String(t).replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n'),z=n=>String(n).padStart(2,'0'),D=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`,nu=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  /* Raderna får vara högst 75 byte långa (RFC 5545). */
+  const vik=r=>{const ut=[];let a='',b=0;for(const c of r){const l=new TextEncoder().encode(c).length;if(b+l>73){ut.push(a);a=' ';b=1}a+=c;b+=l}return [...ut,a].join('\r\n')};
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JuztMove//SV','CALSCALE:GREGORIAN','METHOD:PUBLISH',...kalPass().flatMap(x=>{const s=new Date(`${x.k}T${tid}:00`);
+    return ['BEGIN:VEVENT',`UID:${x.k}@juztmove`,`DTSTAMP:${nu}`,`DTSTART:${D(s)}`,`DTEND:${D(new Date(s.getTime()+x.min*6e4))}`,`SUMMARY:${e(({s:tx((EN?"Strength":'Styrka')),r:tx((EN?"Running":'Löpning'))})[x.typ]+': '+x.namn)}`,...(pam!==''?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(x.namn)}`,`TRIGGER:-PT${pam}M`,'END:VALARM']:[]),'END:VEVENT']}),'END:VCALENDAR',''].map(vik).join('\r\n')}
+const arIphone=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+async function kalSkicka(){const t=kalFil(),typ='text/calendar; charset=utf-8';
+  if(arIphone()&&navigator.serviceWorker&&navigator.serviceWorker.controller&&window.caches){try{const c=await caches.open('juztmove-kalender');await c.put('./kalender.ics',new Response(t,{headers:{'Content-Type':typ}}));location.href='./kalender.ics';return}catch(e){}}
+  const u=URL.createObjectURL(new Blob([t],{type:typ}));if(arIphone()){location.href=u;return}
+  const a=document.createElement('a');a.href=u;a.download='juztmove.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);closeSheet();toast((EN?"Open the file to add the sessions to your calendar":'Öppna filen så läggs passen in i kalendern'))}
 function weekTitle(){return weekOff===0?(EN?"This week":'Den här veckan'):weekOff===1?(EN?"Next week":'Nästa vecka'):weekOff===-1?(EN?"Last week":'Förra veckan'):weekOff<0?(EN?" ":'För ')+(-weekOff)+(EN?" weeks ago":' veckor sedan'):(EN?"In ":'Om ')+weekOff+(EN?" weeks":' veckor')}
 /* Vilken vecka man ser, med pilarna för att byta. */
 function weekHead(){const mon=addDays(monday(new Date()),7*weekOff);
@@ -5298,7 +5366,7 @@ function viewWeekPast(){
     const has=t=>L.some(l=>l.type===t);
     const x=has('styrka')?'s':has('löpning')?'r':(has('rörlighet')||dd?.mob)?'m':L.length?'o':dd?.did==='skip'?'skip':'none';
     const ok=L.length>0||!!dd?.mob, can=off>=-14&&off<0;
-    return `<button type="button" class="day" ${can?`data-peek="${off}"`:'disabled'} aria-label="${DAYS_SV[i]}: ${label[x]}${can?(EN?". Tap to show the day.":'. Tryck för att visa dagen.'):''}"><span class="dn">${DAYS_SV[i]}</span><span class="dot ${x}"></span><span class="tag" ${x==='skip'?'style="font-size:9.5px;letter-spacing:-.02em;overflow-wrap:normal"':''}>${label[x]}</span>${ok?(EN?"<span class=\"done\" aria-label=\"done\">✓</span>":'<span class="done" aria-label="klart">✓</span>'):''}${dd&&dd.steps?`<span class="tag muted num">${(dd.steps/1000).toFixed(1).replace('.',DEC)}k</span>`:''}${dd&&dd.moves&&dd.moves.length?`<span class="tag muted num">${dd.moves.length} p</span>`:''}</button>`}).join('');
+    return `<button type="button" class="day" ${can?`data-peek="${off}"`:'disabled'} aria-label="${DAYS_SV[i]}: ${label[x]}${can?(EN?". Tap to show the day.":'. Tryck för att visa dagen.'):''}"><span class="dn">${DAYS_SV[i]}</span><span class="dot ${x}"></span><span class="tag" ${x==='skip'?'style="font-size:calc(9.5px*var(--ts));letter-spacing:-.02em;overflow-wrap:normal"':''}>${label[x]}</span>${ok?(EN?"<span class=\"done\" aria-label=\"done\">✓</span>":'<span class="done" aria-label="klart">✓</span>'):''}${dd&&dd.steps?`<span class="tag muted num">${(dd.steps/1000).toFixed(1).replace('.',DEC)}k</span>`:''}${dd&&dd.moves&&dd.moves.length?`<span class="tag muted num">${dd.moves.length} p</span>`:''}</button>`}).join('');
   const wk=S.log.filter(l=>l.date>=keys[0]&&l.date<=keys[6]);
   const cnt=t=>wk.filter(l=>l.type===t).length;
   const steps=keys.reduce((a,k)=>a+(+S.days[k]?.steps||0),0);
@@ -5993,6 +6061,12 @@ async function showMan(m){const M=manVal();if(!M.length)return;m=M.includes(m)?m
 async function manDela(){const f=manNu&&manNu.fil;if(!f)return;
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=manNu.url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast((EN?"The image is saved":'Bilden är sparad'))}
+/* Träningsveckor: veckor med minst ett pass av de senaste tolv. Nollställs aldrig. Den pågående veckan räknas först när man har tränat. */
+function traningsVeckor(){const P=S.log.filter(isPass);if(!P.length)return null;const mon=x=>dkey(monday(new Date(x+'T12:00:00'))),W=new Set(P.map(l=>mon(l.date))),nu=mon(today()),forst=[...W].sort()[0];
+  let k=W.has(nu)?0:-1;const v=[];while(v.length<12){const m=dkey(addDays(new Date(nu+'T12:00:00'),7*k--));if(m<forst)break;v.unshift(W.has(m))}
+  return v.length>1?{n:v.filter(Boolean).length,av:v.length,v}:null}
+function veckorHTML(){const x=traningsVeckor();if(!x)return '';
+  return `<section class="card stack" data-tveckor><h3>${EN?`Training weeks`:`Träningsveckor`}</h3><p style="margin:0">${EN?`You have trained `:`Du har tränat `}<strong>${x.av===12?`${EN?`${x.n} of the last 12 weeks`:`${x.n} av de senaste 12 veckorna`}`:`${EN?`${x.n} of ${x.av} weeks`:`${x.n} av ${x.av} veckor`}`}</strong>${x.av===12?'':(EN?" since you started":' sedan du började')}.</p><div class="tveckor" aria-hidden="true">${x.v.map(a=>`<i class="${a?'ja':''}"></i>`).join('')}</div><p class="small muted" style="margin:0">${EN?`One session is enough for the week to count. A week without training resets nothing.`:`Ett pass räcker för att veckan ska räknas. En vecka utan träning nollställer inget.`}</p></section>`}
 const manKort=()=>manVal().length?`<section class="card row between" data-mankort><div class="grow"><h3>${EN?`Your month in short`:`Månaden i korthet`}</h3><div class="small muted">${EN?`An image to save or share.`:`En bild att spara eller dela.`}</div></div><button class="btn sm" type="button" data-man="">${EN?`Show the image`:`Visa bilden`}</button></section>`:'';
 function viewProgress(){
   const from=periodStart(),tk=today(),PL=S.log.filter(l=>l.date>=from&&l.date<=tk);
@@ -6035,6 +6109,7 @@ function viewProgress(){
      ${pVol>=1500?`<p class="small muted" style="margin:0">${EN?`${fmtNum(pVol/1000,1)} tonnes equals about ${pVol>=5000?fmtNum(pVol/5000,1)+(EN?" African elephants":' afrikanska elefanter'):fmtNum(pVol/1500,1)+(EN?" cars":' personbilar')}.${pPR?`${EN?` And ${pl(pPR,(EN?"new personal best":'nytt personbästa'),(EN?"new personal bests":'nya personbästa'))} along the way.`:` Och ${pl(pPR,(EN?"new personal best":'nytt personbästa'),(EN?"new personal bests":'nya personbästa'))} på vägen.`}`:''}`:`${fmtNum(pVol/1000,1)} ton motsvarar ungefär ${pVol>=5000?fmtNum(pVol/5000,1)+(EN?" African elephants":' afrikanska elefanter'):fmtNum(pVol/1500,1)+(EN?" cars":' personbilar')}.${pPR?`${EN?` And ${pl(pPR,(EN?"new personal best":'nytt personbästa'),(EN?"new personal bests":'nya personbästa'))} along the way.`:` Och ${pl(pPR,(EN?"new personal best":'nytt personbästa'),(EN?"new personal bests":'nya personbästa'))} på vägen.`}`:''}`}</p>`:pPR?`<p class="small muted" style="margin:0">${EN?`${pl(pPR,(EN?"new personal best":'nytt personbästa'),(EN?"new personal bests":'nya personbästa'))} during the period.`:`${pl(pPR,(EN?"new personal best":'nytt personbästa'),(EN?"new personal bests":'nya personbästa'))} under perioden.`}</p>`:''}
    </section>`}
    ${manKort()}
+   ${veckorHTML()}
    ${ins.length?`<section class="card stack"><h3>${EN?`Where you are now`:`Läget just nu`}</h3><ul class="ins">${ins.slice(0,4).map(t=>`<li>${t}</li>`).join('')}</ul></section>`:''}
    ${ny?'':`<section class="card stack"><div class="row between"><h3>${EN?`This week`:`Den här veckan`}</h3><span class="small muted">${new Date().getDay()===0?`${EN?`vs all of w${lw.nr}`:`mot hela v${lw.nr}`}`:new Date().getDay()===1?(EN?"vs last Monday":'mot förra måndagen'):`${EN?`vs Monday–${wdNu} w${lw.nr}`:`mot måndag–${wdNu} v${lw.nr}`}`}</span></div>
      <div class="cmp"><div><div class="small muted">${EN?`Sessions`:`Pass`}</div><div class="k2 num">${tw.pass}</div>${delta(tw.pass,lwS.pass,'')}</div><div><div class="small muted">${EN?`Training time`:`Träningstid`}</div><div class="k2 num">${fmtHM(twMin)||'0 min'}</div>${delta(twMin,lwS.min,(EN?"min":'min'))}</div>
@@ -6328,7 +6403,7 @@ function renderCheckin(){
      <button class="btn" type="button" data-cinext ${a.area&&a.score?'':'disabled'}>${EN?`Next`:`Nästa`}</button>`;
   else body=`<div class="stack">${x.o.map(([v,t])=>`<button class="btn ghost ci-opt" type="button" data-cians="${x.k}:${v}" aria-pressed="${a[x.k]===v}">${tesc(t)}</button>`).join('')}</div>`;
   openSheet(`<header class="top"><div><div class="date num">${EN?`Question ${i+1} of ${q.length}`:`Fråga ${i+1} av ${q.length}`}</div><h1>${EN?`Check-in`:`Avstämning`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
-   <div class="stack"><div class="pbar"><span style="width:${i/q.length*100}%"></span></div><section class="card stack"><h2 style="font-size:20px">${tesc(x.t)}</h2>${body}</section>
+   <div class="stack"><div class="pbar"><span style="width:${i/q.length*100}%"></span></div><section class="card stack"><h2 style="font-size:calc(20px*var(--ts))">${tesc(x.t)}</h2>${body}</section>
    ${i>0?`<button class="btn ghost" type="button" data-ciback>${EN?`Back`:`Tillbaka`}</button>`:''}</div>`);
 }
 /* Svar → förslag. Allt räknas som nettoförändringar så att motstridiga svar tar ut varandra. */
@@ -6792,7 +6867,7 @@ function showWorkout(id){
   openSheet(`<header class="top"><div><div class="date">${ordTxt(tx(path))}</div><h1 class="h1sm">${tesc(wTitle(w))}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
    <div class="stack">${aiWhyHTML(w)}${active?'':aiProgRadHTML(w)}<div class="card stack"><div class="row">${(w.g||[]).map(g=>`<span class="pill">${tesc(g)}</span>`).join(' ')}${isNext?(EN?" <span class=\"pill run\">Next in the programme</span>":' <span class="pill run">Nästa i programmet</span>'):''}</div>
      <div class="small muted num">${ordTxt(wMeta(w))}${last?(EN?" · last done ":' · senast gjort ')+tesc(shortDate(last)):''}</div>${egetPass(w)?upplAv():''}${note?`<p class="small muted" style="margin:0">${note}</p>`:''}
-     ${(()=>{const k=painLeg();if(!k||!legFocus(w))return '';const lab=tesc(painAreaLabel());return WBYID[id]&&WBYID[id].gentle?`<div class="note gentlenote">${EN?`Gentle version for ${lab} · `:`Skonsam version för ${lab} · `}<button class="linkbtn" type="button" data-gentlew="${esc(id)}:0">${EN?`Do the regular session`:`Kör vanliga passet`}</button></div>`:`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(id)}:1">${EN?`Gentle on ${lab}`:`Skonsamt för ${lab}`}</button></div>`})()}</div>
+     ${arLoppLatt(WBYID[id])&&loppNara(today())?loppLattNot(id):''}${(()=>{const k=painLeg();if(!k||!legFocus(w)||arLoppLatt(WBYID[id]))return '';const lab=tesc(painAreaLabel());return WBYID[id]&&WBYID[id].gentle?`<div class="note gentlenote">${EN?`Gentle version for ${lab} · `:`Skonsam version för ${lab} · `}<button class="linkbtn" type="button" data-gentlew="${esc(id)}:0">${EN?`Do the regular session`:`Kör vanliga passet`}</button></div>`:`<div><button class="btn ghost sm" type="button" data-gentlew="${esc(id)}:1">${EN?`Gentle on ${lab}`:`Skonsamt för ${lab}`}</button></div>`})()}</div>
     ${(()=>{const pl=prefillPlan(w);return pl.ok&&pl.fill?`<button class="btn ghost" type="button" data-startpre="${esc(w.i)}">${EN?`Pre-fill weights (${pl.fill} of ${pl.all} sets)`:`Förifyll vikter (${pl.fill} av ${pl.all} set)`}</button>`:''})()}
     ${tempoTop(sharedTempo(w))}<div class="card">${w.x.map((e,i)=>exerciseHTML(e,i,'view',!!sharedTempo(w))).join('')}</div></div>`);
   if(w.ai&&w.ai.kalla==='beskrivning'&&!active)stickyBar(`<button class="btn ghost" type="button" data-close>${EN?`Cancel`:`Avbryt`}</button><button class="btn ghost" type="button" data-airebuild="${esc(w.i)}">${EN?`Rebuild`:`Bygg om`}</button><button class="btn" type="button" data-aistart="${esc(w.i)}">${EN?`Start`:`Starta`}</button>`);
@@ -6925,7 +7000,7 @@ function tapLog(ev,e){if(!inActiveSheet())return;const vv=window.visualViewport,
 ['pointerdown','pointerup','click'].forEach(ev=>document.addEventListener(ev,e=>tapLog(ev,e),true));
 const tapLogText=()=>TAPDBG.map(d=>[new Date(d.t).toISOString().slice(11,23),d.ev,d.mal,d.x+','+d.y,'vh '+d.vh,'scroll '+d.st].join(' ')).join('\n');
 async function tapCopy(){const txt=tapLogText()||(EN?"(empty log)":'(tom logg)');let okc=false;try{await navigator.clipboard.writeText(txt);okc=true}catch(e){}
-  if(!okc){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();try{okc=document.execCommand('copy')}catch(e){}ta.remove()}
+  if(!okc){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:calc(16px*var(--ts))';document.body.appendChild(ta);ta.select();try{okc=document.execCommand('copy')}catch(e){}ta.remove()}
   toast(okc?(EN?"The log is copied":'Loggen är kopierad'):(EN?"Couldn’t copy the log":'Kunde inte kopiera loggen'))}
 function tapDbgHTML(){return `<p class="small muted" style="margin:0">${EN?`The latest taps in an active session (50 at most) are saved here on your phone. Copy and send the log if ✓ doesn’t work as it should.`:`De senaste trycken i ett aktivt pass (högst 50) sparas här på telefonen. Kopiera och skicka loggen om ✓ inte fungerar som det ska.`}</p><button class="btn ghost" type="button" data-tapcopy>${EN?`Copy`:`Kopiera`}</button>`}
 /* Förhindra att fokus flyttas (och tangentbordet stängs) redan vid touchstart/mousedown på ✓. */
@@ -7575,6 +7650,12 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Appens uppdateringar, nyast först: [datum eller månad, [en mening per nyhet]]. Bara sådant användaren märker, i vanliga ord.
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
+ ['2026-12-31',[
+  (EN?"Today’s form is a small row in today’s session, so you see Start the session right away.":'Dagsform är en liten rad i dagens pass, så att Starta passet syns direkt.'),
+  (EN?"Strength adapts around a race: fewer sets for your legs the week before and two days of rest after. You can always train as usual.":'Styrkan anpassas runt ett lopp: färre set för benen veckan före och vila två dagar efter. Du kan alltid köra som vanligt.'),
+  (EN?"New runner? After four sessions on the same step you can choose to try the next one.":'Ny löpare? Efter fyra pass på samma steg kan du välja att prova nästa.'),
+  (EN?"Larger text can be turned on under Language, appearance and sound.":'Större text går att slå på under Språk, utseende och ljud.'),
+  (EN?"Training weeks on Progress shows how many weeks you have trained, and never resets.":'Träningsveckor på Framsteg visar hur många veckor du har tränat, och nollställs aldrig.')]],
  ['2026-12-30',[
   (EN?"You decide whether the app may count which pages and features you use.":'Du väljer själv om appen får räkna vilka sidor och funktioner du använder.'),
   (EN?"Voice during runs tells you what is coming and how long is left. Turn it on in the timer.":'Röst under löppasset säger vad som kommer och hur långt det är kvar. Slås på i timern.'),
@@ -7700,7 +7781,7 @@ function viewJag(){
   const body=`${sOpt('sex',(EN?"Who is training?":'Vem tränar?'),[['k',(EN?"Woman":'Tjej / kvinna')],['m',(EN?"Man":'Kille / man')],['',(EN?"Prefer not to say":'Vill inte ange')]],st.sex||'')}
    <label class="setfield"><span class="lab">${EN?`Height (cm)`:`Längd (cm)`}</span><input type="text" inputmode="numeric" autocomplete="off" data-setin="heightCm" value="${userHeight()||''}" placeholder="${EN?`e.g. 175`:`t.ex. 175`}"><span class="small muted">${EN?`Used to estimate steps in runs and treadmill walks.`:`Används för att uppskatta steg i löppass och gång på band.`}</span></label>
    ${st.sex==='k'?(EN?"<p class=\"small muted\" style=\"margin:0\">The strength sessions the app builds put a little more focus on glutes and legs.</p>":'<p class="small muted" style="margin:0">Styrkepassen som appen bygger lägger lite mer fokus på rumpa och ben.</p>'):''}
-   <div class="lab" style="font-size:14px;font-weight:600">${EN?`Anything giving you trouble?`:`Något som krånglar?`}</div><p class="small muted" style="margin:0">${EN?`Exercises that load the chosen areas are left out. Choose nothing if everything feels fine.`:`Övningar som belastar valda områden väljs bort. Välj inget om allt känns bra.`}</p>
+   <div class="lab" style="font-size:calc(14px*var(--ts));font-weight:600">${EN?`Anything giving you trouble?`:`Något som krånglar?`}</div><p class="small muted" style="margin:0">${EN?`Exercises that load the chosen areas are left out. Choose nothing if everything feels fine.`:`Övningar som belastar valda områden väljs bort. Välj inget om allt känns bra.`}</p>
    <div class="chips wrap">${Object.entries(ISSUE_SV).filter(([k])=>!(st.sex==='m'&&(k==='gravid'||k==='mens'))).map(([k,l])=>`<button class="chip" type="button" data-set="issue" data-val="${k}" aria-pressed="${iss.includes(k)}">${tesc(l)}</button>`).join('')}</div>
    ${iss.includes('gravid')?(EN?"<p class=\"small muted\" style=\"margin:0\">Careful start: no jumping or crunches.</p>":'<p class="small muted" style="margin:0">Försiktig start: inga hopp eller crunchar.</p>'):''}`;
   const kSum=({k:(EN?"Woman · ":'Tjej / kvinna · '),m:(EN?"Man · ":'Kille / man · ')}[st.sex]||'')+(iss.filter(k=>ISSUE_SV[k]).length?iss.filter(k=>ISSUE_SV[k]).map(k=>ISSUE_SV[k]).join(', '):(EN?"Nothing in particular":'Inget särskilt'));
@@ -7731,7 +7812,7 @@ function viewJag(){
    ai:()=>(aiAvail()?setSec('ai',(EN?"Your choices about AI":'Dina val om AI'),aiSetHTML()):'')+setSec('l',(EN?"What the app has noticed":'Det här har appen märkt'),larHTML()),
    c:()=>harKrets?setSec('c','',kretsHTML()):'',
    app:()=>setSec('sp',(EN?"Language":'Språk'),`${langVal()}<p class="small muted" style="margin:0">${EN?`Applies to the whole app. Anything you wrote yourself stays as it is.`:`Gäller hela appen. Det du själv har skrivit ändras inte.`}</p>`)
-    +setSec('u',(EN?"Appearance":'Utseende'),`<div class="setfield"><div class="seg" role="radiogroup" aria-label="${EN?`Theme`:`Tema`}">${[['auto',(EN?"Auto":'Auto')],['light',(EN?"Light":'Ljust')],['dark',(EN?"Dark":'Mörkt')]].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">${EN?`Auto follows your phone’s setting for light and dark mode.`:`Auto följer telefonens inställning för ljust och mörkt läge.`}</p></div>`)
+    +setSec('u',(EN?"Appearance":'Utseende'),`<div class="setfield"><div class="seg" role="radiogroup" aria-label="${EN?`Theme`:`Tema`}">${[['auto',(EN?"Auto":'Auto')],['light',(EN?"Light":'Ljust')],['dark',(EN?"Dark":'Mörkt')]].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">${EN?`Auto follows your phone’s setting for light and dark mode.`:`Auto följer telefonens inställning för ljust och mörkt läge.`}</p></div>${sTog('stortext',(EN?"Larger text":'Större text'),S.settings.stortext===true,(EN?"Makes the text larger in the whole app.":'Gör texten större i hela appen.'))}`)
     +setSec('lj','',sTog('sound',(EN?"Sound":'Ljud'),S.settings.sound!==false,(EN?"Short signals in the timer and a soft sound when the day is complete.":'Korta signaler i timern och ett mjukt ljud när dagen är hel.'))+(rostFinns()?sTog('runRost',(EN?"Voice during runs":'Röst under löppasset'),S.settings.runRost===true,(EN?"Tells you what is coming and how long is left. Uses your phone’s own voice.":'Säger vad som kommer och hur långt det är kvar. Telefonens egen röst används.')):'')),
    a:()=>(moln?setSec('a',(EN?"Account":'Konto'),kontoS):'')+setSec('kopia',(EN?"Backup":'Säkerhetskopia'),kopia),
    hj:()=>(aiAvail()?setSec('fb',(EN?"Contact":'Kontakt'),!SBUSER?(EN?"<p class=\"small muted\" style=\"margin:0\">Is something wrong, do you need help or is something missing? Write to the person who runs the app.</p><div><button class=\"btn sm\" type=\"button\" data-kontakt=\"\">Write a message</button></div>":'<p class="small muted" style="margin:0">Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.</p><div><button class="btn sm" type="button" data-kontakt="">Skriv ett meddelande</button></div>'):`<p class="small muted" style="margin:0">${EN?`Is something wrong, do you need help or is something missing? Write to the person who runs the app.`:`Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.`}</p><div class="row"><button class="btn sm" type="button" data-tyck>${EN?`Write a message`:`Skriv ett meddelande`}</button><button class="btn ghost sm" type="button" data-fblista>${EN?`See what’s been sent`:`Visa det som skickats`}</button></div>${utvJa()?(EN?"<div><button class=\"btn ghost sm\" type=\"button\" data-anvsida>How the app is used</button><p class=\"small muted\" style=\"margin:6px 0 0\">Only you, who develop the app, see this button.</p></div>":'<div><button class="btn ghost sm" type="button" data-anvsida>Så används appen</button><p class="small muted" style="margin:6px 0 0">Bara du som utvecklar appen ser den knappen.</p></div>'):''}`):'')+setSec('nytt',(EN?"What’s new":'Nytt i appen'),nyttHTML())
@@ -7790,6 +7871,7 @@ function applySetting(k,v,silent){
     case 'vardag':setVardag(v);break;
     case 'adaptSteps':st.adaptSteps=!!v;break;
     case 'theme':st.theme=['light','dark'].includes(v)?v:'auto';try{sessionStorage.removeItem('rs-theme-force')}catch(e){}themeShown=null;themeSync();break;
+    case 'stortext':st.stortext=!!v;themeSync();break;
     case 'sound':st.sound=!!v;if(v){audioInit();signal('done')}break;
     case 'moveGoal':st.moveGoal=Math.max(4,Math.min(12,+v));break;
     case 'weekOk':okCounters();st.weekOk=Math.max(3,Math.min(6,+v));break;
@@ -8000,6 +8082,8 @@ const ANV={
  ovningar:[(EN?"The exercise list":'Övningslistan'),'oppnat',[['oppnat',(EN?"Opened an exercise":'Öppnade en övning'),'[data-ex]']]],
  bytovning:[(EN?"Swap exercise":'Byta övning'),'gjort',[['gjort',(EN?"Swapped":'Bytte'),'[data-swpick]']]],
  lopp:[(EN?"Train for a race":'Träna mot ett lopp'),'sparat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-loppopen]'],['sparat',(EN?"Saved a race":'Sparade ett lopp'),'[data-loppspara]']]],
+ kalender:[(EN?"Sessions in the calendar":'Passen i kalendern'),'gjort',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-kal]'],['gjort',(EN?"Added the sessions":'Lade in passen'),'[data-kalklar]']]],
+ nybprova:[(EN?"Try the next step":'Prova nästa steg'),'ja',[['ja',(EN?"Said yes":'Sade ja'),'[data-nybprova="1"]'],['nej',(EN?"Said no":'Sade nej'),'[data-nybprova=""]']]],
  rost:[(EN?"Voice during runs":'Röst under löppasset'),'tryck',[['tryck',(EN?"Tapped the button":'Tryckte på knappen'),'[data-rost]']]],
  skivor:[(EN?"Plates on the bar":'Skivor på stången'),'oppnat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-skiv]>summary']]],
  mobval:[(EN?"Choose your own mobility":'Välj rörlighet själv'),'oppnat',[['oppnat',(EN?"Opened it":'Öppnade'),'[data-mobval]']]],
@@ -8490,8 +8574,8 @@ const PT_GUIDE={
  styrkepass:[(EN?"Today":'Idag'),(EN?"During a strength session you write weight and reps for each set and tap ✓. The rest timer then starts. Tap the rest time by the exercise to change it. Under “Change the exercise” you find “Swap just for today”, “Avoid from now on”, “More of this one” and “Less of this one”. “+ Add exercise” adds an exercise and “+ Note” saves a note that is shown next time. If the weight is your heaviest so far, “New record” shows as soon as you tap ✓. With dumbbells you write the weight per dumbbell. “Pause” closes the session and it stays on Today. “Finish and save” saves it, “Cancel session” discards it.":'Under ett styrkepass skriver man vikt och reps för varje set och trycker på ✓. Då startar vilotimern. Tryck på vilotiden vid övningen för att ändra den. Under ”Ändra övningen” finns ”Byt bara idag”, ”Undvik framöver”, ”Mer av den här” och ”Mindre av den här”. ”+ Lägg till övning” lägger till en övning och ”+ Anteckning” sparar en anteckning som visas nästa gång. Är vikten den tyngsta hittills visas ”Nytt rekord” direkt när man trycker på ✓. Med hantlar skrivs vikten per hantel. ”Pausa” stänger passet, och det ligger kvar på Idag. ”Avsluta och spara” sparar det, ”Avbryt pass” kastar det.'),ptSida('idag')],
  loppass:[(EN?"Today":'Idag'),(EN?"A run is done with a timer. It shows the speed for each part and tells you when it is time to change. You raise and lower the speed with plus and minus, and “Skip to next” moves on to the next part. Afterwards you say how hard it was, and later speeds are adjusted. If you ran without the timer, choose “Edit”, “More options” and “Log without the timer”. Under “Edit” you can also make today’s run shorter, easier or longer. Treadmill or outdoors is chosen on the run on Today and only applies to that day.":'Ett löppass körs med timer. Den visar farten för varje del och säger till när det är dags att byta. Farten höjs och sänks med plus och minus, och ”Hoppa till nästa” går vidare till nästa del. Efteråt anger man hur jobbigt det var, och då anpassas kommande farter. Har man sprungit utan timern väljer man ”Ändra”, ”Fler val” och ”Logga utan timer”. Under ”Ändra” kan man också göra dagens löppass kortare, lugnare eller längre. Band eller ute väljs på löppasset på Idag och gäller bara den dagen.'),ptSida('idag')],
  lugn:[(EN?"Today":'Idag'),(EN?"Not at your best: tap “Edit” on today’s session, then “More options” and the option about not being at your best. There you can do a lighter session today or choose a quiet period of 3, 7 or 14 days for illness, travel or a tough period. The sessions wait until afterwards. You can also ask the PT for it.":'Inte på topp: tryck ”Ändra” på dagens pass, sedan ”Fler val” och valet om att inte vara på topp. Där kan man köra ett lättare pass idag eller välja en lugn period på 3, 7 eller 14 dagar vid sjukdom, resa eller en tung period. Passen ligger kvar till efteråt. Det går också att be PT:n om det.'),ptSida('idag')],
- dagsform:[(EN?"Today’s form":'Dagsform'),(EN?"Today’s form on Today is two quick questions before your session, “How did you sleep?” and “How does your body feel?”. The app weighs the answers together with your latest sessions and gives short advice. “Make the session easier” makes today’s session easier, otherwise nothing changes. “Skip today” hides the question for that day and “Turn off Today’s form” removes it completely. Turn it on again under Settings, “Training and schedule”, “Ask about today’s form”. The answers are never sent to the AI service.":'Dagsform på Idag är två snabba frågor före passet, ”Hur har du sovit?” och ”Hur känns kroppen?”. Appen väger ihop svaren med de senaste passen och ger ett kort råd. Med ”Gör passet lättare” blir dagens pass lättare, annars ändras inget. ”Hoppa över i dag” gömmer frågan den dagen och ”Stäng av Dagsform” tar bort den helt. Den slås på igen under Inställningar, ”Träning och schema”, ”Fråga om dagsformen”. Svaren skickas aldrig till AI-tjänsten.'),()=>ptDel('df')],
- lopp:[(EN?"Goals":'Mål'),(EN?"Train for a race: under Settings, “Goals”, “Running”, tap “Train for a race” and choose distance and date. The plan grows gradually, sessions get shorter before the race and are easy the week after. The race shows by your run on Today and on Plan, where you tap “Edit” to change or remove it. On race day there is “Log the race” on Today. It can’t be chosen until you can run about 5 km.":'Träna mot ett lopp: under Inställningar, ”Mål”, ”Löpning”, trycker man på ”Träna mot ett lopp” och väljer sträcka och datum. Planen växer lugnt, passen blir kortare före loppet och är lugna veckan efter. Loppet syns vid löppasset på Idag och på Plan, och där trycker man på ”Ändra” för att byta eller ta bort det. På loppdagen finns ”Logga loppet” på Idag. Det går inte att välja förrän man klarar runt 5 km.'),()=>ptDel('g')],
+ dagsform:[(EN?"Today’s form":'Dagsform'),(EN?"“Today’s form” is a small row in today’s session on Today, below “Start the session”. Tap it for two quick questions, “How did you sleep?” and “How does your body feel?”. The app weighs the answers together with your latest sessions and gives short advice. “Make the session easier” makes today’s session easier, otherwise nothing changes. “Skip today” hides the question for that day and “Turn off Today’s form” removes it completely. Turn it on again under Settings, “Training and schedule”, “Ask about today’s form”. The answers are never sent to the AI service.":'”Dagsform” är en liten rad i dagens pass på Idag, under ”Starta passet”. Tryck på den för två snabba frågor, ”Hur har du sovit?” och ”Hur känns kroppen?”. Appen väger ihop svaren med de senaste passen och ger ett kort råd. Med ”Gör passet lättare” blir dagens pass lättare, annars ändras inget. ”Hoppa över i dag” gömmer frågan den dagen och ”Stäng av Dagsform” tar bort den helt. Den slås på igen under Inställningar, ”Träning och schema”, ”Fråga om dagsformen”. Svaren skickas aldrig till AI-tjänsten.'),()=>ptDel('df')],
+ lopp:[(EN?"Goals":'Mål'),(EN?"Train for a race: under Settings, “Goals”, “Running”, tap “Train for a race” and choose distance and date. The plan grows gradually, sessions get shorter before the race and are easy the week after. Strength has fewer sets for your legs the week before, and the two days after the race are rest. If you still want to train, tap “Carry on as normal”. The race shows by your run on Today and on Plan, where you tap “Edit” to change or remove it. On race day there is “Log the race” on Today. It can’t be chosen until you can run about 5 km.":'Träna mot ett lopp: under Inställningar, ”Mål”, ”Löpning”, trycker man på ”Träna mot ett lopp” och väljer sträcka och datum. Planen växer lugnt, passen blir kortare före loppet och är lugna veckan efter. Styrkan har färre set för benen veckan före och de två dagarna efter loppet är vila. Vill man ändå träna trycker man på ”Kör som vanligt”. Loppet syns vid löppasset på Idag och på Plan, och där trycker man på ”Ändra” för att byta eller ta bort det. På loppdagen finns ”Logga loppet” på Idag. Det går inte att välja förrän man klarar runt 5 km.'),()=>ptDel('g')],
  rost:[(EN?"Language, appearance and sound":'Språk, utseende och ljud'),(EN?"Voice during runs: in the run timer, tap “Voice off” and it changes to “Voice on”. The voice says what each part is, what is coming ten seconds before the change, when half the session is done and how many minutes are left. You can also turn it on under Settings, “Language, appearance and sound”, “Voice during runs”. The app must be open with the screen on.":'Röst under löppasset: i löptimern trycker man på ”Röst av” så ändras den till ”Röst på”. Rösten säger vad varje del är, vad som kommer tio sekunder före bytet, när halva passet är klart och hur många minuter som är kvar. Den slås också på under Inställningar, ”Språk, utseende och ljud”, ”Röst under löppasset”. Appen måste vara öppen med skärmen tänd.'),()=>ptDel('lj')],
  skivor:[(EN?"Today":'Idag'),(EN?"Plates on the bar: in a strength session, below the sets of barbell exercises, open “Plates on the bar”. It shows which plates go on each side for each weight. Under “Change bar and plates” you choose what the bar weighs (20, 15 or 10 kg) and which plates are available. The weight includes the bar.":'Skivor på stången: i ett styrkepass, under seten i övningar med skivstång, öppnar man ”Skivor på stången”. Där står vilka skivor som ska på varje sida för varje vikt. Under ”Ändra stång och skivor” väljer man vad stången väger (20, 15 eller 10 kg) och vilka skivor som finns. Vikten räknas med stången.'),ptSida('idag')],
  golv:[(EN?"Today":'Idag'),(EN?"A complete day: if everyday movement is a big part of the app, it takes a little movement (a walk, the step goal or half of the breaks) and a little mobility (one routine or two calm breaks). Otherwise a strength session or a run is enough, and on other days a walk, the step goal, a little mobility or two movement breaks. A week is complete when enough days are complete. The number is set under Settings, “Training and schedule”, “Everyday movement”, “More options”. Missed days never take anything away.":'En hel dag: om vardagsrörelsen har stor del av appen krävs lite rörelse (promenad, stegmålet eller hälften av pauserna) och lite rörlighet (en rutin eller två lugna pauser). Annars räcker ett styrkepass eller löppass, och andra dagar en promenad, stegmålet, lite rörlighet eller två rörelsepauser. En vecka är godkänd när tillräckligt många dagar är hela. Antalet ställs in under Inställningar, ”Träning och schema”, ”Vardagsrörelse”, ”Fler val”. Missade dagar tar aldrig bort något.'),ptSida('idag')],
@@ -8500,18 +8584,18 @@ const PT_GUIDE={
  hitta:[(EN?"Find sessions":'Hitta pass'),(EN?"Plan, “Find sessions”: under “Build your own session” you choose what to train, for example legs or upper body, and get a session that suits your equipment and level. The schedule is not affected. The PT can also build a session from your own description.":'Plan, ”Hitta pass”: under ”Bygg ett eget pass” väljer man vad man vill träna, till exempel ben eller överkropp, och får ett pass som passar utrustningen och nivån. Schemat påverkas inte. PT:n kan också bygga ett pass av en egen beskrivning.'),ptPlan('find')],
  ovningar:[(EN?"Exercises":'Övningar'),(EN?"Plan, “Exercises”, is the list of all exercises. Tap an exercise to see how it is done, with a figure, muscle group and equipment. There is also “Avoid this exercise”. Exercises you avoid can be included again under Settings, “Training and schedule”, “Strength”, “More options”, “Exercises you avoid”. Dotted words in the sessions, such as superset, can be tapped for an explanation.":'Plan, ”Övningar”, är listan med alla övningar. Tryck på en övning för att se hur den görs, med figur, muskelgrupp och utrustning. Där finns också ”Undvik den här övningen”. Övningar man undviker tas med igen under Inställningar, ”Träning och schema”, ”Styrka”, ”Fler val”, ”Övningar du undviker”. Prickade ord i passen, som superset, går att trycka på för en förklaring.'),ptPlan('ex')],
  upplagg:[(EN?"the strength plans":'Styrkeuppläggen'),(EN?"Strength can follow a ready-made plan or be built by the app. Ready-made plans: Start (2 sessions a week, for beginners), Heavy (3 sessions, a few heavy base lifts), Volume (4 sessions, build muscle), Hybrid (2 sessions that work alongside running) and Mix (your own number of sessions, new exercises every time). You find them under “See the plans” on Plan and under Settings, “Training and schedule”, “Strength”. “See the sessions” shows the content and “Choose this plan” switches. Your log, weights and running stay when you switch.":'Styrkan kan följa ett färdigt upplägg eller byggas av appen. Färdiga upplägg: Start (2 pass i veckan, för nybörjare), Tung (3 pass, få tunga baslyft), Volym (4 pass, bygga muskler), Hybrid (2 pass som går ihop med löpning) och Mix (eget antal pass, nya övningar varje gång). De finns under ”Se uppläggen” på Plan och under Inställningar, ”Träning och schema”, ”Styrka”. ”Se passen” visar innehållet och ”Välj upplägget” byter. Loggen, vikterna och löpningen ligger kvar vid ett byte.'),()=>showUppl()],
- framsteg:[(EN?"Progress":'Framsteg'),(EN?"The Progress page shows how your training develops: sessions, time, km, weight lifted, personal bests, steps, sets per muscle group and “Weight progress” for each exercise. You choose the period at the top. Under “History” you open old sessions with “Show” to correct or remove them.":'Sidan Framsteg visar hur träningen utvecklas: pass, tid, km, lyft vikt, personbästa, steg, set per muskelgrupp och ”Viktutveckling” för varje övning. Perioden väljs överst. Under ”Historik” öppnar man gamla pass med ”Visa” för att rätta dem eller ta bort dem.'),ptSida('framsteg')],
+ framsteg:[(EN?"Progress":'Framsteg'),(EN?"The Progress page shows how your training develops: sessions, time, km, weight lifted, personal bests, steps, sets per muscle group and “Weight progress” for each exercise. You choose the period at the top. “Training weeks” shows how many of the latest weeks you have trained, and a week without training resets nothing. Under “History” you open old sessions with “Show” to correct or remove them.":'Sidan Framsteg visar hur träningen utvecklas: pass, tid, km, lyft vikt, personbästa, steg, set per muskelgrupp och ”Viktutveckling” för varje övning. Perioden väljs överst. ”Träningsveckor” visar hur många av de senaste veckorna man har tränat, och en vecka utan träning nollställer inget. Under ”Historik” öppnar man gamla pass med ”Visa” för att rätta dem eller ta bort dem.'),ptSida('framsteg')],
  manad:[(EN?"Progress":'Framsteg'),(EN?"Your month in short: on the Progress page, tap “Show the image” to get an image with the month’s sessions, time, kilometres, weight lifted and records. “Save or share” saves it or sends it to someone. Body weight, food and health values are never included.":'Månaden i korthet: på sidan Framsteg trycker man på ”Visa bilden” och får en bild med månadens pass, tid, kilometer, lyft vikt och rekord. ”Spara eller dela” sparar den eller skickar den till någon. Kroppsvikt, mat och hälsovärden är aldrig med.'),()=>{ptSida('framsteg')();showMan()}],
  mal:[(EN?"Goals":'Mål'),(EN?"Settings, “Goals”: up to three main goals in order of priority, and one goal for each part. Strength can be increased or kept, running can have a running goal with a plan of four weeks at a time, and mobility can aim to improve a certain area. Your goals shape the sessions and the food advice. You can also write your goal to the PT in your own words.":'Inställningar, ”Mål”: upp till tre huvudmål i prioritetsordning, och ett mål för varje del. Styrkan kan ökas eller behållas, löpningen kan få ett löpmål med en plan på fyra veckor i taget, och rörligheten kan ha som mål att bli bättre i ett visst område. Målen styr passen och kostråden. Man kan också skriva sitt mål till PT:n med egna ord.'),()=>ptDel('g')],
  styrka:[(EN?"Strength":'Styrka'),(EN?"Settings, “Training and schedule”, “Strength”: “Strength sessions per week”, “Session length”, “Experience”, “Where do you train?” (gym, dumbbells at home or bodyweight). Under “More options” there is “Rest between sets”, “Strong-knee leg sessions”, “Muscle groups you skip”, “Exercises you avoid” and “Load programme file” for your own training programme. With “Pre-fill weights automatically” the weights are filled in from your latest sessions. If you manage all reps the app suggests a little more weight next time, if your goal is to increase.":'Inställningar, ”Träning och schema”, ”Styrka”: ”Styrkepass per vecka”, ”Passlängd”, ”Erfarenhet”, ”Var tränar du?” (gym, hantlar hemma eller kroppsvikt). Under ”Fler val” finns ”Vilotid mellan set”, ”Knästarka benpass”, ”Muskelgrupper du hoppar över”, ”Övningar du undviker” och ”Läs in programfil” för ett eget träningsprogram. Med ”Förifyll vikter automatiskt” fylls vikterna i utifrån de senaste passen. Klarar man alla reps föreslår appen lite mer vikt nästa gång, om målet är att öka.'),()=>ptDel('s')],
- lopning:[(EN?"Running":'Löpning'),(EN?"Settings, “Training and schedule”, “Running”: “Runs per week”, “Where do you run?” (treadmill or outdoors), “Level” and your time for 5 or 10 km. The app works out the speeds from that time. Under “More options” you find the cool-down on the treadmill and “Coming back after a break or injury”, which lowers all speeds for 3 weeks. If you cannot run 5 km yet you get sessions with walking and jogging that build up step by step. At most one hard run a week, and a run is at most 10 % longer than your longest in the last 30 days.":'Inställningar, ”Träning och schema”, ”Löpning”: ”Löppass per vecka”, ”Var springer du?” (band eller ute), ”Nivå” och tiden på 5 eller 10 km. Appen räknar ut farterna ur tiden. Under ”Fler val” finns nedvarvningen på bandet och ”Comeback efter uppehåll eller skada”, som sänker alla farter i 3 veckor. Den som inte klarar 5 km än får pass med gång och jogg som ökar steg för steg. Högst ett hårt pass i veckan, och ett pass blir högst 10 % längre än det längsta de senaste 30 dagarna.'),()=>ptDel('r')],
+ lopning:[(EN?"Running":'Löpning'),(EN?"Settings, “Training and schedule”, “Running”: “Runs per week”, “Where do you run?” (treadmill or outdoors), “Level” and your time for 5 or 10 km. The app works out the speeds from that time. Under “More options” you find the cool-down on the treadmill and “Coming back after a break or injury”, which lowers all speeds for 3 weeks. If you cannot run 5 km yet you get sessions with walking and jogging that build up step by step. If you are still on the same step after four sessions, the app asks if you want to “Try the next step”. At most one hard run a week, and a run is at most 10 % longer than your longest in the last 30 days.":'Inställningar, ”Träning och schema”, ”Löpning”: ”Löppass per vecka”, ”Var springer du?” (band eller ute), ”Nivå” och tiden på 5 eller 10 km. Appen räknar ut farterna ur tiden. Under ”Fler val” finns nedvarvningen på bandet och ”Comeback efter uppehåll eller skada”, som sänker alla farter i 3 veckor. Den som inte klarar 5 km än får pass med gång och jogg som ökar steg för steg. Står man kvar på samma steg efter fyra pass frågar appen om man vill ”Prova nästa steg”. Högst ett hårt pass i veckan, och ett pass blir högst 10 % längre än det längsta de senaste 30 dagarna.'),()=>ptDel('r')],
  rorlighet:[(EN?"Mobility":'Rörlighet'),(EN?"Settings, “Training and schedule”, “Mobility”: “Length of mobility sessions” and “Core & pelvic floor”. If you want to become more mobile in for example your hips, choose it under Settings, “Goals”. The mobility sessions show one movement at a time with a time and a figure. With “Choose your own routine” on Today you choose where you feel stiff and 3, 5 or 10 minutes.":'Inställningar, ”Träning och schema”, ”Rörlighet”: ”Längd på rörlighetspassen” och ”Bål & bäckenbotten”. Vill man bli rörligare i till exempel höfterna väljer man det under Inställningar, ”Mål”. Rörlighetspassen visar en rörelse i taget med tid och figur. Med ”Välj rutin själv” på Idag väljer man var det känns stelt och 3, 5 eller 10 minuter.'),()=>ptDel('m')],
  vardag:[(EN?"Everyday movement":'Vardagsrörelse'),(EN?"Settings, “Training and schedule”, “Everyday movement”: how much room everyday movement takes in the app (“A big part”, “A small reminder” or “Off”), and “Step goal per day”. Under “More options” there is “Movement breaks per day”, “Complete days for a complete week” and “My moments”, which tie the breaks to something you already do. With “Adapt the step goal to me” the step goal follows your usual level. You enter your steps by hand on Today.":'Inställningar, ”Träning och schema”, ”Vardagsrörelse”: hur stor plats vardagsrörelsen tar i appen (”Stor del”, ”Liten påminnelse” eller ”Av”), och ”Stegmål per dag”. Under ”Fler val” finns ”Rörelsepauser per dag”, ”Hela dagar för en godkänd vecka” och ”Mina stunder”, som knyter pauserna till något man redan gör. Med ”Anpassa stegmålet efter mig” följer stegmålet ens vanliga nivå. Stegen skrivs in för hand på Idag.'),()=>ptDel('v')],
  kroppen:[(EN?"About you and your body":'Om dig och kroppen'),(EN?"Settings, “About you and your body”: sex, height and “Anything giving you trouble?”. If you choose for example knees or lower back, exercises that load that area are left out. This is also where you choose pregnant or recently given birth.":'Inställningar, ”Om dig och kroppen”: kön, längd och ”Något som krånglar?”. Väljer man till exempel knän eller ländrygg tas övningar som belastar området bort. Där väljer man också gravid eller nyförlöst.'),()=>ptDel('k')],
  monster:[(EN?"What the app has noticed":'Det här har appen märkt'),(EN?"Settings, “PT and AI”, “What the app has noticed”: patterns the app works out from your log, for example exercises you tend to swap or days you tend to train. The app can suggest a change, but nothing changes without a yes. When the app notices something the PT button gets a dot, there is a line on Today and the question is at the top of the PT page. Turn it off with “PT tells you when it notices something”.":'Inställningar, ”PT och AI”, ”Det här har appen märkt”: mönster som appen räknar fram ur loggen, till exempel övningar man brukar byta eller dagar man brukar träna. Appen kan föreslå en ändring, men inget ändras utan ett ja. När appen märker något får PT-knappen en prick, det står en rad på Idag och frågan ligger överst på PT-sidan. Det stängs av med ”PT säger till när den märker något”.'),()=>ptDel('l')],
  halsa:[(EN?"My health":'Min hälsa'),(EN?"A health check-up or test results are loaded under Settings, “My health”, not on the PT page. Tap “Add a check-up or your own text”. There you choose files (PDF, picture, data file or zip) or write the values yourself, check what was read and save. You then get suggestions for training, food habits and daily routines and approve one at a time. If you write your values to the PT you get a button that takes you there, and the text comes along. “AI help in the schedule” and a separate consent for health values are needed. The suggestions do not replace what you were told at the check-up.":'En hälsoundersökning eller provsvar läses in under Inställningar, ”Min hälsa”, inte på PT-sidan. Tryck på ”Lägg till undersökning eller egen text”. Där väljer man filer (PDF, bild, datafil eller zip) eller skriver värdena själv, kontrollerar det som lästs av och sparar. Sedan får man förslag på träning, kostvanor och vardagsrutiner och godkänner ett i taget. Den som skriver sina värden till PT:n får en knapp dit, och texten följer med. ”AI-hjälp i schemat” och ett eget godkännande för hälsovärden behövs. Förslagen ersätter inte det man fått veta vid undersökningen.'),()=>ptDel('h'),()=>halsaPa()],
  krets:[(EN?"My circle":'Min krets'),(EN?"Settings, “My circle”: cheer each other on to move. You invite your partner or a few friends with “Invite someone”, at most six people, and send the link. On Today you see who has moved today and tap “Cheer”. The others only see your name and whether you have moved, never sessions, weights, food or health values. Under “Change name, pause or leave” you pause sharing or leave the circle.":'Inställningar, ”Min krets”: heja på varandra att röra på er. Man bjuder in partnern eller några vänner med ”Bjud in någon”, högst sex personer, och skickar länken. På Idag ser man vilka som har rört på sig i dag och trycker på ”Heja på”. De andra ser bara namnet och om man har rört på sig, aldrig pass, vikter, mat eller hälsovärden. Under ”Ändra namn, pausa eller lämna” pausar man delningen eller lämnar kretsen.'),()=>ptDel('c'),()=>BUILD==='public'&&!!SB],
- utseende:[(EN?"Appearance":'Utseende'),(EN?"Settings, “Language, appearance and sound”, switches between light and dark mode or follows your phone.":'Inställningar, ”Språk, utseende och ljud”, byter mellan ljust och mörkt läge eller följer telefonen.'),()=>ptDel('u')],
+ utseende:[(EN?"Appearance":'Utseende'),(EN?"Settings, “Language, appearance and sound”, switches between light and dark mode or follows your phone. “Larger text” makes the text larger in the whole app.":'Inställningar, ”Språk, utseende och ljud”, byter mellan ljust och mörkt läge eller följer telefonen. ”Större text” gör texten större i hela appen.'),()=>ptDel('u')],
  sprak:[(EN?"Language":'Språk'),(EN?"Settings, “Language, appearance and sound”, switches between Swedish and English.":'Inställningar, ”Språk, utseende och ljud”, byter mellan svenska och engelska.'),()=>ptDel('sp')],
  ai:[(EN?"PT and AI":'PT och AI'),(EN?"Settings, “PT and AI”: the consent for the PT, whether your texts may be saved, “AI help in the schedule” (builds your next strength session and explains the sessions) and how many AI calls you have used this week. “Help make the app better” counts which pages and features you use, never what you write, eat or anything about your health. Everything can be turned off. Your name and email are never sent to the AI service.":'Inställningar, ”PT och AI”: samtycket för PT:n, om texterna får sparas, ”AI-hjälp i schemat” (bygger nästa styrkepass och förklarar passen) och hur många AI-anrop som är använda den här veckan. ”Hjälp till att göra appen bättre” räknar vilka sidor och funktioner man använder, aldrig vad man skriver, äter eller något om hälsan. Allt går att stänga av. Namn och e-post skickas aldrig till AI-tjänsten.'),()=>ptDel('ai')],
  pt:['',(EN?"The PT page: you write what you want to change, which session you did, which session you want, or a question about your training or the app. The PT makes a suggestion and nothing changes until you tap “Yes, change it”. You can adjust a suggestion by replying. The latest changes can be undone under “Latest changes” on the PT page. “Add picture” reads a training session from a picture. The PT is an AI and can be wrong.":'PT-sidan: man skriver vad man vill ändra, vilket pass man gjort, vilket pass man vill ha eller en fråga om träningen eller appen. PT:n lägger fram ett förslag och inget ändras förrän man trycker på ”Ja, ändra”. Ett förslag går att justera genom att svara. De senaste ändringarna ångras under ”Senast ändrat” på PT-sidan. ”Läs in bild” läser av ett träningspass på bild. PT:n är en AI och kan ha fel.'),null],
@@ -9750,6 +9834,10 @@ function bind(root){
   root.querySelectorAll('[data-man]').forEach(b=>b.onclick=()=>showMan(b.dataset.man));root.querySelectorAll('[data-mandela]').forEach(b=>b.onclick=manDela);
   root.querySelectorAll('[data-mobval]').forEach(b=>b.onclick=showMobVal);
   root.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const [k,x]=b.dataset.mv.split(':');S.settings.mobVal={...mobValNu(),[k]:k==='m'?+x:x};markDirty('settings');showMobVal()});
+  root.querySelectorAll('[data-nybprova]').forEach(b=>b.onclick=()=>nybProvaSvar(!!b.dataset.nybprova));
+  root.querySelectorAll('[data-kal]').forEach(b=>b.onclick=showKal);root.querySelectorAll('[data-kaltid]').forEach(b=>b.onchange=()=>{if(b.value)kalSatt({tid:b.value})});
+  root.querySelectorAll('[data-kalpam]').forEach(b=>b.onclick=()=>{kalSatt({pam:b.dataset.kalpam===''?'':+b.dataset.kalpam});showKal()});root.querySelectorAll('[data-kalklar]').forEach(b=>b.onclick=kalSkicka);
+  root.querySelectorAll('.formrad').forEach(e=>e.ontoggle=()=>{formOpen=e.open?today():''});
   root.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{const [k,x]=b.dataset.form.split(':');setDay(today(),{form:{...(day().form||{}),[k]:+x}})});
   root.querySelectorAll('[data-formbort]').forEach(b=>b.onclick=()=>setDay(today(),{form:{nej:1}}));
   root.querySelectorAll('[data-formom]').forEach(b=>b.onclick=()=>setDay(today(),{form:null}));

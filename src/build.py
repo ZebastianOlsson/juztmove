@@ -1,7 +1,7 @@
 """Bygger index.html (det som GitHub Pages visar) från src/index.src.html.
 Kör från repots rot:  python src/build.py
 Passbiblioteket byggs aldrig in – det laddas från användarens eget Supabase-konto."""
-import hashlib, json
+import hashlib, json, re
 from pathlib import Path
 from i18n import oversatt
 root = Path(__file__).resolve().parent.parent
@@ -19,6 +19,8 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:image" content="icons/icon-512.png">'''
 src, tolk = oversatt(src)  # engelskan ur src/en.json, se src/i18n.py
 if tolk.fel: raise SystemExit('Fel antal {n} i en.json: ' + '; '.join(k for k, _ in tolk.fel))
+# Större text: varje font-size i px följer --ts (se :root[data-text]). Ritade bilder (canvas) och svg-attribut berörs inte.
+src = re.sub(r'font-size:(\d+(?:\.\d+)?)px', r'font-size:calc(\1px*var(--ts))', src)
 out = (src.replace('__PUBLIC_HEAD__', head)
           .replace('__LIBRARY__', '{"programs":[],"workouts":[]}')
           .replace('__BUILD__', 'public'))

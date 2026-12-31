@@ -15,9 +15,9 @@ const LOG = [{ type: 'styrka', date: dag(-3), title: 'Helkropp', ex: [{ n: 'Bän
     const txt = s => p.locator(s).first().innerText(), sv = async s => { if (en) ok(!/[åäö]/i.test(await txt(s)), `${n}: ingen svenska i ${s}: ${(await txt(s)).match(/.{0,20}[åäö].{0,20}/i)}`) };
     await p.waitForTimeout(400);
     /* Dagsform */
-    await p.evaluate(() => { setPlan(today(), 's'); go('idag') }); ok(await p.isVisible('[data-dagsform]'), `${n}: Dagsform visas när ett pass väntar`); await sv('[data-dagsform]'); await bild('form-fraga');
+    await p.evaluate(() => { setPlan(today(), 's'); go('idag') }); ok(await p.isVisible('[data-dagsform]'), `${n}: Dagsform visas när ett pass väntar`); await p.click('[data-dagsform]>summary'); await sv('[data-dagsform]'); await bild('form-fraga');
     await p.click('[data-form="s:0"]'); ok(await p.getAttribute('[data-form="s:0"]', 'aria-pressed') === 'true', `${n}: ett svar markeras`); await p.click('[data-form="k:0"]');
-    ok((await txt('[data-dagsform] h3')) === (en ? 'Take it easier today' : 'Ta det lättare i dag') && !await p.evaluate(() => day().low), `${n}: rådet visas utan att passet ändras`); await sv('[data-dagsform]'); await bild('form-svar');
+    ok((await txt('[data-formtxt]')) === (en ? 'Take it easier today' : 'Ta det lättare i dag') && !await p.evaluate(() => day().low), `${n}: rådet visas utan att passet ändras`); await sv('[data-dagsform]'); await bild('form-svar');
     await p.click('[data-dagsform] [data-low]'); ok(await p.evaluate(() => day().low === true), `${n}: passet blir lättare med ett tryck`); await sv('[data-dagsform]'); await p.click('[data-dagsform] [data-low]'); ok(await p.evaluate(() => !day().low), `${n}: går att ta tillbaka`);
     await p.click('[data-formom]'); await p.click('[data-form="s:2"]'); await p.click('[data-form="k:2"]'); ok(!await p.$('[data-dagsform] [data-low]'), `${n}: bra dag ger ingen knapp för lättare pass`);
     await p.evaluate(() => jagTill('df')); ok(await p.isChecked('[data-settog="dagsform"]'), `${n}: valet är på i Inställningar`); await sv('#view');

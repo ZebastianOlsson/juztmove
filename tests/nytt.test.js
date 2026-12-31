@@ -11,7 +11,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await p.waitForTimeout(500); await p.evaluate(() => jagTill('nytt'));
     const D = p.locator('#view [data-sec="nytt"]'), rader = () => D.locator('.nytt li').evaluateAll(L => L.filter(x => x.checkVisibility()).length);
     ok(await D.count() === 1, `${n}: delen finns på hjälpsidan`);
-    const N = await p.evaluate(() => ({ d: NYTT.map(x => x[0]), alla: NYTT.flatMap(x => x[1]).length - 2 * !halsaPa(), nya: NYTT.slice(0, NYTT_VISA).flatMap(x => x[1]).length - !halsaPa(), txt: NYTT.map(x => nyttDatum(x[0])).join() }));
+    const N = await p.evaluate(() => ({ d: NYTT.map(x => x[0]), alla: NYTT.flatMap(x => x[1]).length - 2 * !halsaPa(), nya: NYTT.slice(0, NYTT_VISA).flatMap(x => x[1]).filter(x => typeof x === 'string' || x[1]()).length, txt: NYTT.map(x => nyttDatum(x[0])).join() }));
     ok(N.d.every((k, i) => /^\d{4}-\d\d(-\d\d)?$/.test(k) && (!i || k < N.d[i - 1])), `${n}: nyast först, varje datum en gång`);
     ok(!/Invalid/.test(N.txt), `${n}: datumen går att läsa ${N.txt}`);
     ok(await rader() === N.nya, `${n}: bara de senaste syns från början`);
