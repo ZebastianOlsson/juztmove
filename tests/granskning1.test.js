@@ -32,6 +32,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
         for (const mal of [['balans'], ['styrka'], ['muskler'], ['form']]) for (const eq of ['gym', 'hantlar', 'kropp']) for (const lv of [1, 2, 3]) for (const d of [1, 2, 3, 4, 5]) for (const m of [30, 45, 60]) {
           Object.assign(st, { goals: mal, goal: mal[0], equip: eq, level: lv, strength: d, minutes: m }); const F = [...new Set(splitPlan())], W = F.map(f => genWorkout0(f)), namn = `${mal}/${eq}/${lv}/${d}d/${m}m [${F}]`; n++;
           for (const q of ['core', 'calf']) if (!W.some(w => har(w, q))) fel.push(q + ' ' + namn);
+          if (eq !== 'kropp' && d > 1 && !W.some(w => w.x.flatMap(e => e[0].split(' / ')).some(n => (EXDB.find(q => q.n === n) || {}).m === 'back'))) fel.push('rygg ' + namn);
           W.forEach(w => { const N = w.x.flatMap(e => e[0].split(' / ')); if (new Set(N).size !== N.length) fel.push('dubblett ' + namn); lang.push([estMinutes(w) - m, namn + ' ' + w.focus]) }) }
         Object.assign(st, { goals: ['balans'], goal: 'balans', equip: 'gym', level: 2, strength: 3 }); const U = {};
         for (const id of Object.keys(UPPL)) for (const m of [0, 30, 45]) { st.uppl = { id, min: m }; const W = upplFok(id).map(f => upplPass(f)); for (const q of ['core', 'calf']) (U[`${id}/${m}`] = U[`${id}/${m}`] || []).push(W.some(w => har(w, q)));

@@ -632,7 +632,7 @@ h1{font-size:42px;letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='fe5b940a8c';
+const BUILD='public', VERSION='e3a0456231';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -3524,9 +3524,9 @@ function genWorkout0(focus,fast){
   /* Korta pass tar de första övningarna. Heter passet något med bål ska det finnas minst en bålövning även då. */
   const urval=n=>{const a=items.slice(0,n);if(n>=2&&/bål/i.test(focus)&&!a.some(e=>e.p==='core')){const c=items.find(e=>e.p==='core');if(c)a[n-1]=c}return a};
   const SPECIAL=['tib','backwalk','stretch','stepdown'];
-  /* Bål och vader varje vecka: benpassen avslutas med båda, annars helkroppspassen med en var (ett pass i veckan: båda). Två set, så att de får plats även i korta pass. */
+  /* Bål och vader varje vecka: benpassen avslutas med båda, annars helkroppspassen med en var (ett pass i veckan: båda). Två set, så att de får plats även i korta pass. Helkroppspass på 20 min har bara plats för knä eller höft, press och rygg. */
   const P0=splitPlan(),BEN=/^(Ben|Underkropp|Baksida|Rumpa|Knästarka)/,HEL=/helkropp/i,harBen=P0.some(f=>BEN.test(f)),hi=P0.filter(f=>HEL.test(f)).indexOf(focus);
-  const slut=(BEN.test(focus)?['calf',...(P0.some(f=>/bål/i.test(f))?[]:['core'])]:HEL.test(focus)&&!harBen?(strengthCount()<=1?['core','calf']:[hi%2===1?'calf':'core']):[])
+  const slut=(BEN.test(focus)?['calf',...(P0.some(f=>/bål/i.test(f))?[]:['core'])]:HEL.test(focus)&&!harBen&&mins>20?(strengthCount()<=1?['core','calf']:[hi%2===1?'calf':'core']):[])
     .map(p=>items.find(e=>e.p===p)||(e=>{if(e)used.add(e.n);return e})(pick(p))).filter(Boolean);
   const med=n=>{const a=urval(n);return a.concat(slut.filter(e=>!a.some(q=>q.p===e.p)))};
   /* Bygger passet med de n första övningarna. adj > 0 lägger till set, adj < 0 tar bort set (minst 2). */
@@ -3539,7 +3539,7 @@ function genWorkout0(focus,fast){
     const pyr=r=>{r.sets=4;r.reps=g==='styrka'?['8','6','5','4']:['12','10','8','6'];r.scheme='pyramid';r.note=(EN?"Increase the weight each set as the reps go down.":'Öka vikten för varje set när repsen går ner.')};
     const drop=r=>{const l=r.reps.length-1;r.reps[l]=r.reps[l]+'+'+r.reps[l];r.scheme='drop';r.note=(EN?"Last set: drop the weight by about 30% straight away with no rest and do just as many reps again.":'Sista setet: sänk vikten ca 30 % direkt utan vila och kör lika många reps till.')};
     if(theme==='tempo') rows.forEach(r=>{if(!r.e.t&&r.e.p!=='core'){r.tempo=r.e.c?'3:1:1:0':'2:0:1:1'}});
-    if(theme==='pyramid') comp.slice(0,2).forEach(pyr);
+    if(theme==='pyramid') comp.slice(0,mins<=30&&minst>2?1:2).forEach(pyr); /* tre stora övningar på 30 min: bara den första hinner bli pyramid */
     if(theme==='dropset') iso.forEach(drop);
     if(theme==='mix'){ if(comp[0])pyr(comp[0]); if(iso.length) drop(iso[iso.length-1]); }
     let pairs=[];
@@ -3556,7 +3556,11 @@ function genWorkout0(focus,fast){
   /* Välj antal övningar och set så att beräknad tid hamnar nära vald passlängd. */
   const off=x=>Math.abs(estMinutes({x})-mins);
   let best=null;
-  for(let n=Math.min(2,items.length);n<=items.length;n++){const x=build(n,0),d=off(x);if(!best||d<best.d)best={n,x,d}}
+  /* Helkroppspass har alltid med ryggen (tredje platsen), även i korta pass. Då blir det färre set i stället.
+     Med lång vila (Stark helkropp) ryms bara två stora övningar: då tar det andra passet höft och rygg, och det första knä och press. */
+  const rygg=HEL.test(focus)&&items[2]&&/^pull/.test(items[2].p),stark=/^Stark/.test(focus)&&mins<=30,minst=rygg&&!stark?3:2;
+  if(rygg&&stark&&hi%2===1)items.splice(1,0,items.splice(2,1)[0]);
+  for(let n=Math.min(minst,items.length);n<=items.length;n++){const x=build(n,0),d=off(x);if(!best||d<best.d)best={n,x,d}}
   if(!best)best={n:0,x:[],d:0};
   if(best.n&&best.d>mins*0.08){const dir=estMinutes({x:best.x})<mins?1:-1;
     for(let k=1;k<=10;k++){const x=build(best.n,dir*k),d=off(x);if(d<best.d)best={n:best.n,x,d};else if(d>best.d)break}}
