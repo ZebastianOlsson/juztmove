@@ -26,6 +26,13 @@ const { chromium } = require('playwright');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     [...new Set(alla)].forEach(k => { let fel = !ANIMS[k]; if (!fel) [0, .25, .5, .75, 1].forEach(t => { drawFigure(svg, k, t); if (!svg.innerHTML || /NaN|undefined/.test(svg.innerHTML)) fel = true }); ok(!fel, `animationen ${k} ritas`) });
     [...EXDB.map(e => e.n), ...MOBILITY.flatMap(m => m.items.map(i => i[0]))].forEach(n => { if (!exAnimKey(n)) ok(false, `figur saknas: ${n}`) });
+    /* Lyfttakt och grön muskel: rätt muskel per övning, töjningar utan, samma ytterlägen som förut. */
+    const TOJ = ['Couch stretch', 'Elephant walk'];
+    EXDB.forEach(e => { const k = exAnimKey(e.n), m = figMuskler(k, e.n); ok(TOJ.includes(e.n) ? !m.length : m[0] === (e.m === 'full' ? 'quads' : e.m), `${e.n} markerar ${e.m}, fick ${m}`) });
+    Object.keys(FIG_MUSKEL).forEach(k => { ok(ANIMS[k], `FIG_MUSKEL pekar på en figur som finns: ${k}`); [0, .5, 1].forEach(t => { drawFigure(svg, k, t, { m: figMuskler(k, ''), v: .5, vand: FIG_VAND.has(k) }); ok(svg.querySelector('.mus') && !/NaN|undefined/.test(svg.innerHTML), `muskeln ritas i ${k}`) }) });
+    ok(figMuskler('bench', 'Close Grip Bench Press')[0] === 'triceps', 'smalt grepp på engelska markerar triceps');
+    ['n', 'u'].forEach(l => { const T = [...Array(101)].map((_, i) => figTakt(i / 100, l)); ok(T[0] === 0 && T[100] === 0 && Math.max(...T) === 1 && T.every((x, i) => !i || Math.abs(x - T[i - 1]) < .12), `takten ${l} går mjukt från början till slut`) });
+    ok(!figMuskler('pigeon', 'Duvan').length, 'töjningar har ingen muskel markerad');
     ['T Bar Row', 'T-Bar Row', 'TBar Row'].forEach(n => ok(exAnimKey(n) === 'tbar' && howTo(n) === HOWTO['T-bar-rodd'], `${n} får T-bar-figur och T-bar-text`));
     ['Straight Bar Row', 'Flat Bar Row'].forEach(n => ok(exAnimKey(n) !== 'tbar', `${n} räknas inte som T-bar`));
     /* Vanliga engelska namnvarianter i egna program ska få rätt figur, eller ingen alls hellre än fel. */

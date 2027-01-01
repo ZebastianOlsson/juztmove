@@ -222,9 +222,9 @@ h1.h1sm{font-size:calc(24px*var(--ts));line-height:1.1}
 .checkin{}.linkbtn{background:none;border:0;padding:0;text-align:left;text-decoration:underline;cursor:pointer;font:inherit}
 .ci-opt{justify-content:flex-start;text-align:left;width:100%}.ci-opt[aria-pressed="true"]{border-color:var(--ink);background:var(--accent-soft)}
 .ci-part{flex-wrap:wrap;gap:6px}
-:root{--c-s:#3B6E5A;--c-r:#C2552D;--c-m:#5E62B0;--c-o:#8C887D;--h0:#EEECE4;--h1:#F7E3A6;--h2:#EFC75E;--h3:#D9A21E;--h4:#9A6C08}
-:root[data-theme="dark"]{--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}}
+:root{--c-s:#3B6E5A;--c-r:#C2552D;--c-m:#5E62B0;--c-o:#8C887D;--mus:#4FD09A;--h0:#EEECE4;--h1:#F7E3A6;--h2:#EFC75E;--h3:#D9A21E;--h4:#9A6C08}
+:root[data-theme="dark"]{--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--mus:#1FA873;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-s:#93DDB9;--c-r:#FF9D77;--c-m:#BDBBFF;--c-o:#918C81;--mus:#1FA873;--h0:#312E2A;--h1:#5E4D22;--h2:#957731;--h3:#CCA143;--h4:#FFD35C}}
 h4{margin:6px 0 0;font-size:calc(14px*var(--ts));font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px}
 .tiles .k{font-family:var(--display);font-size:calc(24px*var(--ts));letter-spacing:-.02em;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
@@ -298,6 +298,7 @@ input[type=email],input[type=password]{background:var(--bg);border:1px solid var
 details.plan summary{font-weight:600;color:var(--ink)}
 .anim{flex:none;background:var(--bg);border-radius:10px}
 .movebox .anim{background:var(--surface)}
+.musprick{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mus);margin-right:6px}
 .animcol{display:flex;flex-direction:column;gap:4px}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit}
 details.why{margin-top:8px}details.why p{margin:6px 0;font-size:calc(14px*var(--ts))}
@@ -638,7 +639,7 @@ h1{font-size:calc(42px*var(--ts));letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='898083fb73';
+const BUILD='public', VERSION='c8802682e3';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -2173,15 +2174,17 @@ function SF(def){
 }
 function frameAt(fr,t){const n=fr.length-1,seg=Math.min(n-1,Math.floor(t*n)),lt=t*n-seg,A=fr[seg],B=fr[seg+1],o={};
   new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{const a=A[k]??B[k],b=B[k]??A[k];o[k]=[a[0]+(b[0]-a[0])*lt,a[1]+(b[1]-a[1])*lt]});return o}
-function drawFree(svg,d,t){
+function drawFree(svg,d,t,mu){
   const col='var(--ink)',eq='var(--accent)',mute='var(--line)';
   const p=frameAt(d.fr,t);
   (d.ik||[]).forEach(([n,a,c,l1,l2,s])=>{if(!p[n]&&p[a]&&p[c])p[n]=ikPt(p[a],p[c],l1,l2,s)});
   d.post&&d.post(p);
-  let h=(d.nofloor?'':`<line x1="4" y1="119" x2="156" y2="119" stroke="${mute}" stroke-width="2"/>`)+(d.props||'')+(d.dynBack?d.dynBack(p,mute,eq):'');
+  let h=(d.nofloor?'':figSkugga([p.a1,p.a2,p.hip,p.sh,p.t1,p.fl,p.fr,p.a,p.ha])+`<line x1="4" y1="119" x2="156" y2="119" stroke="${mute}" stroke-width="2"/>`)+(d.props||'')+(d.dynBack?d.dynBack(p,mute,eq):'');
   const ln=(a,b,w,st)=>a&&b?`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${st==='e'?eq:st==='m'?mute:col}" stroke-opacity="${st==='f'?.4:1}" stroke-width="${w}" stroke-linecap="round"/>`:'';
   d.bones.filter(b=>b[3]==='f').forEach(b=>h+=ln(p[b[0]],p[b[1]],b[2],'f'));
   d.bones.filter(b=>b[3]!=='f').forEach(b=>h+=ln(p[b[0]],p[b[1]],b[2],b[3]));
+  if(mu&&mu.m.length){const arm=mu.m.some(x=>figArmMuskel.has(x));h+=figMuskelSVG(mu.m,Object.assign({ena:d.ena},p.h&&p.s?{hip:p.h,sh:p.s,mid:[(p.h[0]+p.s[0])/2,(p.h[1]+p.s[1])/2]}:{},p),mu.v,mu.vand);
+    if(!arm)d.bones.filter(b=>b[3]!=='f'&&/^(sh|e1)$/.test(b[0])&&/^(e1|w1)$/.test(b[1])).forEach(b=>h+=ln(p[b[0]],p[b[1]],b[2],b[3]))}
   (d.heads||[]).forEach(([n,r])=>{if(p[n])h+=`<circle cx="${p[n][0].toFixed(1)}" cy="${p[n][1].toFixed(1)}" r="${r}" fill="${col}"/>`});
   if(d.dyn)h+=d.dyn(p,mute,eq);
   svg.innerHTML=G(h);
@@ -3172,13 +3175,69 @@ function howTo(name){
 }
 
 const ANIM_RUN=new Set();
-function animSVG(key,size){
+/* ---------- Lyfttakt och muskel i figurerna ----------
+   FIG_MUSKEL: figur → 'läge muskel [muskel 2]'. Läget säger vad första halvan av rörelsen är:
+   n = sänkning, u = lyft, h = stilla eller jämn rörelse (ingen lyfttakt, muskeln lyser jämnt).
+   Töjningar står inte med: de behåller sin lugna rörelse och har ingen muskel markerad. */
+const FIG_MUSKEL={};
+Object.entries({
+ 'n quads':'squat squatbar gobletsquat lunge atgsplit stepdown revnordic sissy hacksquat pistol bulgarian frontsquat dbsquat',
+ 'u quads':'legpress stepup stepstair sitstand legext trapbar','h quads':'backwalk stairs wallsit jump walklunge',
+ 'n hams':'hinge deadlift goodmorning rdlbar sldl nordic','u hams':'legcurl seatedcurl towelcurl standlegcurl','h hams':'swing',
+ 'u glutes':'hipthrust hipthrustdb bridge bridge1 cablekick sidelegraise abductor pullthrough donkey cableabduct',
+ 'u add':'adductor','h add':'cossack copenhagen',
+ 'u calves':'calf calf1 calffloor calfseat calfpress','u tib':'tibialis',
+ 'n chest':'pushup pushupknee pushupfeet pushupbench wallpushup bench dbbench inclbench incldb floorpress floorpressbar declbench declbenchdb fly dips pullover',
+ 'u chest':'chestpress inclpress pecdeck cablefly',
+ 'u back':'row barrow cablerow invrow pullup pulldown straightpull onerow bandrow chestrow machrow tbar doorrow',
+ 'u lower':'superman backext','u traps':'shrug shrugbar','h traps':'carry',
+ 'u shoulders':'ohp dbohp machpress frontraise lateral cablelateral bandlateral machlateral uprightrow uprightdb uprightcable','n shoulders':'pike',
+ 'u rear':'facepull revfly revpec revcable pullapart',
+ 'u biceps':'curl curlbar cablecurl seatcurl inclcurl preacher conccurl',
+ 'u triceps':'pressdown overhead overheadcable kickback','n triceps':'skull diamond dipsbench','u forearms':'wristcurl',
+ 'u core':'crunch legraise cablecrunch standcrunch lyingleg revcrunch situp deadbug birddog pallof rollout sidebend woodchop twist',
+ 'h core':'plank sideplank sideplankknee climber hollow suitcase hangplank','h quads shoulders':'burpee thruster'
+}).forEach(([v,L])=>L.split(' ').forEach(k=>FIG_MUSKEL[k]=v.split(' ')));
+/* Övningar som delar figur med en annan men tränar en annan muskel */
+const FIG_MUSKEL_NAMN={'Bänkpress med smalt grepp':'triceps','Omvänd curl':'forearms'};
+/* Figurer framifrån där bara ena sidan arbetar */
+['cablelateral','cableabduct'].forEach(k=>ANIMS[k].ena=1);
+/* Figurer där kroppen är vänd åt vänster, så att fram och bak byter sida */
+const FIG_VAND=new Set(['legcurl','invrow','sidelegraise']);
+const FIG_TAKT=3600,figMjuk=x=>x*x*x*(x*(6*x-15)+10),figAndel=(a,b,x)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
+/* c = hur långt in i rörelsen vi är, 0–1. Lugn sänkning, kort stopp, snabbare lyft och en liten paus. */
+function figTakt(c,l){const S=l==='n'?[.46,.52,.80]:[.28,.36,.84];return c<S[0]?figMjuk(c/S[0]):c<S[1]?1:c<S[2]?1-figMjuk((c-S[1])/(S[2]-S[1])):0}
+function figLast(c,l){return l==='h'?.85:l==='n'?.3+.7*figAndel(.3,.56,c)*(1-figAndel(.78,.95,c)):.3+.7*figAndel(0,.16,c)*(1-figAndel(.55,.84,c))}
+function figMuskler(key,namn){const d=FIG_MUSKEL[key];if(!d)return [];const n=String(namn||''),m=FIG_MUSKEL_NAMN[n]||FIG_MUSKEL_NAMN[likNamn(n)];return m?[m]:d.slice(1)}
+/* Muskeln ritas som ett grönt streck på kroppsdelen, lite åt den sida där muskeln sitter. J = figurens leder. */
+function figMuskelSVG(ms,J,v,vand){
+  const q=Math.round(v*100),F=vand?-1:1,L=(a,b,x,y,off,w)=>{if(!a||!b)return '';const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*off*F,ny=dx/l*off*F,P=t=>[(a[0]+dx*t+nx).toFixed(1),(a[1]+dy*t+ny).toFixed(1)],c=P(x),d=P(y);
+    return `<line class="mus" x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" style="stroke:color-mix(in srgb,var(--mus) ${q}%,var(--ink))" stroke-width="${w}" stroke-linecap="round"/>`};
+  const fram=!!J.sl&&!J.k1; // framifrån
+  return ms.map(m=>fram?({
+    chest:()=>L(J.sl,J.sr,.12,.88,0,6),traps:()=>L(J.sl,J.sr,.2,.8,0,6),
+    shoulders:()=>L(J.sl,J.el,0,.55,0,6)+(J.ena?'':L(J.sr,J.er,0,.55,0,6)),
+    rear:()=>L(J.sl,J.el,0,.45,0,6)+L(J.sr,J.er,0,.45,0,6)+L(J.sl,J.sr,.05,.95,0,6),
+    core:()=>L(J.tp||J.sh,J.hp||J.hip,.4,.9,0,7),glutes:()=>(J.ena?'':L(J.hl,J.kl,0,.45,0,6))+L(J.hr,J.kr,0,.45,0,6),
+    add:()=>L(J.hl,J.kl,.1,.85,0,6)+L(J.hr,J.kr,.1,.85,0,6)}[m]||(()=>''))():({
+    quads:()=>L(J.hip,J.k1,.15,.85,-1.5,6),hams:()=>L(J.hip,J.k1,.1,.8,1.5,6),glutes:()=>L(J.hip,J.k1,-.06,.3,2,7),
+    add:()=>L(J.hip,J.k1,.1,.85,0,6)+(J.k2&&J.k2!==J.k1?L(J.hip,J.k2,.1,.85,0,6):''),
+    calves:()=>L(J.k1,J.a1,.1,.6,1.3,6),tib:()=>L(J.k1,J.a1,.15,.8,-1.3,6),
+    chest:()=>L(J.hip,J.sh,.5,.9,2,7),back:()=>L(J.hip,J.sh,.35,.9,-2,7),lower:()=>L(J.hip,J.mid,.05,1,-2,7),traps:()=>L(J.hip,J.sh,.7,1,-2,7),
+    core:()=>L(J.hip,J.mid,.1,.6,2,7)+L(J.mid,J.sh,-.2,.3,2,7),
+    shoulders:()=>L(J.sh,J.e1,0,.45,0,6.5),rear:()=>L(J.sh,J.e1,0,.45,.8,6.5),
+    biceps:()=>L(J.sh,J.e1,.2,.85,-1,5.5),triceps:()=>L(J.sh,J.e1,.2,.85,1,5.5),forearms:()=>L(J.e1,J.w1,.1,.75,0,5.5)}[m]||(()=>''))()).join('')}
+const figArmMuskel=new Set(['shoulders','rear','biceps','triceps','forearms']);
+/* Mjuk skugga under figuren, så att den står på golvet */
+function figSkugga(X){const L=X.filter(a=>a).map(a=>a[0]),l=Math.min(...L)-9,r=Math.max(...L)+9;return `<ellipse cx="${((l+r)/2).toFixed(1)}" cy="120" rx="${((r-l)/2).toFixed(1)}" ry="3.2" fill="var(--ink)" opacity=".13"/>`}
+function animSVG(key,size,namn){
   if(!key||!ANIMS[key])return '';
-  return `<svg class="anim" data-anim="${key}" viewBox="0 0 160 150" width="${size||132}" height="${Math.round((size||132)*150/160)}" role="img" aria-label="${EN?`Animation of the exercise`:`Animation av övningen`}"></svg>`;
+  return `<svg class="anim" data-anim="${key}"${namn?` data-ovn="${tesc(namn)}"`:''} viewBox="0 0 160 150" width="${size||132}" height="${Math.round((size||132)*150/160)}" role="img" aria-label="${EN?`Animation of the exercise`:`Animation av övningen`}"></svg>`;
 }
 const G=h=>`<g transform="translate(0,20)">${h}</g>`;
-function drawFigure(svg,key,t){
-  const d=ANIMS[key]; if(d&&d.fr) return drawFree(svg,d,t); let html='';
+/* mu (valfri) = {m: muskler, v: styrka 0–1, vand: figuren är vänd åt vänster} */
+function drawFigure(svg,key,t,mu){
+  const d=ANIMS[key]; if(d&&d.fr) return drawFree(svg,d,t,mu); let html='';
   const col='var(--ink)', eq='var(--accent)', mute='var(--line)';
   const ln=(a,b,w=6,c=col,o=1)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
   html+=`<line x1="4" y1="119" x2="156" y2="119" stroke="${mute}" stroke-width="2"/>`;
@@ -3199,12 +3258,14 @@ function drawFigure(svg,key,t){
     html+=ln([cx,48-lift],[cx,78],7)+ln(sh[0],sh[1],6)+ln(hp[0],hp[1],6)+ln(hp[0],[cx-10,118])+ln(hp[1],[cx+10,118])+`<circle cx="${cx}" cy="${32-lift*0.3}" r="9" fill="${col}"/>`;
     [-1,1].forEach((sg,i)=>{const s=sh[i];const a=raise[0]*Math.PI/180;const e=[s[0]+sg*Math.sin(a)*26,s[1]+Math.cos(a)*26];const a2=raise[1]*Math.PI/180;const w=[e[0]+sg*Math.sin(a2)*24,e[1]+Math.cos(a2)*24];
       html+=ln(s,e,5)+ln(e,w,5)+(d.db?`<rect x="${w[0]-6}" y="${w[1]-3}" width="12" height="6" rx="2" fill="${eq}"/>`:'')});
-    return svg.innerHTML=G(html);
+    if(mu)html+=figMuskelSVG(mu.m,{sl:sh[0],sr:sh[1],...Object.fromEntries([[-1,'el',0],[1,'er',1]].map(([g,n,i])=>[n,[sh[i][0]+g*Math.sin(raise[0]*Math.PI/180)*26,sh[i][1]+Math.cos(raise[0]*Math.PI/180)*26]]))},mu.v);
+    return svg.innerHTML=G(figSkugga([[68],[92]])+html);
   }
   let p=lerpPose(d.a,d.b,t), dx=0, dy=0;
   if(d.jump) dy=-Math.max(0,(t-0.6)/0.4)*14;
   const s=skel(p), an=anchorPt(s,d.at||'toe'); const ox=d.pt[0]-an[0], oy=d.pt[1]-an[1]+dy;
   const P=q=>[q[0]+ox+dx,q[1]+oy];
+  html=figSkugga([s.hip,s.sh,s.L.an,s.L.toe,s.R.an].map(P))+html;
   if(d.box) html+=`<rect x="${d.box[0]}" y="${d.box[1]}" width="${d.box[2]}" height="${d.box[3]}" fill="${mute}" rx="2"/>`;
   if(d.bench) html+=`<rect x="${d.bench[0]}" y="${d.bench[1]}" width="${d.bench[2]}" height="${d.bench[3]}" fill="${mute}" rx="2"/><rect x="${d.bench[0]+6}" y="${d.bench[1]+d.bench[3]}" width="5" height="${119-d.bench[1]-d.bench[3]}" fill="${mute}"/><rect x="${d.bench[0]+d.bench[2]-11}" y="${d.bench[1]+d.bench[3]}" width="5" height="${119-d.bench[1]-d.bench[3]}" fill="${mute}"/>`;
   if(d.wall) html+=`<rect x="${d.wall-6}" y="4" width="6" height="115" fill="${mute}"/>`;
@@ -3219,7 +3280,9 @@ function drawFigure(svg,key,t){
   html+=ln(P(s.sh),P(s.B.e),5,far,.4)+ln(P(s.B.e),P(s.B.w),5,far,.4);
   html+=ln(P(s.hip),P(s.sh),8)+`<circle cx="${P(s.head)[0].toFixed(1)}" cy="${P(s.head)[1].toFixed(1)}" r="${SEG.head}" fill="${col}"/>`;
   html+=ln(P(s.hip),P(s.L.k))+ln(P(s.L.k),P(s.L.an))+ln(P(s.L.an),P(s.L.toe),4);
-  html+=ln(P(s.sh),P(s.A.e),5)+ln(P(s.A.e),P(s.A.w),5);
+  const arm=ln(P(s.sh),P(s.A.e),5)+ln(P(s.A.e),P(s.A.w),5);
+  const mus=mu?figMuskelSVG(mu.m,{hip:P(s.hip),sh:P(s.sh),mid:P([(s.hip[0]+s.sh[0])/2,(s.hip[1]+s.sh[1])/2]),k1:P(s.L.k),a1:P(s.L.an),e1:P(s.A.e),w1:P(s.A.w)},mu.v,mu.vand):'';
+  html+=mus&&mu.m.some(x=>figArmMuskel.has(x))?arm+mus:mus+arm;
   const w=P(s.A.w);
   if(d.db) html+=`<rect x="${w[0]-6}" y="${w[1]-3}" width="12" height="6" rx="2" fill="${eq}"/>`;
   if(d.bar==='hands') html+=`<circle cx="${w[0]}" cy="${w[1]}" r="9" fill="none" stroke="${eq}" stroke-width="3"/>`;
@@ -3232,10 +3295,11 @@ function animTick(ts){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('svg.anim').forEach(svg=>{
     const r=svg.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
-    const key=svg.dataset.anim, d=ANIMS[key]; const per=d.per||(d.walk?1400:d.loop?2400:2600);
+    const key=svg.dataset.anim, d=ANIMS[key], fm=FIG_MUSKEL[key], lage=fm?fm[0]:'', lyft=(lage==='n'||lage==='u')&&!d.per; const per=lyft?FIG_TAKT:d.per||(d.walk?1400:d.loop?2400:2600);
     let ph=((ts/per)%1); let t=d.loop?ph:(ph<0.5?ph*2:2-ph*2); t=t<0?0:t; if(!d.lin)t=0.5-0.5*Math.cos(t*Math.PI);
+    if(lyft)t=figTakt((ts/per)%1,lage);
     if(reduce) t=0.5;
-    drawFigure(svg,key,t);
+    drawFigure(svg,key,t,fm?{m:svg._mus||(svg._mus=figMuskler(key,svg.dataset.ovn)),v:reduce?.85:figLast((ts/per)%1,lage),vand:FIG_VAND.has(key)}:null);
   });
   animRAF=requestAnimationFrame(animTick);
 }
@@ -4678,7 +4742,7 @@ function bindPast(root){
   root.querySelectorAll('[data-qlsave]').forEach(b=>b.onclick=saveQuickLog);
   root.querySelectorAll('[data-pastworkout]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.pastworkout.split('|');startWorkout(id,k)});
 }
-function peekList(rows){return `<div class="list peek">${rows.map(([n,sub],i)=>{const k=exAnimKey(String(n).split(' / ')[0]);return `<button class="li" type="button" data-ex="${esc(String(n).split(' / ')[0])}" style="align-items:center">${k?animSVG(k,44):'<span class="noanim sm" aria-hidden="true"></span>'}<div class="grow"><strong>${i+1}. ${tesc(n)}</strong>${sub?`<div class="small muted">${tesc(sub)}</div>`:''}</div><span class="chev" aria-hidden="true">›</span></button>`}).join('')}</div>`}
+function peekList(rows){return `<div class="list peek">${rows.map(([n,sub],i)=>{const k=exAnimKey(String(n).split(' / ')[0]);return `<button class="li" type="button" data-ex="${esc(String(n).split(' / ')[0])}" style="align-items:center">${k?animSVG(k,44,String(n).split(' / ')[0]):'<span class="noanim sm" aria-hidden="true"></span>'}<div class="grow"><strong>${i+1}. ${tesc(n)}</strong>${sub?`<div class="small muted">${tesc(sub)}</div>`:''}</div><span class="chev" aria-hidden="true">›</span></button>`}).join('')}</div>`}
 function viewAhead(){
   const a=aheadInfo(dayOff), tType=plannedFor(new Date()), doneToday=seqInit().res===today()||day().did==='skip';
   const lab={s:(EN?"Strength":'Styrka'),r:(EN?"Running":'Löpning'),m:vardagFull()?(EN?"Mobility and a walk":'Rörlighet och promenad'):(EN?"Mobility":'Rörlighet'),v:(EN?"Rest":'Vila')}[a.typ]||'';
@@ -6000,7 +6064,7 @@ function egnaOvn(){const seen=new Set(),out=[];const add=n=>{n=String(n||'').tri
   WORKOUTS.forEach(w=>(w.x||[]).forEach(e=>splitSup(e[0]).forEach(add)));S.log.filter(isStrLog).forEach(l=>flatEx(l).forEach(e=>splitSup(e.n).forEach(add)));return out.sort((a,b)=>a.localeCompare(b,'sv'))}
 let figS=null;
 function figRow(n){const l=exLik(n),k=exAnimKey(n),own=l&&l.own;
-  return `<button class="li exrow" type="button" data-figval="${esc(n)}">${animSVG(k,72)||'<span class="noanim" aria-hidden="true"></span>'}<div class="grow"><strong>${tesc(exNamn(n))}</strong><div class="small muted">${own?(l.n?(EN?"You chose: ":'Du valde: ')+tesc(exNamn(l.n)):(EN?"You chose: no figure":'Du valde: ingen figur')):k?(l.t?(EN?"Own description":'Egen beskrivning'):(EN?"Shown as: ":'Visas som: ')+tesc(exNamn(l.n))):howTo(n)?(EN?"Text but no figure":'Text men ingen figur'):(EN?"No figure or text":'Ingen figur eller text')}</div></div><span class="chev" aria-hidden="true">›</span></button>`}
+  return `<button class="li exrow" type="button" data-figval="${esc(n)}">${animSVG(k,72,n)||'<span class="noanim" aria-hidden="true"></span>'}<div class="grow"><strong>${tesc(exNamn(n))}</strong><div class="small muted">${own?(l.n?(EN?"You chose: ":'Du valde: ')+tesc(exNamn(l.n)):(EN?"You chose: no figure":'Du valde: ingen figur')):k?(l.t?(EN?"Own description":'Egen beskrivning'):(EN?"Shown as: ":'Visas som: ')+tesc(exNamn(l.n))):howTo(n)?(EN?"Text but no figure":'Text men ingen figur'):(EN?"No figure or text":'Ingen figur eller text')}</div></div><span class="chev" aria-hidden="true">›</span></button>`}
 function showMinaOvn(){sheetCtx={t:'mina'};const L=egnaOvn(),utan=L.filter(n=>!exAnimKey(n)&&!((exLik(n)||{}).own)),med=L.filter(n=>!utan.includes(n));
   openSheet(`<header class="top"><div><div class="date">${pl(L.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))}</div><h1 class="h1sm">${EN?`My exercises`:`Mina övningar`}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
    <div class="stack"><p class="small muted" style="margin:0">${EN?`This is how the app has read the exercises in your programme. If a figure is wrong, tap the exercise and choose the right one. You can leave the ones that are right.`:`Så här har appen tolkat övningarna i ditt program. Är en figur fel trycker du på övningen och väljer rätt. Det som stämmer kan du lämna.`}</p>
@@ -6015,10 +6079,10 @@ function figBack(){const F=figS;figS=null;if(!F||!F.back)return closeSheet();she
 function figHits(){const q=figS.q.trim(),alla=[...EXDB.map(e=>e.n),...new Set(MOBILITY.flatMap(m=>m.items.map(i=>i[0])))].filter((n,i,a)=>a.indexOf(n)===i&&exAnimKey(n));
   if(q)return alla.map((n,i)=>({n,i,s:sokOvn(n,q)})).filter(x=>x.s).sort((a,b)=>b.s-a.s||a.i-b.i).map(x=>x.n).slice(0,20);
   const g=(ovLik(figS.n)||{}).n,k=animKeyRaw(figS.n),m=muscleOf(figS.n);return [...new Set([...(g?[g]:[]),...alla.filter(n=>k&&animKeyRaw(n)===k),...alla.filter(n=>m&&muscleOf(n)===m)])].filter(n=>alla.includes(n)).slice(0,12)}
-function figListHTML(){const H=figHits();return H.length?`<div class="list">${H.map(n=>`<button class="li exrow" type="button" data-figpick="${esc(n)}">${animSVG(exAnimKey(n),56)}<div class="grow"><strong>${tesc(exNamn(n))}</strong>${EX_EN[n]&&EX_EN[n]!==n?`<div class="small muted">${tesc(enSprak()?n:EX_EN[n])}</div>`:''}</div></button>`).join('')}</div>`:(EN?"<p class=\"small muted\" style=\"margin:0\">No exercise matches.</p>":'<p class="small muted" style="margin:0">Ingen övning matchar.</p>')}
+function figListHTML(){const H=figHits();return H.length?`<div class="list">${H.map(n=>`<button class="li exrow" type="button" data-figpick="${esc(n)}">${animSVG(exAnimKey(n),56,n)}<div class="grow"><strong>${tesc(exNamn(n))}</strong>${EX_EN[n]&&EX_EN[n]!==n?`<div class="small muted">${tesc(enSprak()?n:EX_EN[n])}</div>`:''}</div></button>`).join('')}</div>`:(EN?"<p class=\"small muted\" style=\"margin:0\">No exercise matches.</p>":'<p class="small muted" style="margin:0">Ingen övning matchar.</p>')}
 function renderFig(){if(!figS)return;const n=figS.n,k=exAnimKey(n),h=howTo(n),own=typeof (S.settings.exFig||{})[n]==='string';
   openSheet(`<header class="top"><div><div class="date">${EN?`Figure and description`:`Figur och beskrivning`}</div><h1 class="h1sm">${tesc(n)}</h1></div><button class="btn ghost sm" type="button" data-figback>${EN?`Back`:`Tillbaka`}</button></header>
-   <div class="stack"><section class="card stack"><div style="display:flex;justify-content:center">${k?animSVG(k,150):(EN?"<p class=\"small muted\" style=\"margin:0\">No figure is shown right now.</p>":'<p class="small muted" style="margin:0">Ingen figur visas nu.</p>')}</div>${h?`<p class="small" style="margin:0">${tesc(h)}</p>`:''}</section>
+   <div class="stack"><section class="card stack"><div style="display:flex;justify-content:center">${k?animSVG(k,150,n):(EN?"<p class=\"small muted\" style=\"margin:0\">No figure is shown right now.</p>":'<p class="small muted" style="margin:0">Ingen figur visas nu.</p>')}</div>${h?`<p class="small" style="margin:0">${tesc(h)}</p>`:''}</section>
     <h3 style="margin:0">${EN?`Choose the exercise that is most similar`:`Välj den övning som liknar mest`}</h3>
     <input id="figQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="${EN?`Search in Swedish or English`:`Sök på svenska eller engelska`}" aria-label="${EN?`Search exercise`:`Sök övning`}" value="${esc(figS.q)}">
     <section class="card" id="figList">${figListHTML()}</section>
@@ -6032,7 +6096,7 @@ function viewExList(){
   return `<input type="search" id="exQ" placeholder="${EN?`Search in Swedish or English`:`Sök på svenska eller engelska`}" value="${esc(exQ)}" aria-label="${EN?`Search exercise`:`Sök övning`}">
    <div class="chips wrap" role="group" aria-label="${EN?`Muscle group`:`Muskelgrupp`}">${['','Ben','Bröst','Rygg','Axlar','Armar','Vader','Bål'].map(g=>`<button class="chip" type="button" data-exg="${g}" aria-pressed="${exGroup===g}">${tx(g)||(EN?"All":'Alla')}</button>`).join('')}</div>
    ${eg?`<section class="card stack"><h3>${EN?`My exercises`:`Mina övningar`}</h3><p class="small muted" style="margin:0">${EN?`${pl(eg,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} in your programme and your log. Go through them and choose the right figure if any is wrong.`:`${pl(eg,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} i ditt program och din logg. Gå igenom dem och välj rätt figur om någon är fel.`}</p><button class="btn" type="button" data-mina>${EN?`Go through my exercises`:`Gå igenom mina övningar`}</button></section>`:''}
-   <section class="card"><div class="small muted num" style="margin-bottom:4px">${EN?`${pl(res.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} · tap for instructions`:`${pl(res.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} · tryck för instruktioner`}</div><div class="list">${res.map(e=>`<button class="li exrow" type="button" data-ex="${esc(e.n)}">${animSVG(exAnimKey(e.n),56)||'<span class="noanim" aria-hidden="true"></span>'}<div class="grow"><strong>${tesc(exNamn(e.n))}</strong>${isAvoided(e.n)?(EN?" <span class=\"pill line\">Avoided</span>":' <span class="pill line">Undviks</span>'):''}<div class="small muted">${tesc(MUSCLE_GROUP[e.m])} · ${[...e.eq].map(c=>EQ_SV[c]).join(', ')}</div></div><span class="chev" aria-hidden="true">›</span></button>`).join('')||(EN?"<p class=\"small muted\">No exercise matches.</p>":'<p class="small muted">Ingen övning matchar.</p>')}</div></section>`;
+   <section class="card"><div class="small muted num" style="margin-bottom:4px">${EN?`${pl(res.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} · tap for instructions`:`${pl(res.length,(EN?"exercise":'övning'),(EN?"exercises":'övningar'))} · tryck för instruktioner`}</div><div class="list">${res.map(e=>`<button class="li exrow" type="button" data-ex="${esc(e.n)}">${animSVG(exAnimKey(e.n),56,e.n)||'<span class="noanim" aria-hidden="true"></span>'}<div class="grow"><strong>${tesc(exNamn(e.n))}</strong>${isAvoided(e.n)?(EN?" <span class=\"pill line\">Avoided</span>":' <span class="pill line">Undviks</span>'):''}<div class="small muted">${tesc(MUSCLE_GROUP[e.m])} · ${[...e.eq].map(c=>EQ_SV[c]).join(', ')}</div></div><span class="chev" aria-hidden="true">›</span></button>`).join('')||(EN?"<p class=\"small muted\">No exercise matches.</p>":'<p class="small muted">Ingen övning matchar.</p>')}</div></section>`;
 }
 function exStats(name){const pts=[];let last=null,n=0;
   S.log.filter(isStrLog).forEach(l=>flatEx(l).forEach(e=>{if(!String(e.n).split(' / ').includes(name))return;n++;const kg=Math.max(0,...(e.sets||[]).map(s=>+s[0]||0));if(kg)pts.push({d:l.date,y:kg});last={d:l.date,sets:e.sets}}));
@@ -6042,7 +6106,7 @@ function showExercise(name){
   const e=EXDB.find(x=>x.n===name),k=exAnimKey(name),h=howTo(name),s=exStats(name);
   const facts=e?[!enSprak()&&EX_EN[name]&&EX_EN[name]!==name?[(EN?"In Swedish":'På engelska'),EX_EN[name]]:null,[(EN?"Muscle group":'Muskelgrupp'),tx(MUSCLE_GROUP[e.m])],[(EN?"Equipment":'Utrustning'),[...e.eq].map(c=>EQ_SV[c]).join(', ')],[(EN?"Level":'Nivå'),LV_SV[e.lv]||''],[(EN?"Type":'Typ'),e.c?(EN?"Compound (several joints)":'Basövning (flera leder)'):(EN?"Isolation (one muscle)":'Isolering (en muskel)')],e.st.length?[(EN?"Puts load on":'Belastar'),e.st.map(tx).join(', ')]:null].filter(Boolean):[];
   openSheet(`<header class="top"><div><div class="date">${tesc(e?MUSCLE_GROUP[e.m]:(EN?"Exercise":'Övning'))}</div><h1 class="h1sm">${tesc(exNamn(name))}</h1></div><button class="btn ghost sm" type="button" data-close>${EN?`Close`:`Stäng`}</button></header>
-   <div class="stack">${k?`<div class="card" style="display:flex;justify-content:center">${animSVG(k,190)}</div>`:''}
+   <div class="stack">${k?`<div class="card" style="display:flex;flex-direction:column;align-items:center">${animSVG(k,190,name)}${figMuskler(k,name).length?(EN?"<p class=\"small muted\" style=\"margin:10px 0 0\"><span class=\"musprick\" aria-hidden=\"true\"></span>Working muscle</p>":'<p class="small muted" style="margin:10px 0 0"><span class="musprick" aria-hidden="true"></span>Muskeln som jobbar</p>'):''}</div>`:''}
     ${h?`<section class="card stack"><h3>${EN?`How to do it`:`Så gör du`}</h3><p style="margin:0">${ordTxt(h)}</p></section>`:''}
     ${facts.length?`<section class="card"><dl class="facts">${facts.map(([a,b])=>`<dt>${tesc(a)}</dt><dd>${ordTxt(tx(b))}</dd>`).join('')}</dl></section>`:''}
     ${arKand(name)?'':`<div><button class="btn ghost" type="button" data-figval="${esc(name)}">${k?(EN?"Wrong figure? Choose the right one":'Fel figur? Välj rätt'):(EN?"Choose figure":'Välj figur')}</button></div>`}
@@ -7007,8 +7071,8 @@ function exerciseHTML(e,i,mode,noTempo){
       <input type="text" inputmode="numeric" value="${esc(v[1])}" placeholder="${tesc(reps?.[j]||'')}" data-rp="${i}:${j}" enterkeyhint="done" aria-label="${EN?`Reps set ${j+1}`:`Reps set ${j+1}`}">
       <button class="ok" type="button" aria-pressed="${!!v[2]}" data-ok="${i}:${j}" aria-label="${EN?`Set ${j+1} done`:`Set ${j+1} klart`}">${v[2]?'✓':''}</button>`}).join('')+`</div><div class="setacts">${(sets||3)<SET_MAX?`<button class="linkbtn small tall" type="button" data-addset="${i}">${EN?`+ Add a set`:`+ Lägg till set`}</button>`:''}${noKg?`<button class="linkbtn small muted tall" type="button" data-kgon="${i}">${EN?`+ Add weight`:`+ Lägg till vikt`}</button>`:''}</div>`;
   }
-  const ak=String(name).split(' / ').map(exAnimKey).filter(Boolean).slice(0,2);
-  return `<div class="ex" data-exn="${esc(name)}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px">${ak.length?`<div class="animcol">${ak.map(k=>animSVG(k,mode==='run'?76:92)).join('')}</div>`:''}<div class="grow"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="name">${i+1}. ${tesc(name)}</div>${onceL.map(o=>`<div class="small muted swfrom">${EN?`Swapped from ${tesc(o)} · `:`Bytt från ${tesc(o)} · `}<button class="linkbtn" type="button" data-unonce="${esc(o)}">${EN?`Undo`:`Ångra`}</button>${fastBas(e)&&fastKvar(mode==='run'?active&&active.w:WBYID[sheetCtx&&sheetCtx.id],o)?` · <button class="linkbtn" type="button" data-fastalltid="${esc(o)}|${esc(name)}">${EN?`Swap every week`:`Byt varje vecka`}</button>`:''}</div>`).join('')}${varShown?`<div class="small muted">${tesc(varShown)}</div>`:''}</div>
+  const ak=String(name).split(' / ').map(n=>[exAnimKey(n),n]).filter(x=>x[0]).slice(0,2);
+  return `<div class="ex" data-exn="${esc(name)}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px">${ak.length?`<div class="animcol">${ak.map(([k,n])=>animSVG(k,mode==='run'?76:92,n)).join('')}</div>`:''}<div class="grow"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="name">${i+1}. ${tesc(name)}</div>${onceL.map(o=>`<div class="small muted swfrom">${EN?`Swapped from ${tesc(o)} · `:`Bytt från ${tesc(o)} · `}<button class="linkbtn" type="button" data-unonce="${esc(o)}">${EN?`Undo`:`Ångra`}</button>${fastBas(e)&&fastKvar(mode==='run'?active&&active.w:WBYID[sheetCtx&&sheetCtx.id],o)?` · <button class="linkbtn" type="button" data-fastalltid="${esc(o)}|${esc(name)}">${EN?`Swap every week`:`Byt varje vecka`}</button>`:''}</div>`).join('')}${varShown?`<div class="small muted">${tesc(varShown)}</div>`:''}</div>
      ${scheme&&scheme!=='straight'?ordKnapp(scheme,tesc(SCHEME_SV[scheme]||scheme),'pill line'):''}</div>
    ${isSup&&mode==='run'?`<div class="small muted">${PN.map((pn,k)=>`${LET[k]}: ${tesc(pn)}`).join(' · ')}</div>`:''}
    <div class="num" style="margin-top:4px"><strong>${(l=>ordKnapp(srOrd(e,l),tesc(l)))(repsLabel(e))}</strong>${rest&&mode!=='run'?`${EN?` · rest ${tesc(rest)}`:` · vila ${tesc(rest)}`}`:''}</div>${repsExtra(e)?`<div class="small muted">${ordTxt(tx(repsExtra(e)))}</div>`:''}
@@ -7841,6 +7905,8 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Appens uppdateringar, nyast först: [datum eller månad, [en mening per nyhet]]. Bara sådant användaren märker, i vanliga ord.
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
+ ['2027-01-01',[
+  (EN?"The figures move at the pace of a real lift, and the working muscle lights up green.":'Figurerna rör sig i samma takt som ett riktigt lyft, och muskeln som jobbar lyser grönt.')]],
  ['2026-12-31',[
   (EN?"Add a set to any exercise during the session.":'Lägg till ett set på vilken övning som helst under passet.'),
   (EN?"If you swap to an exercise you hold still, such as Hollow hold, the target is in seconds.":'Byter du till en övning som hålls stilla, till exempel Hollow hold, står målet i sekunder.'),
@@ -8780,7 +8846,7 @@ const PT_GUIDE={
  plan:[(EN?"Schedule":'Schema'),(EN?"The Plan page, “Schedule”, shows the week day by day. Tap an upcoming day to change it to strength, running or mobility for that day only. The arrows move between weeks. Below the week you see the next session and the plan for strength, running and mobility. If you miss a session it waits, and the rest move forward. The number of sessions a week is changed under Settings, “Training and schedule”, “Strength” and “Running”, or by writing to the PT which days you want to train.":'Sidan Plan, ”Schema”, visar veckan dag för dag. Tryck på en kommande dag för att byta till styrka, löpning eller rörlighet just den dagen. Pilarna bläddrar mellan veckor. Under veckan står nästa pass och planen för styrka, löpning och rörlighet. Missar man ett pass väntar det kvar och resten flyttas fram. Hur många pass det är i veckan ändras under Inställningar, ”Träning och schema”, ”Styrka” och ”Löpning”, eller genom att skriva till PT:n vilka dagar man vill träna.'),ptPlan('plan')],
  kalender:[(EN?"Sessions in the calendar":'Passen i kalendern'),(EN?"Sessions in the calendar: on Plan, below the days of the week, you tap “Add sessions” and pick “Which calendar do you use?”. With Apple Calendar the sessions for the next seven days are added all at once, with a time and a “Reminder”. With Google Calendar and Outlook you tap “Add” next to each session and then Save in the calendar, and the calendar’s own reminder applies. If you move a session in the app, the calendar does not change.":'Passen i kalendern: på Plan, under veckans dagar, trycker man på ”Lägg in passen” och väljer ”Vilken kalender använder du?”. Med Apple Kalender läggs de kommande sju dagarnas pass in på en gång, med tid och ”Påminnelse”. Med Google Kalender och Outlook trycker man på ”Lägg till” vid varje pass och sedan på Spara i kalendern, och då gäller kalenderns egen påminnelse. Flyttar man ett pass i appen ändras inte kalendern.'),ptPlan('plan')],
  hitta:[(EN?"Find sessions":'Hitta pass'),(EN?"Plan, “Find sessions”: under “Build your own session” you choose what to train, for example legs or upper body, and get a session that suits your equipment and level. The schedule is not affected. The PT can also build a session from your own description.":'Plan, ”Hitta pass”: under ”Bygg ett eget pass” väljer man vad man vill träna, till exempel ben eller överkropp, och får ett pass som passar utrustningen och nivån. Schemat påverkas inte. PT:n kan också bygga ett pass av en egen beskrivning.'),ptPlan('find')],
- ovningar:[(EN?"Exercises":'Övningar'),(EN?"Plan, “Exercises”, is the list of all exercises. Tap an exercise to see how it is done, with a figure, muscle group and equipment. There is also “Avoid this exercise”. Exercises you avoid can be included again under Settings, “Training and schedule”, “Strength”, “More options”, “Exercises you avoid”. Dotted words in the sessions, such as superset, can be tapped for an explanation.":'Plan, ”Övningar”, är listan med alla övningar. Tryck på en övning för att se hur den görs, med figur, muskelgrupp och utrustning. Där finns också ”Undvik den här övningen”. Övningar man undviker tas med igen under Inställningar, ”Träning och schema”, ”Styrka”, ”Fler val”, ”Övningar du undviker”. Prickade ord i passen, som superset, går att trycka på för en förklaring.'),ptPlan('ex')],
+ ovningar:[(EN?"Exercises":'Övningar'),(EN?"Plan, “Exercises”, is the list of all exercises. Tap an exercise to see how it is done, with a figure, muscle group and equipment. In the figure the working muscle is green, strongest when the load is heaviest. Stretches have no muscle marked. There is also “Avoid this exercise”. Exercises you avoid can be included again under Settings, “Training and schedule”, “Strength”, “More options”, “Exercises you avoid”. Dotted words in the sessions, such as superset, can be tapped for an explanation.":'Plan, ”Övningar”, är listan med alla övningar. Tryck på en övning för att se hur den görs, med figur, muskelgrupp och utrustning. I figuren är muskeln som jobbar grön, starkast när det är tyngst. Töjningar har ingen muskel markerad. Där finns också ”Undvik den här övningen”. Övningar man undviker tas med igen under Inställningar, ”Träning och schema”, ”Styrka”, ”Fler val”, ”Övningar du undviker”. Prickade ord i passen, som superset, går att trycka på för en förklaring.'),ptPlan('ex')],
  upplagg:[(EN?"the strength plans":'Styrkeuppläggen'),(EN?"Strength can follow a ready-made plan or be built by the app. Ready-made plans: Start (2 sessions a week, for beginners), Heavy (3 sessions, a few heavy base lifts), Volume (4 sessions, build muscle), Hybrid (2 sessions that work alongside running) and Mix (your own number of sessions, new exercises every time). You find them under “See the plans” on Plan and under Settings, “Training and schedule”, “Strength”. “See the sessions” shows the content and “Choose this plan” switches. Your log, weights and running stay when you switch.":'Styrkan kan följa ett färdigt upplägg eller byggas av appen. Färdiga upplägg: Start (2 pass i veckan, för nybörjare), Tung (3 pass, få tunga baslyft), Volym (4 pass, bygga muskler), Hybrid (2 pass som går ihop med löpning) och Mix (eget antal pass, nya övningar varje gång). De finns under ”Se uppläggen” på Plan och under Inställningar, ”Träning och schema”, ”Styrka”. ”Se passen” visar innehållet och ”Välj upplägget” byter. Loggen, vikterna och löpningen ligger kvar vid ett byte.'),()=>showUppl()],
  framsteg:[(EN?"Progress":'Framsteg'),(EN?"The Progress page shows how your training develops: sessions, time, km, weight lifted, personal bests, steps, sets per muscle group and “Weight progress” for each exercise. You choose the period at the top. “Training weeks” shows how many of the latest weeks you have trained, and a week without training resets nothing. Under “History” you open old sessions with “Show” to correct or remove them.":'Sidan Framsteg visar hur träningen utvecklas: pass, tid, km, lyft vikt, personbästa, steg, set per muskelgrupp och ”Viktutveckling” för varje övning. Perioden väljs överst. ”Träningsveckor” visar hur många av de senaste veckorna man har tränat, och en vecka utan träning nollställer inget. Under ”Historik” öppnar man gamla pass med ”Visa” för att rätta dem eller ta bort dem.'),ptSida('framsteg')],
  manad:[(EN?"Progress":'Framsteg'),(EN?"Your month in short: on the Progress page, tap “Show the image” to get an image with the month’s sessions, time, kilometres, weight lifted and records. “Save or share” saves it or sends it to someone. Body weight, food and health values are never included.":'Månaden i korthet: på sidan Framsteg trycker man på ”Visa bilden” och får en bild med månadens pass, tid, kilometer, lyft vikt och rekord. ”Spara eller dela” sparar den eller skickar den till någon. Kroppsvikt, mat och hälsovärden är aldrig med.'),()=>{ptSida('framsteg')();showMan()}],

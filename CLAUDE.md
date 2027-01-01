@@ -26,6 +26,7 @@ När en ändring märks för användaren: lägg till en kort mening överst i `N
 - Ljust läge: fältet är den klara färgen (`--k`) med mörk text och svarta knappar. Mörkt läge: fältet är en djup ton av samma färg (`--dj`) med ljus text, och den klara färgen ligger på knappen och i symbolen. Etiketter och gjorda dagar har klar färg med mörk text (`--k-ink`) i båda lägena.
 - I symbolerna är `--a1` strecket och `--a2` den ljusa delen, så att de fungerar i båda lägena.
 - Symboler: skivstången är styrka, skutten med gul punkt är löpning, bågarna är rörlighet, solen är vila. `art()` ritar den stora på dagens pass, `sym()` den lilla i etiketter. Använd aldrig en symbol för en annan aktivitet.
+- Övningsfigurerna är streckgubbar i `--ink`. `FIG_MUSKEL` säger för varje figur vilken halva som är lyftet (lugn sänkning, kort stopp, snabbare lyft) och vilken muskel som ritas grön (`--mus`). Nya styrkefigurer ska in där. Töjningar står inte med och har ingen grön muskel.
 - Gjorda dagar fylls med aktivitetens färg (`dayFill()`), två olika pass samma dag ger delad färg.
 - `--c-s`/`--run`/`--mob` är de mörkare varianterna för diagram, linjer och prickar på ljus yta. `--spot` för framsteg.
 - Runda former: kort 28px utan ram, runda knappar, svävande meny med gul markering.
