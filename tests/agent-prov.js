@@ -52,7 +52,9 @@ window.PROV = [
   ['Jag vill ha tyngre och färre reps på måndag', 'färre reps'],
   ['Hur många pass har jag gjort den här månaden?', 'svar ur loggen'],
   ['Swap the deadlift on Wednesday for something easier on my back', 'som nummer 0', 'en'],
-  ['I only have 20 minutes on Monday, and I logged the wrong weight for bench press yesterday, it was 65 kg', 'måndag 20 min och loggen 65', 'en']
+  ['I only have 20 minutes on Monday, and I logged the wrong weight for bench press yesterday, it was 65 kg', 'måndag 20 min och loggen 65', 'en'],
+  ['Byt marklyften på måndag mot något snällare', 'säger att det inte finns någon marklyft på måndag, byter inget annat i smyg'],
+  ['Byt marklyften mot något snällare', 'hittar marklyften på onsdag']
 ];
 window.provRam = async (html, sprak) => {
   const dk = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE') }, f = document.createElement('iframe');
