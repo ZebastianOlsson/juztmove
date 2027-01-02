@@ -138,6 +138,10 @@ Gäller allt som byggs med AI framöver.
 ### Månaden i korthet
 - En bild som ritas på telefonen och bara sparas eller delas av användaren själv. Innehåller pass, tid, kilometer, lyft vikt och rekord. Aldrig namn, kroppsvikt, mat, besvär, hälsovärden eller anteckningar, och inget om dagar utan träning.
 
+### Din data
+- När man skapar ett konto står det i två meningar vad kontot sparar, före knappen. Hela listan (`showDinData`) öppnas därifrån och från Inställningar → Konto och säkerhetskopia: vad som sparas, vad som inte sparas, vad som kräver ett ja, vem som kan se det och hur det raderas.
+- Texten ska alltid stämma med koden och databasen. Börjar appen spara, skicka eller radera något nytt ändras listan i samma ändring.
+
 ### Menyn längst ner
 - Sex knappar: Idag, Kost, Plan, PT, Framsteg och Inställningar. Varje sida har samma rubrik som knappen och en rad under om vad man gör där. På Idag säger raden vad som gäller just i dag.
 - Det man ska göra ligger överst på sidan: Starta passet på Idag, dagens kostvanor på Kost, veckan på Plan, skrivrutan på PT. Detaljer går att fälla ut.

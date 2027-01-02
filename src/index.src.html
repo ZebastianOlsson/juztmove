@@ -1230,6 +1230,7 @@ function showLogin(){
       <p style="margin:0">${su?'Skapa ett konto så sparas din träning i molnet och följer med till nya telefoner.':'Logga in så hämtas din träning och allt sparas i molnet.'}</p>
       <label class="f" for="lgEmail">E-post<input id="lgEmail" type="email" inputmode="email" autocomplete="email" value="${esc(st.email)}" placeholder="namn@exempel.se"></label>
       <div><label class="f" for="lgPw">Lösenord${su?' (minst 6 tecken)':''}</label>${pwFalt('lgPw',su?'new-password':'current-password',st.pw)}</div>
+      ${su?`<div data-dinkort><p class="small muted" style="margin:0">Kontot sparar din e-post och det du fyller i om träning, mat och kropp. Andra användare kommer inte åt det.</p><button class="linkbtn small tall" type="button" data-dindata="login">Vad sparas och vad sparas inte?</button></div>`:''}
       <button class="btn" type="button" data-lggo>${su?'Skapa konto':'Logga in'}</button>
       <button class="linkbtn" type="button" data-lgmode="${su?'login':'signup'}">${su?'Har du redan ett konto? Logga in':'Ny här? Skapa ett konto'}</button>
       ${su?'':'<button class="linkbtn small muted" type="button" data-lgforgot>Glömt lösenordet?</button>'}
@@ -1239,6 +1240,18 @@ function showLogin(){
       <button class="btn ghost sm" type="button" data-lgskip>Fortsätt utan konto</button></section>
    </div>`);
 }
+/* Vad som sparas, vad som inte sparas och vad som kräver ett ja. Öppnas från Skapa konto och Inställningar → Konto.
+   Måste stämma med koden och supabase/: ändra här när appen börjar spara, skicka eller radera något nytt. */
+let dinFran='';
+function showDinData(fran){dinFran=fran||'';const del=(t,L,efter)=>`<section class="card stack"><h3>${t}</h3><ul class="nytt">${L.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>${efter||''}</section>`,not=t=>`<p class="small muted" style="margin:0">${t}</p>`;
+  openSheet(`<header class="top"><div><h1>Din data</h1></div><button class="btn ghost sm" type="button" data-dindataut>${dinFran==='login'?'Tillbaka':'Stäng'}</button></header>
+   <div class="stack" id="dinData">
+   ${del('Det här sparas',['Din e-post och ditt lösenord. Ingen kan läsa lösenordet.','Din träning: pass, vikter, tider, steg och anteckningar.','Dina mål, ditt schema och dina val om mat.','Det du fyller i om kroppen, till exempel vikt, besvär eller graviditet. Du väljer själv vad du fyller i.',halsaPa()?'Värden du har sparat i Min hälsa.':''],not('Allt ligger i ditt konto. Utan konto ligger det bara på telefonen.'))}
+   ${del('Det här sparas inte',['Var du är. Appen använder inte platsen i telefonen.','Uppgifter från klocka, pulsband eller telefonens hälsoapp. Appen hämtar inget därifrån.','Bilder på träningspass som du låter PT läsa av.'],not('Appen har inga annonser.'))}
+   ${del('Bara om du säger ja',['<strong>PT och AI-hjälp:</strong> det du skriver och delar av din träning skickas till en AI-tjänst. Ditt namn och din e-post skickas inte. Tjänsten raderar det normalt inom 30 dagar.','<strong>Spara PT-texter:</strong> den som utvecklar appen kan läsa dem. De raderas efter 12 månader.','<strong>Statistik:</strong> vilka sidor och funktioner du använder, utan koppling till ditt konto. Raderas efter 12 månader.','<strong>Min krets:</strong> de andra ser namnet du väljer och om du har rört på dig i dag.'],not('Allt det här är av från början, och du kan ändra dig under Inställningar.'))}
+   ${del('Vem kan se det?',['Andra användare kommer inte åt ditt konto.','Den som sköter appen har tillgång till databasen där kontona ligger.'])}
+   ${del('Ta bort det',['Uppgifterna ligger kvar tills kontot raderas. Skriv ett meddelande så raderas kontot och allt som hör till det.','Meddelanden du skickar raderas efter 12 månader.'],aiAvail()?`<div><button class="btn ghost sm" type="button" data-kontakt="${dinFran}">Skriv ett meddelande</button></div>`:'')}</div>`)}
+function dinDataUt(){if(dinFran==='login')showLogin();else closeSheet()}
 /* Fel från inloggningen på svenska. Okända fel får en allmän text i stället för engelska. */
 const lgErr=m=>/failed to fetch|load failed|networkerror|network request/i.test(m)?'Ingen kontakt med nätet – försök igen när du är uppkopplad':/rate limit|security purposes|too many/i.test(m)?'För många försök på kort tid – vänta en stund och försök igen':/different from the old/i.test(m)?'Välj ett annat lösenord än det gamla':/invalid login|invalid_credentials/i.test(m)?'Fel e-post eller lösenord':/already registered|already exists/i.test(m)?'Det finns redan ett konto med den e-posten – logga in i stället':/password/i.test(m)?'Lösenordet måste vara minst 6 tecken':/not confirmed/i.test(m)?'Kontot är inte bekräftat än – kolla mejlen':/email/i.test(m)&&/invalid/i.test(m)?'E-postadressen verkar inte stämma':'Något gick fel – försök igen om en stund';
 let lgBusy=false;
@@ -7869,7 +7882,7 @@ const sStep=(key,label,val,min,max,fmt,sub)=>`<div class="setrow"><span>${label}
 const sTog=(key,label,on,desc)=>`<label class="setrow tog"><span>${label}${desc?`<span class="small muted d">${desc}</span>`:''}</span><input type="checkbox" class="sw" data-settog="${key}" ${on?'checked':''}></label>`;
 /* Inställningarna är en startsida med rader som öppnar varsin sida (jagSida). Varje del har en nyckel (data-sec) och ligger på en sida.
    Ovanliga val ligger under Fler val på sidan. */
-const JAG_DEL={g:['g'],tr:['av','df','om'],s:['s','smer'],r:['r','rmer'],m:['m'],v:['v','vmer'],k:['k'],h:['h'],ai:['ai','l'],c:['c','ckod','cmer','cny'],app:['sp','u','lj'],a:['a','kopia'],hj:['fb','nytt','hem','dbg']};
+const JAG_DEL={g:['g'],tr:['av','df','om'],s:['s','smer'],r:['r','rmer'],m:['m'],v:['v','vmer'],k:['k'],h:['h'],ai:['ai','l'],c:['c','ckod','cmer','cny'],app:['sp','u','lj'],a:['a','data','kopia'],hj:['fb','nytt','hem','dbg']};
 const JAG_UPP={s:/*nyckel*/'tr',r:/*nyckel*/'tr',m:/*nyckel*/'tr',v:/*nyckel*/'tr'};
 let jagSida='';
 const jagSidaFor=k=>Object.keys(JAG_DEL).find(x=>JAG_DEL[x].includes(k))||(k in JAG_DEL?k:'');
@@ -7895,6 +7908,8 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Appens uppdateringar, nyast först: [datum eller månad, [en mening per nyhet]]. Bara sådant användaren märker, i vanliga ord.
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
+ ['2027-01-02',[
+  'Se vad appen sparar om dig och vad den inte sparar. Finns under Konto och säkerhetskopia och när man skapar ett konto.']],
  ['2027-01-01',[
   'Figurerna rör sig i samma takt som ett riktigt lyft, och muskeln som jobbar lyser grönt.']],
  ['2026-12-31',[
@@ -8067,7 +8082,7 @@ function viewJag(){
    app:()=>setSec('sp','Språk',`${langVal()}<p class="small muted" style="margin:0">Gäller hela appen. Det du själv har skrivit ändras inte.</p>`)
     +setSec('u','Utseende',`<div class="setfield"><div class="seg" role="radiogroup" aria-label="Tema">${[['auto','Auto'],['light','Ljust'],['dark','Mörkt']].map(([v,l])=>`<button type="button" role="radio" data-set="theme" data-val="${v}" aria-checked="${(S.settings.theme||'auto')===v}">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Auto följer telefonens inställning för ljust och mörkt läge.</p></div>${sTog('stortext','Större text',S.settings.stortext===true,'Gör texten större i hela appen.')}`)
     +setSec('lj','',sTog('sound','Ljud',S.settings.sound!==false,'Korta signaler i timern och ett mjukt ljud när dagen är hel.')+(rostFinns()?sTog('runRost','Röst under löppasset',S.settings.runRost===true,'Säger vad som kommer och hur långt det är kvar. Telefonens egen röst används.'):'')),
-   a:()=>(moln?setSec('a','Konto',kontoS):'')+setSec('kopia','Säkerhetskopia',kopia),
+   a:()=>(moln?setSec('a','Konto',kontoS)+setSec('data','Din data','<p class="small muted" style="margin:0">Vad appen sparar om dig, vad den inte sparar och hur du tar bort det.</p><div><button class="btn ghost sm" type="button" data-dindata="">Vad sparas och vad sparas inte?</button></div>'):'')+setSec('kopia','Säkerhetskopia',kopia),
    hj:()=>(aiAvail()?setSec('fb','Kontakt',!SBUSER?'<p class="small muted" style="margin:0">Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.</p><div><button class="btn sm" type="button" data-kontakt="">Skriv ett meddelande</button></div>':`<p class="small muted" style="margin:0">Är något fel, behöver du hjälp eller saknar du något? Skriv till den som sköter appen.</p><div class="row"><button class="btn sm" type="button" data-tyck>Skriv ett meddelande</button><button class="btn ghost sm" type="button" data-fblista>Visa det som skickats</button></div>${utvJa()?'<div><button class="btn ghost sm" type="button" data-anvsida>Så används appen</button><p class="small muted" style="margin:6px 0 0">Bara du som utvecklar appen ser den knappen.</p></div>':''}`):'')+setSec('nytt','Nytt i appen',nyttHTML())
     +setSec('hem','Lägg appen på hemskärmen',`<p class="small muted" style="margin:0">iPhone: öppna länken i Safari, tryck på Dela och välj Lägg till på hemskärmen. Android: menyn i Chrome och Lägg till på startskärmen.</p>`)
     +`<details class="card" data-sec="dbg" ${setOpen.has('dbg')?'open':''}><summary><h3 style="display:inline">Felsökning</h3></summary><div class="stack" style="margin-top:12px">${tapDbgHTML()}${seqHistHTML()}</div></details>
@@ -8860,6 +8875,7 @@ const PT_GUIDE={
  kopia:['Konto och säkerhetskopia','Inställningar, ”Konto och säkerhetskopia”: ”Byt lösenord” (man anger det nuvarande och det nya), ”Logga ut” och ”Säkerhetskopia” med ”Kopiera all data”. Den som har glömt sitt lösenord trycker på ”Glömt lösenordet?” vid inloggningen och skickar meddelandet som öppnas. Den som sköter appen svarar med ett tillfälligt lösenord, som man sedan byter till ett eget.',()=>ptDel('kopia')],
  hemskarm:['Hjälp och kontakt','Inställningar, ”Hjälp och kontakt”, ”Lägg appen på hemskärmen”, visar hur man lägger appen på hemskärmen på iPhone och Android.',()=>ptDel('hem')],
  nytt:['Nytt i appen','Inställningar, ”Hjälp och kontakt”, ”Nytt i appen”, är en lista med appens uppdateringar, de senaste först. Äldre finns under ”Visa äldre uppdateringar”. Där står också vilken version man har, och ”Sök efter uppdatering” letar efter en ny. Finns det en trycker man på ”Ladda om”. Det fungerar även när appen ligger på hemskärmen.',()=>ptDel('nytt')],
+ data:['Din data','Inställningar, ”Konto och säkerhetskopia”, ”Din data”: knappen ”Vad sparas och vad sparas inte?” visar vad appen sparar om en, vad den aldrig sparar, vad som bara skickas om man säger ja, vem som kan se det och hur man får kontot raderat. Samma sida nås när man skapar ett konto.',()=>ptDel('data')],
  konto:['Konto och säkerhetskopia','Är man inloggad sparas träningen i kontot och följer med mellan enheter. Logga in med samma e-post på den nya telefonen. Utan konto sparas allt bara på telefonen. När en ny version finns visas det i appen, och då laddar man om. Det finns ingen knapp för att ta bort kontot, det ber man om med ”Skriv ett meddelande”.',()=>ptDel('a')],
  saknas:['','Det här finns inte i appen: pushnotiser, koppling till klocka, pulsband eller telefonens hälsoapp, automatisk stegräkning, GPS och karta, kaloriräkning, matdagbok, topplistor och betalning.',null]
 };
@@ -9098,7 +9114,7 @@ function bindPT(root){bindAnv(root);const on=(sel,fn,ev='onclick')=>root.querySe
   on('[data-ptvisa]',()=>{const v=ptV&&ptV.visa;if(v)v.ga()});on('[data-ptmhalsa]',()=>ptHalsa(''));on('[data-ptvidare]',b=>ptVidare(b.dataset.ptvidare));on('[data-ptangra]',b=>ptAngra(+b.dataset.ptangra));
   on('[data-ptmal]',()=>{const m=malOf();ptV=null;if(m)aiTxtSet('pt',m.text||m.tolkat.mening);go('pt')});
   on('[data-ptrensa]',async()=>toast(await ptTexterBort()?'Dina sparade texter är raderade':'Texterna kunde inte raderas just nu. Försök igen.'));
-  on('[data-tyck]',showTyck);on('[data-kontakt]',b=>{const e=$('#lgEmail');if(e&&e.isConnected){loginState.email=e.value.trim();if(!kD.svar)kD.svar=loginState.email}showKontakt(b.dataset.kontakt)});on('[data-kontaktut]',kontaktUt);on('[data-kontaktskicka]',kontaktSkicka);
+  on('[data-dindata]',b=>{const e=$('#lgEmail');if(e&&e.isConnected){loginState.email=e.value.trim();loginState.pw=$('#lgPw').value||''}showDinData(b.dataset.dindata)});on('[data-dindataut]',dinDataUt);on('[data-tyck]',showTyck);on('[data-kontakt]',b=>{const e=$('#lgEmail');if(e&&e.isConnected){loginState.email=e.value.trim();if(!kD.svar)kD.svar=loginState.email}showKontakt(b.dataset.kontakt)});on('[data-kontaktut]',kontaktUt);on('[data-kontaktskicka]',kontaktSkicka);
   on('#kontTxt,#kontSvar',b=>{kD[b.id==='kontTxt'?'text':'svar']=b.value;const k=document.querySelector('[data-kontaktskicka]');if(k)k.disabled=!kKan()},'oninput');on('[data-fblista]',showFeedback);
   on('#fbTxt',b=>{if(!fbD)return;fbD.text=b.value.slice(0,FB_MAX);const k=document.querySelector('[data-fbskicka]');if(k)k.disabled=!fbKan()},'oninput');
   on('#fbSvar',b=>{if(fbD)fbD.svar=b.value.slice(0,200)},'oninput');on('[data-fbtyp]',b=>{fbD.typ=b.dataset.fbtyp;fbRita()});on('[data-fbbort]',b=>{fbD.bilder.splice(+b.dataset.fbbort,1);fbD.ok=false;fbRita()});
