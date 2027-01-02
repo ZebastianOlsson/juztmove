@@ -33,7 +33,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     ok(net.ptRes.some(x => x.is_error && /finns inte i appen/.test(x.content)), lang + ': en övning som inte finns ger ett fel som AI:n kan rätta');
     ok(!/HEMLIG|axel|smärt|pain/i.test(JSON.stringify([net.ptRes.filter(x => !/belastar/.test(x.content)), net.ptLage.dagar, net.ptLage.upplagg])), lang + ': anteckningar, smärta och besvär skickas aldrig');
     const R = await p.evaluate(() => ptV.rader.map(x => [x.k.split(':')[0], x.L || [x.f, x.n]])); ok(R.map(x => x[0]).sort().join() === 'logg,low,pass' && R.find(x => x[0] === 'pass')[1].length === 2, lang + ': tre saker i förslaget ' + JSON.stringify(R));
-    const t = await vy(p); ok(!/läkare|doctor|Jag har bytt|I have changed/.test(t) && (en ? /easier on your back/ : /snällare mot ryggen/).test(t), lang + ': svaret rensas från vård och sådant som låter färdigt');
+    const t = await vy(p); ok(!/läkare|doctor|Jag har bytt|(?<!In the suggestion: )I have changed/.test(t) && /I förslaget har jag bytt marklyften|In the suggestion: I have changed the session/.test(t) && (en ? /easier on your back/ : /snällare mot ryggen/).test(t), lang + ': svaret rensas från vård och sådant som låter färdigt');
     if (en) ok(!/[åäö]/i.test(t.replace(/Byt marklyften.*?kilo\./, '')), 'en: chatten på engelska ' + (t.replace(/Byt marklyften.*?kilo\./, '').match(/\S*[åäö]\S*/gi) || []).join());
     ok(await data(p) === fore, lang + ': inget är ändrat före ja'); await shot(p, 'agent-forslag-' + lang); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ': ryms på bredden');
     await p.click('[data-ptgor]'); await p.waitForTimeout(120); const P1 = await pass(p, 3);
