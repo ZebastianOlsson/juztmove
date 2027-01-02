@@ -58,6 +58,8 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     await verk(p, 'andra_logg', { id: '1700000000002', km: 6, datum: dk(-3) }); await verk(p, 'ta_bort_logg', { id: '1700000000001' }); await p.evaluate(() => ptGor());
     ok(await p.evaluate(k => S.log.length === 1 && S.log[0].km === 6 && S.log[0].date === k && S.settings.delTs.includes(1700000000001), dk(-3)), 'loggen: dag och sträcka rättade, det andra passet borttaget');
     await p.evaluate(() => ptAngra(ptHistL().slice(-1)[0].at)); ok(await p.evaluate(k => S.log.length === 2 && S.log.find(l => l.type === 'löpning').date === k && S.log.find(l => l.type === 'styrka').note === 'HEMLIG' && !S.settings.delTs.includes(S.log.find(l => l.type === 'styrka').ts), dk(-2)), 'loggen: ångra lägger tillbaka båda');
+    const namn = x => x.split('\n').slice(1).map(r => r.split(' | ')[0]), innan = namn(await verk(p, 'visa_pass', { datum: dk(0) })), kort = namn(await verk(p, 'bygg_om_pass', { fran: dk(0), till: dk(0), utrustning: 'gym', minuter: 30 })); ok(kort.length && kort.every(n => innan.includes(n)), 'kortare pass med samma utrustning behåller övningarna ' + innan + ' / ' + kort);
+    await p.evaluate(() => { S.log = [1, 2, 3, 4].map(n => ({ ts: n, date: today(), type: 'löpning', title: 'Lugnt pass', km: 5, min: 30, ex: [] })); ptV = null; ptUtkast() }); const bort = []; for (const n of [1, 2, 3, 4]) bort.push(await verk(p, 'ta_bort_logg', { id: String(n) })); ok(!/^FEL/.test(bort[2]) && /^FEL/.test(bort[3]), 'högst tre loggade pass tas bort i samma förslag ' + bort.join(' | '));
     ok(!errs.length, 'verktyg: inga JS-fel ' + errs.join('|')); await ctx.close() },
 
   /* 3. Dagens pass: det ändrade passet är det som startas och loggas, och ändringen gäller bara det */

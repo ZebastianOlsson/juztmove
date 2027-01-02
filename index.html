@@ -643,7 +643,7 @@ h1{font-size:calc(42px*var(--ts));letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='c72fe0845e';
+const BUILD='public', VERSION='3b6bdc06ac';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -9137,7 +9137,9 @@ const PT_VERK={
    (a.lagg_till||[]).forEach(b=>{const t=ny(b.ovning);if(!t)return;const s=b.set==null?null:ptSetAntal(b.set),r=b.reps==null?null:ptReps(b.reps);if(b.set!=null&&!s||b.reps!=null&&!r)return fel.push('Set ska vara 1 till 8 och reps till exempel 12 eller 30 s.');if(x.length>=14)return fel.push('Passet har redan många övningar.');x.push(ptNyRad(t,s,r))});
    (a.andra_set||[]).forEach(b=>{const h=hitta(b.ovning);if(!h)return;const s=b.set==null?null:ptSetAntal(b.set),r=b.reps==null?null:ptReps(b.reps);if(!s&&!r)return fel.push('Set ska vara 1 till 8 och reps till exempel 12 eller 30 s.');x[h.i]=ptSattReps(h.e,s,r)});
    if(!jeq(x,lag.x))ptPassSatt(w,x,k,((S.settings.ptPass||{})[w.i]||{}).till);ptPassDiff(w,k);const t=PT_VERK.visa_pass(a);return fel.length?{fel:`${fel.join(' ')}\nResten är inlagt. Passet nu:\n${t}`}:t},
- bygg_om_pass:a=>{const f=ptOff(a.fran),t=ptOff(a.till),q=a.utrustning||'',m=a.minuter==null?0:+a.minuter;if(f==null||t==null||f<0||t>13||t<f)return {fel:'Perioden måste ligga från i dag till högst 13 dagar fram.'};if(!q&&!m||q&&!['gym','hantlar','gummiband','kroppsvikt'].includes(q)||m&&(m<15||m>90))return {fel:'Ange utrustning eller minuter (20, 30, 45 eller 60).'};const ut=[];
+ bygg_om_pass:a=>{const f=ptOff(a.fran),t=ptOff(a.till),m=a.minuter==null?0:+a.minuter;let q=a.utrustning||'';if(f==null||t==null||f<0||t>13||t<f)return {fel:'Perioden måste ligga från i dag till högst 13 dagar fram.'};if(!q&&!m||q&&!['gym','hantlar','gummiband','kroppsvikt'].includes(q)||m&&(m<15||m>90))return {fel:'Ange utrustning eller minuter (20, 30, 45 eller 60).'};const ut=[];
+  /* Samma utrustning som vanligt: passet blir bara kortare, övningarna är kvar. */
+  if(m&&q===(S.settings.equip||'gym'))q='';
    for(let o=f;o<=t;o++){const k=ptPlus(o),w=ptPassFor(k);if(!w||active&&progBase(active.wid)===w.i)continue;ptMinns(w);const x=ptByggOm(w,q,m);if(!x){ut.push(`${k}: passet går inte att bygga om så.`);continue}ptPassSatt(w,x,k,q&&q!=='gym'?a.till:'');ptPassDiff(w,k);ut.push(PT_VERK.visa_pass({datum:k}))}
    return ut.length?ut.map(x=>x.fel||x).join('\n'):{fel:'Det finns inga styrkepass att bygga om under perioden.'}},
  andra_loppass:a=>{const k=a.datum,o=ptOff(k);if(o==null||o<0||o>13||ptTyper()[o]!=='r')return {fel:'Det finns inget löppass den dagen.'};const c=comingPass(13).find(x=>x.o===o),r0=c&&c.p;if(!r0)return {fel:'Löppasset väljs först när dagen kommer. Det går att göra det lättare med andra_dag.'};const r=runById(r0.base&&String(r0.id).includes('~k')?r0.base:r0.id)||r0,x=runVar(r,a.variant);if(!x)return {fel:'Passet går inte att ändra så. Prova en annan variant eller andra_dag med lattare.'};
@@ -9157,7 +9159,7 @@ const PT_VERK={
      if(j>=0)(e.sets||[]).forEach((s,y)=>{s[0]=((e.parts[0].sets||[])[y]||s)[0];s[1]=e.parts.map(z=>((z.sets||[])[y]||['',''])[1]).join('/')})});
    if(c.ex)c.vol=c.ex.reduce((s,e)=>s+exVol(e),0);if(jeq(c,l))return {fel:fel.join(' ')||'Det blev ingen skillnad. Så är det redan loggat.'};
    S.log=S.log.map(y=>y===l?c:y);if(l.type==='styrka'&&l.date===today()&&c.date!==today())unresolveToday();ptLoggRad(l.ts);return fel.length?{fel:`${fel.join(' ')}\nResten är inlagt:\n${ptLoggTxt(c)}`}:ptLoggTxt(c)},
- ta_bort_logg:a=>{const l=S.log.find(l=>String(l.ts)===String(a.id).replace(/\D/g,''));if(!l)return {fel:'Passet finns inte. Hämta id med visa_logg.'};S.log=S.log.filter(x=>x!==l);if(l.wid&&DP_SEQ.some(w=>w.i===progBase(l.wid)))progAfterRemove(l,null);S.settings.delTs=[...(S.settings.delTs||[]),l.ts].slice(-300);if(l.type==='styrka'&&l.date===today())unresolveToday();ptLoggRad(l.ts);return 'Passet tas bort om användaren godkänner.'},
+ ta_bort_logg:a=>{const l=S.log.find(l=>String(l.ts)===String(a.id).replace(/\D/g,''));if(!l)return {fel:'Passet finns inte. Hämta id med visa_logg.'};if((ptV.bort||0)>=3)return {fel:'Högst tre loggade pass kan tas bort i samma förslag. Ska fler bort tar användaren bort dem själv under Framsteg.'};ptV.bort=(ptV.bort||0)+1;S.log=S.log.filter(x=>x!==l);if(l.wid&&DP_SEQ.some(w=>w.i===progBase(l.wid)))progAfterRemove(l,null);S.settings.delTs=[...(S.settings.delTs||[]),l.ts].slice(-300);if(l.type==='styrka'&&l.date===today())unresolveToday();ptLoggRad(l.ts);return 'Passet tas bort om användaren godkänner.'},
  andra_upplagg:a=>{let id=String(a.id||''),v=String(a.varde??'').trim();if(!PT_A[id]||['idag','flytta','lattare'].includes(id))return {fel:'Okänd ändring.'};
    if(/^ovning_/.test(id)){const n=ptOvnNamn(v);if(!n)return {fel:`"${v}" finns inte i appen. Sök med sok_ovningar.`};v=n}
    if(id==='extra'){const [m,n]=v.split(':'),L=extraVal(m,Math.min(4,+n||2));if(!L.length){const r=ptAndra(id,v);return {fel:r.nej||'Det gick inte.'}}L.forEach(n=>ptAndra('ovning_idag',n));return `Extra i dag: ${L.map(exNamn).join(', ')}`}

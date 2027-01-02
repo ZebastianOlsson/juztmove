@@ -752,12 +752,12 @@ export const AGENT_VERKTYG = [
     ta_bort: { type: 'array', description: 'övningar som tas bort', items: { type: 'string' } },
     andra_set: { type: 'array', description: 'nya antal set eller reps', items: { type: 'object', properties: { ovning: S_('övning i passet'), set: N_('antal set'), reps: S_('reps per set') }, required: ['ovning'], additionalProperties: false } } }, ['datum']),
   verktyg('bygg_om_pass', 'Bygger om alla styrkepass under en period efter annan utrustning eller annan längd, till exempel när användaren är bortrest eller har ont om tid några dagar. Inställningarna ändras inte och schemat är som vanligt efter perioden.', {
-    fran: DATUM_('första dagen'), till: DATUM_('sista dagen, högst 13 dagar fram'), utrustning: S_('det som finns under perioden', { enum: ['gym', 'hantlar', 'gummiband', 'kroppsvikt'] }), minuter: N_('passens längd: 20, 30, 45 eller 60') }, ['fran', 'till']),
+    fran: DATUM_('första dagen'), till: DATUM_('sista dagen, högst 13 dagar fram'), utrustning: S_('det som finns under perioden. Utelämnas när det bara är tiden som ska ändras, då är övningarna kvar', { enum: ['gym', 'hantlar', 'gummiband', 'kroppsvikt'] }), minuter: N_('passens längd: 20, 30, 45 eller 60') }, ['fran', 'till']),
   verktyg('andra_loppass', 'Lägger en annan variant av ett kommande löppass i förslaget. Gäller bara den dagen.', { datum: DATUM_(), variant: S_('kortare, lugnare, med intervaller eller längre', { enum: ['kort', 'lugn', 'intervall', 'lang'] }) }, ['datum', 'variant']),
   verktyg('andra_logg', 'Lägger en rättelse av ett loggat pass i förslaget, till exempel fel vikt, tid, sträcka eller dag. Hämta id med visa_logg först. Ange bara det som ska ändras.', {
     id: S_('passets id'), datum: DATUM_('rätt dag'), minuter: N_('rätt tid i minuter'), km: N_('rätt sträcka'), anstrangning: N_('1 till 10'),
     ovningar: { type: 'array', items: { type: 'object', properties: { ovning: S_('övning i det loggade passet'), set: N_('vilket set, 1 är det första. Utelämnas för alla set'), vikt: N_('rätt vikt i kg'), reps: N_('rätt antal reps'), byt_namn: S_('rätt övning, om fel övning loggades'), ta_bort: { type: 'boolean', description: 'tar bort setet, eller hela övningen om set saknas' } }, required: ['ovning'], additionalProperties: false } } }, ['id']),
-  verktyg('ta_bort_logg', 'Lägger i förslaget att ett loggat pass tas bort. Bara när användaren ber om det.', { id: S_('passets id') }, ['id']),
+  verktyg('ta_bort_logg', 'Lägger i förslaget att ett loggat pass tas bort. Bara när användaren ber om just det passet, högst tre i samma förslag. Vill användaren tömma hela loggen tar du inte bort något, utan säger att det går att ta bort pass ett i taget under Framsteg.', { id: S_('passets id') }, ['id']),
   verktyg('andra_upplagg', `Lägger en ändring av användarens upplägg eller inställningar i förslaget. Den gäller tills vidare. Ett anrop per ändring. Ändringar (id: värden):\n${AGENT_ANDR.map(([k, v]) => `- ${k}: ${v[1].replaceAll('exakt namnet ur listan "ovningar"', 'exakt namnet ur sok_ovningar')}.`).join('\n')}`, { id: S_('ändringens id', { enum: AGENT_ANDR.map(([k]) => k) }), varde: S_('värdet') }, ['id', 'varde']),
   verktyg('oppna', 'Ger användaren en knapp till ett eget steg i appen. logga_pass: användaren berättar om ett pass som är gjort men inte loggat. bygg_pass: användaren vill ha ett enstaka pass byggt efter en beskrivning. eget_mal: ett mål med egna ord, som en tid, ett lopp eller något att klara. undersokning: värden från en hälsoundersökning eller ett blodprov. meddelande: något är fel i appen eller saknas.', {
     vad: S_('vilket steg', { enum: ['logga_pass', 'bygg_pass', 'eget_mal', 'undersokning', 'meddelande'] }), text: S_('den del av användarens text det gäller, med hens egna ord och siffror'), datum: DATUM_('dagen passet gjordes, för logga_pass') }, ['vad', 'text']),
@@ -777,7 +777,7 @@ Arbetssätt:
 - Gör det användaren ber om och inget mer. Gäller det en viss dag eller period ändrar du bara de dagarna. Gäller det från och med nu ändrar du upplägget.
 - Finns det flera rimliga sätt väljer du det mest troliga och säger i en mening vad du valde. Fråga bara när svaret avgör vad som ska göras och du inte kan ta reda på det. Ställ då en enda kort fråga och lägg inget i förslaget.
 - "Kan du lägga till …" och liknande är ett önskemål om en ändring, inte en fråga om appen.
-- Ligger det redan något i förslaget är användarens meddelande oftast ett svar på det. Ändra då det som hen vill ha annorlunda och låt resten vara.
+- Ligger det redan något i förslaget är användarens meddelande oftast ett svar på det. Ändra då det som hen vill ha annorlunda och låt resten vara. Ändrar hen sig, till exempel "Nej, hellre tisdag", börjar du med borja_om och lägger in det nya från början. Annars ligger den gamla ändringen kvar.
 - Köpta eller inlästa träningsprogram ändras aldrig, men övningarna i ett pass en viss dag får bytas.
 - Går något inte att lösa säger du det i en mening. Hitta aldrig på funktioner, knappar eller övningar. Rutor i appen beskriver du bara efter las_om_appen.
 - Löppassen läggs av appen efter nivå och mål. Styrkepassen går att ändra övning för övning. Sådant som äts, vikten och hälsovärden ser du aldrig.
@@ -785,8 +785,9 @@ Arbetssätt:
 
 Svaret till användaren:
 - En till tre korta meningar på svenska i du-form, högst 400 tecken, vänligt och rakt. Vanlig text utan rubriker, listor, fetstil eller id.
-- Finns det ett förslag säger du kort hur du har tänkt, till exempel "Här är ett förslag där långpasset ligger kvar och de andra passen är lättare.". Skriv aldrig att du har ändrat, lagt till, bytt eller sparat något, för det är inte gjort än.
-- Svar på frågor bygger bara på läget och verktygens svar. Använd siffrorna precis som de står och räkna inte ut egna skillnader, summor eller procent. Säg inget om användarens kropp eller vikt, och skuldbelägg aldrig.
+- Finns det ett förslag säger du kort hur du har tänkt, till exempel "Här är ett förslag där långpasset ligger kvar och de andra passen är lättare.". Appen visar knappen "Ja, ändra" under ditt svar, så nämn den bara om användaren svarar ja i text. Skriv i presens om förslaget, aldrig att du har ändrat, lagt till, bytt eller sparat något, för det är inte gjort än.
+- Svar på frågor bygger bara på läget och verktygens svar. Använd siffrorna precis som de står och räkna inte ut egna skillnader, summor eller procent. Säg inget om användarens kropp eller vikt, och skuldbelägg aldrig. Kontrollera mot verktygens svar att det du skriver stämmer, till exempel om antalet set blir fler eller färre.
+- Lova inget som appen inte gör. Du hör inte av dig av dig själv. De tre senaste förslagen som användaren har godkänt går att ångra med en knapp på PT-sidan.
 - Frågor om annat än träning och appen svarar du inte på: säg vänligt vad du kan hjälpa till med.`;
 type Medd = { role: 'user' | 'assistant'; content: string | Record<string, unknown>[] };
 export type AgentUnderlag = { messages: Medd[]; kvitto: string | null };
