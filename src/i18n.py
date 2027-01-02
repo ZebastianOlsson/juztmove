@@ -26,7 +26,8 @@ SRC = Path(__file__).resolve().parent
 # Texter som redan finns på båda språken eller bara är sökord och data.
 HOPPA = {'HOWTO', 'HOWTO_BY_ANIM', 'HOWTO_EN', 'EX_EN', 'LIK_TXT', 'LIK_TXT_EN', 'ovTolka',
          'THEMES', 'passTypeLabel',  # sparas i passen, översätts när de visas
-         'AI_MUSKEL', 'aiRunFakta', 'aiProgFakta', 'halsaUnderlag', 'ptNu'}  # skickas till AI-tjänsten, som arbetar på svenska
+         'AI_MUSKEL', 'aiRunFakta', 'aiProgFakta', 'halsaUnderlag', 'ptNu',
+         'PT_VERK', 'ptLage', 'ptForut', 'ptDagRader', 'ptLoggTxt', 'PT_GJORT', 'ptByggOm'}  # skickas till AI-tjänsten, som arbetar på svenska
 # Övningsnamn är nycklar och byggs aldrig om. exNamn() översätter dem när de visas.
 BARA_NAMN = {'EXDB_RAW', 'EX_SYN', 'EQ_SYN', 'EXDB', 'ANIM_VAR', 'ANIM_NEW', 'ANIM_FIX', 'PAIN_ALT', 'HOME_VAR', 'SWAP_FIRST', 'BORTTAGNA', 'TEMPLATES', 'UPPL_PASS'}
 ID = re.compile(r'[A-Za-z_$\u00c0-\uffff][\w$\u00c0-\uffff]*')
