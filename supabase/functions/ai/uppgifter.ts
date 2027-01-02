@@ -603,7 +603,12 @@ export const PT_ANDR: Record<string, [RegExp, string]> = {
   vardag: [/^(full|lite|av)$/, 'hur stor plats vardagsrörelsen tar i appen: full, lite (en liten påminnelse) eller av'],
   steg: [/^\d{4,5}$/, 'stegmål per dag, 2000 till 25000'],
   pauser: [/^([4-9]|1[0-2])$/, 'rörelsepauser per dag, 4 till 12'],
-  idag: [/^[srm]$/, 'bara dagens pass: s styrka, r löpning, m vila eller rörlighet. Schemat i övrigt ändras inte'],
+  idag: [/^[srm]$/, 'bara dagens pass: s styrka, r löpning, m vila eller rörlighet. Schemat i övrigt ändras inte. Använd när passet ska bytas ut, inte när något ska läggas till'],
+  flytta: [/^ja$/, 'ja när användaren vill vila i dag och göra dagens pass i morgon i stället'],
+  lattare: [/^(ja|nej)$/, 'ja när användaren vill ha dagens pass lättare, nej för att få det som vanligt igen. Bara i dag'],
+  extra: [new RegExp(`^(${MUSKLER}|Blandat):[1-4]$`), 'extra övningar i dag utöver dagens pass: muskelgrupp, kolon och antal, till exempel Bål:2 för två magövningar. Appen väljer övningarna. Mage, magmuskler och core är Bål, rumpa är Ben. Säger användaren inget antal använder du 2, nämns ingen muskelgrupp använder du Blandat. Övningar som inte nämns vid namn läggs alltid till med extra'],
+  ovning_idag: [/^.{1,80}$/, 'en övning som användaren nämner vid namn och vill göra extra i dag, exakt namnet ur listan "ovningar". En ändring per övning. Finns den inte i listan använder du extra med rätt muskelgrupp'],
+  extra_pass: [/^[srm]$/, 'ett helt extra pass i dag utöver dagens pass: s styrka, r löpning, m rörlighet'],
   lugn: [/^(3|7|14):(sjuk|resa|tung)$/, 'några lugna dagar från och med i dag utan krav på pass, antal dagar och orsak, till exempel 7:sjuk, 3:resa eller 14:tung'],
   lugn_slut: [/^ja$/, 'ja när användaren är tillbaka efter lugna dagar'],
   kost: [/^(allt|fisk|veg|vegan)$/, 'hur användaren äter: allt, fisk (fisk men inte kött), veg (vegetariskt) eller vegan'],
@@ -704,7 +709,7 @@ Svara bara med JSON enligt schemat. Regler:
   Beskriv, men ge inga råd och lova inget. Finns svaret inte i "nu" säger du vad som saknas, till exempel "Det finns inga loggade löppass än, så det går inte att säga.". Säg inget om användaren som person, kropp eller vikt.
   Du kan aldrig ändra något själv. Det som står i andringar visas som ett förslag som användaren måste godkänna. Skriv därför aldrig i svar att du ändrar, har ändrat, lägger till eller byter något, och nämn inte förslaget där. Svara bara på frågan.
   Vill användaren ändra något är det en ändring, inte en fråga. Frågor om hur appen fungerar hör till hjalp. Frågor om något annat hör till kan_inte: "Jag kan bara svara på frågor om din träning och om appen.". Annars är svar null.
-- hjalp: bara om användaren undrar hur appen fungerar, var något finns, hur man gör något i den, om något går att göra, eller vad ett ord eller en övning i appen betyder. En till fem korta meningar på svenska i du-form, högst 450 tecken, vänligt och konkret. Börja med svaret och säg sedan var man trycker, i rätt ordning.
+- hjalp: bara om användaren undrar hur appen fungerar, var något finns, hur man gör något i den, om något går att göra, eller vad ett ord eller en övning i appen betyder. Ber användaren dig att göra något, även som en fråga ("Kan du lägga till …", "Går det att flytta …", "Kan PT:n …"), är det en ändring och inte hjalp, så länge det finns ett id för den. En till fem korta meningar på svenska i du-form, högst 450 tecken, vänligt och konkret. Börja med svaret och säg sedan var man trycker, i rätt ordning.
   Bygg svaret bara på "guide". Skriv namn på knappar och sidor exakt som i guiden, inom ”” när guiden gör det. Hitta aldrig på knappar, sidor eller funktioner. Använd bara siffror som står där. Står svaret inte i guiden säger du att du inte vet, och att man kan fråga den som utvecklar appen via "Tyck till om appen". Raden "saknas" är sådant som inte finns.
   Skriv löpande text utan numrering, punktlistor eller nycklar ur guiden. Går det att be dig om saken, till exempel att byta antal pass, säger du det i en kort mening. Frågar användaren hur man gör något är det en fråga, så ingen ändring läggs till om hen inte också säger vad det ska ändras till. Saknas "guide" är hjalp alltid null.
 - visa: nyckeln för den rad i guiden som användaren har mest nytta av att öppna, när hjalp är ifyllt eller användaren vill komma till en sida. Bara en nyckel som finns i "guide". Annars null.

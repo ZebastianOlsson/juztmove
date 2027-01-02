@@ -641,7 +641,7 @@ h1{font-size:calc(42px*var(--ts));letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='7a7106d39f';
+const BUILD='public', VERSION='e7c6f6cbf6';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -4598,9 +4598,33 @@ function addCustomGroup(name){const n=normName(name),cur=customGroup();const hit
   markDirty('settings');return hit||name}
 function removeCustomGroup(name){const n=normName(name);S.settings.customGroup=customGroup().filter(x=>normName(x)!==n);markDirty('settings')}
 function removeCustomOther(name){const n=normName(name);S.settings.customOther=customOther().filter(x=>normName(x)!==n);markDirty('settings')}
+/* ---------- Extra i dag ----------
+   Övningar och pass utöver schemat, som PT:n föreslår och man godkänner. Ligger på dagen (nya fält): days[dag].extra=[{n,sets,reps}] och
+   days[dag].extrap={typ,at}. De loggas som Annan träning respektive bonuspass, så schemat rörs aldrig. */
+const extraNu=k=>{const d=S.days[k||today()]||{};return Array.isArray(d.extra)?d.extra.filter(e=>e&&e.n):[]};
+const extraPass=()=>{const x=(S.days[today()]||{}).extrap;return x&&['s','r','m'].includes(x.typ)&&!S.log.some(l=>l.date===today()&&l.type===({s:/*nyckel*/'styrka',r:/*nyckel*/'löpning',m:/*nyckel*/'rörlighet'})[x.typ]&&(l.ts||0)>x.at)?x.typ:''};
+const extraDos=n=>{const e=EXDB.find(x=>x.n===n),p=e?basePrescription(e):{sets:3,reps:['10']};return {n,sets:p.sets,reps:p.reps[0]}};
+const extraTxt=e=>`${e.sets} × ${e.reps}`;
+function extraSatt(L,k=today()){const d=day(k);if(L.length)d.extra=L;else delete d.extra;markDirty('days',monthOf(k))}
+/* Övningarna i dagens styrkepass, så att en extra övning inte blir samma. */
+function dagensOvn(){const g=S.log.filter(l=>l.date===today()&&(l.type==='styrka'||l.activity==='styrka')).flatMap(l=>flatEx(l).map(e=>e.n)),w=plannedFor(new Date())==='s'&&!g.length?extraStrength():null;
+  return new Set([...g,...(w?w.x.flatMap(e=>String(e[0]).split(' / ')):[])])}
+/* Väljer n övningar för en muskelgrupp (eller Blandat) ur banken: rätt utrustning och nivå, inget man undviker eller som krånglar, inget som redan är med i dag.
+   Inget slumpas, så förslaget är detsamma tills det godkänns. Det man tränat minst nyligen kommer först. */
+function extraVal(m,n,ej){const lv=S.settings.level||2,iss=effIssues(),med=dagensOvn(),bort=new Set([...med,...extraNu().map(e=>e.n),...(ej||[])]),bl=m===/*nyckel*/'Blandat',grp=e=>MUSCLE_GROUP[e.m],hit=e=>bl||grp(e)===m||FINE_SV[FINE_OF_M[e.m]]===m;
+  const sist={};S.log.forEach(l=>flatEx(l).forEach(e=>{sist[e.n]=l.date}));const M=new Set([...med].map(x=>{const e=EXDB.find(y=>y.n===x);return e&&grp(e)}));
+  let c=gymFirst(EXDB.filter(e=>hit(e)&&e.p!=='stretch'&&e.p!=='backwalk'&&equipOk(e)&&e.lv<=lv&&!e.st.some(t=>iss.includes(t))&&!bort.has(e.n)&&!isAvoided(e.n)&&(!bl||!groupAvoided(e.n))&&exPrefOf(e.n)>=0));
+  const o=new Date().getDate()%Math.max(1,c.length);c=[...c.slice(o),...c.slice(0,o)].sort((a,b)=>exPrefOf(b.n)-exPrefOf(a.n)||String(sist[a.n]||'').localeCompare(String(sist[b.n]||'')));
+  const V=[];while(V.length<n&&c.length){const q=c.find(e=>bl?!M.has(grp(e))&&!V.some(x=>grp(x)===grp(e)):!V.some(x=>!!x.t===!!e.t&&x.t))||c[0];V.push(q);c=c.filter(e=>e!==q)}return V.map(e=>e.n)}
+function extraKort(){const L=extraNu(),t=extraPass();if(!L.length&&!t)return '';const m=t==='m'?mobFor(new Date()):null;
+  return `<section class="card stack" data-extrakort><div><h3 style="margin:0 0 4px">${EN?`Extra today`:`Extra i dag`}</h3><p class="small muted" style="margin:0">${EN?`On top of your schedule, which stays the same.`:`Utöver schemat, som inte ändras.`}</p></div>
+   ${L.length?`${peekList(L.map(e=>[e.n,extraTxt(e)]))}<div class="row"><button class="btn" type="button" data-extralog>${EN?`Log the exercises`:`Logga övningarna`}</button><button class="btn ghost" type="button" data-extrabort="ovn">${EN?`Remove`:`Ta bort`}</button></div>`:''}
+   ${t?`<div class="row between" style="flex-wrap:nowrap;align-items:center"><strong>${({s:(EN?"Extra strength session":'Extra styrkepass'),r:(EN?"Extra run":'Extra löppass'),m:(EN?"Extra mobility":'Extra rörlighet')})[t]}</strong><div class="row" style="flex-wrap:nowrap"><button class="btn sm" type="button" ${t==='m'?`data-mob="${m.id}"`:`data-extra="${t}"`}>${EN?`Start`:`Starta`}</button><button class="btn ghost sm" type="button" data-extrabort="pass">${EN?`Remove`:`Ta bort`}</button></div></div>`:''}</section>`}
+function extraLogga(){showOtherLog(today(),{act:'styrka',ex:extraNu().map(e=>({n:e.n,sets:[...Array(Math.min(6,+e.sets||3))].map(()=>['',String(e.reps||'')])}))})}
+function extraBort(k){const d=day(),f=k==='pass'?'extrap':'extra',v=d[f];if(!v)return;delete d[f];markDirty('days',monthOf(today()));render();toastUndo((EN?"Removed":'Borttaget'),()=>{day()[f]=v;markDirty('days',monthOf(today()));render()})}
 let oth=null;
 function showOtherLog(k,preset){const p=typeof preset==='string'?{act:preset}:(preset||{});
-  oth={k:k||today(),act:p.act==='annat'?'ny':(p.act||'lutgang'),custom:'',min:p.min!=null?String(p.min):'',int:0,kmh:p.kmh!=null?decStr(p.kmh):'5',inc:p.inc!=null?decStr(p.inc):'10',title:'',grp:'',ex:[],own:null,open:!p.act};if(addPanel&&addPanel.ctx==='oth')addPanel=null;renderOtherLog()}
+  oth={k:k||today(),act:p.act==='annat'?'ny':(p.act||'lutgang'),custom:'',min:p.min!=null?String(p.min):'',int:0,kmh:p.kmh!=null?decStr(p.kmh):'5',inc:p.inc!=null?decStr(p.inc):'10',title:'',grp:'',ex:p.ex||[],own:null,open:!p.act};if(addPanel&&addPanel.ctx==='oth')addPanel=null;renderOtherLog()}
 function othKeep(){const y=$('#sheet').scrollTop;renderOtherLog();$('#sheet').scrollTop=y}
 function othAddEx(name){name=String(name||'').trim().replace(/\s+/g,' ').slice(0,60);if(!name)return;othRead();
   if(oth.ex.some(e=>normName(e.n)===normName(name))){toast(exNamn(name)+(EN?" is already in the list":' finns redan i listan'));return}
@@ -4670,6 +4694,7 @@ function saveOtherLog(){othRead();const {k}=oth;let act=oth.act;const num=x=>{co
   if(oth.draft&&oth.draft.kand)e.kand=oth.draft.kand;
   if(act==='lutgang'){const v=num(oth.kmh),i=num(oth.inc);if(v>0)e.kmh=v;if(i!=null&&i>=0)e.incline=i;if(e.kmh)applySteps(e,[{speedKmh:e.kmh,minutes:e.min,inclinePct:e.incline||0}])}
   if(k<today())e.retro=1;
+  if(ex&&k===today()&&extraNu().length)extraSatt(extraNu().filter(x=>!ex.some(y=>normName(y.n)===normName(x.n))));
   if(oth.draft)aiSaved(e);addLog(e);draftClear();oth=null;if(addPanel&&addPanel.ctx==='oth')addPanel=null;closeSheet();toast(tx(title)+(ex?' · '+exCountTxt(ex.length):'')+(EN?" saved":' sparat'));if(e.steps)showStepsSummary(e,title)}
 /* Kort sammanfattning av passet: tid, antal set, totalvikt och nya rekord (tyngre än något tidigare pass). */
 function passSummary(L){const sets=(L.ex||[]).reduce((a,e)=>a+(e.sets||[]).length,0),recs=[];
@@ -4702,6 +4727,7 @@ function showMoreAfter(k,sum,rts){
   stickyBar(`<button class="btn" type="button" data-close>${EN?`No thanks, done`:`Nej tack, klart`}</button>`);
 }
 function bindOther(root){
+  root.querySelectorAll('[data-extralog]').forEach(b=>b.onclick=extraLogga);root.querySelectorAll('[data-extrabort]').forEach(b=>b.onclick=()=>extraBort(b.dataset.extrabort));
   root.querySelectorAll('[data-otherlog]').forEach(b=>b.onclick=()=>showOtherLog(b.dataset.otherlog||today(),b.dataset.otheract||''));
   root.querySelectorAll('[data-othquick]').forEach(b=>b.onclick=()=>{const [m,k]=b.dataset.othquick.split('|');showOtherLog(k,{act:'lutgang',min:+m,kmh:5,inc:10})});
   root.querySelectorAll('[data-othact]').forEach(b=>b.onclick=()=>{othRead();const v=b.dataset.othact;if(v.startsWith('egen:')){oth.act='egen';oth.custom=v.slice(5)}else oth.act=v;oth.open=false;renderOtherLog();const pk=document.querySelector('#sheetBody .othpick');if(pk){try{pk.scrollIntoView({block:'start'})}catch(e){}}});
@@ -4899,6 +4925,7 @@ function viewToday(){
    ${!done.some(isPass)?fr.ci:''}
    ${active&&!(plan==='s'&&!did('styrka'))?`<section class="card stack"><span class="eyebrow">${EN?`Session in progress`:`Pågående pass`}</span><strong>${tesc(wTitle(active.w||WBYID[active.wid]))}</strong><div class="row">${resumeBtn()}</div></section>`:''}
    ${pauseNow()&&(plan==='s'||plan==='r')&&!done.some(isPass)?`<details class="pausepass"><summary>${EN?`Today’s ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} is still there if you want it – it won’t wait`:`Dagens ${plan==='s'?(EN?"strength session":'styrkepass'):(EN?"run":'löppass')} finns kvar om du vill – det väntar inte`}</summary>${hero}</details>`:hero}
+   ${extraKort()}
    ${fr.v||fr.f||fr.lar||fr.ci||fLage==='fraga'||S.settings.painAlert||wait&&wait.days>=7?'':statsFraga()}
    ${vardagFull()?'':mobExtraHTML(d,plan,mobToday)+vardagLite(k,d,goal,mobToday)+kostKort(plan,runMin)}
    ${done.some(isPass)?fr.ci:''}
@@ -7918,6 +7945,7 @@ function malHjalpHTML(){const st=S.settings,L=[],s=+st.strength||0,c=+st.cardio|
    Finns dagens datum redan läggs meningen till där. En nyhet som inte gäller alla konton skrivs [mening, villkor]. */
 const NYTT=[
  ['2027-01-02',[
+  (EN?"Ask the PT to add extra exercises today, make today’s session easier or move it to tomorrow.":'Be PT:n lägga till extra övningar i dag, göra dagens pass lättare eller flytta det till i morgon.'),
   (EN?"See what the app saves about you and what it doesn’t. Found under Account and backup and when you create an account.":'Se vad appen sparar om dig och vad den inte sparar. Finns under Konto och säkerhetskopia och när man skapar ett konto.')]],
  ['2027-01-01',[
   (EN?"The figures move at the pace of a real lift, and the working muscle lights up green.":'Figurerna rör sig i samma takt som ett riktigt lyft, och muskeln som jobbar lyser grönt.')]],
@@ -8814,7 +8842,13 @@ const PT_A={
  ljud:v=>{const h=S.settings.sound!==false;return {t:(EN?"Sound":'Ljud'),f:ptJa(h),n:ptJa(v==='pa'),s:h===(v==='pa'),gor:()=>applySetting('sound',v==='pa',true)}},
  lugn_slut:()=>({t:(EN?"Quiet period":'Lugn period'),f:ptJa(true),n:ptJa(false),s:!pauseNow(),gor:endPause}),
  lugn:v=>{const [n,r]=v.split(':');return {t:(EN?"Quiet period":'Lugn period'),f:ptJa(!!pauseNow()),n:`${pl(+n,(EN?"day":'dag'),(EN?"days":'dagar'))} (${tx(PAUSE_WHY[r]||'').toLowerCase()})`,s:false,nej:pauseNow()?(EN?"You already have an easy period.":'Du har redan en lugn period.'):'',gor:()=>startPause(+n,r)}},
- idag:v=>{const T=x=>tx(TYP_LAB[x]||''),nu=plannedFor(new Date());return {t:(EN?"Today’s session":'Dagens pass'),f:T(nu),n:T(v),s:T(nu)===T(v),nej:seqInit().res===today()?(EN?"Today’s session is already done.":'Dagens pass är redan klart.'):'',gor:()=>applyChoose(v)}}
+ idag:v=>{const T=x=>tx(TYP_LAB[x]||''),nu=plannedFor(new Date());return {t:(EN?"Today’s session":'Dagens pass'),f:T(nu),n:T(v),s:T(nu)===T(v),nej:seqInit().res===today()?(EN?"Today’s session is already done.":'Dagens pass är redan klart.'):'',gor:()=>applyChoose(v)}},
+ flytta:()=>{const nu=plannedFor(new Date()),v=day().plan==='v';return {t:(EN?"Today’s session":'Dagens pass'),f:tx(TYP_LAB[nu]||''),n:(EN?"Moved to tomorrow, rest today":'Flyttas till i morgon, vila i dag'),s:v,nej:v?'':seqInit().res===today()?(EN?"Today’s session is already done.":'Dagens pass är redan klart.'):nu==='s'||nu==='r'?'':(EN?"There’s no session to move today.":'I dag finns inget pass att flytta.'),gor:()=>{swap=null;dagMinns(today());setPlan(today(),'v')}}},
+ lattare:v=>{const h=!!day().low,nu=plannedFor(new Date()),vis=x=>x?(EN?"Easier: fewer sets and lighter weights":'Lättare: färre set och lägre vikt'):(EN?"As usual":'Som vanligt');return {t:(EN?"Today’s session":'Dagens pass'),f:vis(h),n:vis(v==='ja'),s:h===(v==='ja'),nej:seqInit().res===today()?(EN?"Today’s session is already done.":'Dagens pass är redan klart.'):nu==='s'||nu==='r'?'':(EN?"There’s no session to make easier today.":'I dag finns inget pass att göra lättare.'),gor:()=>{day().low=v==='ja';markDirty('days',monthOf(today()))}}},
+ /* Utöver schemat. extra delas upp i en rad per övning (ptTolka), så att man kan välja bort en av dem. */
+ extra:v=>{const [m,n]=v.split(':'),L=extraVal(m,+n||2),h=extraNu().filter(e=>{const d=EXDB.find(x=>x.n===e.n);return d&&(MUSCLE_GROUP[d.m]===m||FINE_SV[FINE_OF_M[d.m]]===m)});return {t:(EN?"Extra today":'Extra i dag'),f:h.map(e=>exNamn(e.n)).join(', ')||(EN?"Nothing extra":'Inget extra'),n:L.map(exNamn).join(', '),s:h.length>=(+n||2),nej:L.length?'':`${EN?`I couldn’t find an extra exercise for ${tx(m).toLowerCase()} that suits you.`:`Jag hittade ingen extra övning för ${tx(m).toLowerCase()} som passar dig.`}`,gor:()=>extraSatt([...extraNu(),...L.map(extraDos)])}},
+ ovning_idag:v=>{const h=extraNu().some(e=>normName(e.n)===normName(v));return {t:exNamn(v),f:(EN?"Not included today":'Inte med i dag'),n:`${EN?`Extra today, ${extraTxt(extraDos(v))}`:`Extra i dag, ${extraTxt(extraDos(v))}`}`,s:h,gor:()=>extraSatt([...extraNu(),extraDos(v)])}},
+ extra_pass:v=>{const nu=extraPass(),vis=x=>({s:(EN?"Extra strength session":'Extra styrkepass'),r:(EN?"Extra run":'Extra löppass'),m:(EN?"Extra mobility":'Extra rörlighet')})[x]||(EN?"No extra session":'Inget extra pass');return {t:(EN?"Extra session today":'Extra pass i dag'),f:vis(nu),n:vis(v),s:nu===v,not:(EN?"Start it from Today. Your schedule stays the same.":'Startas på Idag. Schemat ändras inte.'),gor:()=>{day().extrap={typ:v,at:Date.now()};markDirty('days',monthOf(today()))}}}
 };
 const PT_ORD=Object.keys(PT_A);
 const ptRad=(id,v)=>{try{return PT_A[id]?PT_A[id](String(v)):null}catch(e){return null}};
@@ -8847,6 +8881,7 @@ const ptDel=k=>jagTill(k);
 const ptSida=t=>()=>{closeSheet();go(t)};
 const PT_GUIDE={
  idag:[(EN?"Today":'Idag'),(EN?"The Today page shows today’s session. “Start the session” starts it and “Show exercises” shows it without starting. With “Edit” you can change session, move it to tomorrow or rest, and under “More options” you can choose a lighter session or train extra, among other things. If you have changed today’s session, the card says what it was changed from, and “Change back” restores the week as it was. “Log other training” is for anything outside the schedule, such as a walk, cycling, swimming or padel, and it does not change the schedule. This is also where you enter today’s steps, if everyday movement is on.":'Sidan Idag visar dagens pass. ”Starta passet” startar det och ”Visa övningar” visar det utan att starta. Med ”Ändra” byter man pass, flyttar passet till i morgon eller vilar, och under ”Fler val” kan man bland annat välja ett lättare pass eller träna extra. Har man bytt dagens pass står det på kortet vad det byttes från, och ”Byt tillbaka” ger samma vecka som före bytet. ”Logga annan träning” är för sådant utanför schemat, till exempel promenad, cykel, simning eller padel, och ändrar inte schemat. Här fyller man också i dagens steg om vardagsrörelsen är på.'),ptSida('idag')],
+ extra:[(EN?"Today":'Idag'),(EN?"Extra training today: tell the PT, for example two more ab exercises today or an extra run. The PT makes a suggestion, and once you accept it “Extra today” shows on the Today page. Tap “Log the exercises” there when you’ve done them, or “Remove”. Your schedule and today’s session stay the same. The PT can also make today’s session easier or move it to tomorrow.":'Extra träning i dag: säg till PT:n, till exempel att du vill ha två magövningar till i dag eller ett extra löppass. PT:n lägger fram ett förslag, och när man har godkänt det visas ”Extra i dag” på sidan Idag. Där trycker man på ”Logga övningarna” när de är gjorda, eller på ”Ta bort”. Schemat och dagens pass ändras inte. PT:n kan också göra dagens pass lättare eller flytta det till i morgon.'),ptSida('idag')],
  glomt:[(EN?"Today":'Idag'),(EN?"Forgot to log: tap the day in the row of weekdays at the top of Today. There you can fill in steps, everyday movement and sessions afterwards with “Add a session”. You can also write to the PT what you did and on which day, and it fills in a suggestion for you to check.":'Glömt att logga: tryck på dagen i raden med veckodagar överst på Idag. Där fyller man i steg, vardagsrörelse och pass i efterhand med ”Lägg till ett pass”. Man kan också skriva till PT:n vad man gjorde och vilken dag, så fyller den i ett förslag att granska.'),ptSida('idag')],
  styrkepass:[(EN?"Today":'Idag'),(EN?"During a strength session you write weight and reps for each set and tap ✓. The rest timer then starts. Tap the rest time by the exercise to change it. Under “Change the exercise” you find “Swap just for today”, “Avoid from now on”, “More of this one” and “Less of this one”. Below the sets there is “+ Add a set”, which gives the exercise one more set in that session. Exercises held still, like Plank and Hollow hold, are measured in seconds. “+ Add exercise” adds an exercise and “+ Note” saves a note that is shown next time. If the weight is your heaviest so far, “New record” shows as soon as you tap ✓. With dumbbells you write the weight per dumbbell. “Pause” closes the session and it stays on Today. “Finish and save” saves it, “Cancel session” discards it.":'Under ett styrkepass skriver man vikt och reps för varje set och trycker på ✓. Då startar vilotimern. Tryck på vilotiden vid övningen för att ändra den. Under ”Ändra övningen” finns ”Byt bara idag”, ”Undvik framöver”, ”Mer av den här” och ”Mindre av den här”. Under seten finns ”+ Lägg till set”, som ger övningen ett set till i det passet. Övningar som hålls stilla, som Planka och Hollow hold, mäts i sekunder. ”+ Lägg till övning” lägger till en övning och ”+ Anteckning” sparar en anteckning som visas nästa gång. Är vikten den tyngsta hittills visas ”Nytt rekord” direkt när man trycker på ✓. Med hantlar skrivs vikten per hantel. ”Pausa” stänger passet, och det ligger kvar på Idag. ”Avsluta och spara” sparar det, ”Avbryt pass” kastar det.'),ptSida('idag')],
  loppass:[(EN?"Today":'Idag'),(EN?"A run is done with a timer. It shows the speed for each part and tells you when it is time to change. You raise and lower the speed with plus and minus, and “Skip to next” moves on to the next part. Afterwards you say how hard it was, and later speeds are adjusted. If you ran without the timer, choose “Edit”, “More options” and “Log without the timer”. Under “Edit” you can also make today’s run shorter, easier or longer. Treadmill or outdoors is chosen on the run on Today and only applies to that day.":'Ett löppass körs med timer. Den visar farten för varje del och säger till när det är dags att byta. Farten höjs och sänks med plus och minus, och ”Hoppa till nästa” går vidare till nästa del. Efteråt anger man hur jobbigt det var, och då anpassas kommande farter. Har man sprungit utan timern väljer man ”Ändra”, ”Fler val” och ”Logga utan timer”. Under ”Ändra” kan man också göra dagens löppass kortare, lugnare eller längre. Band eller ute väljs på löppasset på Idag och gäller bara den dagen.'),ptSida('idag')],
@@ -8905,11 +8940,14 @@ const PT_GJORT=[/(^|[^a-zåäö])jag(?!\s+(kan|ser|hittar|vet|föreslår)([^a-z�
   /\bI(['’](m|ll|ve)|\s+(am|will|have|just|chang|add|updat|remov|switch|mov|set))/,/\b(is|are|has been|have been)\s+(now\s+)?(changed|updated|added|removed|switched)\b/i];
 const ptUtanGjort=(t,L=PT_GJORT)=>t.replace(/([.!?])\s+/g,'$1\n').split('\n').filter(m=>!L.some(x=>x.test(m))).join(' ').trim();
 function ptTolka(r,text){const A=(Array.isArray(r.andringar)?r.andringar:[]).filter(a=>a&&PT_A[a.id]&&typeof a.varde==='string'),har=id=>A.some(a=>a.id===id),N=aiNums(text),nej=[],R=[];let redan=false;
+  for(let i=A.length-1;i>=0;i--)if(A[i].id==='extra'){const [m,n]=A[i].varde.split(':'),L=extraVal(m,Math.min(4,+n||2),A.filter(a=>a.id==='ovning_idag').map(a=>a.varde));if(!L.length){const x=ptRad('extra',A[i].varde);if(x&&x.nej)nej.push(x.nej)}A.splice(i,1,...L.map(n=>({id:'ovning_idag',varde:n})))}
+  if(har('flytta')||har('idag'))for(let i=A.length-1;i>=0;i--)if(A[i].id==='lattare'&&har('flytta')||A[i].id==='flytta'&&har('idag'))A.splice(i,1);
   A.sort((a,b)=>PT_ORD.indexOf(a.id)-PT_ORD.indexOf(b.id)).forEach(a=>{const v=a.varde;
     if(har('vecka')&&(a.id==='styrka'||a.id==='lopning'))return;if(har('program')&&a.id==='upplagg')return;
     if(/^tid/.test(a.id)&&(r.logg||!aiHasNum(N,parseInt(v,10))))return;/* tiden från ett gjort pass är inte ens bästa tid */
-    const x=ptRad(a.id,v);if(x&&x.t&&x.s)redan=true;if(!x||!x.t||x.s||R.some(y=>y.id===a.id&&(y.v===v||!/_(pa|av|bort|med|ok)$/.test(a.id))))return;if(x.nej){nej.push(x.nej);return}
+    const x=ptRad(a.id,v);if(x&&x.t&&x.s)redan=true;if(!x||!x.t||x.s||R.some(y=>y.id===a.id&&(y.v===v||!/_(pa|av|bort|med|ok|idag)$/.test(a.id))))return;if(x.nej){nej.push(x.nej);return}
     R.push({id:a.id,v,t:x.t,f:x.f,n:x.n,not:x.not||'',mat:!!x.mat,pa:true})});
+  const xs=R.filter(x=>x.id==='ovning_idag');if(xs.length)xs[xs.length-1].not=(EN?"Shows on Today, where you log it when it’s done. Your schedule stays the same.":'Visas på Idag, där du loggar när det är gjort. Schemat ändras inte.');
   const ny=(id,k)=>{const x=R.find(y=>y.id===id);return x?+x.v:+S.settings[k]||0};
   if(R.some(x=>x.id==='styrka'||x.id==='lopning')&&ny(/*nyckel*/'styrka','strength')+ny('lopning','cardio')>7){nej.push((EN?"The schedule can have up to seven sessions a week.":'Schemat kan ha högst sju pass i veckan.'));[/*nyckel*/'styrka','lopning'].forEach(id=>{const i=R.findIndex(x=>x.id===id);if(i>=0)R.splice(i,1)})}
   if(R.some(x=>x.id==='mal'))for(let i=R.length-1;i>=0;i--)if(R[i].id==='mal_pa'||R[i].id==='mal_av')R.splice(i,1);
@@ -8972,10 +9010,17 @@ async function ptVidare(k,direkt){if(!ptV||aiBusy)return;const v=ptV.extra[k];if
 function ptKlar(k){if(!ptV||ptV.extra[k]==null)return;delete ptV.extra[k];if(ptTom()){ptV=null;aiTxtSet('pt','')}}
 const PT_FLYKTIG=['genCur','genOrig','genPeek','genAhead','genSeen','genAiTry','genRej','seq','seqLog','seqUndo','chooseUndo','dagFore','aiRad','aiOffer','ptHist'];
 const ptKopia=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
-function ptGor(){if(!ptV)return;const V=ptV.rader.filter(x=>x.pa);if(!V.length)return;const at=Date.now(),fore=ptKopia(S.settings),kf=ptKopia(kostNu()),pos=seqInit().pos,L=[],M=[];let miss=0;
+/* Det PT:n kan ändra på själva dagen. Sparas i historiken för sig, så att Ångra lägger tillbaka det. */
+const PT_DAGF=['plan','low','extra','extrap'];
+function ptAngraDag(h){const {k,f,e}=h.d,d=day(k);let kvar=0;Object.keys(f).forEach(x=>{
+    if(x==='extra'){const n=L=>(L||[]).map(y=>y.n),ny=n(e.extra).filter(y=>!n(f.extra).includes(y)),nu=extraNu(k);if(ny.some(y=>!n(nu).includes(y)))kvar++;return extraSatt(nu.filter(y=>!ny.includes(y.n)),k)}
+    if(!jeq(ptKopia(d[x]),e[x])){kvar++;return}if(x==='plan')return setPlan(k,f.plan);if(f[x]===null)delete d[x];else d[x]=f[x]});
+  swap=null;sugCache=null;markDirty('days',monthOf(k));return kvar}
+function ptGor(){if(!ptV)return;const V=ptV.rader.filter(x=>x.pa);if(!V.length)return;const at=Date.now(),fore=ptKopia(S.settings),kf=ptKopia(kostNu()),pos=seqInit().pos,dk=today(),df=ptKopia(S.days[dk]||{}),L=[],M=[];let miss=0;
   V.forEach(x=>{const y=ptRad(x.id,x.v);if(!y||y.s||y.nej)return;if(y.gor()===false){miss=1;return}(y.mat?M:L).push([x.id,x.v])});
   const nu=S.settings,f={},e={};new Set([...Object.keys(fore),...Object.keys(nu)]).forEach(k=>{if(PT_FLYKTIG.includes(k)||jeq(ptKopia(fore[k]),ptKopia(nu[k])))return;f[k]=ptKopia(fore[k]);e[k]=ptKopia(nu[k])});
-  if(L.length){nu.ptHist=[...ptHistL(),{at,r:L,f,e,...(nu.seq.pos!==pos?{q:[pos,nu.seq.pos]}:{}),...(L.some(x=>x[0]==='idag')?{idag:today()}:{})}].slice(-5)}
+  const de=S.days[dk]||{},D=PT_DAGF.filter(f=>!(f==='plan'&&L.some(x=>x[0]==='idag'))&&!jeq(ptKopia(df[f]),ptKopia(de[f]))),bild=o=>Object.fromEntries(D.map(f=>[f,ptKopia(o[f])]));
+  if(L.length){nu.ptHist=[...ptHistL(),{at,r:L,f,e,...(nu.seq.pos!==pos?{q:[pos,nu.seq.pos]}:{}),...(L.some(x=>x[0]==='idag')?{idag:today()}:{}),...(D.length?{d:{k:dk,f:bild(df),e:bild(de)}}:{})}].slice(-5)}
   if(M.length)kostSatt(k=>{k.pt=[...(Array.isArray(k.pt)?k.pt:[]),{at,r:M,f:{ater:kf.ater,undvik:kf.undvik},e:{ater:k.ater,undvik:k.undvik.slice()}}].slice(-5)},true);
   sugCache=null;sugIdx=0;markDirty('settings');const n=L.length+M.length;track('ai_forslag',n<ptV.rader.length?'andrat':'oforandrat','pt');
   const lid=ptV.lar;if(lid&&n){larSv=null;larSpar({svar:today(),nej:{...larSt().nej,[lid]:today()}})}
@@ -8987,6 +9032,7 @@ function ptSenast(){const K=Array.isArray(kostNu().pt)?kostNu().pt:[],T=[...new 
 /* Ångra: bara det som fortfarande är som PT:n satte det läggs tillbaka. */
 function ptAngra(at){const st=S.settings,h=ptHistL().find(x=>x.at===at),K=kostNu(),m=(Array.isArray(K.pt)?K.pt:[]).find(x=>x.at===at);let kvar=0;if(!h&&!m)return;
   if(h){if(h.idag===today()&&chooseToday_())undoChoose();
+    if(h.d)kvar+=ptAngraDag(h);
     Object.keys(h.f||{}).forEach(k=>{if(!jeq(ptKopia(st[k]),h.e[k])){kvar++;return}if(h.f[k]===null)delete st[k];else st[k]=ptKopia(h.f[k])});
     if(h.q&&seqInit().pos===h.q[1])seqChange((EN?"Undid a change from the PT":'Ångrade ändring från PT:n'),q=>{q.pos=h.q[0]});
     st.genCur=null;st.ptHist=ptHistL().filter(x=>x.at!==at);markDirty('settings')}
@@ -8994,7 +9040,8 @@ function ptAngra(at){const st=S.settings,h=ptHistL().find(x=>x.at===at),K=kostNu
   sugCache=null;toast(kvar?(EN?"Undone. Anything you’ve changed yourself since then is kept.":'Ångrat. Det du har ändrat själv sedan dess är kvar.'):(EN?"Undone":'Ångrat'));render()}
 /* Exemplen på PT-sidan: tre syns, resten ligger per område bakom en knapp. Ta bara med sådant PT:n klarar. */
 const PT_EX=[(EN?"How am I doing?":'Hur går det för mig?'),(EN?"I can only train on Tuesday and Thursday":'Jag kan bara träna tisdag och torsdag'),(EN?"Build a 40-minute leg session":'Bygg ett benpass på 40 minuter')];
-const PT_EXF=[[(EN?"Schedule":'Schemat'),[(EN?"I only have 30 minutes per session":'Jag har bara 30 minuter per pass'),(EN?"Switch to Volume":'Byt till Volym'),(EN?"I want to run today instead":'Jag vill springa i dag i stället'),(EN?"I’m ill and need a few quiet days":'Jag är sjuk och behöver några lugna dagar')]],
+const PT_EXF=[[(EN?"Today":'I dag'),[(EN?"Add two ab exercises today":'Lägg till två magövningar i dag'),(EN?"Make today’s session easier":'Gör dagens pass lättare'),(EN?"I want to do an extra run today":'Jag vill köra ett extra löppass i dag')]],
+ [(EN?"Schedule":'Schemat'),[(EN?"I only have 30 minutes per session":'Jag har bara 30 minuter per pass'),(EN?"Switch to Volume":'Byt till Volym'),(EN?"I want to run today instead":'Jag vill springa i dag i stället'),(EN?"Move today’s session to tomorrow":'Flytta dagens pass till i morgon'),(EN?"I’m ill and need a few quiet days":'Jag är sjuk och behöver några lugna dagar')]],
  [(EN?"Log":'Logga'),[(EN?"I ran 5 km yesterday in 28 minutes":'Jag sprang 5 km i går på 28 minuter'),(EN?"I went for a 45 minute walk today":'Jag tog en promenad på 45 minuter i dag')]],
  [(EN?"Sessions":'Passen'),[(EN?"I train at home with dumbbells now":'Jag tränar hemma med hantlar nu'),(EN?"I don’t want to do lunges":'Jag vill slippa utfall'),(EN?"My knee is giving me trouble":'Mitt knä krånglar')]],
  [(EN?"Goals":'Mål'),[(EN?"My goal is to run 10 km in May":'Mitt mål är att klara 10 km i maj'),(EN?"I want more mobile hips":'Jag vill bli rörligare i höfterna'),(EN?"I want to keep my strength and run more":'Jag vill behålla styrkan och springa mer')]],
@@ -9004,7 +9051,7 @@ const PT_EXF=[[(EN?"Schedule":'Schemat'),[(EN?"I only have 30 minutes per sessio
 let ptExOpen=false;
 function ptExHTML(){const rad=x=>`<button class="ptex" type="button" data-ptex><span>${tesc(x)}</span><span aria-hidden="true">↑</span></button>`;
   return `<section class="card ptexk"><h3>${EN?`Try asking`:`Prova att fråga`}</h3>${PT_EX.map(rad).join('')}
-   <details data-ptexmer ${ptExOpen?'open':''}><summary class="btn ghost sm"><span class="mer">${EN?`Show more suggestions`:`Visa fler förslag`}</span><span class="farre">${EN?`Show fewer`:`Visa färre`}</span></summary>${PT_EXF.map(([t,L])=>`<h4>${tesc(t)}</h4>${(t===PT_EXF[6][0]&&halsaPa()?[...L,(EN?"I want to add a check-up":'Jag vill lägga in en undersökning')]:L).map(rad).join('')}`).join('')}</details></section>`}
+   <details data-ptexmer ${ptExOpen?'open':''}><summary class="btn ghost sm"><span class="mer">${EN?`Show more suggestions`:`Visa fler förslag`}</span><span class="farre">${EN?`Show fewer`:`Visa färre`}</span></summary>${PT_EXF.map(([t,L])=>`<h4>${tesc(t)}</h4>${(t===PT_EXF[7][0]&&halsaPa()?[...L,(EN?"I want to add a check-up":'Jag vill lägga in en undersökning')]:L).map(rad).join('')}`).join('')}</details></section>`}
 const PT_KNAPP={logg:[(EN?"The session you’ve done":'Passet du har gjort'),(EN?"Review and save":'Granska och spara'),(EN?"Reading the session…":'Läser passet…')],pass:[(EN?"The session you’d like":'Passet du vill ha'),(EN?"Build the session":'Bygg passet'),(EN?"Building…":'Bygger…')],mal:[(EN?"Your goal":'Ditt mål'),(EN?"Review and save":'Granska och spara'),(EN?"Reading…":'Tolkar…')],undersokning:[(EN?"Your check-up":'Din undersökning'),(EN?"Continue in My health":'Fortsätt i Min hälsa'),''],feedback:[(EN?"This sounds like something about the app":'Det här låter som något om appen'),(EN?"Send to the person who runs the app":'Skicka till den som sköter appen'),'']};
 /* AI-symbolen, samma stjärna som på knappen i menyn. */
 const AI_STJ='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="flex:none"><path d="M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4zM19.500 1l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';

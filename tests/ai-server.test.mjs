@@ -179,6 +179,7 @@ ok(!PT.svar({ andringar: [] }, ptU).ok && Object.keys(PT_ANDR).every(k => PT.sys
   ok(PT.underlag(g, PT.maxTecken).ok && !PT.underlag({ ...ptU, guide: ['utan nyckel'] }, PT.maxTecken).ok && !PT.underlag({ ...ptU, guide: Array(61).fill('a: b') }, PT.maxTecken).ok, 'pt: guiden tas emot, fel form nekas');
   ok(h({ hjalp: 'Välj 3, 7 eller 14 dagar.', visa: 'idag' }).hjalp && h({ visa: 'idag' }).visa === 'idag' && h({ visa: 'annat' }).visa === null && h({ hjalp: 'Välj 21 dagar.' }).hjalp === '' && h({ hjalp: 'Fråga din läkare.' }).hjalp === '' && h({ hjalp: 'Tryck.' }, ptU).hjalp === '', 'pt: svar om appen bygger bara på guiden');
   ok(h({ svar: 'Du har tränat 14 pass.' }).svar === '' && h({ undersokning: 'LDL 3,4' }).undersokning === 'LDL 3,4', 'pt: siffror ur guiden räknas inte som träningsdata') }
+ok(PT.svar(ptS({ andringar: [['extra', 'Bål:2'], ['extra', 'Blandat:1'], ['extra', 'Mage:2'], ['extra', 'Bål:9'], ['ovning_idag', 'Knäböj'], ['ovning_idag', 'Påhittad'], ['flytta', 'ja'], ['extra_pass', 'r']].map(([id, varde]) => ({ id, varde })) }), ptU).v.andringar.length === 5, 'pt: extra träning i dag ur en fast lista');
 ok(PT.system.includes('Du kan aldrig ändra något själv'), 'pt: modellen får veta att den bara föreslår');
 
 // språk: engelska läggs till sist i instruktionen, svenska är oförändrat

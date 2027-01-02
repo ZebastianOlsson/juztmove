@@ -75,14 +75,14 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
 
   /* 3. Varje ändring i listan går att visa och utföra */
   { const { PT_ANDR } = await import('../supabase/functions/ai/uppgifter.ts');
-    const V = { vecka: 'srmsmrm', styrka: '2', lopning: '3', langd: '20', niva: '3', utrustning: 'hantlar', mal: 'muskler,kondition', program: 'grund', upplagg: 'fast', vila: 'kort', lopmal: 'langre', lopniva: '5k', lopplats: 'ute', tid5k: '27', tid10k: '55', comeback: 'pa', besvar_pa: 'knä', besvar_av: 'axel', muskel_bort: 'Vader', muskel_med: 'Bål', ovning_bort: 'Bänkpress', ovning_med: 'Benpress', rorlighet: 'lang', backenbotten: 'pa', vardag: 'av', steg: '6000', pauser: '9', idag: 'r', lugn: '7:sjuk', lugn_slut: 'ja', kost: 'vegan', mat_bort: 'agg', mat_ok: 'laktos', vana_pa: 'salt', vana_av: 'gront', tema: 'dark', ljud: 'pa' };
+    const V = { vecka: 'srmsmrm', styrka: '2', lopning: '3', langd: '20', niva: '3', utrustning: 'hantlar', mal: 'muskler,kondition', program: 'grund', upplagg: 'fast', vila: 'kort', lopmal: 'langre', lopniva: '5k', lopplats: 'ute', tid5k: '27', tid10k: '55', comeback: 'pa', besvar_pa: 'knä', besvar_av: 'axel', muskel_bort: 'Vader', muskel_med: 'Bål', ovning_bort: 'Bänkpress', ovning_med: 'Benpress', rorlighet: 'lang', backenbotten: 'pa', vardag: 'av', steg: '6000', pauser: '9', idag: 'r', flytta: 'ja', lattare: 'ja', extra: 'Bål:2', ovning_idag: 'Planka', extra_pass: 'r', lugn: '7:sjuk', lugn_slut: 'ja', kost: 'vegan', mat_bort: 'agg', mat_ok: 'laktos', vana_pa: 'salt', vana_av: 'gront', tema: 'dark', ljud: 'pa' };
     const S0 = { ...PA, issues: ['axel'], avoidGroups: ['Bål'], avoid: ['Benpress'], vanor: [{ id: 'gront', fran: '2026-12-01' }] };
     for (const lang of ['sv', 'en']) { const { ctx, page: p, errs } = await open({ settings: { ...S0, lang }, kost: { v: 1, ater: 'allt', undvik: ['laktos'], tal: [], ts: 5 }, locale: lang === 'en' ? 'en-GB' : 'sv-SE' });
       if (lang === 'en') { await p.evaluate(() => { localStorage.setItem('rs-lang', 'en'); location.reload() }); await p.waitForTimeout(800) }
       ok(await p.evaluate(K => K.slice().sort().join() === Object.keys(PT_A).sort().join(), Object.keys(PT_ANDR)), `${lang}: appen och servern har samma lista`);
       const fel = await p.evaluate(async V => { const F = [], bas = JSON.stringify(S.settings), kb = JSON.stringify(kostNu()), d0 = JSON.stringify(S.days), sista = {};
         for (const [id, v] of Object.entries(V)) { S.settings = JSON.parse(bas); KOST = JSON.parse(kb); S.days = JSON.parse(d0); swap = null;
-          if (id === 'idag') { const q = seqInit(); q.res = null; S.settings.weekPlan = [...'smsmsmr']; setPlan(today(), 's') } if (id === 'lugn_slut') S.settings.pause = { from: today(), until: today(), reason: 'resa' };
+          if (['idag', 'flytta', 'lattare'].includes(id)) { const q = seqInit(); q.res = null; S.settings.weekPlan = [...'smsmsmr']; setPlan(today(), 's') } if (id === 'lugn_slut') S.settings.pause = { from: today(), until: today(), reason: 'resa' };
           const x = ptRad(id, v); if (!x || !x.t || !x.f && x.f !== '' || !x.n || x.s || x.nej) { F.push(id + ' visas inte ' + JSON.stringify(x)); continue }
           sista[id] = [x.t, x.f, x.n].join(' | '); ptV = { text: 'x', rader: [{ id, v, pa: true }], nej: [], extra: {} }; ptGor(); const y = ptRad(id, v); if (!y.s && id !== 'lugn') F.push(id + ' blev inte gjord ' + JSON.stringify(y)); if (id === 'lugn' && !pauseNow()) F.push('lugn');
           const at = ptSenast()[0]; if (!at) F.push(id + ' saknas i senast'); else ptAngra(at.at); const z = ptRad(id, v); if (z.s) F.push(id + ' ångrades inte') }
@@ -91,6 +91,22 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
       if (lang === 'en') ok(!/[åäö]/i.test(JSON.stringify(Object.values(fel.sista))), 'en: ändringarna visas på engelska ' + Object.values(fel.sista).filter(x => /[åäö]/i.test(x)).join(' ; '));
       if (process.env.VISA) console.log(fel.sista);
       slut(errs, 'listan ' + lang); await ctx.close() } }
+
+  /* 3b. Extra övningar i dag: från frågan till loggat pass */
+  for (const lang of ['sv', 'en']) { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, lang }, locale: lang === 'en' ? 'en-GB' : 'sv-SE' }), en = lang === 'en';
+    if (en) { await p.evaluate(() => { localStorage.setItem('rs-lang', 'en'); location.reload() }); await p.waitForTimeout(800) }
+    net.pt = { andringar: [{ id: 'extra', varde: 'Bål:2' }] }; await fraga(p, 'Kan du lägga till två magövningar som +logga annan träning på sidan idag?');
+    const L = await p.evaluate(() => ptV.rader.map(x => [x.id, x.v])); ok(L.length === 2 && L.every(([id, n]) => id === 'ovning_idag') && await p.evaluate(L => L.every(([, n]) => EXDB.find(e => e.n === n).m === 'core' && !dagensOvn().has(n)), L), `${lang}: två magövningar föreslås, inga som redan är med i dag ${L.join(' ; ')}`);
+    ok(await p.evaluate(() => !(S.days[today()] || {}).extra), `${lang}: inget sparas före Ja, ändra`); await shot(p, 'extra-forslag-' + lang);
+    if (en) ok(!/[åäö]/i.test((await vy(p)).replace(/[“”].*?[“”]/s, '').replace('Kan du lägga till två magövningar som +logga annan träning på sidan idag?', '')), 'en: förslaget på engelska');
+    const sch = await p.evaluate(() => ptVecka()); await p.click('[data-ptgor]'); await p.waitForTimeout(100); await p.evaluate(() => { go('idag') }); await p.waitForTimeout(100);
+    ok(await p.locator('[data-extrakort] [data-ex]').count() === 2 && sch === await p.evaluate(() => ptVecka()), `${lang}: övningarna visas på Idag och schemat är detsamma`); await p.locator('[data-extrakort]').scrollIntoViewIfNeeded(); await shot(p, 'extra-idag-' + lang);
+    await p.click('[data-extralog]'); await p.waitForTimeout(150); ok(await p.locator('.othex').count() === 2, `${lang}: loggen är ifylld`); await shot(p, 'extra-logg-' + lang);
+    await p.click('[data-othsave]'); await p.waitForTimeout(150); ok(await p.evaluate(() => { const l = S.log[S.log.length - 1]; return l.activity === 'styrka' && l.ex.length === 2 && !extraNu().length && seqInit().res !== today() }) && !await p.$('[data-extrakort]'), `${lang}: loggat, rutan är borta och dagens pass är kvar`);
+    net.pt = { andringar: [{ id: 'extra', varde: 'Nacke:2' }] }; await p.evaluate(() => { closeSheet(); go('pt') }); await fraga(p, 'nacke'); ok(/hittade ingen extra|couldn’t find an extra/.test(await vy(p)), `${lang}: finns ingen övning sägs det`);
+    net.pt = { andringar: [{ id: 'ovning_idag', varde: 'Crunch' }, { id: 'extra_pass', varde: 'r' }] }; await fraga(p, 'crunch och löpning'); await p.click('[data-ptgor]'); await p.waitForTimeout(80); await p.evaluate(() => go('idag')); ok(await p.locator('[data-extrakort] [data-extra="r"]').count() === 1, `${lang}: extra löppass går att starta på Idag`); await shot(p, 'extra-pass-' + lang);
+    await p.click('[data-extrabort="ovn"]'); await p.click('#toast button'); ok(await p.evaluate(() => extraNu().length) === 1, `${lang}: borttaget går att ångra`);
+    slut(errs, 'extra ' + lang); await ctx.close() }
 
   /* 4. Gränser: för många pass, för många vanor, program, flera saker i samma text, feedback */
   { const { ctx, page: p, net, errs } = await open({ settings: { ...PA, vanor: [{ id: 'gront', fran: '2026-12-01' }, { id: 'salt', fran: '2026-12-01' }] } });
