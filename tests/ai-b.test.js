@@ -87,7 +87,7 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     ok(await page.inputValue('#malMening') === 'starkare rygg och bättre hållning', 'en siffra som inte står i texten visas aldrig – meningen blir dina egna ord');
     await page.click('.sticky [data-close]'); await page.waitForTimeout(150);
     ok(await page.evaluate(() => !S.settings.mal && evLoad('rs-ev').some(e => e.h === 'ai_forslag' && e.f1 === 'forkastat' && e.f2 === 'mal')), 'Avbryt: inget sparas, händelse förkastat');
-    ok(await page.inputValue('#ptTxt') === 'starkare rygg och bättre hållning', 'texten finns kvar efter Avbryt');
+    ok(/starkare rygg och bättre hållning/.test(await page.textContent('[data-ptu]')) && await page.$('[data-ptvidare="mal"]'), 'texten och knappen finns kvar efter Avbryt');
     allErrs.push(...errs); await ctx.close();
   }
 
@@ -389,7 +389,7 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
     for (const scheme of ['light', 'dark']) {
       const { ctx, page, net, errs } = await open({ scheme, settings: { ...AI_ON, mode: 'program', lastProg: 'dp-a' }, lib: LIB, log: OLD_LOG, ai: (upp) => upp === 'tolka_program' ? SVAR : null });
       const png = Buffer.from((await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1200; const g = c.getContext('2d'); g.fillStyle = '#eee'; g.fillRect(0, 0, 2400, 1200); g.fillStyle = '#111'; g.font = '80px sans-serif'; g.fillText('Bench press 4x8', 100, 200); return c.toDataURL('image/png') })).split(',')[1], 'base64');
-      const upload = async () => { await page.evaluate(() => { closeSheet(); S.settings.pt = { on: true, consentAt: 1 }; ptV = null; go('pt') }); await page.setInputFiles('[data-aiimg]', { name: 'program.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(900) };
+      const upload = async () => { await page.evaluate(() => { closeSheet(); S.settings.pt = { on: true, consentAt: 1, v: 2 }; ptM = []; ptV = null; go('pt') }); await page.setInputFiles('[data-aiimg]', { name: 'program.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(900) };
       const s0 = await page.evaluate(() => JSON.stringify({ lp: S.settings.lastProg, m: S.settings.mode, seq: DP_SEQ.map(w => w.i) }));
       await page.waitForTimeout(300); net.bg.length = 0; net.aiCalls.length = 0; net.userCalls.length = 0;
       await upload();
@@ -438,7 +438,7 @@ const RESET = () => { const st = S.settings; st.genAiTry = null; st.genCur = nul
       for (const [name, resp, re] of [['oläsbar bild', { body: { resultat: { lasbart: false, pass: [] } } }, /gick inte att läsa något träningspass/], ['kvot slut', { status: 429, body: { fel: 'kvot_slut', kvot: { anvant: 40, max: 40 } } }, /slut – nya finns på måndag/],
         ['serverfel', { status: 502, body: { fel: 'serverfel' } }, /fungerade inte just nu/], ['inget nät', { abort: true }, /Ingen anslutning/]]) {
         net.ai = (upp) => upp === 'tolka_program' ? resp : null;
-        await page.evaluate(() => { closeSheet(); S.settings.pt = { on: true, consentAt: 1 }; go('pt') });
+        await page.evaluate(() => { closeSheet(); S.settings.pt = { on: true, consentAt: 1, v: 2 }; go('pt') });
         await page.setInputFiles('[data-aiimg]', { name: 'x.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(600);
         ok(re.test(await page.evaluate(() => [...document.querySelectorAll('.aimsg:not([hidden])')].map(x => x.textContent).join(' '))) && !(await page.evaluate(() => $('#sheet').classList.contains('open'))) && net.libWrites.length === 0, `bild, ${name}: lugn rad, inget sparas`);
       }

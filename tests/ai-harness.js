@@ -12,13 +12,24 @@ function serve() {
   });
   return new Promise(r => srv.listen(0, () => r(srv)));
 }
-/* Svar på uppgiften pt: net.ptTyp ('logg', 'pass' eller 'mal') skickar hela texten vidare till den tolkningen, net.pt lägger till fält. */
-const PT_SVAR = (net, U) => { const t = net.ptTyp, x = { andringar: [], logg: null, pass: null, mal: null, feedback: false, kan_inte: [] };
-  if (t === 'logg') x.logg = { text: U.text, datum: net.ptDatum || U.datum }; else if (t) x[t] = U.text; return { body: { resultat: net.pt ? { ...x, ...net.pt } : x } } };
+/* Uppgiften pt_agent. net.agent är en lista med steg (eller en funktion (meddelanden, steg) => steg): { text, verktyg: [[namn, input], ...] }.
+   net.ptTyp ('logg', 'pass' eller 'mal') och net.pt ({andringar, svar, hjalp, visa, ...}) är kortformer: ett steg med verktyg och sedan ett svar. */
+const PT_STEG = (net, t) => { const x = { andringar: [], kan_inte: [], ...(net.pt || {}) }, d = net.ptDatum || t.datum, V = [];
+  x.andringar.forEach(a => V.push(a.id === 'idag' ? ['andra_dag', { datum: t.datum, pass: { s: 'styrka', r: 'lopning', m: 'rorlighet' }[a.varde] }] : a.id === 'flytta' ? ['andra_dag', { datum: t.datum, pass: 'vila' }] : a.id === 'lattare' ? ['andra_dag', { datum: t.datum, lattare: true }] : ['andra_upplagg', { id: a.id, varde: a.varde }]));
+  const o = (vad, text, datum) => V.push(['oppna', { vad, text, ...(datum ? { datum } : {}) }]), typ = net.ptTyp;
+  if (typ === 'logg' || x.logg) o('logga_pass', (x.logg || {}).text || t.onskemal, (x.logg || {}).datum || d); if (typ === 'pass' || x.pass) o('bygg_pass', x.pass || t.onskemal); if (typ === 'mal' || x.mal) o('eget_mal', x.mal || t.onskemal);
+  if (x.undersokning) o('undersokning', x.undersokning); if (x.feedback) o('meddelande', t.onskemal); if (x.visa) V.push(['las_om_appen', { amnen: [x.visa], ord: t.onskemal }]);
+  const svar = [x.svar, x.hjalp, ...x.kan_inte].filter(Boolean).join(' '); return V.length ? [{ verktyg: V }, { text: svar }] : [{ text: svar }] };
+const PT_SVAR = (net, body) => { const M = body.underlag.messages, kv = body.underlag.kvitto, steg = kv ? +kv.slice(1) : 0; net.ptSteg.push(body);
+  if (!steg) { net.ptLage = JSON.parse(M[M.length - 1].content); net.ptCalls.push({ ...body, lage: net.ptLage }); net.ptPlan = typeof net.agent === 'function' ? null : net.agent || PT_STEG(net, net.ptLage) }
+  else net.ptRes.push(...M[M.length - 1].content);
+  const s = (net.ptPlan ? net.ptPlan[steg] : net.agent(M, steg)) || { text: '' }, V = s.verktyg || [];
+  const content = [...(s.text ? [{ type: 'text', text: s.text }] : []), ...V.map(([name, input], i) => ({ type: 'tool_use', id: `t${net.ptSteg.length}_${i}`, name, input }))];
+  return { body: { resultat: { content, kvitto: V.length ? 'k' + (steg + 1) : null, ogiltiga: [] } } } };
 /* net.ai: svar från serverfunktionen – objekt eller funktion (uppgift, underlag) => {status, body, raw, abort}. */
 function makeOpen(browser, url) {
   return async function open({ locale = 'sv-SE', scheme = 'light', login = true, settings = {}, log = [], lib = null, local = null, ai = null, halsa = null, kost = null, hash = '' } = {}) {
-    const net = { halsa, halsaWrites: [], kost, kostWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0, ptTyp: null, pt: null, ptCalls: [], texter: [], rest: [], fb: [], fbSvar: null, fbLista: [], utv: false, anv: null, anvBad: [] };
+    const net = { halsa, halsaWrites: [], kost, kostWrites: [], lib, libWrites: [], ai, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0, ptTyp: null, pt: null, agent: null, ptFel: null, ptCalls: [], ptSteg: [], ptRes: [], texter: [], rest: [], fb: [], fbSvar: null, fbLista: [], utv: false, anv: null, anvBad: [] };
     const ctx = await browser.newContext({ locale, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -32,7 +43,7 @@ function makeOpen(browser, url) {
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       if (/\/functions\/v1\/ai/.test(u)) {
         const body = JSON.parse(q.postData() || '{}');
-        if (body.uppgift === 'pt' && (net.ptTyp || net.pt)) { net.ptCalls.push(body); return r.fulfill({ headers: CORS, json: PT_SVAR(net, body.underlag).body }) }
+        if (body.uppgift === 'pt_agent' && (net.ptTyp || net.pt || net.agent)) { if (net.ptFel) return r.fulfill({ status: net.ptFel.status, headers: CORS, json: { fel: net.ptFel.fel } }); return r.fulfill({ headers: CORS, json: PT_SVAR(net, body).body }) }
         net.aiCalls.push({ body, auth: q.headers()['authorization'] || '' });
         { const c = net.aiCalls[net.aiCalls.length - 1], b = c.body || {}; if (b.uppgift === 'forklara' || (b.uppgift === 'bygg_pass' && b.underlag && !b.underlag.text)) net.bg.push(c); else net.userCalls.push(c) }
         const a = typeof net.ai === 'function' ? net.ai(body.uppgift, body.underlag) : net.ai;
@@ -68,6 +79,6 @@ function makeOpen(browser, url) {
   };
 }
 /* Öppnar PT-sidan (med samtycke), skriver texten och ber om förslag. */
-const ptOppna = () => { S.settings.pt = S.settings.pt || { on: true, consentAt: 1 }; ptV = null; closeSheet(); go('pt') };
+const ptOppna = () => { S.settings.pt = S.settings.pt && S.settings.pt.v ? S.settings.pt : { on: true, consentAt: 1, v: 2 }; ptM = []; ptV = null; closeSheet(); go('pt') };
 async function ptSkriv(page, text) { await page.evaluate(ptOppna); await page.fill('#ptTxt', text); await page.click('[data-ptfraga]') }
 module.exports = { ptOppna, ptSkriv, PT_SVAR, serve, makeOpen, USER, CORS, ROOT };

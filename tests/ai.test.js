@@ -28,7 +28,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
 
   /* Ny sida med mockad Supabase. net.ai styr serverfunktionens svar. */
   async function open({ scheme = 'light', login = true, settings = OLD_SETTINGS, log = [], local = null } = {}) {
-    const net = { ptTyp: 'logg', ptCalls: [], ai: null, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
+    const net = { ptTyp: 'logg', ptCalls: [], ptSteg: [], ptRes: [], ai: null, aiCalls: [], userCalls: [], bg: [], ev: [], writes: [], quota: 0 };
     const ctx = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme });
     await ctx.addInitScript(([sess, loc]) => {
       if (!sessionStorage.getItem('__init')) {
@@ -41,7 +41,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
       const q = r.request(), u = q.url(), m = q.method();
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       if (/\/functions\/v1\/ai/.test(u)) {
-        { const b = JSON.parse(q.postData() || '{}'); if (b.uppgift === 'pt') { net.ptCalls.push(b); return r.fulfill({ headers: CORS, json: PT_SVAR(net, b.underlag).body }) } }
+        { const b = JSON.parse(q.postData() || '{}'); if (b.uppgift === 'pt_agent') { return r.fulfill({ headers: CORS, json: PT_SVAR(net, b).body }) } }
         net.aiCalls.push({ body: JSON.parse(q.postData() || '{}'), auth: q.headers()['authorization'] || '' });
         { const c = net.aiCalls[net.aiCalls.length - 1], b = c.body || {}; if (b.uppgift === 'forklara' || (b.uppgift === 'bygg_pass' && b.underlag && !b.underlag.text)) net.bg.push(c); else net.userCalls.push(c) }
         const a = typeof net.ai === 'function' ? net.ai() : net.ai;
@@ -186,8 +186,8 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
     await page.click('.sticky [data-close]'); await page.waitForTimeout(200);
     ok(await page.evaluate(n => S.log.length === n, n0) && !(await sheetOpen(page)), 'Avbryt: inget sparas');
     ok(await page.evaluate(() => evLoad('rs-ev').some(e => e.h === 'ai_forslag' && e.f1 === 'forkastat' && e.f2 === 'lopning')), 'händelse: AI-förslag förkastat');
-    await page.evaluate(ptOppna);
-    ok(await page.inputValue('#ptTxt') === 'sprang 28 min', 'texten finns kvar hos PT:n');
+    await page.evaluate(() => { closeSheet(); go('pt') });
+    ok(/sprang 28 min/.test(await page.textContent('[data-ptu]')) && await page.$('[data-ptvidare="logg"]'), 'texten och knappen finns kvar hos PT:n');
     allErrs.push(...errs); await ctx.close();
   }
 
@@ -213,7 +213,7 @@ const OLD_LOG = [{ type: 'styrka', date: '2026-11-02', title: 'Helkropp A', ex: 
         `${name}: lugn rad ("${msg.trim()}"), texten finns kvar`);
     }
     await shot(page, 'fel-ljust');
-    ok(await page.evaluate(() => /40 av 40/.test(aiKvotTxt())), 'kvot slut syns i kvoten');
+    ok(await page.evaluate(() => /40 av 40/.test(aiKvotTxt())), 'kvot slut syns i kvoten ' + await page.evaluate(() => aiKvotTxt()));
     ok(await page.evaluate(() => !needLogin && !netFail), 'fel från AI-tjänsten påverkar inte inloggning eller synk');
     // Härledda tal
     const nums = await page.evaluate(() => { const N = aiNums('cyklade 1 h 15 min, 5000 m simning, en halvtimme, 7,5 km'); return [75, 5, 30, 7.5, 1, 15].map(v => N.has(v)) });

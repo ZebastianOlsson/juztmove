@@ -30,7 +30,7 @@ const ANV = { enheter: 12, rader: [['styrka', 'start', 12, 9], ['styrka', 'gjort
       const u = await open({ login: false, settings: BASE }); await u.page.evaluate(() => { closeSheet(); S.settings.onb = { at: '2026-01-01' }; S.settings.stats = { on: true, consentAt: 1 }; go('kost'); go('idag') }); ok(!await u.page.locator('[data-statsfraga]').count() && !(await KO(u.page)).length, 'utan konto: ingen fråga och inget räknas'); await u.ctx.close();
       const a = await open({ settings: { ...BASE, vardag: undefined } }); ok(await a.page.locator('[data-statsfraga]').count() === 0 || !await a.page.evaluate(() => !!vardagAsk()), 'väntar när Idag frågar något annat'); await a.ctx.close() })(),
     (async () => { // Funktioner, dag, id och vad som skickas
-      const gammalt = '11111111-2222-4333-8444-555555555555', { page: p, ctx, net, errs } = await open({ settings: { ...BASE, stats: JA, statsId: gammalt, pt: { on: true, consentAt: 1 } } });
+      const gammalt = '11111111-2222-4333-8444-555555555555', { page: p, ctx, net, errs } = await open({ settings: { ...BASE, stats: JA, statsId: gammalt, pt: { on: true, consentAt: 1, v: 2 } } });
       net.pt = { andringar: [{ id: 'styrka', varde: '2' }] }; await ptSkriv(p, 'HEMLIGTEXT ändra till 2 styrkepass'); await p.waitForTimeout(250); if (await p.locator('[data-ptgor]').count()) await p.click('[data-ptgor]');
       await p.evaluate(() => { closeSheet(); go('kost') }); await p.locator('[data-veckansmat] [data-vana]').first().click();
       await p.evaluate(() => { go('vecka'); passTab = 'ex'; render() }); await p.locator('[data-ex]').first().click(); await p.evaluate(() => { closeSheet(); go('framsteg') });

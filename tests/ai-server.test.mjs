@@ -2,7 +2,8 @@
 // Kör: node tests/ai-server.test.mjs   (Node 22.18 eller senare läser .ts direkt)
 import { valideraUnderlag, valideraTolkning, arUppgift, tillatOrigin, veckaFor, TOLKA_SCHEMA, UPPGIFTER,
   valideraMalUnderlag, valideraMal, valideraPassUnderlag, valideraPass, PASS_SCHEMA, MAL_SCHEMA,
-  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA, valideraProgramUnderlag, valideraProgram, PROGRAM_SCHEMA, innehall, arSprak, systemFor, PT_ANDR } from '../supabase/functions/ai/uppgifter.ts';
+  valideraForklaraUnderlag, valideraForklara, FORKLARA_SCHEMA, valideraProgramUnderlag, valideraProgram, PROGRAM_SCHEMA, innehall, arSprak, systemFor, PT_ANDR,
+  valideraAgent, agentOgiltiga, nyttKvitto, lasKvitto, AGENT_VERKTYG, AGENT_SYSTEM, AGENT_STEG, AGENT_ANDR } from '../supabase/functions/ai/uppgifter.ts';
 
 const out = [], ok = (c, m) => out.push([!!c, m]);
 const bra = () => ({ typ: 'lopning', titel: 'Löppass', minuter: 28, km: 5, anstrangning: null, kandes: 'tungt', ovningar: [] });
@@ -186,6 +187,17 @@ ok(PT.system.includes('Du kan aldrig ändra något själv'), 'pt: modellen får 
 ok(arSprak(undefined) && arSprak('sv') && arSprak('en') && !arSprak('de') && !arSprak(1), 'språk: bara sv och en');
 ok(Object.values(UPPGIFTER).every(U => systemFor(U.system, undefined) === U.system && systemFor(U.system, 'en').startsWith(U.system) && /brittisk engelska/.test(systemFor(U.system, 'en'))), 'språk: instruktionen byter språk bara för engelska');
 ok(!valideraForklara({ text: 'See your doctor first.' }, { sammanhang: 'program', fakta: ['x'] }).ok, 'språk: vårdråd stoppas även på engelska');
+
+// pt_agent: samtalet, kvittot och verktygen
+{ const M0 = [{ role: 'user', content: '{"onskemal":"hej"}' }], A = { role: 'assistant', content: [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'tool_use', id: 't1', name: 'visa_logg', input: {} }] }, R = { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'inget' }] }, M1 = [...M0, A, R];
+  ok(valideraAgent({ messages: M0 }).ok && valideraAgent({ messages: [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, ...M0] }).ok && valideraAgent({ messages: M1, kvitto: 'k' }).ok, 'agent: ett första steg, ett samtal och ett steg till tas emot');
+  ok(!valideraAgent({ messages: M1 }).ok && !valideraAgent({ messages: M0, kvitto: 'k' }).ok && !valideraAgent({ messages: [A] }).ok && !valideraAgent({ messages: [...M0, ...M0] }).ok && !valideraAgent({ messages: M0, system: 'x' }).ok && !valideraAgent({ messages: [{ role: 'user', content: ' ' }] }).ok && !valideraAgent({ messages: [] }).ok, 'agent: block utan kvitto, egna instruktioner och fel ordning nekas');
+  ok(!valideraAgent({ messages: [...M0, A, { role: 'user', content: [{ type: 'image', source: {} }] }], kvitto: 'k' }).ok && valideraAgent({ messages: Array(59).fill(0).map((_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'x'.repeat(5000) })) }).fel === 'for_stort', 'agent: bilder och för långa samtal nekas');
+  const k = await nyttKvitto('hemlig', 'u1', 1, [...M0, A], 1000); ok(await lasKvitto('hemlig', 'u1', k, M1, 2000) === 1, 'agent: rätt kvitto ger nästa steg');
+  ok(await lasKvitto('hemlig', 'u2', k, M1, 2000) === null && await lasKvitto('annan', 'u1', k, M1, 2000) === null && await lasKvitto('hemlig', 'u1', k, [{ role: 'user', content: 'något annat' }, A, R], 2000) === null && await lasKvitto('hemlig', 'u1', k, M1, 1000 + 11 * 60000) === null && await lasKvitto('hemlig', 'u1', k.replace(/^1/, '2'), M1, 2000) === null && await lasKvitto('hemlig', 'u1', 'x', M1, 2000) === null, 'agent: annan användare, ändrat samtal, gammalt eller ändrat kvitto gäller inte');
+  ok(await lasKvitto('hemlig', 'u1', await nyttKvitto('hemlig', 'u1', AGENT_STEG, [...M0, A], 1000), M1, 2000) === null, 'agent: antalet steg har ett tak');
+  const v = (id, varde) => ({ type: 'tool_use', id: id + varde, name: 'andra_upplagg', input: { id, varde } }); ok(agentOgiltiga([{ type: 'text', text: 'x' }, v('langd', '30'), v('langd', '35'), v('radera', 'x'), v('ovning_bort', 'Knäböj'), v('vecka', 'msmsmrm'), { type: 'tool_use', id: 'b', name: 'visa_logg', input: {} }]).join() === 'langd35,raderax', 'agent: ogiltiga värden pekas ut');
+  ok(AGENT_ANDR.length === Object.keys(PT_ANDR).length - 3 && AGENT_VERKTYG.every(t => t.description && t.input_schema.additionalProperties === false) && /Inget ändras förrän användaren trycker/.test(AGENT_SYSTEM) && JSON.stringify(AGENT_VERKTYG).length + AGENT_SYSTEM.length < 30000, 'agent: verktygen är fullständiga och instruktionen rimligt kort') }
 
 let fail = 0; out.forEach(([c, m]) => { console.log((c ? 'OK  ' : 'FEL ') + m); if (!c) fail++ });
 console.log(fail ? `${fail} FEL av ${out.length}` : `ALLA OK (${out.length} kontroller)`);

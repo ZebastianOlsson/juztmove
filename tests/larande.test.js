@@ -95,7 +95,7 @@ const bytt = d => pass(d, [A, 'Marklyft', { n: C, swapOf: B }]);
       ok(!errs.length, 'program: inga JS-fel ' + errs.join('|'));
     })(),
     (async () => { // PT säger till: prick, rad på Idag, frågan på PT-sidan
-      const ci = { dagsform: false, checkin: { every: 3, start: dk(dag(30)), last: dk(dag(5)) } }, PT = { pt: { on: true, consentAt: 1 } }, L = [bytt(20), bytt(13), bytt(3)];
+      const ci = { dagsform: false, checkin: { every: 3, start: dk(dag(30)), last: dk(dag(5)) } }, PT = { pt: { on: true, consentAt: 1, v: 2 } }, L = [bytt(20), bytt(13), bytt(3)];
       const prick = p => p.$('.tab[data-tab="pt"] .tabdot'), kort = p => p.$('[data-larkort]');
       const { page, errs, net } = await start(L, { ...ci, ...PT });
       ok(await page.evaluate(() => { dirty.clear(); S.settings.lar = { plan: { n: '9|9', sedan: '' } }; render(); const r = !dirty.has('settings'); S.settings.lar = {}; render(); return r && !dirty.has('settings') }), 'notis: att bara öppna appen sparar inget');
@@ -108,9 +108,10 @@ const bytt = d => pass(d, [A, 'Marklyft', { n: C, swapOf: B }]);
       net.pt = { andringar: [{ id: 'styrka', varde: '2' }] }; await page.evaluate(() => { aiTxtSet('pt', 'utkast'); go('pt') }); await page.click('[data-larsvara]');
       await page.click('[data-larskicka]'); ok(!net.ptCalls.length, 'egna ord: tomt svar skickas inte');
       await page.fill('#larTxt', 'färre pass i stället'); await bild(page, 'notis-svara'); await page.click('[data-larskicka]'); await page.waitForTimeout(300);
-      ok(net.ptCalls.length === 1 && net.ptCalls[0].underlag.text === `Byter ofta bort ${B}. färre pass i stället`, 'egna ord: mönstret och svaret skickas');
-      ok(await page.evaluate(() => S.settings.strength === 3 && ptV.rader.length === 1 && ptV.text === 'färre pass i stället') && await page.$('[data-ptgor]') && !await kort(page), 'egna ord: blir ett förslag, inget är ändrat än'); await bild(page, 'notis-forslag');
-      await page.click('[data-ptom]'); await page.waitForTimeout(80); ok(await kort(page), 'nej till det nya förslaget: frågan finns kvar');
+      ok(net.ptCalls.length === 1 && net.ptCalls[0].lage.onskemal === `Byter ofta bort ${B}. färre pass i stället`, 'egna ord: mönstret och svaret skickas');
+      ok(await page.evaluate(() => S.settings.strength === 3 && ptV.rader.length === 1 && /färre pass i stället$/.test(ptM[0].t)) && await page.$('[data-ptgor]') && !await kort(page), 'egna ord: blir ett förslag, inget är ändrat än'); await bild(page, 'notis-forslag');
+      await page.click('[data-ptom]'); await page.click('[data-ptny]'); await page.waitForTimeout(80); ok(await kort(page), 'nej till det nya förslaget: frågan finns kvar i en ny chatt');
+      await page.click('[data-larsvara]'); await page.fill('#larTxt', 'färre pass i stället');
       await page.click('[data-larskicka]'); await page.waitForTimeout(300); await page.click('[data-ptgor]'); await page.waitForTimeout(100);
       ok(await page.evaluate(() => S.settings.strength === 2 && aiTxt.pt === 'utkast') && !await kort(page) && !(await M(page)).find(x => x.id === 'byt:' + B).f, 'godkänt: ändrat, frågan är besvarad, utkastet kvar');
       await page.click('[data-ptangra]'); ok(await page.evaluate(() => S.settings.strength === 3), 'godkänt: går att ångra');

@@ -193,7 +193,7 @@ h3{font-size:calc(18px*var(--ts))}
 .sectitle{font-family:var(--display);font-size:calc(18px*var(--ts));letter-spacing:.02em}
 .setfield{display:flex;flex-direction:column;gap:6px}.setfield .lab,.setfield>.lab{font-size:calc(14px*var(--ts));font-weight:600}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ptchatt{display:flex;flex-direction:column;gap:10px}.ptb{max-width:88%;padding:12px 16px;border-radius:22px;overflow-wrap:anywhere;line-height:1.45}.ptb p{margin:0}.ptbu{align-self:flex-end;background:var(--ink);color:var(--bg);white-space:pre-line;border-bottom-right-radius:8px}.ptbp{align-self:flex-start;background:var(--surface);border-bottom-left-radius:8px;display:grid;gap:10px}
-.ptl{margin:2px 0 0;padding-left:18px;font-size:calc(15px*var(--ts));line-height:1.45}.ptl li{margin:0 0 3px}.ptgj summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:calc(14px*var(--ts));color:var(--muted)}
+.ptl{margin:2px 0 0;padding-left:18px;font-size:calc(15px*var(--ts));line-height:1.45}.ptl li{margin:0 0 3px}.ptgj summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:calc(14px*var(--ts));color:var(--muted);list-style:none}.ptgj summary::-webkit-details-marker{display:none}.ptgj summary::after{content:'▾';margin-left:8px}.ptgj[open] summary::after{content:'▴'}
 .pten{display:grid;gap:4px}.ptrad{padding:12px 0;border-top:1px solid var(--line)}.ptrad b{color:var(--ink)}.fbbild{display:flex;flex-direction:column;align-items:center}.fbbild img{width:72px;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.setrow>span{display:flex;flex-direction:column;gap:2px}.setrow .d{font-weight:400}
 .stepper{display:flex;align-items:center;gap:8px;flex:none}.stepper strong{min-width:52px;text-align:center}
@@ -643,7 +643,7 @@ h1{font-size:calc(42px*var(--ts));letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='ffcc9c7ab1';
+const BUILD='public', VERSION='c72fe0845e';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -8860,7 +8860,7 @@ const PT_A={
  idag:v=>{const T=x=>tx(TYP_LAB[x]||''),nu=plannedFor(new Date());return {t:(EN?"Today’s session":'Dagens pass'),f:T(nu),n:T(v),s:T(nu)===T(v),nej:seqInit().res===today()?(EN?"Today’s session is already done.":'Dagens pass är redan klart.'):'',gor:()=>applyChoose(v)}},
  flytta:()=>{const nu=plannedFor(new Date()),v=day().plan==='v';return {t:(EN?"Today’s session":'Dagens pass'),f:tx(TYP_LAB[nu]||''),n:(EN?"Moved to tomorrow, rest today":'Flyttas till i morgon, vila i dag'),s:v,nej:v?'':seqInit().res===today()?(EN?"Today’s session is already done.":'Dagens pass är redan klart.'):nu==='s'||nu==='r'?'':(EN?"There’s no session to move today.":'I dag finns inget pass att flytta.'),gor:()=>{swap=null;dagMinns(today());setPlan(today(),'v')}}},
  lattare:v=>{const h=!!day().low,nu=plannedFor(new Date()),vis=x=>x?(EN?"Easier: fewer sets and lighter weights":'Lättare: färre set och lägre vikt'):(EN?"As usual":'Som vanligt');return {t:(EN?"Today’s session":'Dagens pass'),f:vis(h),n:vis(v==='ja'),s:h===(v==='ja'),nej:seqInit().res===today()?(EN?"Today’s session is already done.":'Dagens pass är redan klart.'):nu==='s'||nu==='r'?'':(EN?"There’s no session to make easier today.":'I dag finns inget pass att göra lättare.'),gor:()=>{day().low=v==='ja';markDirty('days',monthOf(today()))}}},
- /* Utöver schemat. extra delas upp i en rad per övning (ptTolka), så att man kan välja bort en av dem. */
+ /* Utöver schemat. extra delas upp i en rad per övning (PT_VERK.andra_upplagg). */
  extra:v=>{const [m,n]=v.split(':'),L=extraVal(m,+n||2),h=extraNu().filter(e=>{const d=EXDB.find(x=>x.n===e.n);return d&&(MUSCLE_GROUP[d.m]===m||FINE_SV[FINE_OF_M[d.m]]===m)});return {t:(EN?"Extra today":'Extra i dag'),f:h.map(e=>exNamn(e.n)).join(', ')||(EN?"Nothing extra":'Inget extra'),n:L.map(exNamn).join(', '),s:h.length>=(+n||2),nej:L.length?'':`${EN?`I couldn’t find an extra exercise for ${tx(m).toLowerCase()} that suits you.`:`Jag hittade ingen extra övning för ${tx(m).toLowerCase()} som passar dig.`}`,gor:()=>extraSatt([...extraNu(),...L.map(extraDos)])}},
  ovning_idag:v=>{const h=extraNu().some(e=>normName(e.n)===normName(v));return {t:exNamn(v),f:(EN?"Not included today":'Inte med i dag'),n:`${EN?`Extra today, ${extraTxt(extraDos(v))}`:`Extra i dag, ${extraTxt(extraDos(v))}`}`,s:h,gor:()=>extraSatt([...extraNu(),extraDos(v)])}},
  extra_pass:v=>{const nu=extraPass(),vis=x=>({s:(EN?"Extra strength session":'Extra styrkepass'),r:(EN?"Extra run":'Extra löppass'),m:(EN?"Extra mobility":'Extra rörlighet')})[x]||(EN?"No extra session":'Inget extra pass');return {t:(EN?"Extra session today":'Extra pass i dag'),f:vis(nu),n:vis(v),s:nu===v,not:(EN?"Start it from Today. Your schedule stays the same.":'Startas på Idag. Schemat ändras inte.'),gor:()=>{day().extrap={typ:v,at:Date.now()};markDirty('days',monthOf(today()))}}}
@@ -8958,7 +8958,8 @@ let ptM=[],ptSteg='',ptKor=0,ptNr=0;
 const ptKopia=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
 const PT_FLYKTIG=['genCur','genOrig','genPeek','genAhead','genSeen','genAiTry','genRej','seq','seqLog','seqUndo','chooseUndo','dagFore','aiRad','aiOffer','ptHist'];
 /* Meningar som låter som att något redan är gjort tas bort ur svaret. PT:n lägger bara fram förslag. */
-const PT_GJORT=[/(^|[^a-zåäö])(jag\s+(har|hade)|nu\s+har\s+jag|har\s+jag)\s+(nu\s+|redan\s+)?(ändrat|bytt|lagt|tagit|flyttat|gjort|satt|rättat|sparat|loggat|byggt|uppdaterat|ställt|minskat|ökat|kortat)([^a-zåäö]|$)/i,
+const PT_GJORT=[/(^|[^a-zåäö])(jag\s+(ändrar|byter|tar\s+bort|flyttar|sätter|rättar|sparar|loggar|lägger\s+(till|in))|(ändrar|byter|flyttar|lägger)\s+jag)([^a-zåäö]|$)/i,/\bI['’]?\s*(a?m)\s+(now\s+)?(changing|swapping|adding|removing|moving|making|setting|correcting|saving|logging|updating)\b/i,
+  /(^|[^a-zåäö])(jag\s+(har|hade)|nu\s+har\s+jag|har\s+jag)\s+(nu\s+|redan\s+)?(ändrat|bytt|lagt|tagit|flyttat|gjort|satt|rättat|sparat|loggat|byggt|uppdaterat|ställt|minskat|ökat|kortat)([^a-zåäö]|$)/i,
   /(^|[^a-zåäö])jag\s+(ändrade|bytte|lade|tog|flyttade|gjorde|satte|rättade|sparade|loggade|byggde|uppdaterade|ställde)([^a-zåäö]|$)/i,
   /(^|[^a-zåäö])(är|blev)\s+(nu\s+)?(ändra[dt]e?|uppdatera[dt]e?|tillag[dt]a?|inlag[dt]a?|borttag(en|et|na)|bytta?|flytta[dt]e?|rätta[dt]e?|spara[dt]e?|inställ[dt]a?)([^a-zåäö]|$)/i,
   /\bI(['’]ve|\s+have)\s+(now\s+|already\s+)?(changed|swapped|added|removed|moved|made|set|corrected|saved|logged|built|updated|shortened)\b/i,/\bI\s+(changed|swapped|added|removed|moved|made|corrected|saved|logged|built|updated)\b/i,
@@ -8981,7 +8982,8 @@ function ptI(fn){const D=ptUtkast().D,s=[S.settings,S.days,S.log,SIM,sugCache,su
 function ptRadIn(r){const R=ptV.rader,i=R.findIndex(x=>x.k===r.k);if(i>=0&&!r.L)r.f=R[i].f;const tom=r.L?!r.L.length:String(r.f)===String(r.n);
   if(i>=0)tom?R.splice(i,1):R[i]=r;else if(!tom)R.push(r);return !tom}
 /* Ändringar av vilka dagar det är pass, oavsett vad som orsakade dem. */
-function ptDagDiff(a){const b=ptTyper(),ut=[];b.forEach((t,o)=>{if(t!==a[o]){const k=ptPlus(o);ut.push(k);ptRadIn({k:'dag:'+k,t:ptDagLab(k),f:ptTypLab(a[o]),n:ptTypLab(t)})}});return ut}
+function ptDagDiff(a){const b=ptTyper(),ut=[];b.forEach((t,o)=>{if(t!==a[o]){const k=ptPlus(o);ut.push(k);ptRadIn({k:'dag:'+k,t:ptDagLab(k),f:ptTypLab(a[o]),n:ptTypLab(t)})}});
+  ptV.rader.filter(r=>r.k.startsWith('pass:')).forEach(r=>{const o=b.findIndex((t,o)=>t==='s'&&(ptPassFor(ptPlus(o))||{}).i===r.k.slice(5));if(o>=0&&ptPlus(o)!==r.dag){r.t=r.t.replace(ptDagLab(r.dag),ptDagLab(ptPlus(o)));r.dag=ptPlus(o)}});return ut}
 /* ---- Styrkepass ---- */
 function ptPassFor(k){const o=ptOff(k);return o==null||o<0||o>13||ptTyper()[o]!=='s'?null:aheadInfo(o).w||null}
 const ptPassLista=w=>(AW(w)||w).x.map(e=>({n:exNamn(e[0]),r:tx(repsLabel(e)),e}));
@@ -8995,7 +8997,9 @@ function ptPassDiff(w,k){const D=ptV.D,A=D.fore[w.i],B=ptPassLista(w),L=[],na=A.
 const ptMinns=w=>{const F=ptV.D.fore;if(!F[w.i])F[w.i]=ptPassLista(w)};
 function ptPassSatt(w,x,k,till){const st=S.settings,P={};Object.entries(st.ptPass||{}).forEach(([i,o])=>{if(o&&daysBetween(o.k,today())<21)P[i]=o});P[w.i]={x,k,at:Date.now()+(++ptNr),...(till?{till}:{})};st.ptPass=P}
 /* Övningen i banken eller bland de man har använt, på svenska eller engelska. */
-function ptOvnNamn(n){const k=fold(n);if(!k)return null;const N=[...EXDB.map(e=>e.n),...exNamePool().names];return N.find(x=>fold(x)===k||fold(exNamn(x))===k)||null}
+function ptOvnNamn(n){const k=fold(n);if(!k)return null;const N=[...EXDB.map(e=>e.n),...exNamePool().names];const h=N.find(x=>fold(x)===k||fold(exNamn(x))===k);if(h)return h;
+  /* Plural eller singular av samma namn, när bara en övning stämmer. */
+  const st=x=>fold(x).replace(/(arna|ar|or|er|s)$/,''),L=[...new Set(N.filter(x=>st(x)===st(n)||st(exNamn(x))===st(n)))];return L.length===1?L[0]:null}
 const ptOvnPassar=n=>{const e=EXDB.find(x=>x.n===n);return !isAvoided(n)&&!groupAvoided(n)&&(!e||equipOk(e)&&!e.st.some(t=>effIssues().includes(t)))};
 const ptReps=v=>{const t=String(v??'').trim().replace(/\s*(sek|sekunder|sec|seconds)$/i,' s');return /^\d{1,3}([-–]\d{1,3})?( ?(s|min))?$/.test(t)?t.replace(/(\d)(s|min)$/,'$1 $2'):null};
 const ptSetAntal=v=>{const n=Math.round(+v);return n>=1&&n<=8?n:null};
@@ -9032,7 +9036,8 @@ function ptLoggRad(ts){const a=ptV.D.bas.lo.find(l=>l.ts===ts),b=S.log.find(l=>l
 const PT_HEML=/^(mal($|_)|mat_|kost$|vana_|besvar_)/;
 const PT_FLERA=/_(pa|av|bort|med|ok|idag)$/;
 function ptAndra(id,v){const V=ptUtkast();return ptI(()=>{const a=id==='idag'||id==='flytta'?ptTyper():null,x=ptRad(id,v);if(!x||!x.t)return {fel:1};if(x.s){V.redan=true;return {redan:1}}if(x.nej){V.nej.push(x.nej);return {nej:x.nej}}
-  if(!x.mat&&x.gor()===false){const t=/^mal/.test(id)?PT_TRE:(EN?"You can have up to two food habits. Remove one first.":'Du kan ha högst två kostvanor. Ta bort en först.');V.nej.push(t);return {nej:t}}
+  /* Har nästa pass redan ändrats i förslaget ligger det kvar, och ändringen gäller passen efter det. */
+  const g=S.settings.genCur,r=!x.mat&&x.gor();if(g&&!S.settings.genCur&&(S.settings.ptPass||{})[g.i])S.settings.genCur=g;if(!x.mat&&r===false){const t=/^mal/.test(id)?PT_TRE:(EN?"You can have up to two food habits. Remove one first.":'Du kan ha högst två kostvanor. Ta bort en först.');V.nej.push(t);return {nej:t}}
   ptRadIn({k:PT_FLERA.test(id)?id.replace(PT_FLERA,'')+':'+v:id,id,v,t:x.t,f:x.f,n:x.n,not:x.not||'',mat:!!x.mat});return {ok:1}})}
 /* Ett överföringsbart förslag: bara det som skiljer sig förs över, och bara om ingen annan har ändrat samma sak under tiden. */
 function ptSkillnad(){const {bas,nu}=ptV.D,K=(a,b)=>[...new Set([...Object.keys(a||{}),...Object.keys(b||{})])].filter(k=>!jeq(ptKopia((a||{})[k]),ptKopia((b||{})[k])));
@@ -9052,10 +9057,10 @@ function ptGor(){if(!ptV||aiBusy||!ptV.rader.length)return;const V=ptV,D=V.D,R=V
   swap=null;sugCache=null;sugIdx=0;regW(S.settings.genCur);markDirty('settings');track('ai_forslag','oforandrat','pt');
   if(V.lar){larSv=null;larSpar({svar:today(),nej:{...larSt().nej,[V.lar]:today()}})}
   const m=[...ptM].reverse().find(x=>x.v==='p');if(m){m.st='ja';m.at=at;m.rader=R;m.heml=V.heml}
-  V.rader=[];V.heml=[];V.D=null;if(ptTom()){ptV=null;aiTxtSet('pt','')}
+  V.rader=[];V.heml=[];V.D=null;if(ptTom())ptV=null;
   aiMsgs.pt='';toast(R.length===1?(EN?"The change is made. You can undo it on the PT page.":'Ändringen är gjord. Du kan ångra på PT-sidan.'):(EN?"The changes are made. You can undo them on the PT page.":'Ändringarna är gjorda. Du kan ångra på PT-sidan.'));render()}
 function ptNej(){const m=[...ptM].reverse().find(x=>x.v==='p');if(m&&ptV&&ptV.rader.length){m.st='nej';m.rader=ptV.rader;m.heml=ptV.heml}ptV=null;aiMsgs.pt='';render();const t=$('#ptTxt');if(t)try{t.focus({preventScroll:true})}catch(e){}}
-function ptNyChatt(){ptKor++;if(aiBusy==='pt')aiBusy=null;ptM=[];ptV=null;aiMsgs.pt='';aiTxtSet('pt','');render();try{rulla(0)}catch(e){}}
+function ptNyChatt(){ptKor++;if(aiBusy==='pt')aiBusy=null;ptM=[];ptV=null;aiMsgs.pt='';render();try{rulla(0)}catch(e){}}
 const ptHistL=()=>Array.isArray(S.settings.ptHist)?S.settings.ptHist.filter(h=>h&&h.at&&Array.isArray(h.r)):[];
 function ptSenast(){const K=Array.isArray(kostNu().pt)?kostNu().pt:[],T=[...new Set([...ptHistL(),...K].map(h=>h.at))].sort((a,b)=>b-a).slice(0,3);
   return T.map(at=>({at,r:[...ptHistL().filter(h=>h.at===at),...K.filter(h=>h.at===at)].flatMap(h=>h.r)}))}
@@ -9094,6 +9099,7 @@ function ptLage(text){const nu=ptI(()=>({upplagg:ptNu().filter(x=>!x.startsWith(
 function ptForut(){const U=[];ptM.slice(0,-1).slice(-10).forEach(m=>{if(m.v==='u'){if(U.length%2)U.push({role:'assistant',content:'(inget svar)'});U.push({role:'user',content:m.t})}
     else if(U.length%2){const s=m.rader&&m.rader.length?` (Förslag: ${ptForslagTxt(m.rader,m.heml).join('. ')}. ${({ja:'Användaren godkände det.',nej:'Användaren sa nej.',angrat:'Användaren godkände det och ångrade sedan.'})[m.st]||''})`:'';U.push({role:'assistant',content:((m.egen?'(appen svarade själv)':m.t)+s).slice(0,3000)})}});
   if(U.length%2)U.push({role:'assistant',content:'(inget svar)'});return U}
+const ptNejTill=t=>ptV.nej.push(t);
 /* ---- Verktygen. Svaren går till AI:n. {fel} betyder att den får försöka på ett annat sätt. ---- */
 const PT_VERK={
  visa_dagar:a=>{const f=ptOff(a.fran),t=ptOff(a.till);if(f==null||t==null||f<-60||t>13||t<f)return {fel:'Ange fran och till som ÅÅÅÅ-MM-DD, högst 60 dagar bakåt och 13 framåt.'};return ptDagRader(f,Math.min(t,f+30)).join('\n')},
@@ -9108,7 +9114,7 @@ const PT_VERK={
    const n=L.length;L=L.slice(-20);return n?(n>L.length?`Visar de 20 senaste av ${n}.\n`:'')+L.map(ptLoggTxt).join('\n').slice(0,9000):'Inga loggade pass under perioden.'},
  visa_utveckling:()=>ptFakta().join('\n')||'Inga loggade pass än.',
  las_om_appen:a=>{const K=(Array.isArray(a.amnen)?a.amnen:[]).map(k=>String(k).split(' ')[0]).filter(k=>Object.prototype.hasOwnProperty.call(PT_GUIDE,k)&&(!PT_GUIDE[k][3]||PT_GUIDE[k][3]())).slice(0,4),O=a.ord?ptGuide(String(a.ord)).filter(x=>/^(ord|ovning): /.test(x)):[];if(!K.length&&!O.length)return {fel:'Ämnet finns inte. Välj ur listan amnen.'};
-   ptV.visa=K.find(k=>ptVisa(k,''))||ptV.visa||(O.some(x=>x.startsWith('ovning'))?{ovning:ptOvn(a.ord)[0]}:null);return [...K.map(k=>`${k}: ${PT_GUIDE[k][1]}`),...O].join('\n')},
+   ptV.visa=K.map(k=>ptVisa(k,'')).find(Boolean)||ptV.visa||(O.some(x=>x.startsWith('ovning'))?ptVisa('ovning',a.ord):null);return [...K.map(k=>`${k}: ${PT_GUIDE[k][1]}`),...O].join('\n')},
  andra_dag:a=>{const k=a.datum,o=ptOff(k);if(o==null||o<0||o>13)return {fel:'Dagen måste vara i dag eller högst 13 dagar fram.'};const T=ptTyper();if(T[o]==='klar')return {fel:'Dagens pass är redan klart, så dagen går inte att ändra.'};if(a.pass==null&&a.lattare==null)return {fel:'Ange pass eller lattare.'};const ut=[];
    if(a.pass!=null){const v={styrka:'s',lopning:'r',rorlighet:'m',vila:'v'}[a.pass];if(!v)return {fel:'Okänt pass.'};
      if(v===T[o]||(v==='v'&&T[o]==='m'))ut.push('Dagen är redan så.');
@@ -9156,10 +9162,12 @@ const PT_VERK={
    if(/^ovning_/.test(id)){const n=ptOvnNamn(v);if(!n)return {fel:`"${v}" finns inte i appen. Sök med sok_ovningar.`};v=n}
    if(id==='extra'){const [m,n]=v.split(':'),L=extraVal(m,Math.min(4,+n||2));if(!L.length){const r=ptAndra(id,v);return {fel:r.nej||'Det gick inte.'}}L.forEach(n=>ptAndra('ovning_idag',n));return `Extra i dag: ${L.map(exNamn).join(', ')}`}
    if(/^tid/.test(id)&&!aiHasNum(aiNums(ptM.filter(m=>m.v==='u').map(m=>m.t).join('\n')),parseInt(v,10)))return {fel:'Användaren har inte sagt den tiden.'};
+   if(/^tid/.test(id)&&ptV.extra.logg)return {fel:'Tiden hör till passet som är gjort. Den är inte användarens bästa tid.'};
+   const har=k=>ptV.rader.some(r=>r.k===k);if((id==='styrka'||id==='lopning')&&har('vecka'))return {fel:'Förslaget har redan en vecka, och den styr antalet. Ange en ny vecka i stället.'};if(id==='upplagg'&&har('program'))return 'Det styrs av styrkeupplägget i förslaget.';
    if(id==='styrka'||id==='lopning'){const n=+v+(+S.settings[id==='styrka'?'cardio':'strength']||0);if(n>7)return {fel:'Schemat kan ha högst sju pass i veckan. Minska det andra först eller använd vecka.'}}
    const r=ptAndra(id,v),h=PT_HEML.test(id);if(r.fel)return {fel:'Värdet gick inte att använda.'};if(h)ptV.heml=[...(ptV.heml||[]),`${id}: ${v}`];if(h)return 'Ligger i förslaget om det går och inte redan gäller. Appen förklarar resten för användaren.';return r.ok?'Inlagt i förslaget.':r.redan?'Så är det redan.':{fel:r.nej}},
  oppna:a=>{const k={logga_pass:'logg',bygg_pass:'pass',eget_mal:'mal',undersokning:'undersokning',meddelande:'feedback'}[a.vad];if(!k)return {fel:'Okänt steg.'};const text=ptM.filter(m=>m.v==='u').slice(-1)[0].t,N=aiNums(ptM.filter(m=>m.v==='u').map(m=>m.t).join('\n')),T=String(a.text||'').trim(),ut=T&&[...aiNums(T)].every(n=>N.has(n))?T:text;
-   if(k==='undersokning'&&!halsaPa())return {fel:'Appen kan inte läsa in hälsoundersökningar.'};
+   if(k==='undersokning'&&!halsaPa()){ptNejTill('Appen kan inte läsa in hälsoundersökningar.');return {fel:'Appen kan inte läsa in hälsoundersökningar.'}}
    if(k==='logg'){const d=a.datum||today(),o=ptOff(d);if(o==null||o>0||o<-60)return {fel:'Dagen passet gjordes måste vara i dag eller högst 60 dagar bakåt.'};ptV.extra.logg={text:ut.slice(0,AI_TEXT_MAX),k:d}}
    else ptV.extra[k]=k==='pass'?ut.slice(0,500):k==='mal'?ut.slice(0,300):text;return 'Användaren får en knapp till det steget och granskar där. Säg det kort.'},
  borja_om:()=>{ptV.borja=1;return 'Förslaget är tomt.'}
@@ -9171,6 +9179,7 @@ function ptVerk(b,ogiltig){const f=Object.prototype.hasOwnProperty.call(PT_VERK,
   if(!f||ogiltig)r={fel:/*nyckel*/'Ogiltigt värde. Läs beskrivningen av ändringen och försök igen.'};else try{r=ptI(()=>f(b.input&&typeof b.input==='object'?b.input:{}))}catch(e){r={fel:/*nyckel*/'Det gick inte att göra. Prova på ett annat sätt.'}}
   if(ptV.borja)ptV={rader:[],extra:{},nej:[],lar:ptV.lar};ptUtkast();
   const t=typeof r==='string'?r:r&&r.fel||/*nyckel*/'Klart.';return {type:'tool_result',tool_use_id:b.id,content:t.slice(0,11000)||'-',...(typeof r==='string'?{}:{is_error:true})}}
+const ptTur=b=>{const id=String((b.input||{}).id||'');return b.name==='oppna'||b.name==='borja_om'?0:b.name!=='andra_upplagg'?1:/_av$/.test(id)?2:3+Math.max(0,PT_ORD.indexOf(id))};
 const PT_STEG={visa_dagar:(EN?"Looking at your week…":'Tittar på veckan…'),visa_pass:(EN?"Reading the session…":'Läser passet…'),sok_ovningar:(EN?"Looking for exercises…":'Letar övningar…'),visa_logg:(EN?"Reading your log…":'Läser loggen…'),visa_utveckling:(EN?"Looking at your progress…":'Tittar på din utveckling…'),las_om_appen:(EN?"Looking it up…":'Slår upp det…'),andra_dag:(EN?"Working on the suggestion…":'Ändrar i förslaget…'),byt_dagar:(EN?"Moving sessions in the suggestion…":'Flyttar pass i förslaget…'),andra_pass:(EN?"Working on the session…":'Ändrar passet i förslaget…'),bygg_om_pass:(EN?"Rebuilding the sessions…":'Bygger om passen…'),andra_loppass:(EN?"Adjusting the run…":'Anpassar löppasset…'),andra_logg:(EN?"Correcting in the suggestion…":'Rättar i förslaget…'),ta_bort_logg:(EN?"Correcting in the suggestion…":'Rättar i förslaget…'),andra_upplagg:(EN?"Working on the suggestion…":'Ändrar i förslaget…'),oppna:(EN?"Getting ready…":'Förbereder…'),borja_om:(EN?"Starting over…":'Börjar om…')};
 const ptTom=()=>!ptV||(!ptV.rader.length&&!Object.keys(ptV.extra).length);
 /* Ritar om sidan utan att flytta den. */
@@ -9186,8 +9195,8 @@ async function ptFraga(t0,lar){if(aiBusy)return;const ta=$('#ptTxt');if(ta&&!t0)
   try{M=[...ptForut(),{role:'user',content:JSON.stringify(ptLage(text))}];
     for(let i=0;i<12;i++){const r=await aiCall('pt_agent',{messages:M,...(kv?{kvitto:kv}:{})},PT_TIMEOUT+15000);if(kor!==ptKor)return;
       const C=Array.isArray(r.content)?r.content:[];svar=C.filter(b=>b.type==='text').map(b=>b.text).join(' ');if(!r.kvitto)break;kv=r.kvitto;M.push({role:'assistant',content:C});
-      /* Det som tas bort görs före det som läggs till, så att taken för mål och vanor stämmer. Svaren lämnas i den ordning AI:n frågade. */
-      const V=C.filter(b=>b.type==='tool_use'),O=[...V].sort((a,b)=>/_av$/.test((b.input||{}).id||'')-/_av$/.test((a.input||{}).id||'')),R={};ptSteg=PT_STEG[(V[0]||{}).name]||(EN?"Thinking…":'Tänker…');ptRita();
+      /* Det som tas bort görs före det som läggs till, så att taken för mål och vanor stämmer. Svaren lämnas i den ordning AI:n frågade (ptTur). */
+      const V=C.filter(b=>b.type==='tool_use'),O=[...V].sort((a,b)=>ptTur(a)-ptTur(b)),R={};ptSteg=PT_STEG[(V[0]||{}).name]||(EN?"Thinking…":'Tänker…');ptRita();
       O.forEach(b=>{R[b.id]=ptVerk(b,(r.ogiltiga||[]).includes(b.id))});M.push({role:'user',content:V.map(b=>R[b.id])})}}
   catch(e){if(kor!==ptKor)return;fel=(e&&e.fel)||'serverfel'}
   aiBusy=null;
@@ -9213,7 +9222,8 @@ async function ptVidare(k){if(!ptV||aiBusy)return;const v=ptV.extra[k];if(v==nul
     else if(k==='mal'){const r=await aiCall('tolka_mal',{text:v,datum:today()});if(r&&r.tolkbart)oppna=()=>showMalReview(v,r);else fel='otolkbart_mal'}}
   catch(e){fel=(e&&e.fel)||'serverfel'}
   aiBusy=null;if(k==='logg'&&fel==='otolkbart')fel='otolkbart_logg';
-  if(fel){aiMsgs.pt=AI_FEL_P[fel]||AI_FEL_P.serverfel;return ptRita()}
+  /* Texten läggs tillbaka i rutan, så att den går att skriva om. */
+  if(fel){aiMsgs.pt=AI_FEL_P[fel]||AI_FEL_P.serverfel;if(!String(aiTxt.pt||'').trim())aiTxtSet('pt',k==='logg'?v.text:v);return ptRita()}
   const still=tab==='pt'&&!$('#sheet').classList.contains('open')&&!active&&!runState&&!mobState;ptRita();if(still)oppna()}
 /* Anropas när något av det är sparat. När inget är kvar töms texten. */
 function ptKlar(k){if(!ptV||ptV.extra[k]==null)return;delete ptV.extra[k];if(ptTom()){ptV=null;aiTxtSet('pt','')}}
