@@ -139,7 +139,7 @@ Gäller allt som byggs med AI framöver.
 - En bild som ritas på telefonen och bara sparas eller delas av användaren själv. Innehåller pass, tid, kilometer, lyft vikt och rekord. Aldrig namn, kroppsvikt, mat, besvär, hälsovärden eller anteckningar, och inget om dagar utan träning.
 
 ### Din data
-- När man skapar ett konto står det i två meningar vad kontot sparar, före knappen. Hela listan (`showDinData`) öppnas därifrån och från Inställningar → Konto och säkerhetskopia: vad som sparas, vad som inte sparas, vad som kräver ett ja, vem som kan se det och hur det raderas.
+- När man skapar ett konto står det i två meningar vad kontot sparar, före knappen. Hela listan (`dinDataHTML`) är hopfälld och fälls ut på plats, där och under Inställningar → Konto och säkerhetskopia: vad som sparas, vad som inte sparas, vad som kräver ett ja, vem som kan se det och hur det raderas.
 - Texten ska alltid stämma med koden och databasen. Börjar appen spara, skicka eller radera något nytt ändras listan i samma ändring.
 
 ### Menyn längst ner
