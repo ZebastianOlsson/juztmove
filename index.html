@@ -643,7 +643,7 @@ h1{font-size:calc(42px*var(--ts));letter-spacing:-.045em}
 <script>
 "use strict";
 /* ---------- Data ---------- */
-const BUILD='public', VERSION='61497a6570';
+const BUILD='public', VERSION='5c1d1e2f88';
 const LIB = JSON.parse(document.getElementById('lib').textContent);
 const PROG = Object.fromEntries(LIB.programs.map(p=>[p.k,p]));
 const WORKOUTS = LIB.workouts;
@@ -8963,12 +8963,13 @@ const PT_GJORT=[/(^|[^a-zåäö])(jag\s+(ändrar|byter|tar\s+bort|flyttar|sätte
   /(^|[^a-zåäö])jag\s+(ändrade|bytte|lade|tog|flyttade|gjorde|satte|rättade|sparade|loggade|byggde|uppdaterade|ställde)([^a-zåäö]|$)/i,
   /(^|[^a-zåäö])(är|blev)\s+(nu\s+)?(ändra[dt]e?|uppdatera[dt]e?|tillag[dt]a?|inlag[dt]a?|borttag(en|et|na)|bytta?|flytta[dt]e?|rätta[dt]e?|spara[dt]e?|inställ[dt]a?)([^a-zåäö]|$)/i,
   /\bI(['’]ve|\s+have)\s+(now\s+|already\s+)?(changed|swapped|added|removed|moved|made|set|corrected|saved|logged|built|updated|shortened)\b/i,/\bI\s+(changed|swapped|added|removed|moved|made|corrected|saved|logged|built|updated)\b/i,
-  /\b(is|are|has been|have been)\s+(now\s+)?(changed|updated|added|removed|switched|moved|corrected|saved)\b/i];
+  /(^|[^a-zåäö])(är|blev)\s+(nu\s+|redan\s+)?(gjord|gjort|genomförd|genomfört|sparad|sparat)([^a-zåäö]|$)|inget förslag att godkänna|direkt i loggen|nothing to approve/i,
+  /\b(is|are|has been|have been)\s+(now\s+|already\s+)?(changed|updated|added|removed|switched|moved|corrected|saved)\b/i];
 const ptMeningar=t=>String(t||'').replace(/[*_#`]/g,'').replace(/([.!?])\s+/g,'$1\n').split('\n').map(x=>x.trim()).filter(Boolean);
 /* Siffrorna i svaret måste finnas i det AI:n fick, annars tas meningen bort. Inget om vård. */
 /* Finns det ett förslag är meningen ofta viktig, så då står det i stället att det gäller förslaget. Sådant som låter sparat tas alltid bort. */
-const ptIForslag=m=>/spara|logga[dt]|uppdater|\b(saved?|saving|logged|updat|nu |redan |now |already )/i.test(m)?'':/^I förslaget|^In the suggestion/i.test(m)?m:!EN&&/^Jag [a-zåäö]+ /.test(m)?m.replace(/^Jag ([a-zåäö]+) /,(_,v)=>/*nyckel*/'I förslaget '+v+' jag '):(EN?'In the suggestion: ':/*nyckel*/'I förslaget: ')+m;
-const ptRensa=(t,src,F)=>ptMeningar(t).filter(m=>aiTextOk(m,src)).map(m=>PT_GJORT.some(x=>x.test(m))?F?ptIForslag(m):'':m).filter(Boolean).join(' ').slice(0,900);
+const ptIForslag=m=>/spara|direkt i loggen|inget förslag|nothing to approve|är (gjor|genomför)|logga[dt]|uppdater|\b(saved?|saving|logged|updat|nu |redan |now |already )/i.test(m)?'':/förslaget|the suggestion|(^|[^a-zåäö])om du |\bif you /i.test(m)?m:!EN&&/^Jag [a-zåäö]+ /.test(m)?m.replace(/^Jag ([a-zåäö]+) /,(_,v)=>/*nyckel*/'I förslaget '+v+' jag '):(EN?'In the suggestion: ':/*nyckel*/'I förslaget: ')+m;
+const ptRensa=(t,src,F)=>ptMeningar(t).map(m=>EN?m:m.replace(/^I (har|hade) /,'Jag $1 ')).filter(m=>aiTextOk(m,src)).map(m=>PT_GJORT.some(x=>x.test(m))?F?ptIForslag(m):'':m).filter(Boolean).join(' ').slice(0,900);
 /* Dagen som antal dagar från i dag, eller null. */
 const ptOff=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&!isNaN(new Date(k+'T12:00:00'))?daysBetween(today(),k):null;
 const ptDagLab=k=>k===today()?(EN?"Today":'I dag'):cap1(new Date(k+'T12:00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}));
