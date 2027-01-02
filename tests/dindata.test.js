@@ -23,7 +23,7 @@ const out = [], ok = (c, m) => out.push([!!c, m]);
     const { page: p, ctx, errs } = await open({ settings: { ...BASE, halsaPa } }); await p.waitForTimeout(400); await p.evaluate(() => jagTill('data')); if (!halsaPa) await bild(p, 'installningar');
     await p.click('#view .dindata>summary'); ok(/Min hälsa/.test(await p.innerText('#view .dindata')) === halsaPa, 'Min hälsa nämns bara när kontot har den');
     await p.evaluate(() => render()); ok(await p.locator('#view .dindata[open]').count() === 1, 'listan är öppen även när sidan ritas om');
-    await p.click('#view .dindata [data-kontakt]'); ok(await p.locator('#fbTxt').count() === 1, 'inloggad: Skriv ett meddelande öppnas');
+    await p.click('#view .dindata [data-kontakt]'); ok(await p.locator('#fbTxt').count() === 1, 'inloggad: Skicka ett meddelande till admin öppnas');
     ok(!errs.length, 'inställningar: inga JS-fel ' + errs.join('|')); await ctx.close() }
   { /* Det sidan lovar: inga platsanrop, AI, krets och statistik av från början */
     const { page: p, ctx } = await open({ settings: BASE }); ok(await p.evaluate(() => !aiOn() && !ptPa() && !ptSparPa() && !statsOn()), 'AI och statistik är av från början');
